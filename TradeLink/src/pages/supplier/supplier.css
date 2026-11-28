@@ -367,3 +367,9 @@
 .sd-none small{color:#5b7890;font-weight:500;font-size:12.5px}
 @media(max-width:620px){.sd-hero{grid-template-columns:minmax(0,1fr);padding:18px}.sd-hero-acts{justify-content:flex-start}}
 
+
+.sp-pickups{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.sp-pickups li{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card,#fff)}
+.sp-pk-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sp-pk-top small{margin-left:auto;color:var(--muted)}
+.sp-pk-items{margin:0;font-size:14px}.sp-pickups input{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;width:100%}
+.sp-pickups .sp-btn{justify-self:start}

@@ -67,3 +67,6 @@
 .admin-layout .dv-seg{display:inline-flex;background:#eef3fb;border-radius:12px;padding:3px}
 .admin-layout .dv-seg button{min-height:34px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#5a6f8f;font:700 13px 'DM Sans',sans-serif;cursor:pointer}
 .admin-layout .dv-seg button.on{background:#fff;color:#0b1f3a;box-shadow:0 1px 3px #0b1f3a22}
+
+.admin-layout .dv-ready{display:flex;align-items:center;gap:8px;margin:0;padding:9px 12px;border-radius:12px;background:#eef2f8;color:#44546a;font:600 13px 'DM Sans',sans-serif}
+.admin-layout .dv-ready.on{background:#e1f4ea;color:#17613c}

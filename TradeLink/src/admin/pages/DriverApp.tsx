@@ -3,7 +3,7 @@ import { Home, Truck, User, Wallet } from "lucide-react";
 import { callRpc, ErrorNote, useAction, useLoad } from "../suite";
 import { getFix } from "../../lib/gps";
 import { EarnTab, HomeTab, JobsTab, ProfileTab } from "../driver/Tabs";
-import type { Ctx, Mine } from "../driver/types";
+import type { Ctx, Mine, Ready } from "../driver/types";
 import "../ops/ops.css";
 import "../driver/driver.css";
 
@@ -12,6 +12,8 @@ type Tab = "home" | "jobs" | "earn" | "me";
 /** The driver app: Home, Deliveries, Earnings, Profile. Built for one hand: big buttons, one next step per delivery. */
 export default function DriverApp() {
   const mine = useLoad(() => callRpc<Mine>("driver_my_jobs"), []);
+  // Which of my deliveries the supplier has marked ready. Stays empty until migration 0045 is run; nothing else depends on it.
+  const readyMap = useLoad(() => callRpc<{ id: string; note: string | null; supplier: string | null }[]>("delivery_ready_map").catch(() => null), []);
   const { busy, run } = useAction();
   const [tab, setTab] = useState<Tab>("home");
   const [here, setHere] = useState<[number, number] | null>(null);
@@ -35,7 +37,7 @@ export default function DriverApp() {
     return () => navigator.geolocation.clearWatch(id);
   }, [online]);
 
-  useEffect(() => { const t = window.setInterval(() => mine.reload(), 12000); return () => window.clearInterval(t); }, [mine.reload]);
+  useEffect(() => { const t = window.setInterval(() => { mine.reload(); readyMap.reload(); }, 12000); return () => window.clearInterval(t); }, [mine.reload, readyMap.reload]);
 
   const toggle = useCallback(() => void run(async () => {
     if (!online) { const f = await getFix(); setHere([f.lat, f.lng]); }
@@ -44,7 +46,8 @@ export default function DriverApp() {
     mine.reload();
   }), [online, run, mine]);
 
-  const ctx: Ctx = { mine: mine.data, online, here, gps, busy, reload: mine.reload, toggle, act: run, go: setTab };
+  const ready: Ready | undefined = readyMap.data ? Object.fromEntries(readyMap.data.map(r => [r.id, { note: r.note, supplier: r.supplier }])) : undefined;
+  const ctx: Ctx = { ready, mine: mine.data, online, here, gps, busy, reload: mine.reload, toggle, act: run, go: setTab };
   const offers = (mine.data?.jobs ?? []).filter(j => !j.accepted && j.status === "assigned").length;
   const items: [Tab, string, typeof Home][] = [["home", "Home", Home], ["jobs", "Deliveries", Truck], ["earn", "Earnings", Wallet], ["me", "Profile", User]];
   return (
