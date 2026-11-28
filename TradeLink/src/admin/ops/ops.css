@@ -164,3 +164,5 @@
 .admin-layout .ops-empty.warn,.admin-layout .pay-hist small.warn{color:#8a4b00}
 .admin-layout .pay-hist{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-bottom:1px solid #e3ebf6}.admin-layout .pay-hist.void b{text-decoration:line-through;color:#7d8ea8}
 .admin-layout .pay-void{display:flex;gap:8px;margin-top:6px}.admin-layout .pay-void input{flex:1;min-width:0;min-height:38px;border-radius:10px;border:1.5px solid #d4deec;padding:0 10px}
+.admin-layout .rep-row{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.admin-layout .rep-row>span:first-child{flex:1 1 140px;font-weight:700}.admin-layout .rep-row b{margin-left:auto}

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { AlertTriangle, Building2, ShieldCheck, Activity, Banknote, Camera, Coins, CheckCheck, Clock, MapPin, MapPinned, Map as MapIcon, Play, Truck, User, X, KeyRound, ShieldAlert, Repeat } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertTriangle, Building2, ShieldCheck, Activity, Banknote, Camera, PackageCheck, Coins, CheckCheck, Clock, MapPin, MapPinned, Map as MapIcon, Play, Truck, User, X, KeyRound, ShieldAlert, Repeat } from "lucide-react";
 import { PageHeading } from "../../components/ui";
 import { IconBtn, RecCard, RecordList, StatusChip, type Tone } from "../Records";
 import { shortDate } from "../../lib/format";
@@ -11,7 +11,7 @@ import DriverApp from "./DriverApp";
 import SuppliersTab from "../ops/SuppliersTab";
 import DriversTab from "../ops/DriversTab";
 import PinPicker from "../ops/PinPicker";
-import DeliveryFilters, { NO_FILTERS, dateFrom, type Filters } from "../ops/DeliveryFilters";
+import DeliveryFilters, { NO_FILTERS, dateRange, type Filters } from "../ops/DeliveryFilters";
 import { ATTENTION, type ListExtras } from "../ops/cities";
 import { CodeModal, FailModal, OverrideModal, ReassignModal, ReissueModal, failLabel } from "../ops/FailedTools";
 import { CashModal, type Due } from "../ops/CashModal";
@@ -30,13 +30,25 @@ function DeliveryList() {
   // City, area and "needs attention" come from the database (owner/manager). Before migration 0042 is run this stays empty and the other filters still work.
   const extras = useLoad(() => (boss ? callRpc<ListExtras>("ops_delivery_list").catch(() => ({ thresholds: { notAcceptedMinutes: 30 }, rows: [] } as ListExtras)) : Promise.resolve({ thresholds: { notAcceptedMinutes: 30 }, rows: [] } as ListExtras)), [deliveries.length]);
   const ex = (id: string) => extras.data?.rows.find(r => r.id === id);
-  const from = dateFrom(filters.date);
+  const [from, to] = dateRange(filters);
+  // Which open deliveries the supplier has marked ready (owner/manager). null until migration 0045 is run, then the ready filter and badge stay hidden.
+  const readyMap = useLoad(() => (boss ? callRpc<{ id: string; note: string | null; supplier: string | null }[]>("delivery_ready_map").catch(() => null) : Promise.resolve(null)), [deliveries.length]);
+  // Tell the managers (once per delivery) about late, not-accepted, locked or repeatedly failed deliveries. There is no background scheduler on the free plan, so this runs while the admin is open.
+  useEffect(() => {
+    if (!boss) return;
+    const scan = () => void callRpc("ops_notify_attention").catch(() => {});
+    scan(); const t = window.setInterval(scan, 300000); return () => window.clearInterval(t);
+  }, [boss]);
+  const readyOf = (id: string) => readyMap.data?.find(r => r.id === id);
   const matches = (d: DeliveryRow) => `${d.orders?.order_number ?? ""} ${d.orders?.customer_name ?? ""} ${d.orders?.delivery_location ?? ""}`.toLowerCase().includes(s)
     && (!filters.status || d.status === filters.status) && (!filters.driver || d.assigned_to === filters.driver)
-    && (!filters.city || ex(d.id)?.cityId === filters.city) && (from === null || new Date(d.created_at).getTime() >= from)
+    && (!filters.city || ex(d.id)?.cityId === filters.city) && (!filters.zone || ex(d.id)?.zone === filters.zone) && (!filters.reason || ex(d.id)?.failCategory === filters.reason)
+    && (!filters.ready || (filters.ready === "yes") === !!readyOf(d.id))
+    && (from === null || new Date(d.created_at).getTime() >= from) && (to === null || new Date(d.created_at).getTime() <= to)
     && (!filters.attention || (ex(d.id)?.attention.length ?? 0) > 0);
   const rows = deliveries.filter(matches);
   const cityOptions = Array.from(new Map((extras.data?.rows ?? []).filter(r => r.cityId && r.city).map(r => [r.cityId!, r.city!])).entries()).map(([id, name]) => ({ id, name }));
+  const zoneOptions = Array.from(new Set((extras.data?.rows ?? []).filter(r => r.zone && (!filters.city || r.cityId === filters.city)).map(r => r.zone!))).sort();
   const driverOptions = Array.from(new Set(deliveries.map(d => d.assigned_to).filter(Boolean) as string[])).map(id => ({ id, name: who(id) }));
   const attentionCount = deliveries.filter(d => (ex(d.id)?.attention.length ?? 0) > 0).length;
   // Cash on Delivery: only the person assigned to a delivery sees (and can confirm) its cash. The payment becomes "paid" only when they confirm.
@@ -68,13 +80,13 @@ function DeliveryList() {
   return (
     <>
       <PageHeading title="Deliveries" sub={profile.role === "delivery" ? "Deliveries assigned to you." : "Track every assigned delivery. Assign new ones from the Orders page."} />
-      <DeliveryFilters value={filters} onChange={setFilters} drivers={driverOptions} cities={cityOptions} showBoss={boss} attentionCount={attentionCount} shown={rows.length} total={deliveries.length} />
+      <DeliveryFilters value={filters} onChange={setFilters} drivers={driverOptions} cities={cityOptions} zones={zoneOptions} showReady={boss && readyMap.data !== null} showBoss={boss} attentionCount={attentionCount} shown={rows.length} total={deliveries.length} />
       <RecordList isEmpty={!rows.length} empty={deliveries.length ? "No deliveries match these filters" : "No deliveries yet"} icon={<Truck />}>
         {rows.map((d, i) => {
           const tn: Tone = d.status === "delivered" ? "good" : d.status === "failed" ? "bad" : "info";
           return (
             <RecCard key={d.id} i={i} tone={tn} lead={<Truck size={22} />} title={<span className="docno">{d.orders?.order_number ?? d.order_id.slice(0, 8)}</span>} sub={d.orders?.customer_name}
-              facts={[...(d.status === "failed" && ex(d.id)?.failCategory ? [{ icon: <X size={14} />, text: `${failLabel(ex(d.id)?.failCategory)}${ex(d.id)?.attempt && ex(d.id)!.attempt! > 1 ? ` · attempt ${ex(d.id)!.attempt}` : ""}`, tone: "warn" as const }] : []), ...(ex(d.id)?.attention ?? []).map(a => ({ icon: <AlertTriangle size={14} />, text: ATTENTION[a] ?? a, tone: "warn" as const })), { icon: <MapPin size={14} />, text: d.orders?.delivery_location ?? "", tone: "place" }, { icon: <Building2 size={14} />, text: [ex(d.id)?.city, ex(d.id)?.zone].filter(Boolean).join(" · ") }, { icon: <User size={14} />, text: who(d.assigned_to) }, { icon: <Clock size={14} />, text: d.scheduled_at ? shortDate(d.scheduled_at) : "", tone: "time" }]}
+              facts={[...(readyOf(d.id) ? [{ icon: <PackageCheck size={14} />, text: `Ready at ${readyOf(d.id)!.supplier ?? "supplier"}`, tone: "stock" as const }] : []), ...(d.status === "failed" && ex(d.id)?.failCategory ? [{ icon: <X size={14} />, text: `${failLabel(ex(d.id)?.failCategory)}${ex(d.id)?.attempt && ex(d.id)!.attempt! > 1 ? ` · attempt ${ex(d.id)!.attempt}` : ""}`, tone: "warn" as const }] : []), ...(ex(d.id)?.attention ?? []).map(a => ({ icon: <AlertTriangle size={14} />, text: ATTENTION[a] ?? a, tone: "warn" as const })), { icon: <MapPin size={14} />, text: d.orders?.delivery_location ?? "", tone: "place" }, { icon: <Building2 size={14} />, text: [ex(d.id)?.city, ex(d.id)?.zone].filter(Boolean).join(" · ") }, { icon: <User size={14} />, text: who(d.assigned_to) }, { icon: <Clock size={14} />, text: d.scheduled_at ? shortDate(d.scheduled_at) : "", tone: "time" }]}
               status={<StatusChip tone={tn} pulse={d.status === "in_transit"} icon={d.status === "delivered" ? <CheckCheck size={14} /> : d.status === "failed" ? <X size={14} /> : <Truck size={14} />}>{label(d.status)}</StatusChip>}
               actions={<>
                 {canPin && d.status !== "delivered" && d.status !== "failed" && <IconBtn icon={<MapPinned size={17} />} label="Map pins" onClick={() => setPin(d)} />}

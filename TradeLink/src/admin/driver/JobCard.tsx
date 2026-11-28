@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Camera, Check, Home, MapPin, Navigation, Package, PhoneCall, Play, Store, X } from "lucide-react";
+import { Camera, Check, PackageCheck, Clock, Home, MapPin, Navigation, Package, PhoneCall, Play, Store, X } from "lucide-react";
 import { callRpc } from "../suite";
 import { distanceKm } from "../../lib/gps";
 import { useAdmin } from "../AdminData";
@@ -41,6 +41,9 @@ export default function JobCard({ j, c, due }: { j: Job; c: Ctx; due?: ReactNode
         <div className="dv-stop"><span className="ic c"><Home size={17} /></span><div><b>{j.customer}</b><small>{j.address}{j.notes ? ` · ${j.notes}` : ""}</small></div></div>
       </div>
       <p className="dv-muted"><Package size={14} style={{ verticalAlign: -2 }} /> {j.items}</p>
+      {step <= 2 && c.ready && (c.ready[j.id]
+        ? <p className="dv-ready on" role="status"><PackageCheck size={16} /> <span><b>Ready at {c.ready[j.id].supplier ?? "the supplier"}</b>{c.ready[j.id].note ? ` · ${c.ready[j.id].note}` : ""}</span></p>
+        : <p className="dv-ready" role="status"><Clock size={16} /> <span>Not marked ready yet. You can still go and ask.</span></p>)}
       <div className="dv-row" style={{ alignItems: "center" }}>
         <span className="dv-money">{j.fee != null ? `Pay ${etb(j.fee)}` : "Pay not set yet"}</span>
         {km != null && <span className="dv-muted" style={{ textAlign: "right" }}>{km.toFixed(1)} km away</span>}

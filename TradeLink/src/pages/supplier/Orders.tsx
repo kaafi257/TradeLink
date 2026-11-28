@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Download, PackageOpen } from "lucide-react";
 import { exportPDF } from "../../admin/reports/exporters";
 import { errorText, requireSupabase } from "../../lib/supabase";
+import Pickups from "./Pickups";
 import { Modal, PO_LABEL, Pill, Spinner, dateOf, dateTime, money, qty, useLoad, type PO, type POItem, type POStatus, type StockRow, type Warehouse } from "./ops";
 
 const FILTERS: [string, string[]][] = [["All", []], ["New", ["new"]], ["In progress", ["accepted", "preparing", "ready_for_pickup"]], ["Dispatched", ["dispatched"]], ["Done", ["delivered", "rejected", "cancelled"]]];
@@ -86,6 +87,7 @@ export default function Orders() {
   const shown = useMemo(() => (data ?? []).filter(o => !FILTERS[f][1].length || FILTERS[f][1].includes(o.status)), [data, f]);
   return (
     <>
+      <Pickups />
       <div className="sp-tabs" role="tablist">{FILTERS.map(([l], i) => <button key={l} role="tab" aria-selected={f === i} className={f === i ? "on" : ""} onClick={() => setF(i)}>{l}{l === "New" && (data ?? []).some(o => o.status === "new") && <i>{(data ?? []).filter(o => o.status === "new").length}</i>}</button>)}</div>
       {loading ? <Spinner /> : error ? <p className="sp-note err" role="alert">{error}</p> : shown.length === 0 ? (
         <section className="sp-card"><p className="sp-empty"><PackageOpen size={24} />No orders here yet. Purchase orders from stores appear as soon as TradeLink receives them.</p></section>
