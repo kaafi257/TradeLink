@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, Briefcase, PackageSearch, Phone, Building2, Check, ChevronDown, ChevronRight, ClipboardList, Clock, Flame, Grid3x3, Headphones, Heart, Home, LogIn, MapPin, Menu, MessageCircle, Package, Percent, Search, ShoppingBag, ShieldCheck, Sparkles, Star, Store, Tag, Truck, User, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Brand } from "../../components/Brand";
@@ -529,16 +529,23 @@ export function RfqModal({ products, industries, categories, catOf, onClose }: {
 
 /* ------------------------------------------------------------- mobile bottom bar */
 
-export function BottomNav({ wishCount, requestCount, onHome, onCategories, onSearch, onWishlist, onRequest }: {
-  wishCount: number; requestCount: number; onHome: () => void; onCategories: () => void; onSearch: () => void; onWishlist: () => void; onRequest: () => void;
+export type NavKey = "home" | "categories" | "search" | "wishlist" | "request";
+
+export function BottomNav({ wishCount, requestCount, active = "home", onHome, onCategories, onSearch, onWishlist, onRequest }: {
+  wishCount: number; requestCount: number; active?: NavKey; onHome: () => void; onCategories: () => void; onSearch: () => void; onWishlist: () => void; onRequest: () => void;
 }) {
+  const tab = (key: NavKey, label: string, icon: ReactNode, onClick: () => void, count = 0) => (
+    <button key={key} type="button" className={active === key ? "on" : ""} aria-current={active === key ? "page" : undefined} aria-label={count > 0 ? `${label}, ${count}` : label} onClick={onClick}>
+      {icon}{count > 0 && <i>{count > 99 ? "99+" : count}</i>}<span>{label}</span>
+    </button>
+  );
   return (
     <nav className="tl-bottom" aria-label="Quick navigation">
-      <button onClick={onHome}><Home size={21} /><span>Home</span></button>
-      <button onClick={onCategories}><Grid3x3 size={21} /><span>Categories</span></button>
-      <button onClick={onSearch}><Search size={21} /><span>Search</span></button>
-      <button onClick={onWishlist}><Heart size={21} />{wishCount > 0 && <i>{wishCount}</i>}<span>Wishlist</span></button>
-      <button onClick={onRequest}><ShoppingBag size={21} />{requestCount > 0 && <i>{requestCount}</i>}<span>Request</span></button>
+      {tab("home", "Home", <Home size={22} />, onHome)}
+      {tab("categories", "Categories", <Grid3x3 size={22} />, onCategories)}
+      {tab("search", "Search", <Search size={22} />, onSearch)}
+      {tab("wishlist", "Wishlist", <Heart size={22} />, onWishlist, wishCount)}
+      {tab("request", "Request", <ShoppingBag size={22} />, onRequest, requestCount)}
     </nav>
   );
 }

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, Building2, Check, MapPin, ChevronRight, ClipboardList, Clock, Download, Eye, Flame, Headphones, Heart, LogIn, Menu, Package, Plus, Search, ShoppingBag, Store, Sparkles, Tag, Trash2, User, Briefcase, X, Layers, MessageCircle, ArrowUpDown, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
+import { Mail, Phone, ArrowRight, Building2, Check, MapPin, ChevronRight, ClipboardList, Clock, Download, Eye, Flame, Headphones, Heart, LogIn, Menu, Package, Plus, Search, ShoppingBag, Store, Sparkles, Tag, Trash2, User, Briefcase, X, Layers, MessageCircle, ArrowUpDown, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
 import { Brand, LogoMark } from "../../components/Brand";
 import { ContactIcons } from "../../components/ContactActions";
 import { money } from "../../lib/format";
+import { useContact } from "../../lib/contact";
 import { track } from "../../lib/track";
 import { useProductImages } from "../../lib/gallery";
 import { ProductGallery } from "../../components/ProductGallery";
@@ -723,6 +724,8 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
   industries: PublicIndustry[]; onIndustry: (i: PublicIndustry) => void; onRequest: () => void; onAccount: () => void; signedIn: boolean;
 }) {
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const c = useContact();
+  const maps = c.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}` : "";
   return (
     <footer className="mk-footer" id="contact">
       <div className="mk-wrap mk-fgrid">
@@ -749,6 +752,17 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
             <li><a href="/login" onClick={e => { e.preventDefault(); onAccount(); }}>{signedIn ? "Admin" : "Sign in"}</a></li>
           </ul>
         </nav>
+        {(c.phone || c.email || c.address || c.hours) && (
+          <address className="mk-fcontact" aria-label="Contact">
+            <h4>Contact</h4>
+            <ul>
+              {c.phone && <li><a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Phone size={14} />{c.phone}</a></li>}
+              {c.email && <li><a href={`mailto:${c.email}`}><Mail size={14} />{c.email}</a></li>}
+              {c.address && <li>{maps ? <a href={maps} target="_blank" rel="noopener noreferrer"><MapPin size={14} />{c.address}</a> : <span><MapPin size={14} />{c.address}</span>}</li>}
+              {c.hours && <li><span><Clock size={14} />{c.hours}</span></li>}
+            </ul>
+          </address>
+        )}
       </div>
       <div className="mk-wrap mk-copy">
         <small>© {new Date().getFullYear()} TradeLink</small>
