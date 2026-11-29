@@ -137,7 +137,7 @@ export function TradeHeader({ shelf, suppliers, wishCount, requestCount, signedI
             <input ref={searchRef} type="search" value={q} onChange={e => { setQ(e.target.value); setFocus(true); }} onFocus={() => setFocus(true)} onBlur={() => window.setTimeout(() => setFocus(false), 150)}
               placeholder="Search products" aria-label="Search" autoComplete="off" />
             {q && <button type="button" className="clr" aria-label="Clear" onClick={() => { setQ(""); searchRef.current?.focus(); }}><X size={15} /></button>}
-            <button className="go" aria-label="Search"><Search size={18} /></button>
+            <button className="go" aria-label="Search"><Search size={18} /><span>Search</span></button>
           </form>
           {focus && t.length >= 2 && (
             <ul className="tl-suggest" role="listbox">
@@ -152,9 +152,9 @@ export function TradeHeader({ shelf, suppliers, wishCount, requestCount, signedI
           )}
         </div>
         <div className="tl-acts">
-          <button className="tl-act" onClick={onWishlist} title="Wishlist" aria-label="Wishlist"><Heart size={20} />{wishCount > 0 && <i key={wishCount}>{wishCount}</i>}</button>
-          <button className="tl-act" onClick={onRequest} title="Price request" aria-label={`Price request, ${requestCount} ${requestCount === 1 ? "product" : "products"}`}><ShoppingBag size={20} />{requestCount > 0 && <i key={requestCount}>{requestCount}</i>}</button>
-          <button className="tl-act" onClick={onAccount} title={signedIn ? "Admin" : "Sign in"} aria-label={signedIn ? "Admin" : "Sign in"}><User size={20} /></button>
+          <button className="tl-act" onClick={onWishlist} title="Wishlist" aria-label="Wishlist"><Heart size={20} /><span>Wishlist</span>{wishCount > 0 && <i key={wishCount}>{wishCount}</i>}</button>
+          <button className="tl-act" onClick={onRequest} title="Price request" aria-label={`Price request, ${requestCount} ${requestCount === 1 ? "product" : "products"}`}><ShoppingBag size={20} /><span>Request</span>{requestCount > 0 && <i key={requestCount}>{requestCount}</i>}</button>
+          <button className="tl-act" onClick={onAccount} title={signedIn ? "Admin" : "Sign in"} aria-label={signedIn ? "Admin" : "Sign in"}><User size={20} /><span>{signedIn ? "Admin" : "Sign in"}</span></button>
         </div>
       </div>
     </header>

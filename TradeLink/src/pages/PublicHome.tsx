@@ -22,6 +22,7 @@ import { supabase, withPhoto, type CampaignSlide, type PublicCategory, type Publ
 import "./home.css";
 import "./market/storefront.css";
 import "./requestCard.css";
+import "./market/header.css";
 
 export type Mode = "business" | "individual";
 export type Line = { key: string; productId: string; qty: string };
