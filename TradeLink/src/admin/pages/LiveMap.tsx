@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Maximize2, Minimize2, RefreshCw } from "lucide-react";
 import { PageHeading } from "../../components/ui";
 import { usePlaces, useOpsData, effectiveStatus, isLate, isOpen, secondsSince } from "../ops/ops";
 import OpsMap, { type Layers, type Selection } from "../ops/OpsMap";
@@ -15,6 +15,21 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const pl = usePlaces();
   const [editShop, setEditShop] = useState<SupplierPlace | null>(null);
   const { agents, jobs } = snapshot;
+  // Full screen: the browser's own full screen where it exists, otherwise the map simply covers the whole window.
+  const stage = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  const toggleFull = () => {
+    if (!full) { setFull(true); try { void stage.current?.requestFullscreen?.().catch(() => undefined); } catch { /* covers the window instead */ } }
+    else setFull(false);
+  };
+  useEffect(() => {
+    if (!full) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setFull(false); };
+    const fs = () => { if (!document.fullscreenElement) setFull(false); };
+    const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", key); document.addEventListener("fullscreenchange", fs);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", key); document.removeEventListener("fullscreenchange", fs); try { if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined); } catch { /* ignore */ } };
+  }, [full]);
 
   const counts = useMemo(() => ({
     drivers: agents.filter(a => a.status !== "offline").length,
@@ -45,8 +60,10 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       )}
       {!error && unpinned.length > 0 && jobs.length > 0 && <div className="ops-banner" role="status">{unpinned.length} active deliver{unpinned.length > 1 ? "ies are" : "y is"} not on the map yet. Add pins in Deliveries.</div>}
       <div className="ops-wrap">
-        <div className="ops-stage">
+        <div className={`ops-stage${full ? " full" : ""}`} ref={stage}>
           <OpsMap agents={agents} jobs={jobs} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} />
+          <button type="button" className="ops-fs-btn" onClick={toggleFull} aria-label={full ? "Exit full screen" : "Full screen map"} title={full ? "Exit full screen" : "Full screen"}>{full ? <Minimize2 size={20} /> : <Maximize2 size={20} />}</button>
+          {full && selection && <div className="ops-fs-detail"><DetailPanel selection={selection} agents={agents} jobs={jobs} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onChangeShop={setEditShop} /></div>}
           <div className="ops-toolbar">
             {pill("drivers", "Drivers", counts.drivers, "dot-driver")}
             {pill("suppliers", "Suppliers", counts.suppliers, "dot-supplier")}

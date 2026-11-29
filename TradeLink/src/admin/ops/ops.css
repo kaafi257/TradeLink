@@ -166,3 +166,22 @@
 .admin-layout .pay-void{display:flex;gap:8px;margin-top:6px}.admin-layout .pay-void input{flex:1;min-width:0;min-height:38px;border-radius:10px;border:1.5px solid #d4deec;padding:0 10px}
 .admin-layout .rep-row{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
 .admin-layout .rep-row>span:first-child{flex:1 1 140px;font-weight:700}.admin-layout .rep-row b{margin-left:auto}
+
+/* Location pins for drivers and suppliers: small, photo inside the pin head */
+.admin-layout .ops-pin{position:relative;width:30px;height:38px;--c:#0b1f3a}
+.admin-layout .ops-pin::before{content:"";position:absolute;left:1px;top:0;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);transform-origin:50% 50%;background:var(--c);border:2px solid #fff;box-shadow:0 2px 6px #0b1f3a66;box-sizing:border-box}
+.admin-layout .ops-pin .ops-ph{position:absolute;left:5px;top:4px;width:20px;height:20px;border-radius:50%;background:#fff;overflow:hidden;display:grid;place-items:center}
+.admin-layout .ops-pin.shop .ops-ph{border-radius:6px}
+.admin-layout .ops-pin .ops-ph img{width:100%;height:100%;object-fit:cover}
+.admin-layout .ops-pin .ops-ph b{font:800 9px 'DM Sans',sans-serif;color:var(--c)}
+.admin-layout .ops-pin .ops-tick{position:absolute;top:-3px;right:-3px;width:13px;height:13px;border-radius:50%;background:#2f6fd6;color:#fff;font:700 8px/13px sans-serif;text-align:center;border:1.5px solid #fff;font-style:normal}
+.admin-layout .ops-pin em{display:none;position:absolute;left:50%;top:-22px;transform:translateX(-50%);font:700 10.5px/1.2 'DM Sans',sans-serif;font-style:normal;background:#0b1f3a;color:#fff;border-radius:7px;padding:2px 7px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.admin-layout .ops-pin.sel em,.admin-layout .ops-pin:hover em{display:block}
+.admin-layout .ops-pin.sel{transform:scale(1.25);transform-origin:50% 100%;filter:drop-shadow(0 0 0 #5b9bf0)}
+.admin-layout .ops-pin.sel::before{box-shadow:0 0 0 3px #5b9bf0,0 2px 6px #0b1f3a66}
+/* Full-screen map */
+.admin-layout .ops-stage.full{position:fixed!important;inset:0!important;z-index:2000!important;height:auto!important;min-height:0!important;border-radius:0!important;border:0!important;isolation:isolate}
+.admin-layout .ops-fs-btn{position:absolute;z-index:5;right:12px;top:12px;width:42px;height:42px;border-radius:12px;border:0;background:#fff;color:#0b1f3a;box-shadow:0 2px 10px #0b1f3a40;display:grid;place-items:center;cursor:pointer}
+.admin-layout .ops-stage.full .ops-fs-btn{top:calc(12px + env(safe-area-inset-top))}
+.admin-layout .ops-fs-detail{position:absolute;z-index:5;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:440px;max-height:42%;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 4px 20px #0b1f3a59}
+.ops-stage.full .ops-key{display:none!important}

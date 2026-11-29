@@ -11,45 +11,24 @@ const CITY: [number, number] = [9.5931, 41.8661];
 
 const COLORS = { driver: "#5b9bf0", driverPaused: "#8a968f", driverOffline: "#b8c2bc", supplier: "#0b1f3a", customer: "#2f6fd6", late: "#c0392b", warn: "#6b86ad" };
 
-const svg = (inner: string, size = 40) => `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true">${inner}</svg>`;
-
-function agentIcon(a: Agent, selected: boolean) {
-  const s = effectiveStatus(a);
-  const fill = s === "paused" ? COLORS.driverPaused : s === "offline" ? COLORS.driverOffline : COLORS.driver;
-  const ring = selected ? `<circle cx="20" cy="20" r="19" fill="none" stroke="#0b1f3a" stroke-width="3"/>` : "";
-  return L.divIcon({
-    className: "ops-marker", iconSize: [40, 40], iconAnchor: [20, 20],
-    html: svg(`${ring}<circle cx="20" cy="20" r="14" fill="${fill}" stroke="#fff" stroke-width="3"/><path d="M13.5 22v-5h8l3 3v2zM15.5 24.5a1.5 1.5 0 100 .1M23 24.5a1.5 1.5 0 100 .1" fill="none" stroke="#1b1405" stroke-width="1.6" stroke-linejoin="round"/>`),
-  });
-}
-
-function supplierIcon(selected: boolean) {
-  const ring = selected ? `<rect x="2" y="2" width="36" height="36" rx="11" fill="none" stroke="#5b9bf0" stroke-width="3"/>` : "";
-  return L.divIcon({
-    className: "ops-marker", iconSize: [40, 40], iconAnchor: [20, 20],
-    html: svg(`${ring}<rect x="6" y="6" width="28" height="28" rx="8" fill="${COLORS.supplier}" stroke="#fff" stroke-width="3"/><path d="M12.5 16h15l-1.5 5h-12zM14.5 21v8h11v-8" fill="none" stroke="#5b9bf0" stroke-width="2" stroke-linejoin="round"/>`),
-  });
-}
-
 function customerIcon(late: boolean, selected: boolean) {
   const fill = late ? COLORS.late : COLORS.customer;
   const ring = selected ? `<circle cx="20" cy="15" r="14" fill="none" stroke="#5b9bf0" stroke-width="3"/>` : "";
   return L.divIcon({
-    className: "ops-marker", iconSize: [40, 46], iconAnchor: [20, 40],
-    html: `<svg width="40" height="46" viewBox="0 0 40 46" aria-hidden="true">${ring}<path d="M20 40s13-11 13-23a13 13 0 10-26 0c0 12 13 23 13 23z" fill="${fill}" stroke="#fff" stroke-width="3"/><path d="M14 16l6-5 6 5v7h-12z" fill="#fff"/></svg>`,
+    className: "ops-marker", iconSize: [30, 35], iconAnchor: [15, 31],
+    html: `<svg width="30" height="35" viewBox="0 0 40 46" aria-hidden="true">${ring}<path d="M20 40s13-11 13-23a13 13 0 10-26 0c0 12 13 23 13 23z" fill="${fill}" stroke="#fff" stroke-width="3"/><path d="M14 16l6-5 6 5v7h-12z" fill="#fff"/></svg>`,
   });
 }
 
 const esc = (t: string) => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join("") || "?";
 
-/** A round photo or logo marker with a status ring and a name label, so every pin says who it is. */
+/** A small location pin with the photo, logo or initials inside, so every pin says who it is. The name shows when selected or hovered. */
 function badgeIcon(o: { img: string | null; text: string; label: string; ring: string; selected: boolean; square?: boolean; tick?: boolean }) {
-  const r = o.square ? "12px" : "50%";
   const inner = o.img ? `<img src="${esc(o.img)}" alt="" />` : `<b>${esc(o.text)}</b>`;
   return L.divIcon({
-    className: "ops-marker", iconSize: [46, 62], iconAnchor: [23, 23],
-    html: `<div class="ops-badge ${o.selected ? "sel" : ""}"><span class="ops-av" style="border-color:${o.ring};border-radius:${r}">${inner}</span>${o.tick ? '<i class="ops-tick">✓</i>' : ""}<em>${esc(o.label)}</em></div>`,
+    className: "ops-marker", iconSize: [30, 38], iconAnchor: [15, 36],
+    html: `<div class="ops-pin ${o.selected ? "sel" : ""} ${o.square ? "shop" : ""}" style="--c:${o.ring}"><span class="ops-ph">${inner}</span>${o.tick ? '<i class="ops-tick">✓</i>' : ""}<em>${esc(o.label)}</em></div>`,
   });
 }
 
@@ -129,7 +108,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
         const sel = selection?.kind === "job" && selection.id === j.id;
         if (seen.has(key) && !sel) continue;
         seen.add(key);
-        const mk = L.marker([j.supplier.lat, j.supplier.lng], { icon: supplierIcon(sel), title: j.supplier.name, keyboard: true }).addTo(g);
+        const mk = L.marker([j.supplier.lat, j.supplier.lng], { icon: badgeIcon({ img: null, text: initials(j.supplier.name), label: j.supplier.name, ring: COLORS.supplier, selected: sel, square: true }), title: j.supplier.name, keyboard: true }).addTo(g);
         mk.on("click", () => onSelectRef.current({ kind: "job", id: j.id }));
         pts.push([j.supplier.lat, j.supplier.lng]);
       }
@@ -152,7 +131,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
         const info = driverInfo.find(d => d.id === a.id);
         const st = effectiveStatus(a, now);
         const ring = st === "paused" ? COLORS.driverPaused : COLORS.driver;
-        const icon = photos[a.id] || info?.verified ? badgeIcon({ img: photos[a.id] ?? null, text: initials(a.name), label: `${a.name.split(" ")[0]} · ${AGENT_LABEL[st]}`, ring, selected: sel, tick: !!info?.verified }) : agentIcon(a, sel);
+        const icon = badgeIcon({ img: photos[a.id] ?? null, text: initials(a.name), label: `${a.name.split(" ")[0]} · ${AGENT_LABEL[st]}`, ring, selected: sel, tick: !!info?.verified });
         const mk = L.marker([a.lat, a.lng], { icon, title: `${a.name}, ${a.vehicle}`, keyboard: true, zIndexOffset: 1000 }).addTo(g);
         mk.on("click", () => onSelectRef.current({ kind: "agent", id: a.id }));
         pts.push([a.lat, a.lng]);
