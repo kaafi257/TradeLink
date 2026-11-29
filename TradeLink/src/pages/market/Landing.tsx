@@ -27,9 +27,9 @@ export function LandingHero({ photos, offerPct, promos = [], slides = [], onShop
             <button className="lp-btn line" onClick={onQuote}>Request a quote</button>
           </div>
           <ul className="lp-assure" aria-label="Why TradeLink">
-            <li><Truck size={22} /><span><b>Delivery</b><small>Arranged for you</small></span></li>
-            <li><FileText size={22} /><span><b>Written quotes</b><small>For every order</small></span></li>
-            <li><ShieldCheck size={22} /><span><b>Checked suppliers</b><small>Reviewed by our team</small></span></li>
+            <li><Truck size={22} /><span><b>Delivery</b></span></li>
+            <li><FileText size={22} /><span><b>Quotes</b></span></li>
+            <li><ShieldCheck size={22} /><span><b>Verified</b></span></li>
           </ul>
         </div>
         {promo ? (
@@ -307,9 +307,9 @@ export function AdStage({ slides }: { slides: AdSlide[] }) {
         </div>
         <div className="ad-strip">
           <ul className="lp-assure" aria-label="Why TradeLink">
-            <li><Truck size={22} /><span><b>Delivery</b><small>Arranged for you</small></span></li>
-            <li><FileText size={22} /><span><b>Written quotes</b><small>For every order</small></span></li>
-            <li><ShieldCheck size={22} /><span><b>Checked suppliers</b><small>Reviewed by our team</small></span></li>
+            <li><Truck size={22} /><span><b>Delivery</b></span></li>
+            <li><FileText size={22} /><span><b>Quotes</b></span></li>
+            <li><ShieldCheck size={22} /><span><b>Verified</b></span></li>
           </ul>
         </div>
       </div>
