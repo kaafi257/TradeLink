@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { ArrowRight, BadgePercent, Check, ChevronLeft, ChevronRight, FileText, Gift, Percent, Zap, Grid3x3, Mail, Package, Send, ShieldCheck, Star, Store, Truck } from "lucide-react";
+import { ArrowRight, BadgePercent, Check, ChevronLeft, ChevronRight, FileText, Gift, Percent, Zap, Mail, Package, Send, ShieldCheck, Star, Store, Truck } from "lucide-react";
 import { IconFor } from "../../lib/icons";
 import { lookFor } from "../../lib/theme";
 import { supabase, type PublicIndustry, type PublicProduct } from "../../lib/supabase";
@@ -16,7 +16,7 @@ export function LandingHero({ photos, offerPct, promos = [], slides = [], onShop
   useEffect(() => { if (promos.length < 2) return; const t = window.setInterval(() => setPi(i => (i + 1) % promos.length), 6000); return () => window.clearInterval(t); }, [promos.length]);
   const promo = promos.length ? promos[pi % promos.length] : null;
   const [a, b, c] = photos;
-  if (slides.length) return <AdStage slides={slides} onShop={onShop} onQuote={onQuote} />;
+  if (slides.length) return <AdStage slides={slides} />;
   return (
     <section className="lp-hero" id="top" aria-label="Welcome">
       <div className="lp-wrap lp-hero-in">
@@ -69,7 +69,6 @@ export function BrowseCategories({ items, onPick, onMore }: { items: { ind: Publ
               <b>{ind.name}</b>{count > 0 && <small>{count} {count === 1 ? "product" : "products"}</small>}
             </button>
           ))}
-          <button className="lp-cat more" onClick={onMore}><span className="pic"><Grid3x3 size={34} /></span><b>More categories</b></button>
         </div>
       </div>
     </Reveal>
@@ -262,7 +261,7 @@ function Countdown({ endsAt }: { endsAt: string }) {
 
 const SLIDE_MS = 8000;
 /** The big advertising area: full-width HD picture or video, the offer, a live countdown and one button. Rotates by itself. */
-export function AdStage({ slides, onShop, onQuote }: { slides: AdSlide[]; onShop: () => void; onQuote: () => void }) {
+export function AdStage({ slides }: { slides: AdSlide[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const n = slides.length;
@@ -313,10 +312,6 @@ export function AdStage({ slides, onShop, onQuote }: { slides: AdSlide[]; onShop
           )}
         </div>
         <div className="ad-strip">
-          <div className="lp-cta">
-            <button className="lp-btn solid" onClick={onShop}>Shop now</button>
-            <button className="lp-btn line" onClick={onQuote}>Request a quote</button>
-          </div>
           <ul className="lp-assure" aria-label="Why TradeLink">
             <li><Truck size={22} /><span><b>Delivery</b><small>Arranged for you</small></span></li>
             <li><FileText size={22} /><span><b>Written quotes</b><small>For every order</small></span></li>
