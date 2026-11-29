@@ -105,11 +105,11 @@ export function PromoBanners({ offerCount, offerPct, onOffers, onQuote, onSuppli
 }
 
 /** Explore more deals: one picture card per live campaign (two across on phones). Hidden when nothing is running. */
-export function LivePromos({ items, supplierName, scopeText, onOpen, imageOf }: { items: PublicPromo[]; supplierName: (id: string | null) => string | undefined; scopeText: (p: PublicPromo) => string; onOpen: (p: PublicPromo) => void; imageOf?: (p: PublicPromo) => string | undefined }) {
+export function LivePromos({ items, supplierName, scopeText, onOpen, imageOf, banners = [] }: { items: PublicPromo[]; supplierName: (id: string | null) => string | undefined; scopeText: (p: PublicPromo) => string; onOpen: (p: PublicPromo) => void; imageOf?: (p: PublicPromo) => string | undefined; banners?: { id: string; src: string; title: string; run: () => void }[] }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(t); }, []);
   const list = [...items].sort((a, b) => Number(b.show_banner) - Number(a.show_banner) || (a.ends_at ?? "9").localeCompare(b.ends_at ?? "9")).slice(0, 6);
-  if (list.length === 0) return null;
+  if (list.length + banners.length === 0) return null;
   return (
     <Reveal className="lp-sec" as="section">
       <div className="lp-wrap" id="campaigns">
@@ -128,6 +128,12 @@ export function LivePromos({ items, supplierName, scopeText, onOpen, imageOf }: 
               </button>
             );
           })}
+          {banners.map(b => (
+            <button key={b.id} className="lp-deal k-banner" onClick={b.run} aria-label={b.title}>
+              <img src={b.src} alt="" loading="lazy" decoding="async" />
+              <span className="cap"><small>Featured</small><b>{b.title}</b></span>
+            </button>
+          ))}
         </div>
       </div>
     </Reveal>
