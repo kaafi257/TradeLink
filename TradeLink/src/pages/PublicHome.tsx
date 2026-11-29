@@ -12,7 +12,7 @@ import { track, trackState } from "../lib/track";
 import { applyCoupon } from "../lib/coupon";
 import { fetchCheckoutOptions, saveCheckoutCart } from "../lib/checkout";
 import { useWishlist } from "../lib/wishlist";
-import { AnnouncementBar, BottomNav, ModeToggle, RfqBanner, RfqModal, SupplierStrip, TrackModal, TradeHeader, TradeNav, TradeRow } from "./market/Trade";
+import { AnnouncementBar, BottomNav, ModeToggle, RfqBanner, RfqModal, TrackModal, TradeHeader, TradeNav, TradeRow } from "./market/Trade";
 import { isVideoUrl } from "../lib/promoMedia";
 import { BrowseCategories, LivePromos, LandingHero, type AdSlide, type HeroPromo, PromoBanners, TrustNewsletter, WideBanners, CategoryDeals } from "./market/Landing";
 import { KIND_LABEL, offerText, type PublicPromo } from "../lib/promo";
@@ -409,7 +409,6 @@ export default function PublicHome() {
     go(c.kind === "bogo" ? "public-products" : "offers");
   };
   const starIds = useMemo(() => new Set(starred.filter(x => x.kind === "product").map(x => x.ref_id)), [starred]);
-  const starSup = useMemo(() => new Set(starred.filter(x => x.kind === "supplier").map(x => x.ref_id)), [starred]);
 
   const shelf: Shelf = {
     mode, products: visible, industries: mInds, categories: cats, bestIds,
@@ -532,7 +531,6 @@ export default function PublicHome() {
       <TradeRow id="offers" title="Grab our best deals" sub={sale.length ? "Lowest prices right now" : "Popular right now"} shelf={shelf} items={bestDeals} max={10} rail onAll={() => go("public-products")} />
       <TradeRow id="featured" title={starList.length ? "Featured picks" : "Fresh savers"} sub={starList.length ? "Chosen by TradeLink" : "Fresh finds from our suppliers"} shelf={shelf} items={starList.length ? starList : featured} max={10} rail onAll={() => go("public-products")} />
       <TradeRow id="new-arrivals" title="New arrivals" shelf={shelf} items={newest} max={8} onAll={() => go("public-products")} />
-      <SupplierStrip items={suppliers} industries={inds} onOpen={setSupplier} starred={starSup} />
       <CategoryDeals items={promos.filter(c => (effCategory !== "all" && c.scope === "category" && c.category_id === effCategory) || (effCategory === "all" && effIndustry !== "all" && c.scope === "category" && cats.find(x => x.id === c.category_id)?.industry_id === effIndustry))} onOpen={openPromo} imageOf={promoImage} />
       <MarketShop shelf={shelf} onMode={changeMode} industries={indTabs} categories={cats} counts={counts}
         industry={effIndustry} category={effCategory} setIndustry={setIndustryId} setCategory={setCategoryId}

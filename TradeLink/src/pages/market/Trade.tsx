@@ -193,7 +193,6 @@ export function TradeNav({ mode, industries, categories, counts, onMode, onPickI
         <button className={`tl-allcat${open ? " on" : ""}`} aria-expanded={open} onClick={() => setOpen(!open)}><Menu size={17} /><b>Categories</b></button>
         <div className="tl-links">
           <button onClick={() => go("business", "wholesale")}>Wholesale</button>
-          <button onClick={() => go(null, "suppliers")}>Suppliers</button>
           <button onClick={() => go(null, "new-arrivals")}>New</button>
           <button className="rfq" onClick={onRfq}>Get a quote</button>
         </div>
