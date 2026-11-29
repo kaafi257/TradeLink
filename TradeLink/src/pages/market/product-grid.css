@@ -32,3 +32,26 @@ html .public-site .tl-card .shop{height:40px;font-size:14px;border-radius:10px}
   html .public-site .tl-card .shop{height:42px;font-size:14px}
   html .public-site .tl-card .heart{width:36px;height:36px;right:6px;top:6px}
 }
+
+/* ---------- All products: heading, department chips, one toolbar row ---------- */
+html .public-site .mk-shop .tl-sh{margin-bottom:10px}
+html .public-site .mk-shop-main{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:12px;align-content:start}
+html .public-site .mk-shop-main>.mk-shop-now{grid-column:1;grid-row:1;align-self:center;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:40px;margin:0}
+html .public-site .mk-shop-main>.mk-shop-bar{grid-column:2;grid-row:1;margin:0;display:flex;align-items:center;gap:8px;justify-content:flex-end}
+html .public-site .mk-shop-main>.mk-grid,html .public-site .mk-shop-main>.mk-empty,html .public-site .mk-shop-main>.mk-similar{grid-column:1/-1;grid-row:2}
+html .public-site .mk-shop-now .n{display:inline-flex;align-items:center;gap:6px;font:700 14px 'Inter',sans-serif;color:#0b1f3a}
+html .public-site .mk-shop-now .n::after{content:" items";font-weight:500;color:#6a7788}
+html .public-site .mk-shop-now .chip{height:32px;font-size:13px}
+html .public-site .mk-sort{height:40px;border-radius:10px}
+html .public-site .mk-sort select{font-size:14px;font-weight:600}
+@media(max-width:900px){
+  html .public-site .mk-shop-in{display:block}
+  html .public-site .mk-dept{margin:0 0 12px}
+  html .public-site .mk-dept-list{display:flex;gap:8px;overflow-x:auto;padding:2px 12px 4px;margin-inline:-12px;scroll-snap-type:x proximity;scrollbar-width:none}
+  html .public-site .mk-dept-list::-webkit-scrollbar{display:none}
+  html .public-site .mk-dept-grp{display:contents}
+  html .public-site .mk-dept-row{flex:none;height:40px;padding:0 14px 0 6px;border-radius:99px;scroll-snap-align:start;white-space:nowrap}
+  html .public-site .mk-dept-row b{font-size:14px}
+  html .public-site .mk-dept-row em{font-size:12px}
+  html .public-site .mk-shop-mode{display:none}
+}

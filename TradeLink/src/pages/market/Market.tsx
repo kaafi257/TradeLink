@@ -742,7 +742,6 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
         <nav aria-label="Marketplace"><h4>Marketplace</h4>
           <ul>
             <li><button onClick={() => go("public-products")}>All products</button></li>
-            <li><button onClick={() => go("suppliers")}>Suppliers</button></li>
             <li><button onClick={onRequest}>Request a quote</button></li>
           </ul>
         </nav>
