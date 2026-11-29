@@ -739,18 +739,21 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
             <ul>{industries.slice(0, 6).map(i => <li key={i.id}><button onClick={() => onIndustry(i)}>{i.name}</button></li>)}</ul>
           </nav>
         )}
-        <nav aria-label="Marketplace"><h4>Marketplace</h4>
-          <ul>
-            <li><button onClick={() => go("public-products")}>All products</button></li>
-            <li><button onClick={onRequest}>Request a quote</button></li>
-          </ul>
-        </nav>
-        <nav aria-label="Sellers and staff"><h4>Sell on TradeLink</h4>
-          <ul>
-            <li><a href="/supplier/register">Become a supplier</a></li>
-            <li><a href="/login" onClick={e => { e.preventDefault(); onAccount(); }}>{signedIn ? "Admin" : "Sign in"}</a></li>
-          </ul>
-        </nav>
+        <div className="mk-fcol">
+          <nav aria-label="Marketplace"><h4>Marketplace</h4>
+            <ul>
+              <li><button onClick={() => go("public-products")}>All products</button></li>
+              <li><button onClick={onRequest}>Request a quote</button></li>
+            </ul>
+          </nav>
+          <nav aria-label="Sellers and staff"><h4>Sell on TradeLink</h4>
+            <ul>
+              <li><a href="/supplier/register">Become a supplier</a></li>
+              <li><a href="/login" onClick={e => { e.preventDefault(); onAccount(); }}>{signedIn ? "Admin" : "Sign in"}</a></li>
+            </ul>
+          </nav>
+
+        </div>
         {(c.phone || c.email || c.address || c.hours) && (
           <address className="mk-fcontact" aria-label="Contact">
             <h4>Contact</h4>

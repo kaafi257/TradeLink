@@ -65,3 +65,30 @@ html .public-site footer.mk-footer .mk-copy{padding-right:64px}
   html .public-site footer.mk-footer li button,html .public-site footer.mk-footer li a,html .public-site footer.mk-footer li>span{min-height:30px}
   html .public-site footer.mk-footer .mk-fgrid{gap:14px 16px}
 }
+
+/* ---------- Footer: compact, rounded ---------- */
+html .public-site footer.mk-footer{border-radius:22px 22px 0 0}
+html .public-site footer.mk-footer .mk-fgrid{grid-template-columns:minmax(200px,1.3fr) minmax(150px,1fr) minmax(150px,1fr) minmax(190px,1.2fr);gap:20px 28px;padding-block:22px 12px}
+html .public-site footer.mk-footer .mk-fcol{display:grid;gap:14px;align-content:start}
+html .public-site footer.mk-footer .brand{border-radius:12px;padding:5px 9px}
+html .public-site footer.mk-footer .brand img{height:30px;width:auto}
+html .public-site footer.mk-footer .contact-icons .ci{width:34px;height:34px;border-radius:10px}
+html .public-site footer.mk-footer h4{margin-bottom:4px}
+html .public-site footer.mk-footer li button,html .public-site footer.mk-footer li a,html .public-site footer.mk-footer li>span{min-height:28px;font-size:13.5px}
+html .public-site footer.mk-footer .mk-top{border-radius:10px;height:30px}
+html .public-site footer.mk-footer .mk-copy{padding-block:10px}
+@media(max-width:1000px){html .public-site footer.mk-footer .mk-fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}html .public-site footer.mk-footer .mk-fcontact{grid-column:1/-1}}
+@media(max-width:760px){
+  html .public-site footer.mk-footer{border-radius:18px 18px 0 0;margin-top:16px}
+  html .public-site footer.mk-footer .mk-fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;padding-block:14px 8px}
+  html .public-site footer.mk-footer .mk-fbrand{grid-column:1/-1;flex-wrap:nowrap}
+  html .public-site footer.mk-footer .mk-fbrand p{display:none}
+  html .public-site footer.mk-footer .brand img{height:26px}
+  html .public-site footer.mk-footer h4{font-size:10.5px;margin-bottom:2px}
+  html .public-site footer.mk-footer li button,html .public-site footer.mk-footer li a,html .public-site footer.mk-footer li>span{min-height:26px;font-size:13px}
+  html .public-site footer.mk-footer .mk-fcol{gap:10px}
+  html .public-site footer.mk-footer .mk-fcontact{padding-top:10px;border-top:1px solid #ffffff1f}
+  html .public-site footer.mk-footer .mk-fcontact ul{grid-template-columns:1fr 1fr;column-gap:10px}
+  html .public-site footer.mk-footer .mk-fcontact li>span,html .public-site footer.mk-footer .mk-fcontact li a{font-size:12.5px;padding-block:3px}
+  html .public-site footer.mk-footer .mk-copy{padding-block:8px}
+}
