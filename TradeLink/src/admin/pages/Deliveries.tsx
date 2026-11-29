@@ -26,7 +26,7 @@ function DeliveryList() {
   const s = search.toLowerCase();
   const who = (id: string | null) => { const p = staff.find(x => x.id === id); return p ? p.full_name || p.email : id === profile.id ? "You" : "—"; };
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
-  const boss = profile.role === "owner" || profile.role === "manager";
+  const boss = profile.role === "owner" || profile.role === "manager" || profile.role === "dispatcher";
   // City, area and "needs attention" come from the database (owner/manager). Before migration 0042 is run this stays empty and the other filters still work.
   const extras = useLoad(() => (boss ? callRpc<ListExtras>("ops_delivery_list").catch(() => ({ thresholds: { notAcceptedMinutes: 30 }, rows: [] } as ListExtras)) : Promise.resolve({ thresholds: { notAcceptedMinutes: 30 }, rows: [] } as ListExtras)), [deliveries.length]);
   const ex = (id: string) => extras.data?.rows.find(r => r.id === id);
@@ -59,7 +59,7 @@ function DeliveryList() {
   const [tool, setTool] = useState<{ kind: "code" | "override" | "fail" | "reassign" | "reissue"; d: DeliveryRow } | null>(null);
   const canOverride = can("deliveries.override");
   const manage = can("deliveries.assign");
-  const canPin = profile.role === "owner" || profile.role === "manager";
+  const canPin = boss;
   type Prog = { id: string; accepted: boolean; pickedUp: boolean; fee: number | null; hasProof: boolean };
   const prog = useLoad(() => (canPin ? callRpc<Prog[]>("ops_delivery_progress").catch(() => [] as Prog[]) : Promise.resolve([] as Prog[])), [deliveries.length]);
   const pg = (id: string) => (prog.data ?? []).find(x => x.id === id);
@@ -136,7 +136,7 @@ type Tab = "list" | "map" | "ops" | "drivers" | "suppliers";
 /** One Delivery section: the list, the live map, operations and (for drivers) the phone page. */
 export default function Deliveries() {
   const { profile } = useAdmin();
-  const boss = profile.role === "owner" || profile.role === "manager";
+  const boss = profile.role === "owner" || profile.role === "manager" || profile.role === "dispatcher";
   const [tab, setTab] = useState<Tab>("list");
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [{ id: "list", label: "Deliveries", icon: <Truck size={15} /> }];
   if (boss) tabs.push({ id: "map", label: "Live map", icon: <MapIcon size={15} /> }, { id: "ops", label: "Operations", icon: <Activity size={15} /> }, { id: "drivers", label: "Drivers", icon: <ShieldCheck size={15} /> }, { id: "suppliers", label: "Suppliers", icon: <MapPin size={15} /> });

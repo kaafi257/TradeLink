@@ -181,14 +181,14 @@ function Shell() {
 
         <main className="admin-content dash-glass">
           <PageBoundary key={pathname}><Suspense fallback={<div className="page-skel" aria-busy="true"><i /><i /><i /></div>}><Routes>
-            <Route index element={role === "delivery" ? <Navigate to="/admin/deliveries" replace /> : <Dashboard />} />
+            <Route index element={role === "delivery" || role === "dispatcher" ? <Navigate to="/admin/deliveries" replace /> : <Dashboard />} />
             <Route path="products" element={g(["owner", "manager", "sales", "inventory"], <Products />)} />
             <Route path="categories" element={g(["owner", "manager", "inventory"], <Categories />)} />
             <Route path="suppliers" element={g(["owner", "manager", "inventory"], <Suppliers />)} />
             <Route path="supplier-ops" element={g(["owner", "manager"], <SupplierOps />)} />
             <Route path="quotations" element={g(["owner", "manager", "sales"], <Quotations />)} />
             <Route path="orders" element={g(["owner", "manager", "sales"], <Orders />)} />
-            <Route path="deliveries" element={g(["owner", "manager", "sales", "delivery"], <Deliveries />)} />
+            <Route path="deliveries" element={g(["owner", "manager", "sales", "delivery", "dispatcher"], <Deliveries />)} />
             <Route path="sales" element={g(["owner", "manager", "sales"], <SalesPage />)} />
             <Route path="staff" element={g(["owner", "manager"], <Staff />)} />
             <Route path="inventory" element={g(["owner", "manager", "inventory"], <Inventory />)} />

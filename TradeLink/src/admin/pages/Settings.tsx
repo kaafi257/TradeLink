@@ -4,7 +4,7 @@ import { PageHeading } from "../../components/ui";
 import { PERMISSIONS, errorText, requireSupabase, type Role } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 
-const ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "staff"];
+const ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "staff"];
 
 export default function SettingsPage() {
   const { profile, notify, reload } = useAdmin();
@@ -41,7 +41,7 @@ export default function SettingsPage() {
       <div className="table-panel" style={{ marginTop: 18 }}>
         <div className="table-toolbar"><b>Permissions</b><span className="lock-note">{isOwner ? <ShieldCheck size={16} /> : <Lock size={16} />}</span></div>
         <div className="table-scroll"><table className="rt rt-m">
-          <thead><tr><th>Action</th>{ROLES.map(r => <th key={r}>{r}</th>)}</tr></thead>
+          <thead><tr><th>Action</th>{ROLES.map(r => <th key={r}>{r === "dispatcher" ? "Delivery manager" : r}</th>)}</tr></thead>
           <tbody>{PERMISSIONS.map(p => (
             <tr key={p.key}><td data-label="Action">{p.label}</td>{ROLES.map(r => (
               <td key={r} data-label={r}><input type="checkbox" aria-label={`${r}: ${p.label}`} disabled={!isOwner || granted === null} checked={granted?.has(key(r, p.key)) ?? false} onChange={e => void toggle(r, p.key, e.target.checked)} /></td>

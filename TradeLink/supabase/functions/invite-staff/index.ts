@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
     const { email, full_name, role, redirect_to, password } = await req.json();
     if (typeof email !== "string" || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 160) throw new Error("Please enter a valid email address");
     if (typeof full_name !== "string" || full_name.trim().length < 2 || full_name.length > 120) throw new Error("Please enter the staff member's full name");
-    if (!["manager","sales","inventory","delivery","staff"].includes(role)) throw new Error("Invalid invitation details");
+    if (!["manager","sales","inventory","delivery","dispatcher","staff"].includes(role)) throw new Error("Invalid invitation details");
     if (role === "manager" && actor.role !== "owner") throw new Error("Only the owner can invite a manager");
     const hasPassword = typeof password === "string" && password.length > 0;
     if (hasPassword && password.length < 8) throw new Error("The password must be at least 8 characters");
