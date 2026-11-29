@@ -1,0 +1,82 @@
+/* TradeLink public header and search.
+   One flat, white, compact bar: logo, a wide search field, and three labelled actions.
+   This file is loaded after the other storefront styles on purpose, so it is the single source of truth for the header. */
+html{--hd-bg:#fff;--hd-ink:#0b1f3a;--hd-mute:#5b6b82;--hd-line:#e1e7f0;--hd-field:#c7d1e0;--hd-soft:#f3f6fb}
+html[data-theme=dark]{--hd-bg:var(--surface,#171f26);--hd-ink:#e8eef5;--hd-mute:#9fb0c3;--hd-line:#2b363d;--hd-field:#3a4852;--hd-soft:#222c33}
+
+html .public-site header.tl-head,html[data-theme] .public-site header.tl-head,html[data-theme] .public-site header.tl-head.solid{
+  background:var(--hd-bg)!important;border:0!important;border-bottom:1px solid var(--hd-line)!important;border-radius:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html .public-site header.tl-head.solid,html[data-theme] .public-site header.tl-head.solid{box-shadow:0 8px 14px -12px #0b1f3a40!important}
+
+/* layout */
+.public-site .tl-head .tl-head-in{display:flex;align-items:center;flex-wrap:nowrap;gap:20px;min-height:68px;padding-block:0;transition:none}
+.public-site .tl-head.solid .tl-head-in{min-height:68px}
+.public-site .tl-head .tl-logo{order:0;flex:none;margin:0;transform:none;align-items:center}
+.public-site .tl-head .tl-logo:hover{transform:none}
+.public-site .tl-head .tl-logo .brand-full{height:40px;width:auto}
+.public-site .tl-head .tl-search{order:0;flex:1 1 auto;max-width:760px;margin:0 auto;min-width:0}
+.public-site .tl-head .tl-acts{order:0;flex:none;gap:2px;margin-left:0}
+
+/* search field */
+.public-site .tl-head .tl-search form{height:46px;border:1px solid var(--hd-field);border-radius:8px;background:var(--hd-bg);box-shadow:none;padding:0;overflow:visible;transition:border-color .15s,box-shadow .15s}
+.public-site .tl-head .tl-search form:hover{border-color:#9fb0c8}
+.public-site .tl-head .tl-search form:focus-within{border-color:var(--hd-ink);box-shadow:0 0 0 3px #0b1f3a1f}
+.public-site .tl-head .tl-scope{margin:0;padding:0;border:0;border-right:1px solid var(--hd-line);border-radius:7px 0 0 7px;background:var(--hd-soft)}
+.public-site .tl-head .tl-scope-btn{padding:0 10px 0 14px;font:600 13.5px 'Inter',sans-serif;color:var(--hd-ink);max-width:150px}
+.public-site .tl-head .tl-search input{padding:0 14px;font-size:15px;color:var(--hd-ink);background:transparent}
+.public-site .tl-head .tl-search input::placeholder{color:#7d8ba0}
+.public-site .tl-head .tl-search .clr{color:var(--hd-mute)}
+.public-site .tl-head .tl-search .go{align-self:stretch;width:auto;height:auto;margin:0;padding:0 20px;gap:8px;border-radius:0 7px 7px 0;background:#0b1f3a!important;box-shadow:none!important;color:#fff;font:600 14.5px 'Inter',sans-serif;transform:none;transition:background .15s}
+.public-site .tl-head .tl-search .go:hover{background:#13305a!important;transform:none}
+.public-site .tl-head .tl-search .go span{display:inline}
+.public-site .tl-head .tl-suggest{border:1px solid var(--hd-line);border-radius:8px;box-shadow:0 16px 32px -18px #0b1f3a66;padding:4px}
+.public-site .tl-head .tl-suggest button{border-radius:6px}
+.public-site .tl-head .tl-suggest .ic{border-radius:6px}
+
+/* actions: flat icons with a small label, one consistent size */
+.public-site .tl-head .tl-act{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:auto;min-width:64px;height:54px;padding:0 8px;border:0;border-radius:8px;background:transparent;box-shadow:none;color:var(--hd-ink);transform:none;transition:background .15s}
+.public-site .tl-head .tl-act:hover{background:var(--hd-soft);color:var(--hd-ink);transform:none;box-shadow:none}
+.public-site .tl-head .tl-act:active{transform:none;background:#e6ecf5}
+.public-site .tl-head .tl-act svg{width:22px;height:22px;stroke-width:1.75}
+.public-site .tl-head .tl-act span{display:block;font:600 11.5px/1 'Inter',sans-serif;color:var(--hd-mute)}
+.public-site .tl-head .tl-act:hover span{color:var(--hd-ink)}
+.public-site .tl-head .tl-act i{top:5px;right:calc(50% - 20px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#0b1f3a;color:#fff;box-shadow:0 0 0 2px var(--hd-bg);font:700 10.5px/18px 'Inter',sans-serif}
+.public-site .tl-head .tl-act:focus-visible,.public-site .tl-head .tl-search .go:focus-visible{outline:2px solid #2f6df6;outline-offset:2px}
+.public-site .tl-head .tl-burger{display:flex;min-width:44px;width:44px;height:44px;margin:0 -6px 0 -8px;order:0}
+.public-site .tl-head .tl-burger svg{width:24px;height:24px}
+
+@media(max-width:1000px){
+  .public-site .tl-head .tl-act span{display:none}
+  .public-site .tl-head .tl-act{min-width:44px;width:44px;height:44px;padding:0}
+  .public-site .tl-head .tl-act i{top:2px;right:0}
+  .public-site .tl-head .tl-head-in{gap:14px}
+}
+
+/* phone: logo row with actions, search underneath */
+@media(max-width:760px){
+  .public-site .tl-head .tl-head-in{flex-wrap:wrap;gap:4px 2px;min-height:0;padding-block:5px 8px}
+  .public-site .tl-head .tl-burger{order:0;width:40px;min-width:40px;height:40px;margin:0 2px 0 -6px}
+  .public-site .tl-head .tl-logo{order:1;margin-right:auto}
+  .public-site .tl-head .tl-logo .brand-full{height:32px}
+  .public-site .tl-head .tl-acts{order:2;gap:0}
+  .public-site .tl-head .tl-acts .tl-act{width:40px;min-width:40px;height:40px}
+  .public-site .tl-head .tl-acts .tl-act:first-child{display:flex}
+  .public-site .tl-head .tl-act svg{width:22px;height:22px}
+  .public-site .tl-head .tl-act i{top:1px;right:-1px}
+  .public-site .tl-head .tl-search{order:3;flex:1 1 100%;max-width:none;margin:0}
+  .public-site .tl-head .tl-search form{height:40px}
+  .public-site .tl-head .tl-scope-btn{padding:0 8px 0 12px;font-size:13px;max-width:92px}
+  .public-site .tl-head .tl-search input{font-size:15px;padding:0 10px}
+  .public-site .tl-head .tl-search .go{padding:0 16px}
+  .public-site .tl-head .tl-search .go span{display:none}
+}
+@media(max-width:360px){
+  .public-site .tl-head .tl-logo .brand-full{height:28px}
+  .public-site .tl-head .tl-acts .tl-act{width:36px;min-width:36px}
+  .public-site .tl-head .tl-scope-btn{max-width:76px}
+}
+@media(min-width:1700px){.public-site .tl-head .tl-head-in{min-height:76px}.public-site .tl-head .tl-logo .brand-full{height:44px}}
+@media(prefers-reduced-motion:reduce){.public-site .tl-head *{transition:none!important}}
+.public-site .tl-head .tl-search input[type=search]{-webkit-appearance:none;appearance:none}
+.public-site .tl-head .tl-search input[type=search]::-webkit-search-cancel-button,.public-site .tl-head .tl-search input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
