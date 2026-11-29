@@ -500,7 +500,7 @@ export default function PublicHome() {
       ?? (c.scope === "category" ? products.find(p => p.category_id === c.category_id && p.image_url) : c.scope === "store" ? products.find(p => p.supplier_id === c.supplier_id && p.image_url) : undefined);
     return hit?.image_url ?? undefined;
   };
-  const wideBanners = heroPromos.filter(h => h.src).slice(0, 2).map(h => ({ id: h.id, src: h.src, title: h.title, run: h.run }));
+  const wideBanners = heroPromos.filter(h => h.src).slice(0, 1).map(h => ({ id: h.id, src: h.src, title: h.title, run: h.run }));
   const emptyMessage =
     status === "loading" ? "Loading our products…"
     : status === "offline" ? "The product catalogue is not connected yet."
