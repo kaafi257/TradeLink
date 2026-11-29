@@ -26,7 +26,7 @@ export const NAV: NavItem[] = [
   { path: "/admin/verification", label: "Supplier Verification", icon: ShieldCheck, group: "Marketplace", roles: [], perm: "verification.manage" },
   { path: "/admin/quotations", label: "Quotations", icon: FileText, group: "Marketplace", roles: ["owner", "manager", "sales"] },
   { path: "/admin/orders", label: "Orders", icon: ClipboardList, group: "Marketplace", roles: ["owner", "manager", "sales"] },
-  { path: "/admin/deliveries", label: "Deliveries", icon: Truck, group: "Marketplace", roles: ["owner", "manager", "sales", "delivery"] },
+  { path: "/admin/deliveries", label: "Deliveries", icon: Truck, group: "Marketplace", roles: ["owner", "manager", "sales", "delivery", "dispatcher"] },
   { path: "/admin/inventory", label: "Inventory", icon: Boxes, group: "Marketplace", roles: ["owner", "manager", "inventory"] },
   { path: "/admin/returns", label: "Returns & Disputes", icon: RotateCcw, group: "Marketplace", roles: [], perm: "returns.manage" },
   { path: "/admin/reviews", label: "Reviews & Ratings", icon: Star, group: "Marketplace", roles: [], perm: "reviews.moderate" },

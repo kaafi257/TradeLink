@@ -19,7 +19,7 @@ async function inviteError(error: unknown): Promise<string> {
   return e?.message || "Could not send invitation";
 }
 
-const ALL_ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "staff"];
+const ALL_ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "staff"];
 
 export default function Staff() {
   const { staff, profile, search, notify, reload } = useAdmin();
@@ -69,7 +69,7 @@ export default function Staff() {
   const roleN = (r: string) => staff.filter(m => m.role === r).length;
   const rowsR = rows.filter(m => rf === "all" || m.role === rf);
   const supsShown = sups.filter(x => `${x.name} ${x.email ?? ""} ${x.owner_name ?? ""}`.toLowerCase().includes(s));
-  const filters = [["all", "All", staff.length], ...ALL_ROLES.filter(r => roleN(r) > 0).map(r => [r, r[0].toUpperCase() + r.slice(1), roleN(r)] as const)] as [string, string, number][];
+  const filters = [["all", "All", staff.length], ...ALL_ROLES.filter(r => roleN(r) > 0).map(r => [r, r === "dispatcher" ? "Delivery manager" : r[0].toUpperCase() + r.slice(1), roleN(r)] as const)] as [string, string, number][];
 
   return (
     <div className="pm sop">
@@ -98,7 +98,7 @@ export default function Staff() {
               <label>Full name<input name="full_name" required placeholder="Staff member name" /></label>
               <label>Email<input name="email" type="email" required placeholder="name@company.com" /></label>
               <label>Password <em>(optional)</em><input name="password" type="text" minLength={8} autoComplete="off" placeholder="Leave empty to email an invite" /></label>
-              <label>Role<select name="role" defaultValue="staff">{assignable.map(r => <option key={r}>{r}</option>)}</select></label>
+              <label>Role<select name="role" defaultValue="staff">{assignable.map(r => <option key={r} value={r}>{r === "dispatcher" ? "Delivery manager" : r}</option>)}</select></label>
             </div>
             <button className="pm-go hot" disabled={busy}>{busy ? "Saving…" : "Add staff"}</button>
           </form>)}
@@ -114,10 +114,10 @@ export default function Staff() {
               <span className="pm-acts">
                 {canEdit(m)
                   ? <><select className="pm-sel" aria-label={`Role of ${m.email}`} value={m.role} onChange={e => void change(m, { role: e.target.value as Role })}>
-                      {[...assignable, ...(assignable.includes(m.role) ? [] : [m.role])].map(r => <option key={r}>{r}</option>)}
+                      {[...assignable, ...(assignable.includes(m.role) ? [] : [m.role])].map(r => <option key={r} value={r}>{r === "dispatcher" ? "Delivery manager" : r}</option>)}
                     </select>
                     <button className={`pm-go ${m.active ? "bad" : "hot"}`} onClick={() => void change(m, { active: !m.active })}><Power size={15} /> {m.active ? "Deactivate" : "Activate"}</button></>
-                  : <span className="pm-pill info"><ShieldCheck size={12} />&nbsp;{m.role}</span>}
+                  : <span className="pm-pill info"><ShieldCheck size={12} />&nbsp;{m.role === "dispatcher" ? "Delivery manager" : m.role}</span>}
               </span>
             </div>))}
           {!rowsR.length && <div className="pm-empty"><Users /><b>{staff.length ? "Nothing matches" : "No staff yet"}</b></div>}

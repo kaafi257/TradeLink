@@ -12,7 +12,7 @@ export const supabase = isSupabaseConfigured
   ? createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null;
 
-export type Role = "owner" | "manager" | "sales" | "inventory" | "delivery" | "staff" | "supplier";
+export type Role = "owner" | "manager" | "sales" | "inventory" | "delivery" | "dispatcher" | "staff" | "supplier";
 export type Profile = { id: string; full_name: string; email: string; role: Role; active: boolean };
 export type Product = {
   id: string; name: string; category: string; sku: string | null; description: string | null;
