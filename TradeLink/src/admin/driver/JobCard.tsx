@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
-import { Camera, Check, PackageCheck, Clock, Home, MapPin, Navigation, Package, PhoneCall, Play, Store, X } from "lucide-react";
+import { Camera, Check, PackageCheck, Clock, Home, MapPin, Car, Package, PhoneCall, Play, Store, X } from "lucide-react";
 import { callRpc } from "../suite";
 import { distanceKm } from "../../lib/gps";
 import { useAdmin } from "../AdminData";
+import DriveMode from "./DriveMode";
 import { FAIL_KINDS, ProofSheet, ReasonSheet } from "./Sheets";
-import { etb, navUrl, type Ctx, type Job } from "./types";
+import { etb, type Ctx, type Job } from "./types";
 
 const STEP = (j: Job) => (j.status === "in_transit" ? 4 : j.pickedUp ? 3 : j.accepted ? 2 : 1);
 const LABEL = ["", "New request", "Accepted", "Picked up", "On the way"];
@@ -12,9 +13,12 @@ const LABEL = ["", "New request", "Accepted", "Picked up", "On the way"];
 /** One delivery with its next step as a big button. New requests are answered with Accept or Decline. */
 export default function JobCard({ j, c, due }: { j: Job; c: Ctx; due?: ReactNode }) {
   const [sheet, setSheet] = useState<"" | "reject" | "cancel" | "proof">("");
+  const [drive, setDrive] = useState(false);
   const { notify } = useAdmin();
   const step = STEP(j);
-  const target = j.status === "assigned" ? j.supplier : j.dropoff;
+  // Before pickup the next stop is the supplier; after pickup it is the customer.
+  const toCustomer = j.pickedUp || j.status === "in_transit";
+  const target = toCustomer ? j.dropoff : j.supplier;
   const km = c.here && target ? distanceKm(c.here[0], c.here[1], target.lat, target.lng) : null;
   const needGps = !c.online || !c.here;
   const run = (fn: () => Promise<unknown>, done: string) => c.act(() => fn().then(() => c.reload()), done);
@@ -31,6 +35,8 @@ export default function JobCard({ j, c, due }: { j: Job; c: Ctx; due?: ReactNode
     notify("Delivered. Well done!"); setSheet("");
     return null;
   };
+
+  const main = step === 2 ? <button type="button" className="dv-big blue" disabled={c.busy} onClick={() => void run(() => callRpc("driver_mark_picked_up", { p_delivery: j.id }), "Marked as picked up.")}><Package size={18} /> I picked up the order</button> : step === 3 ? <button type="button" className="dv-big" disabled={c.busy || needGps} onClick={() => void run(() => callRpc("driver_start", { p_delivery: j.id }), "Trip started.")}><Play size={18} /> {needGps ? "Go online with GPS to start" : "Start trip to customer"}</button> : step === 4 ? <button type="button" className="dv-big" disabled={c.busy} onClick={() => setSheet("proof")}><Camera size={18} /> Delivered · enter code</button> : null;
 
   return (
     <article className="dv-card">
@@ -58,15 +64,18 @@ export default function JobCard({ j, c, due }: { j: Job; c: Ctx; due?: ReactNode
       )}
       {step >= 2 && (
         <div className="dv-row">
-          {target && <a className="dv-big soft" href={navUrl(target)} target="_blank" rel="noopener noreferrer"><Navigation size={18} /> Navigate</a>}
+          {target && <button type="button" className="dv-big blue" onClick={() => setDrive(true)}><Car size={18} /> Drive mode</button>}
           {j.phone && <a className="dv-big soft" href={`tel:${j.phone}`}><PhoneCall size={18} /> Call</a>}
         </div>
       )}
-      {step === 2 && <button type="button" className="dv-big blue" disabled={c.busy} onClick={() => void run(() => callRpc("driver_mark_picked_up", { p_delivery: j.id }), "Marked as picked up.")}><Package size={18} /> I picked up the order</button>}
-      {step === 3 && <button type="button" className="dv-big" disabled={c.busy || needGps} onClick={() => void run(() => callRpc("driver_start", { p_delivery: j.id }), "Trip started.")}><Play size={18} /> {needGps ? "Go online with GPS to start" : "Start trip to customer"}</button>}
-      {step === 4 && <button type="button" className="dv-big" disabled={c.busy} onClick={() => setSheet("proof")}><Camera size={18} /> Delivered · enter code</button>}
+      {main}
       {step >= 2 && <button type="button" className="dv-big danger" disabled={c.busy} onClick={() => setSheet("cancel")}><MapPin size={18} /> Cannot deliver</button>}
 
+      {drive && target && (
+        <DriveMode target={target} ref_={j.ref} fee={j.fee} phone={j.phone} here={c.here} hidden={sheet !== ""}
+          label={toCustomer ? j.customer : (j.supplier?.name ?? "Pickup")} sub={toCustomer ? j.address : "Pickup point"}
+          onClose={() => setDrive(false)} onCannot={() => setSheet("cancel")}>{main}</DriveMode>
+      )}
       {sheet === "reject" && <ReasonSheet title="Decline this delivery" hint="Why can't you take it?" cta="Decline delivery" busy={c.busy} onClose={() => setSheet("")}
         onSubmit={r => void run(() => callRpc("driver_respond", { p_delivery: j.id, p_accept: false, p_reason: r }), "Declined. The team will reassign it.").then(() => setSheet(""))} />}
       {sheet === "cancel" && <ReasonSheet title="Cannot deliver" hint="What went wrong?" cta="Cancel this delivery" busy={c.busy} categories={FAIL_KINDS} onClose={() => setSheet("")}
