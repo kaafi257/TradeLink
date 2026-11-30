@@ -5,8 +5,8 @@ create table if not exists public.contact_templates (
   whatsapp_enabled boolean not null default true,
   telegram_enabled boolean not null default true,
   call_enabled boolean not null default true,
-  whatsapp_template text not null default E'Hello! I''m interested in this product.\nProduct: {product_name}\nPrice: {price} ETB\nQuantity: {quantity} {unit}\nView product: {product_link}\nThank you!' check (char_length(whatsapp_template) between 1 and 1000),
-  telegram_template text not null default E'Hello! I''m interested in this product.\nProduct: {product_name}\nPrice: {price} ETB\nQuantity: {quantity} {unit}\nView product: {product_link}\nThank you!' check (char_length(telegram_template) between 1 and 1000),
+  whatsapp_template text not null default ('Hello! I' || chr(39) || 'm interested in this product.' || chr(10) || 'Product: {product_name}' || chr(10) || 'Price: {price} ETB' || chr(10) || 'Quantity: {quantity} {unit}' || chr(10) || 'View product: {product_link}' || chr(10) || 'Thank you!') check (char_length(whatsapp_template) between 1 and 1000),
+  telegram_template text not null default ('Hello! I' || chr(39) || 'm interested in this product.' || chr(10) || 'Product: {product_name}' || chr(10) || 'Price: {price} ETB' || chr(10) || 'Quantity: {quantity} {unit}' || chr(10) || 'View product: {product_link}' || chr(10) || 'Thank you!') check (char_length(telegram_template) between 1 and 1000),
   updated_at timestamptz not null default now(),
   updated_by uuid references public.profiles(id)
 );
