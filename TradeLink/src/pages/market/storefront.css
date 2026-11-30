@@ -273,3 +273,9 @@ button.ci{border:0;padding:0;cursor:pointer;font:inherit}
 .mk-dbody .mk-price b{font-size:1.5rem;white-space:nowrap}
 .mk-dbody .mk-price s,.mk-dbody .mk-per{white-space:nowrap}
 .mk-dbody .mk-row{flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:4px 10px;margin-top:0}
+/* product popup: the "More from this category" strip scrolls inside its own box and can no longer widen the popup or squeeze the image */
+.mk-dialog{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.mk-dialog>*{min-width:0}
+.mk-dbody,.mk-similar{min-width:0;max-width:100%}
+.mk-similar{overflow:hidden}
+@media(max-width:640px){.mk-dialog{grid-template-columns:minmax(0,1fr)}}
