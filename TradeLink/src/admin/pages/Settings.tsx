@@ -3,7 +3,6 @@ import { Building2, Globe, Lock, ShieldCheck, Warehouse } from "lucide-react";
 import { PageHeading } from "../../components/ui";
 import { PERMISSIONS, errorText, requireSupabase, type Role } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
-import ContactTemplates from "./ContactTemplates";
 
 const ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "staff"];
 
@@ -50,7 +49,6 @@ export default function SettingsPage() {
           ))}</tbody>
         </table></div>
       </div>
-      <ContactTemplates />
     </>
   );
 }

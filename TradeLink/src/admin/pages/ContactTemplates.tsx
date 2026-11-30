@@ -4,7 +4,7 @@ import { DEFAULT_TEMPLATES, VARIABLES, renderTemplate, valuesFor, type ProductFa
 import { errorText, requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 
-/** Settings -> Contact Message Templates: the WhatsApp/Telegram messages customers send from a product, and which channels are shown. */
+/** Communication -> Message control: the WhatsApp/Telegram messages customers send from a product, and which channels are shown. */
 export default function ContactTemplates() {
   const { products, profile, notify } = useAdmin();
   const canEdit = profile.role === "owner" || profile.role === "manager";
@@ -50,7 +50,7 @@ export default function ContactTemplates() {
 
   return (
     <div className="table-panel ct-panel" style={{ marginTop: 18 }}>
-      <div className="table-toolbar"><b>Contact message templates</b></div>
+      <div className="table-toolbar"><b>Message control</b></div>
       {missing && <p className="ct-note">Run migration 0047 in the Supabase SQL Editor to turn this on. Until then customers get the built-in message.</p>}
       <div className="ct-body">
         <div className="ct-edit">
