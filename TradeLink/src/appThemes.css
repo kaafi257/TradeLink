@@ -80,3 +80,10 @@ html[data-theme=dark] .sp .sp-side nav a.on{background:var(--a-sel);box-shadow:n
 html[data-theme=dark] .sp .sp-side nav a.on::before{background:var(--a-accent)}
 html[data-theme=dark] .sp .sp th{background:var(--a-tint);color:var(--a-muted)}
 html[data-theme=dark] .sp .sp-link,html[data-theme=dark] .sp .sp-main a:not(.sp-btn){color:var(--a-accent)}
+/* theme switch lives in the side menu */
+.side-theme{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);color:#c9d6e6}
+.side-theme span{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600}.side-theme em{font-style:normal}
+.side-theme .app-theme{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.admin-layout.collapsed .side-theme{flex-direction:column;margin:0 8px 8px;padding:8px 4px}
+.admin-layout.collapsed .side-theme em{display:none}
+.sp-side-foot .side-theme{margin:0 0 6px}

@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Check, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { Bell, Check, LogOut, Menu, Palette, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { Brand } from "../components/Brand";
 import { useAuth } from "../lib/auth";
 import { supabase, type Role } from "../lib/supabase";
@@ -153,6 +153,7 @@ function Shell() {
             );
           })}
         </nav>
+        <div className="side-theme"><span><Palette size={16} /><em>Theme</em></span><ThemePicker /></div>
         <div className="sidebar-user">
           <div className="avatar">{displayName.slice(0, 1).toUpperCase()}</div>
           <div><b>{displayName}</b><small>{role}</small></div>
@@ -169,7 +170,6 @@ function Shell() {
           <h2 className="topbar-title">{current?.label ?? "Dashboard"}</h2>
           <div className="global-search"><Search size={19} /><input ref={searchRef} aria-label="Search this page" placeholder="Search this page…" value={search} onChange={e => setSearch(e.target.value)} /></div>
           <div className="top-actions">
-            <ThemePicker />
             <button className="mobile-search" aria-label="Search this page" aria-expanded={searchOpen} onClick={() => setSearchOpen(o => !o)}><Search size={19} /></button>
             <NotificationBell role={role} />
             <div className="user-menu">
