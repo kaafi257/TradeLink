@@ -265,8 +265,10 @@ button.ci{border:0;padding:0;cursor:pointer;font:inherit}
 .mk-dialog .mk-dfoot{grid-column:1/-1;position:sticky;bottom:0;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface,#fff);border-top:1px solid var(--mk-line,#e3e9f3);box-shadow:0 -6px 16px -12px rgba(11,35,66,.25)}
 .mk-dfoot .mk-dact{flex:1;min-width:0;position:static;padding:0;background:none}
 .mk-dfoot .contact-icons{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:0;padding:0}
-.mk-dfoot .contact-icons .ci{width:42px;height:42px}
-@media(max-width:420px){.mk-dfoot{gap:8px;padding:8px 10px}.mk-dfoot .contact-icons .ci{width:38px;height:38px}.mk-dfoot .mk-primary{font-size:13.5px}}
+.mk-dfoot .contact-icons{gap:10px}
+.mk-dfoot .contact-icons .ci{width:50px;height:50px}.mk-dfoot .contact-icons .ci svg{width:23px;height:23px}
+.mk-dfoot .mk-primary{min-height:46px;font-size:14px;padding:0 12px;gap:6px;white-space:nowrap}
+@media(max-width:420px){.mk-dfoot{gap:10px;padding:8px 10px}.mk-dfoot .contact-icons{gap:8px}.mk-dfoot .contact-icons .ci{width:46px;height:46px}.mk-dfoot .contact-icons .ci svg{width:21px;height:21px}.mk-dfoot .mk-primary{min-height:44px;font-size:13.5px;padding:0 10px}}
 /* price: smaller, one line */
 .mk-dbody .mk-price b{font-size:1.5rem;white-space:nowrap}
 .mk-dbody .mk-price s,.mk-dbody .mk-per{white-space:nowrap}
