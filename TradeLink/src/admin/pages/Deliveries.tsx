@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, Building2, ShieldCheck, Activity, Banknote, Camera, PackageCheck, Coins, CheckCheck, Clock, MapPin, MapPinned, Map as MapIcon, Play, Truck, User, X, KeyRound, ShieldAlert, Repeat } from "lucide-react";
+import { AlertTriangle, Building2, ShieldCheck, Activity, LayoutDashboard, Banknote, Camera, PackageCheck, Coins, CheckCheck, Clock, MapPin, MapPinned, Map as MapIcon, Play, Truck, User, X, KeyRound, ShieldAlert, Repeat } from "lucide-react";
 import { PageHeading } from "../../components/ui";
 import { IconBtn, RecCard, RecordList, StatusChip, type Tone } from "../Records";
 import { shortDate } from "../../lib/format";
@@ -16,17 +16,18 @@ import { ATTENTION, type ListExtras } from "../ops/cities";
 import { CodeModal, FailModal, OverrideModal, ReassignModal, ReissueModal, failLabel } from "../ops/FailedTools";
 import { CashModal, type Due } from "../ops/CashModal";
 import "./deliveries-calm.css";
+import DeliveryDashboard, { type DashTab } from "../ops/DeliveryDashboard";
 import { Form, Modal, Tabs, callRpc, useAction, useLoad } from "../suite";
 
 
 const label = (s: string) => s.replace("_", " ");
 const tone = (s: string) => (s === "delivered" ? "good" : s === "failed" ? "muted" : "warn");
 
-function DeliveryList() {
+function DeliveryList({ preset }: { preset?: Partial<Filters> }) {
   const { deliveries, staff, profile, search, can, notify, reload } = useAdmin();
   const s = search.toLowerCase();
   const who = (id: string | null) => { const p = staff.find(x => x.id === id); return p ? p.full_name || p.email : id === profile.id ? "You" : "—"; };
-  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [filters, setFilters] = useState<Filters>({ ...NO_FILTERS, ...preset });
   const boss = profile.role === "owner" || profile.role === "manager" || profile.role === "dispatcher";
   // City, area and "needs attention" come from the database (owner/manager). Before migration 0042 is run this stays empty and the other filters still work.
   const extras = useLoad(() => (boss ? callRpc<ListExtras>("ops_delivery_list").catch(() => ({ thresholds: { notAcceptedMinutes: 30 }, rows: [] } as ListExtras)) : Promise.resolve({ thresholds: { notAcceptedMinutes: 30 }, rows: [] } as ListExtras)), [deliveries.length]);
@@ -132,21 +133,25 @@ function FeeModal({ d, current, onClose, onDone }: { d: DeliveryRow; current: nu
   );
 }
 
-type Tab = "list" | "map" | "ops" | "drivers" | "suppliers";
+type Tab = "dash" | "list" | "map" | "ops" | "drivers" | "suppliers";
 
 /** One Delivery section: the list, the live map, operations and (for drivers) the phone page. */
 export default function Deliveries() {
   const { profile } = useAdmin();
   const boss = profile.role === "owner" || profile.role === "manager" || profile.role === "dispatcher";
-  const [tab, setTab] = useState<Tab>("list");
+  const [tab, setTab] = useState<Tab>(boss ? "dash" : "list");
+  const [preset, setPreset] = useState<Partial<Filters>>({});
+  const go = (t: DashTab, p?: Partial<Filters>) => { setPreset(p ?? {}); setTab(t); };
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [{ id: "list", label: "Deliveries", icon: <Truck size={15} /> }];
+  if (boss) tabs.unshift({ id: "dash", label: "Dashboard", icon: <LayoutDashboard size={15} /> });
   if (boss) tabs.push({ id: "map", label: "Live map", icon: <MapIcon size={15} /> }, { id: "ops", label: "Operations", icon: <Activity size={15} /> }, { id: "drivers", label: "Drivers", icon: <ShieldCheck size={15} /> }, { id: "suppliers", label: "Suppliers", icon: <MapPin size={15} /> });
   // Drivers get their own phone app (Home, Deliveries, Earnings, Profile).
   if (profile.role === "delivery") return <DriverApp />;
   return (
     <>
-      {tabs.length > 1 && <Tabs tabs={tabs} value={tab} onChange={setTab} label="Delivery sections" />}
-      {tab === "list" && <DeliveryList />}
+      {tabs.length > 1 && <Tabs tabs={tabs} value={tab} onChange={t => { if (t === "list") setPreset({}); setTab(t); }} label="Delivery sections" />}
+      {tab === "dash" && boss && <DeliveryDashboard onOpen={go} />}
+      {tab === "list" && <DeliveryList key={JSON.stringify(preset)} preset={preset} />}
       {tab === "map" && boss && <LiveMap embedded />}
       {tab === "ops" && boss && <Operations embedded />}
       {tab === "drivers" && boss && <DriversTab />}
