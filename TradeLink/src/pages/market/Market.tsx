@@ -652,15 +652,16 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
             {shelf.mode === "business" && <span title={`Minimum order ${Number(p.min_order_quantity)} ${p.unit}`}><Layers size={14} />{Number(p.min_order_quantity)}</span>}
           </div>
           <nav className="mk-crumbs" aria-label="Breadcrumb"><span>Home</span>{ind && <><ChevronRight size={12} /><span>{ind.name}</span></>}<ChevronRight size={12} /><span>{shelf.catName(p)}</span></nav>
+          {more.length > 0 && <div className="mk-similar"><h4>More from this category</h4><div>{more.map(x => (
+            <button key={x.id} onClick={() => shelf.open(x)}><span>{x.image_url ? <img src={x.image_url} alt="" loading="lazy" /> : <IconFor name={shelf.indOf(x)?.icon} size={22} />}</span><b>{x.name}</b></button>))}</div></div>}
+        </div>
+        <div className="mk-dfoot">
           <div className="mk-dact">
             {fashion
               ? <button className="mk-primary" aria-label="Open in store" title="Open in store" onClick={() => onStore(p)}><Store size={20} /><ArrowRight size={18} /></button>
               : <button className="mk-primary wide" disabled={out} aria-label={out ? "Out of stock" : added ? "Added to request" : "Add to request"} onClick={() => { shelf.addToRequest(p, qty); if (!added) onClose(); }}>{out ? "Out of stock" : added ? <><Check size={20} /> Added</> : <><Plus size={20} /> Add to request</>}</button>}
-            <button className={`mk-sq${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={18} /></button>
           </div>
           <ProductContact p={p} qty={qty} showPrice={shelf.mode === "individual"} />
-          {more.length > 0 && <div className="mk-similar"><h4>More from this category</h4><div>{more.map(x => (
-            <button key={x.id} onClick={() => shelf.open(x)}><span>{x.image_url ? <img src={x.image_url} alt="" loading="lazy" /> : <IconFor name={shelf.indOf(x)?.icon} size={22} />}</span><b>{x.name}</b></button>))}</div></div>}
         </div>
       </div>
     </div>
