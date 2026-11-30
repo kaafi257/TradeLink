@@ -14,6 +14,7 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await requireSupabase().functions.invoke("impersonate", { body });
   if (error) {
     let msg = error.message;
+    if ((error as { name?: string }).name === "FunctionsFetchError") throw new Error("Could not reach the impersonate function. Deploy it with: supabase functions deploy impersonate");
     const ctx = (error as { context?: unknown }).context;
     if (ctx instanceof Response) { try { const j = await ctx.clone().json(); if (j?.error) msg = String(j.error); } catch { /* not JSON */ } if (ctx.status === 404) msg = "The impersonate function is not deployed yet. Deploy it with: supabase functions deploy impersonate"; }
     throw new Error(msg);
