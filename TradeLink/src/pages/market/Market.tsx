@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Mail, Phone, ArrowRight, Building2, Check, MapPin, ChevronRight, ClipboardList, Clock, Download, Eye, Flame, Headphones, Heart, LogIn, Menu, Package, Plus, Search, ShoppingBag, Store, Sparkles, Tag, Trash2, User, Briefcase, X, Layers, MessageCircle, ArrowUpDown, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
 import { Brand, LogoMark } from "../../components/Brand";
 import { ContactIcons } from "../../components/ContactActions";
+import { ProductContact } from "../../components/ProductContact";
 import { money } from "../../lib/format";
 import { useContact } from "../../lib/contact";
 import { track } from "../../lib/track";
@@ -657,7 +658,7 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
               : <button className="mk-primary wide" disabled={out} aria-label={out ? "Out of stock" : added ? "Added to request" : "Add to request"} onClick={() => { shelf.addToRequest(p, qty); if (!added) onClose(); }}>{out ? "Out of stock" : added ? <><Check size={20} /> Added</> : <><Plus size={20} /> Add to request</>}</button>}
             <button className={`mk-sq${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={18} /></button>
           </div>
-          <ContactIcons message={`Hello TradeLink, I would like ${shelf.mode === "individual" ? "a price" : "a wholesale price"} for ${p.name}.`} />
+          <ProductContact p={p} qty={qty} showPrice={shelf.mode === "individual"} />
           {more.length > 0 && <div className="mk-similar"><h4>More from this category</h4><div>{more.map(x => (
             <button key={x.id} onClick={() => shelf.open(x)}><span>{x.image_url ? <img src={x.image_url} alt="" loading="lazy" /> : <IconFor name={shelf.indOf(x)?.icon} size={22} />}</span><b>{x.name}</b></button>))}</div></div>}
         </div>

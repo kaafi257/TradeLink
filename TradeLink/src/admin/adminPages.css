@@ -147,3 +147,25 @@ html[data-theme=dark] .admin-layout .rec-actions .ibtn.red{background:#3f1f1c;co
 .admin-layout .rec-facts .ft-warn{--c:#b45f06;--b:#fff1d6;background:var(--b);border:0}
 .admin-layout .rec-facts .ft-warn .ft-ico{background:#f2a53a;color:#fff}
 html[data-theme=dark] .admin-layout .rec-facts .ft-warn{background:#3a2c12}
+/* Settings: contact message templates */
+.admin-layout .ct-body{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:16px}
+@media(max-width:860px){.admin-layout .ct-body{grid-template-columns:1fr}}
+.admin-layout .ct-edit,.admin-layout .ct-prev{display:grid;gap:10px;align-content:start;min-width:0}
+.admin-layout .ct-switches{display:flex;flex-wrap:wrap;gap:8px 16px}
+.admin-layout .ct-switch{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px}
+.admin-layout .ct-tabs{display:flex;gap:6px}
+.admin-layout .ct-tabs button{border:1px solid #dbe3ec;background:#fff;border-radius:99px;padding:6px 14px;font-weight:600;cursor:pointer}
+.admin-layout .ct-tabs button.on{background:#0b2f5b;border-color:#0b2f5b;color:#fff}
+.admin-layout .ct-text{width:100%;border:1px solid #dbe3ec;border-radius:12px;padding:10px 12px;font:14px/1.5 'DM Sans',sans-serif;resize:vertical;box-sizing:border-box}
+.admin-layout .ct-vars{display:flex;flex-wrap:wrap;gap:6px}
+.admin-layout .ct-vars button{border:0;background:#e8f0fb;color:#1b4fb0;border-radius:8px;padding:4px 8px;font:600 12.5px monospace;cursor:pointer}
+.admin-layout .ct-vars button:disabled{opacity:.5}
+.admin-layout .ct-note{font-size:12.5px;color:#6b7c8f;margin:0}
+.admin-layout .ct-panel>.ct-note{padding:0 16px}
+.admin-layout .ct-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.admin-layout .ct-pick select{flex:1;min-width:140px}.admin-layout .ct-pick input[type=number]{width:70px}
+.admin-layout .ct-bubble{background:#e1f6d3;border-radius:14px;padding:8px;display:grid;gap:6px;max-width:320px}
+.admin-layout .ct-bubble img{width:100%;border-radius:10px;display:block;max-height:260px;object-fit:cover}
+.admin-layout .ct-bubble p{margin:0;white-space:pre-wrap;font-size:14px;overflow-wrap:anywhere}
+.admin-layout .ct-bubble small{display:flex;align-items:center;gap:4px;color:#1b4fb0;overflow-wrap:anywhere}
+.admin-layout .ct-noimg{padding:30px;text-align:center;background:#fff8;border-radius:10px;color:#6b7c8f}

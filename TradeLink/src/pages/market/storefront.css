@@ -259,3 +259,5 @@ html[data-theme=dark] .public-site .tl-act,html[data-theme=dark] .public-site .t
 /* product popup: quantity and stock first, then name and price, then description and facts */
 .mk-stockrow{display:flex;align-items:center;gap:8px}
 .mk-dbody .mk-crumbs{margin-top:2px}
+button.ci{border:0;padding:0;cursor:pointer;font:inherit}
+.contact-icons .ci-note{flex-basis:100%;font-size:12.5px;color:var(--mk-mute,#6b7c8f)}
