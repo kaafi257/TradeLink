@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { BadgeCheck, Bell, Boxes, Building2, CheckCircle2, CircleDashed, ClipboardList, Clock, Megaphone, Wallet, Home, LayoutDashboard, LogOut, Menu, Package, PauseCircle, X, XCircle } from "lucide-react";
+import { BadgeCheck, Bell, Boxes, Building2, CheckCircle2, CircleDashed, ClipboardList, Clock, Megaphone, Wallet, Home, LayoutDashboard, LogOut, Menu, Package, Palette, PauseCircle, X, XCircle } from "lucide-react";
 import { Brand } from "../../components/Brand";
 import { useAuth } from "../../lib/auth";
 import { IconFor } from "../../lib/icons";
@@ -188,6 +188,7 @@ function Shell() {
           ))}
         </nav>
         <div className="sp-side-foot">
+          <div className="side-theme"><span><Palette size={16} /><em>Theme</em></span><ThemePicker /></div>
           <button onClick={() => navigate("/")}><Home size={18} /> TradeLink site</button>
           <button onClick={() => void signOut()}><LogOut size={18} /> Sign out</button>
         </div>
@@ -197,7 +198,6 @@ function Shell() {
           <button className="sp-icon sp-burger" aria-label="Open menu" onClick={() => setDrawer(true)}><Menu size={20} /></button>
           <h1>{title}</h1>
           <div className="sp-top-right">
-            <ThemePicker />
             <StatusPill status={supplier.status ?? "pending"} />
             <div className="sp-bellwrap">
               <button className="sp-icon" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} aria-expanded={bell} onClick={() => setBell(b => !b)}><Bell size={19} />{unread > 0 && <i>{unread}</i>}</button>
