@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Box, Building2, Globe, LayoutGrid, Shirt, ShieldCheck, ShoppingBag, Truck, type LucideIcon } from "lucide-react";
-import { supabase } from "../../lib/supabase";
+import { requireSupabase, supabase } from "../../lib/supabase";
+import { useSiteControls, type SiteKey } from "../../lib/siteControls";
 import { useAdmin } from "../AdminData";
 import "./control.css";
 
@@ -9,13 +10,15 @@ type Counts = { suppliers: number | null; pendingSuppliers: number | null; onlin
 const none: Counts = { suppliers: null, pendingSuppliers: null, online: null, slides: null, promos: null };
 
 type Stat = [label: string, value: number | null | undefined, hot?: boolean];
-type Site = { key: string; name: string; icon: LucideIcon; stats: Stat[]; open: string; manage: string; external?: boolean };
+type Site = { key: string; sw?: SiteKey; name: string; icon: LucideIcon; stats: Stat[]; open: string; manage: string; external?: boolean };
 
-function Card({ s }: { s: Site }) {
+function Card({ s, on, busy, toggle }: { s: Site; on: boolean; busy: boolean; toggle: () => void }) {
   const Icon = s.icon;
   return (
     <article className="cc-card">
-      <header><span className="cc-ic"><Icon size={20} /></span><h3>{s.name}</h3></header>
+      <header><span className="cc-ic"><Icon size={20} /></span><h3>{s.name}</h3>
+        {s.sw && <button type="button" role="switch" aria-checked={on} aria-label={`${s.name} is ${on ? "on" : "off"}`} className={`cc-sw${on ? " on" : ""}`} disabled={busy} onClick={toggle}><i /></button>}
+      </header>
       <dl>{s.stats.map(([l, v, hot]) => (
         <div key={l} className={hot && v ? "hot" : ""}><dd>{v === null || v === undefined ? "–" : v.toLocaleString()}</dd><dt>{l}</dt></div>
       ))}</dl>
@@ -31,6 +34,17 @@ function Card({ s }: { s: Site }) {
 export default function ControlCenter(): ReactNode {
   const { products, industries, categories, orders, quotes, staff, deliveries, newQuoteCount } = useAdmin();
   const [c, setC] = useState<Counts>(none);
+  const { map, reload } = useSiteControls();
+  const { notify } = useAdmin();
+  const [busy, setBusy] = useState<string | null>(null);
+  const flip = async (k: SiteKey, name: string, on: boolean) => {
+    if (on && !window.confirm(`Switch ${name} off? Visitors will see a pause notice until you switch it back on.`)) return;
+    setBusy(k);
+    const { error } = await requireSupabase().rpc("set_site_enabled", { p_site: k, p_enabled: !on, p_message: null });
+    setBusy(null);
+    if (error) { notify(error.message); return; }
+    await reload(); notify(`${name} is now ${on ? "off" : "on"}`);
+  };
 
   useEffect(() => {
     const db = supabase; if (!db) return;
@@ -55,15 +69,15 @@ export default function ControlCenter(): ReactNode {
   const team = staff.filter(m => m.active).length;
 
   const sites: Site[] = [
-    { key: "market", name: "Marketplace", icon: ShoppingBag, open: "/", manage: "/admin/products",
+    { key: "market", sw: "marketplace", name: "Marketplace", icon: ShoppingBag, open: "/", manage: "/admin/products",
       stats: [["Products", products.length], ["Open orders", openOrders, true], ["New quotes", newQuoteCount, true]] },
-    { key: "clothing", name: "Clothing store", icon: Shirt, open: "/clothing", manage: "/admin/products",
+    { key: "clothing", sw: "clothing", name: "Clothing store", icon: Shirt, open: "/clothing", manage: "/admin/products",
       stats: [["Products", clothing], ["Categories", fashionCats.size]] },
     { key: "industry", name: "Industry stores", icon: LayoutGrid, open: "/", manage: "/admin/categories",
       stats: [["Industries", otherIndustries.filter(i => (i as { active?: boolean }).active !== false).length], ["Categories", categories.length - fashionCats.size]] },
-    { key: "supplier", name: "Supplier portal", icon: Building2, open: "/supplier", manage: "/admin/suppliers",
+    { key: "supplier", sw: "supplier", name: "Supplier portal", icon: Building2, open: "/supplier", manage: "/admin/suppliers",
       stats: [["Approved", c.suppliers], ["Waiting review", c.pendingSuppliers, true]] },
-    { key: "driver", name: "Driver app", icon: Truck, open: "/admin/deliveries", manage: "/admin/deliveries",
+    { key: "driver", sw: "driver", name: "Driver app", icon: Truck, open: "/admin/deliveries", manage: "/admin/deliveries",
       stats: [["Drivers online", c.online], ["On the road", active]] },
     { key: "studio", name: "Website & promotions", icon: Globe, open: "/", manage: "/admin/website",
       stats: [["Home slides", c.slides], ["Live promotions", c.promos]] },
@@ -77,7 +91,7 @@ export default function ControlCenter(): ReactNode {
         <span className="cc-ic big"><Box size={22} /></span>
         <div><h2>Control Center</h2><p>Every TradeLink site, live. Open a site or jump into its settings.</p></div>
       </div>
-      <div className="cc-grid">{sites.map(s => <Card key={s.key} s={s} />)}</div>
+      <div className="cc-grid">{sites.map(s => <Card key={s.key} s={s} on={s.sw ? map[s.sw]?.enabled !== false : true} busy={busy === s.sw} toggle={() => s.sw && void flip(s.sw, s.name, map[s.sw]?.enabled !== false)} />)}</div>
     </div>
   );
 }
