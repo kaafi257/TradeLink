@@ -6,6 +6,7 @@ import { buildChannels, loadContact, waNumber, type Contact } from "../../lib/co
 import { shortDate } from "../../lib/format";
 import { errorText, requireSupabase, type Quote } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
+import ContactTemplates from "./ContactTemplates";
 
 const TEMPLATES: { key: string; label: string; text: (name: string, ref: string) => string }[] = [
   { key: "quoted", label: "Your quote is ready", text: (n, r) => `Hello ${n}, this is TradeLink. Your wholesale quotation ${r} is ready. Please reply to confirm your order.` },
@@ -74,6 +75,8 @@ export default function Communication() {
           <div className="contact-pills">{preview.length ? preview.map(c => <a key={c.key} className={`pill pill-${c.key}`} href={c.href} target="_blank" rel="noopener noreferrer">{c.label}</a>) : <small>—</small>}</div>
         </div>
       </div>
+
+      <ContactTemplates />
 
       <h3 style={{ margin: "26px 0 10px" }}>Reply</h3>
       <div className="inline-form" style={{ marginBottom: 12 }}>
