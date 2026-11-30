@@ -6,6 +6,7 @@ import { arrivedFromEmailLink } from "./lib/supabase";
 import PublicHome from "./pages/PublicHome";
 import Login from "./pages/Login";
 import SetPassword from "./pages/SetPassword";
+import { SiteGate } from "./lib/siteControls";
 
 // The admin workspace (and its charts) is only downloaded by people who sign in.
 const AdminLayout = lazy(() => import("./admin/AdminLayout"));
@@ -35,11 +36,11 @@ export default function App() {
       <EmailLinkGate />
       <Suspense fallback={<div className="loading-screen"><Brand /><p>Loading TradeLink…</p></div>}>
         <Routes>
-          <Route path="/" element={<PublicHome />} />
-          <Route path="/clothing/*" element={<Clothing />} />
+          <Route path="/" element={<SiteGate site="marketplace"><PublicHome /></SiteGate>} />
+          <Route path="/clothing/*" element={<SiteGate site="clothing"><Clothing /></SiteGate>} />
           <Route path="/industry/:id" element={<IndustryStore />} />
-          <Route path="/supplier/register" element={<SupplierRegister />} />
-          <Route path="/supplier/*" element={<SupplierPortal />} />
+          <Route path="/supplier/register" element={<SiteGate site="supplier"><SupplierRegister /></SiteGate>} />
+          <Route path="/supplier/*" element={<SiteGate site="supplier"><SupplierPortal /></SiteGate>} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order/:number" element={<Order />} />
           <Route path="/account" element={<Account />} />

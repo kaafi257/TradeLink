@@ -8,6 +8,7 @@ import { useAdmin } from "../AdminData";
 import LiveMap from "./LiveMap";
 import Operations from "./Operations";
 import DriverApp from "./DriverApp";
+import { SiteGate } from "../../lib/siteControls";
 import SuppliersTab from "../ops/SuppliersTab";
 import DriversTab from "../ops/DriversTab";
 import PinPicker from "../ops/PinPicker";
@@ -146,7 +147,7 @@ export default function Deliveries() {
   if (boss) tabs.unshift({ id: "dash", label: "Dashboard", icon: <LayoutDashboard size={15} /> });
   if (boss) tabs.push({ id: "map", label: "Live map", icon: <MapIcon size={15} /> }, { id: "ops", label: "Operations", icon: <Activity size={15} /> }, { id: "drivers", label: "Drivers", icon: <ShieldCheck size={15} /> }, { id: "suppliers", label: "Suppliers", icon: <MapPin size={15} /> });
   // Drivers get their own phone app (Home, Deliveries, Earnings, Profile).
-  if (profile.role === "delivery") return <DriverApp />;
+  if (profile.role === "delivery") return <SiteGate site="driver"><DriverApp /></SiteGate>;
   return (
     <>
       {tabs.length > 1 && <Tabs tabs={tabs} value={tab} onChange={t => { if (t === "list") setPreset({}); setTab(t); }} label="Delivery sections" />}
