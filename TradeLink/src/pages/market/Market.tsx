@@ -631,17 +631,6 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
         <button className="mk-x" aria-label="Close" onClick={onClose}><X size={18} /></button>
         <div className={`mk-dmedia${photos.length > 1 ? " gal" : ""}`}><ProductGallery urls={photos} name={p.name} fallback={<span className="ph"><IconFor name={ind?.icon} size={44} /></span>} /></div>
         <div className="mk-dbody">
-          <nav className="mk-crumbs" aria-label="Breadcrumb"><span>Home</span>{ind && <><ChevronRight size={12} /><span>{ind.name}</span></>}<ChevronRight size={12} /><span>{shelf.catName(p)}</span></nav>
-          <div className="mk-titlerow"><h3>{p.name}</h3><button className={`mk-sq sm${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={18} /></button></div>
-          {p.brand && <p className="mk-brand">Brand: <b>{p.brand}</b></p>}
-          {(() => { const { now, was } = priceOf(p); return shelf.mode === "individual" && now !== null && was !== null ? <p className="mk-save"><s>{money(was)}</s><b>-{Math.round((1 - now / was) * 100)}%</b> You save {money(was - now)}</p> : null; })()}
-          <div className="mk-row"><Price p={p} mode={shelf.mode} />{shelf.mode === "individual" && <small className="mk-per">per {p.unit}</small>}<Stock p={p} />{stockText && <b className={`mk-stock-t ${p.stock_status}`}>{stockText}</b>}</div>
-          {p.description && <p className="mk-desc">{p.description}</p>}
-          <div className="mk-facts">
-            {sup && <button type="button" className="mk-sup" title="Supplier" onClick={() => { onClose(); shelf.openSupplier?.(sup); }}><Building2 size={14} />{sup.name}</button>}
-            <span><Package size={14} />{p.package_size || p.unit}</span>
-            {shelf.mode === "business" && <span title={`Minimum order ${Number(p.min_order_quantity)} ${p.unit}`}><Layers size={14} />{Number(p.min_order_quantity)}</span>}
-          </div>
           {!fashion && (
             <div className="mk-qty" role="group" aria-label="Quantity">
               <span>Quantity{shelf.mode === "business" && moq > 1 ? ` · minimum ${moq} ${p.unit}` : ` (${p.unit})`}</span>
@@ -650,6 +639,18 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
                 <button type="button" aria-label="More" disabled={out} onClick={() => setQty(q => q + 1)}>+</button></div>
             </div>
           )}
+          {stockText && <div className="mk-stockrow"><Stock p={p} /><b className={`mk-stock-t ${p.stock_status}`}>{stockText}</b></div>}
+          <div className="mk-titlerow"><h3>{p.name}</h3><button className={`mk-sq sm${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={18} /></button></div>
+          {p.brand && <p className="mk-brand">Brand: <b>{p.brand}</b></p>}
+          {(() => { const { now, was } = priceOf(p); return shelf.mode === "individual" && now !== null && was !== null ? <p className="mk-save"><s>{money(was)}</s><b>-{Math.round((1 - now / was) * 100)}%</b> You save {money(was - now)}</p> : null; })()}
+          <div className="mk-row"><Price p={p} mode={shelf.mode} />{shelf.mode === "individual" && <small className="mk-per">per {p.unit}</small>}</div>
+          {p.description && <p className="mk-desc">{p.description}</p>}
+          <div className="mk-facts">
+            {sup && <button type="button" className="mk-sup" title="Supplier" onClick={() => { onClose(); shelf.openSupplier?.(sup); }}><Building2 size={14} />{sup.name}</button>}
+            <span><Package size={14} />{p.package_size || p.unit}</span>
+            {shelf.mode === "business" && <span title={`Minimum order ${Number(p.min_order_quantity)} ${p.unit}`}><Layers size={14} />{Number(p.min_order_quantity)}</span>}
+          </div>
+          <nav className="mk-crumbs" aria-label="Breadcrumb"><span>Home</span>{ind && <><ChevronRight size={12} /><span>{ind.name}</span></>}<ChevronRight size={12} /><span>{shelf.catName(p)}</span></nav>
           <div className="mk-dact">
             {fashion
               ? <button className="mk-primary" aria-label="Open in store" title="Open in store" onClick={() => onStore(p)}><Store size={20} /><ArrowRight size={18} /></button>

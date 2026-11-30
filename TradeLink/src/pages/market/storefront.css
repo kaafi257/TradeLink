@@ -256,3 +256,6 @@
 .public-site .tl-links .rfq svg{color:#3a2a00}
 @media(max-width:760px){.public-site .tl-nav-in{min-height:52px}.public-site .tl-links{padding-inline:12px;gap:8px}.public-site .tl-links button{height:36px;font-size:13px}}
 html[data-theme=dark] .public-site .tl-act,html[data-theme=dark] .public-site .tl-links button{background:var(--surface,#1d252b);border-color:#2b363d;color:inherit}
+/* product popup: quantity and stock first, then name and price, then description and facts */
+.mk-stockrow{display:flex;align-items:center;gap:8px}
+.mk-dbody .mk-crumbs{margin-top:2px}
