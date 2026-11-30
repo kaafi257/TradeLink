@@ -64,7 +64,8 @@ function ActAs() {
 
 /** Super admin only: one place that shows every TradeLink site with its real, live numbers. */
 export default function ControlCenter(): ReactNode {
-  const { products, industries, categories, orders, quotes, staff, deliveries, newQuoteCount } = useAdmin();
+  const { products, industries, categories, orders, quotes, staff, deliveries, newQuoteCount, loading } = useAdmin();
+  const L = <T,>(v: T): T | null => (loading ? null : v);   // show a dash while the data is still loading, never a false zero
   const [c, setC] = useState<Counts>(none);
   const { map, reload } = useSiteControls();
   const { notify } = useAdmin();
@@ -102,19 +103,19 @@ export default function ControlCenter(): ReactNode {
 
   const sites: Site[] = [
     { key: "market", sw: "marketplace", name: "Marketplace", icon: ShoppingBag, open: "/", manage: "/admin/products",
-      stats: [["Products", products.length], ["Open orders", openOrders, true], ["New quotes", newQuoteCount, true]] },
+      stats: [["Products", L(products.length)], ["Open orders", L(openOrders), true], ["New quotes", L(newQuoteCount), true]] },
     { key: "clothing", sw: "clothing", name: "Clothing store", icon: Shirt, open: "/clothing", manage: "/admin/products",
-      stats: [["Products", clothing], ["Categories", fashionCats.size]] },
+      stats: [["Products", L(clothing)], ["Categories", L(fashionCats.size)]] },
     { key: "industry", name: "Industry stores", icon: LayoutGrid, open: "/", manage: "/admin/categories",
-      stats: [["Industries", otherIndustries.filter(i => (i as { active?: boolean }).active !== false).length], ["Categories", categories.length - fashionCats.size]] },
+      stats: [["Industries", L(otherIndustries.filter(i => (i as { active?: boolean }).active !== false).length)], ["Categories", L(categories.length - fashionCats.size)]] },
     { key: "supplier", sw: "supplier", name: "Supplier portal", icon: Building2, open: "/supplier", manage: "/admin/suppliers",
       stats: [["Approved", c.suppliers], ["Waiting review", c.pendingSuppliers, true]] },
     { key: "driver", sw: "driver", name: "Driver app", icon: Truck, open: "/admin/deliveries", manage: "/admin/deliveries",
-      stats: [["Drivers online", c.online], ["On the road", active]] },
+      stats: [["Drivers online", c.online], ["On the road", L(active)]] },
     { key: "studio", name: "Website & promotions", icon: Globe, open: "/", manage: "/admin/website",
       stats: [["Home slides", c.slides], ["Live promotions", c.promos]] },
     { key: "admin", name: "Admin", icon: ShieldCheck, open: "/admin", manage: "/admin/staff",
-      stats: [["Active staff", team], ["Quotes", quotes.length]] },
+      stats: [["Active staff", L(team)], ["Quotes", L(quotes.length)]] },
   ];
 
   return (
