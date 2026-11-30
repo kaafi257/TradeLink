@@ -156,7 +156,7 @@ function Shell() {
         <div className="side-theme"><span><Palette size={16} /><em>Theme</em></span><ThemePicker /></div>
         <div className="sidebar-user">
           <div className="avatar">{displayName.slice(0, 1).toUpperCase()}</div>
-          <div><b>{displayName}</b><small>{role}</small></div>
+          <div><b>{displayName}</b><small>{profile?.super ? "Super admin" : role}</small></div>
         </div>
         <button className="logout-button" onClick={() => void signOut().then(() => navigate("/"))}><LogOut size={18} /><span>Log out</span></button>
       </aside>
@@ -174,7 +174,7 @@ function Shell() {
             <NotificationBell role={role} />
             <div className="user-menu">
               <div className="avatar">{(displayName || "A").slice(0, 1).toUpperCase()}</div>
-              <div><b>{displayName}</b><small>{role}</small></div>
+              <div><b>{displayName}</b><small>{profile?.super ? "Super admin" : role}</small></div>
             </div>
           </div>
         </header>

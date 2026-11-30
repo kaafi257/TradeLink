@@ -36,7 +36,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     supabase.from("profiles").select("*").eq("id", userId).maybeSingle().then(({ data, error }) => {
       if (cancelled) return;
-      setProfile((data as Profile | null) ?? null);
+      // A super admin has every owner right, so the app treats it as "owner" and keeps a flag for the extra super admin powers.
+      const row = data as Profile | null;
+      setProfile(row && row.role === "super_admin" ? { ...row, role: "owner", super: true } : row);
       setProfileError(error?.message ?? "");
       setLoadedFor(userId);
     });

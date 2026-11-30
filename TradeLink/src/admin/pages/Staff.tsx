@@ -19,13 +19,14 @@ async function inviteError(error: unknown): Promise<string> {
   return e?.message || "Could not send invitation";
 }
 
+const roleName = (r: string) => (r === "dispatcher" ? "Delivery manager" : r === "super_admin" ? "Super admin" : r);
 const ALL_ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "staff"];
 
 export default function Staff() {
   const { staff, profile, search, notify, reload } = useAdmin();
   const isOwner = profile.role === "owner";
   // Mirrors the database rule: only an owner can grant or change the manager/owner roles.
-  const assignable: Role[] = isOwner ? ALL_ROLES : ALL_ROLES.filter(r => r !== "manager");
+  const assignable: Role[] = profile.super ? ["owner", ...ALL_ROLES] : isOwner ? ALL_ROLES : ALL_ROLES.filter(r => r !== "manager");
   const [busy, setBusy] = useState(false);
   const [sups, setSups] = useState<Supplier[]>([]);
   useEffect(() => {
@@ -33,7 +34,7 @@ export default function Staff() {
   }, []);
   const s = search.toLowerCase();
   const rows = staff.filter(m => `${m.full_name} ${m.email} ${m.role}`.toLowerCase().includes(s));
-  const canEdit = (m: Profile) => m.id !== profile.id && (isOwner ? m.role !== "owner" : !["owner", "manager"].includes(m.role));
+  const canEdit = (m: Profile) => m.id !== profile.id && (profile.super ? true : isOwner ? m.role !== "owner" && m.role !== "super_admin" : !["owner", "manager", "super_admin"].includes(m.role));
 
   const invite = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -98,7 +99,7 @@ export default function Staff() {
               <label>Full name<input name="full_name" required placeholder="Staff member name" /></label>
               <label>Email<input name="email" type="email" required placeholder="name@company.com" /></label>
               <label>Password <em>(optional)</em><input name="password" type="text" minLength={8} autoComplete="off" placeholder="Leave empty to email an invite" /></label>
-              <label>Role<select name="role" defaultValue="staff">{assignable.map(r => <option key={r} value={r}>{r === "dispatcher" ? "Delivery manager" : r}</option>)}</select></label>
+              <label>Role<select name="role" defaultValue="staff">{assignable.map(r => <option key={r} value={r}>{roleName(r)}</option>)}</select></label>
             </div>
             <button className="pm-go hot" disabled={busy}>{busy ? "Saving…" : "Add staff"}</button>
           </form>)}
@@ -114,10 +115,10 @@ export default function Staff() {
               <span className="pm-acts">
                 {canEdit(m)
                   ? <><select className="pm-sel" aria-label={`Role of ${m.email}`} value={m.role} onChange={e => void change(m, { role: e.target.value as Role })}>
-                      {[...assignable, ...(assignable.includes(m.role) ? [] : [m.role])].map(r => <option key={r} value={r}>{r === "dispatcher" ? "Delivery manager" : r}</option>)}
+                      {[...assignable, ...(assignable.includes(m.role) ? [] : [m.role])].map(r => <option key={r} value={r}>{roleName(r)}</option>)}
                     </select>
                     <button className={`pm-go ${m.active ? "bad" : "hot"}`} onClick={() => void change(m, { active: !m.active })}><Power size={15} /> {m.active ? "Deactivate" : "Activate"}</button></>
-                  : <span className="pm-pill info"><ShieldCheck size={12} />&nbsp;{m.role === "dispatcher" ? "Delivery manager" : m.role}</span>}
+                  : <span className="pm-pill info"><ShieldCheck size={12} />&nbsp;{roleName(m.role)}</span>}
               </span>
             </div>))}
           {!rowsR.length && <div className="pm-empty"><Users /><b>{staff.length ? "Nothing matches" : "No staff yet"}</b></div>}
