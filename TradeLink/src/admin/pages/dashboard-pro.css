@@ -1,0 +1,48 @@
+/* Admin dashboard, professional pass (light theme): one navy accent, white cards with thin borders, colour only where it carries meaning
+   (green good, amber warning, red problem). Night mode keeps its own rules in appThemes.css. */
+html:not([data-theme=dark]) .admin-layout .dx{--dx-line:#e3e9f0;--dx-blue:#0b2f5b;gap:16px}
+/* hero */
+html:not([data-theme=dark]) .admin-layout .dx-hero{background:#0b2342;border-radius:20px;padding:24px 26px;box-shadow:none;gap:22px}
+html:not([data-theme=dark]) .admin-layout .dx-hero::before,html:not([data-theme=dark]) .admin-layout .dx-hero::after{display:none}
+html:not([data-theme=dark]) .admin-layout .dx-date{color:#9fb4cd;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+html:not([data-theme=dark]) .admin-layout .dx-hero h1{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.5px;margin:4px 0 16px}
+html:not([data-theme=dark]) .admin-layout .dx-pills button{background:transparent;border-color:#ffffff33;font-weight:600}
+html:not([data-theme=dark]) .admin-layout .dx-pills button:hover{background:#ffffff14;transform:none}
+html:not([data-theme=dark]) .admin-layout .dx-pills button.hot{background:#fff;border-color:#fff;color:#0b2342}
+html:not([data-theme=dark]) .admin-layout .dx-btn{border-radius:10px}
+ html:not([data-theme=dark]) .admin-layout .dx-btn:hover{transform:none}
+html:not([data-theme=dark]) .admin-layout .dx-btn.solid{background:#fff;color:#0b2342}
+html:not([data-theme=dark]) .admin-layout .dx-btn.ghost{background:transparent;border-color:#ffffff40}
+html:not([data-theme=dark]) .admin-layout .dx-hero-card{background:#ffffff0f;border-color:#ffffff22;border-radius:16px;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* key figures */
+html:not([data-theme=dark]) .admin-layout .dx-kpis{gap:12px}
+html:not([data-theme=dark]) .admin-layout .dx-kpi{--t:#0b2f5b;background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(11,35,66,.04)}
+html:not([data-theme=dark]) .admin-layout button.dx-kpi:hover{transform:none;box-shadow:0 4px 14px rgba(11,35,66,.08);border-color:#c9d6e6}
+html:not([data-theme=dark]) .admin-layout .dx-kpi::before{display:none}
+html:not([data-theme=dark]) .admin-layout .dx-ico{width:40px;height:40px;border-radius:12px;background:#eef3fa;color:#0b2f5b;box-shadow:none}
+html:not([data-theme=dark]) .admin-layout .dx-ico svg{width:20px;height:20px}
+html:not([data-theme=dark]) .admin-layout .dx-kbody small{font-weight:600;color:#6b7c8f}
+html:not([data-theme=dark]) .admin-layout .dx-kbody b{color:#0b2342}
+html:not([data-theme=dark]) .admin-layout .dx-spark{color:#0b2f5b;opacity:.55}
+/* cards */
+html:not([data-theme=dark]) .admin-layout .dx-card{border-radius:16px;box-shadow:0 1px 2px rgba(11,35,66,.04)}
+html:not([data-theme=dark]) .admin-layout .dx-card .panel-head{background:#fff}
+html:not([data-theme=dark]) .admin-layout .dx-card .panel-head svg{color:#6b7c8f}
+html:not([data-theme=dark]) .admin-layout .dx-card .range-tabs{background:#eef3fa}
+html:not([data-theme=dark]) .admin-layout .dx-card .range-tabs button.on{background:#0b2f5b;box-shadow:none}
+html:not([data-theme=dark]) .admin-layout .dx-card.alerts.hot .panel-head{background:#fff;border-bottom-color:var(--dx-line)}
+/* pipeline: one navy track, neutral icons */
+html:not([data-theme=dark]) .admin-layout .dx-step{--c:#0b2f5b}
+html:not([data-theme=dark]) .admin-layout .dx-step-ico{background:#eef3fa;color:#0b2f5b}
+html:not([data-theme=dark]) .admin-layout .dx-step:hover{background:#f6f8fb}
+html:not([data-theme=dark]) .admin-layout .dx-track i,html:not([data-theme=dark]) .admin-layout .dx-bar i{background:#0b2f5b}
+html:not([data-theme=dark]) .admin-layout .dx-track,html:not([data-theme=dark]) .admin-layout .dx-bar{background:#eef2f7}
+/* lists: neutral icon chips and avatars; status colour only for meaning */
+html:not([data-theme=dark]) .admin-layout .dx-dot,html:not([data-theme=dark]) .admin-layout .dx-dot.violet,html:not([data-theme=dark]) .admin-layout .dx-dot.blue{background:#eef3fa;color:#0b2f5b}
+html:not([data-theme=dark]) .admin-layout .dx-dot.amber{background:#fdf3dc;color:#9a5b00}
+html:not([data-theme=dark]) .admin-layout .dx-av{background:#eef3fa;color:#0b2f5b}
+html:not([data-theme=dark]) .admin-layout .dx-tag,html:not([data-theme=dark]) .admin-layout .dx-tag.violet,html:not([data-theme=dark]) .admin-layout .dx-tag.blue{background:#eef3fa;color:#0b2f5b}
+html:not([data-theme=dark]) .admin-layout .dx-toprow .rank,html:not([data-theme=dark]) .admin-layout .dx-toprow:first-child .rank{background:#eef3fa;color:#0b2f5b}
+html:not([data-theme=dark]) .admin-layout button.dx-item:hover,html:not([data-theme=dark]) .admin-layout .dx-order:hover{background:#f6f8fb}
+html:not([data-theme=dark]) .admin-layout .dx-spark{display:none}
+html:not([data-theme=dark]) .admin-layout .dx-kpi:has(.dx-delta) .dx-kbody{padding-top:14px}
