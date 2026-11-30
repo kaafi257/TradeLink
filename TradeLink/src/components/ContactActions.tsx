@@ -3,7 +3,7 @@ import { Mail, MapPin, MessageCircle, Phone, Send, X } from "lucide-react";
 import { useChannels, useContact, type Channel } from "../lib/contact";
 
 export type { Channel };
-const Icon = ({ k, size = 20 }: { k: Channel["key"]; size?: number }) =>
+export const Icon = ({ k, size = 20 }: { k: Channel["key"]; size?: number }) =>
   k === "whatsapp" ? <MessageCircle size={size} /> : k === "telegram" ? <Send size={size} /> : <Phone size={size} />;
 const ext = (c: Channel) => (c.external ? { target: "_blank", rel: "noopener noreferrer" } : {});
 

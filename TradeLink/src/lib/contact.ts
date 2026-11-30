@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CONTACT } from "../config";
 import { supabase } from "./supabase";
+import { useTemplates } from "./messageTemplate";
 
 export type Contact = { phone: string; whatsapp: string; telegram: string; email: string; address: string; hours: string };
 
@@ -50,4 +51,8 @@ export function buildChannels(c: Contact, message = "Hello TradeLink, I would li
   if (c.phone) out.push({ key: "call", label: "Call", detail: c.phone, external: false, href: `tel:${c.phone.replace(/[^\d+]/g, "")}` });
   return out;
 }
-export const useChannels = (message?: string) => buildChannels(useContact(), message);
+/** Channels the admin has switched on (Settings -> Contact Message Templates). */
+export function useChannels(message?: string) {
+  const t = useTemplates();
+  return buildChannels(useContact(), message).filter(c => (c.key === "whatsapp" ? t.whatsapp_enabled : c.key === "telegram" ? t.telegram_enabled : t.call_enabled));
+}

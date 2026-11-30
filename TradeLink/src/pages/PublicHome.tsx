@@ -408,6 +408,15 @@ export default function PublicHome() {
     if (c.scope === "category") { const ct = cats.find(x => x.id === c.category_id); if (ct) { openCategory(ct); return; } }
     go(c.kind === "bogo" ? "public-products" : "offers");
   };
+  // A shared product link (?product=<id>) opens that product's popup once.
+  const linked = useRef(false);
+  useEffect(() => {
+    if (linked.current || products.length === 0) return;
+    const id = new URLSearchParams(window.location.search).get("product");
+    if (!id) { linked.current = true; return; }
+    const pr = products.find(x => x.id === id);
+    if (pr) { linked.current = true; setQuick(pr); }
+  }, [products]);
   const starIds = useMemo(() => new Set(starred.filter(x => x.kind === "product").map(x => x.ref_id)), [starred]);
 
   const shelf: Shelf = {
