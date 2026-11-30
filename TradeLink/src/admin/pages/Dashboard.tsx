@@ -13,6 +13,7 @@ import { useAdmin } from "../AdminData";
 import { Delta, HeroChart, Sparkline, StockDonut } from "../DashWidgets";
 import { activityIcon, ago } from "../Records";
 import "./dashboard.css";
+import "./dashboard-pro.css";
 
 const SalesChart = lazy(() => import("../SalesChart"));
 
