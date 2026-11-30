@@ -18,6 +18,7 @@ import SalesPage from "./pages/Sales";
 import Orders from "./pages/Orders";
 import Deliveries from "./pages/Deliveries";
 import Staff from "./pages/Staff";
+import ControlCenter from "./pages/ControlCenter";
 import Inventory from "./pages/Inventory";
 const loadReports = () => import("./pages/Reports");
 const Reports = lazy(loadReports);
@@ -93,7 +94,7 @@ function Shell() {
   };
   const role = profile.role;
   const current = currentItem(pathname);
-  const visible = NAV.filter(item => allowed(item, role, can));
+  const visible = NAV.filter(item => allowed(item, role, can, !!profile.super));
   const displayName = profile.full_name || profile.email;
 
   // A new page closes the drawer and the phone search row.
@@ -182,6 +183,7 @@ function Shell() {
         <main className="admin-content dash-glass">
           <PageBoundary key={pathname}><Suspense fallback={<div className="page-skel" aria-busy="true"><i /><i /><i /></div>}><Routes>
             <Route index element={role === "delivery" || role === "dispatcher" ? <Navigate to="/admin/deliveries" replace /> : <Dashboard />} />
+            <Route path="control" element={profile.super ? <ControlCenter /> : <Navigate to="/admin" replace />} />
             <Route path="products" element={g(["owner", "manager", "sales", "inventory"], <Products />)} />
             <Route path="categories" element={g(["owner", "manager", "inventory"], <Categories />)} />
             <Route path="suppliers" element={g(["owner", "manager", "inventory"], <Suppliers />)} />

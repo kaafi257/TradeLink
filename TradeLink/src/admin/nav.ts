@@ -1,6 +1,6 @@
 import {
   Activity as ActivityIcon, Boxes, Box, Building2, ChartNoAxesCombined, ClipboardList, FileText, Globe, HandCoins, Headset, Layers, MessageCircle, Home, Megaphone,
-  PackageCheck, Percent, Receipt, RotateCcw, Settings, ShieldCheck, Star, Truck, Users, Wallet,
+  PackageCheck, Percent, Receipt, RotateCcw, Settings, ShieldCheck, Star, LayoutDashboard, Truck, Users, Wallet,
 } from "lucide-react";
 import type { Role } from "../lib/supabase";
 
@@ -11,11 +11,12 @@ export const NAV_GROUPS: NavGroup[] = ["Overview", "Marketplace", "Finance", "Gr
  * A page is shown to a role listed in `roles`, or (when `perm` is set) to anyone whose role has been granted that permission in Settings.
  * Pages with only `perm` are the newer finance, trust and engagement tools: the owner always has them and decides who else does.
  */
-export type NavItem = { path: string; label: string; icon: typeof Home; group: NavGroup; roles: Role[] | "all"; perm?: string; end?: boolean };
+export type NavItem = { path: string; label: string; icon: typeof Home; group: NavGroup; roles: Role[] | "all"; perm?: string; end?: boolean; superOnly?: boolean };
 
 /** Mirrors the database row-level security, so people only see pages their role can actually use. */
 export const NAV: NavItem[] = [
   { path: "/admin", label: "Dashboard", icon: Home, group: "Overview", roles: ["owner", "manager", "sales", "inventory", "staff"], end: true },
+  { path: "/admin/control", label: "Control Center", icon: LayoutDashboard, group: "Overview", roles: [], superOnly: true },
   { path: "/admin/reports", label: "Reports & Analytics", icon: ChartNoAxesCombined, group: "Overview", roles: ["owner", "manager"] },
   { path: "/admin/activity", label: "Activity Log", icon: ActivityIcon, group: "Overview", roles: ["owner", "manager"] },
 
@@ -45,8 +46,8 @@ export const NAV: NavItem[] = [
   { path: "/admin/settings", label: "Settings", icon: Settings, group: "Administration", roles: ["owner", "manager"] },
 ];
 
-export const allowed = (item: NavItem, role: Role, can: (permission: string) => boolean = () => false) =>
-  item.roles === "all" || item.roles.includes(role) || (!!item.perm && can(item.perm));
+export const allowed = (item: NavItem, role: Role, can: (permission: string) => boolean = () => false, isSuper = false) =>
+  item.superOnly ? isSuper : item.roles === "all" || item.roles.includes(role) || (!!item.perm && can(item.perm));
 
 /** Longest matching path wins, so "/admin/supplier-ops" is not mistaken for "/admin/suppliers". */
 export const currentItem = (pathname: string) =>
