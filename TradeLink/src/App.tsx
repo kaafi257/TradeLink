@@ -7,6 +7,7 @@ import PublicHome from "./pages/PublicHome";
 import Login from "./pages/Login";
 import SetPassword from "./pages/SetPassword";
 import { SiteGate } from "./lib/siteControls";
+import { ActAsBanner } from "./lib/viewAs";
 
 // The admin workspace (and its charts) is only downloaded by people who sign in.
 const AdminLayout = lazy(() => import("./admin/AdminLayout"));
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <AuthProvider>
       <EmailLinkGate />
+      <ActAsBanner />
       <Suspense fallback={<div className="loading-screen"><Brand /><p>Loading TradeLink…</p></div>}>
         <Routes>
           <Route path="/" element={<SiteGate site="marketplace"><PublicHome /></SiteGate>} />

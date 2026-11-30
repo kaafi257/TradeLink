@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Box, Building2, Globe, LayoutGrid, Shirt, ShieldCheck, ShoppingBag, Truck, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Box, Building2, UserRoundCog, Globe, LayoutGrid, Shirt, ShieldCheck, ShoppingBag, Truck, type LucideIcon } from "lucide-react";
 import { requireSupabase, supabase } from "../../lib/supabase";
 import { useSiteControls, type SiteKey } from "../../lib/siteControls";
+import { listAccounts, startActAs, type Account } from "../../lib/viewAs";
 import { useAdmin } from "../AdminData";
 import "./control.css";
 
@@ -27,6 +28,37 @@ function Card({ s, on, busy, toggle }: { s: Site; on: boolean; busy: boolean; to
         <Link className="cc-manage" to={s.manage}>Manage</Link>
       </footer>
     </article>
+  );
+}
+
+type Who = "suppliers" | "drivers" | "customers";
+const WHO: [Who, string][] = [["suppliers", "Supplier"], ["drivers", "Driver"], ["customers", "Customer"]];
+
+/** Pick a supplier, driver or customer and work inside their account. Starting and stopping are written to the Activity Log. */
+function ActAs() {
+  const { notify } = useAdmin();
+  const [all, setAll] = useState<Record<Who, Account[]> | null>(null);
+  const [who, setWho] = useState<Who>("suppliers");
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState("");
+  useEffect(() => { listAccounts().then(setAll).catch(e => notify(e instanceof Error ? e.message : "Could not load accounts")); }, [notify]);
+  const rows = (all?.[who] ?? []).filter(a => `${a.name} ${a.email}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 30);
+  const go = async (a: Account) => {
+    if (!window.confirm(`Act as ${a.name || a.email}? You will work inside their account and what you change is real. Exit any time from the bar at the top.`)) return;
+    setBusy(a.id);
+    try { await startActAs(a); } catch (e) { setBusy(""); notify(e instanceof Error ? e.message : "Could not open that account"); }
+  };
+  return (
+    <section className="cc-card cc-act">
+      <header><span className="cc-ic"><UserRoundCog size={20} /></span><h3>Act as</h3></header>
+      <div className="cc-tabs" role="tablist">{WHO.map(([k, l]) => <button key={k} role="tab" aria-selected={who === k} className={who === k ? "on" : ""} onClick={() => setWho(k)}>{l}{all ? ` (${all[k].length})` : ""}</button>)}</div>
+      <input className="cc-q" placeholder="Search name or email" aria-label="Search accounts" value={q} onChange={e => setQ(e.target.value)} />
+      <ul className="cc-list">
+        {!all && <li className="cc-empty">Loading…</li>}
+        {all && rows.length === 0 && <li className="cc-empty">No accounts found</li>}
+        {rows.map(a => <li key={a.id}><span><b>{a.name || a.email}</b>{a.name && <small>{a.email}</small>}</span><button className="cc-open" disabled={!!busy} onClick={() => void go(a)}>{busy === a.id ? "Opening…" : "Act as"}</button></li>)}
+      </ul>
+    </section>
   );
 }
 
@@ -91,6 +123,7 @@ export default function ControlCenter(): ReactNode {
         <span className="cc-ic big"><Box size={22} /></span>
         <div><h2>Control Center</h2><p>Every TradeLink site, live. Open a site or jump into its settings.</p></div>
       </div>
+      <ActAs />
       <div className="cc-grid">{sites.map(s => <Card key={s.key} s={s} on={s.sw ? map[s.sw]?.enabled !== false : true} busy={busy === s.sw} toggle={() => s.sw && void flip(s.sw, s.name, map[s.sw]?.enabled !== false)} />)}</div>
     </div>
   );
