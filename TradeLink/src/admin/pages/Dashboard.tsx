@@ -10,12 +10,13 @@ import { RANGES, buildSeries, money, type Range } from "../../lib/format";
 import { requireSupabase, type OrderRow, type Product } from "../../lib/supabase";
 import { ProductModal } from "../modals";
 import { useAdmin } from "../AdminData";
-import { Delta, HeroChart, Sparkline, StockDonut } from "../DashWidgets";
+import { Delta, Sparkline, StockDonut } from "../DashWidgets";
 import { activityIcon, ago } from "../Records";
 import "./dashboard.css";
 import "./dashboard-pro.css";
 
 const SalesChart = lazy(() => import("../SalesChart"));
+const HeroSales = lazy(() => import("../HeroSales"));
 
 type Level = "out" | "low" | "ok";
 const levelOf = (p: Product): Level =>
@@ -174,13 +175,7 @@ export default function Dashboard() {
         </div>
         {canSeeSales && (
           <div className="dx-hero-card">
-            <div className="dx-hero-top">
-              <div><small>Sales this month</small><b>{salesDaily.length ? money(monthSales) : "—"}</b></div>
-              {salesDelta !== null && <Delta pct={salesDelta} />}
-            </div>
-            {monthSales > 0
-              ? <HeroChart data={monthSeries.slice(0, new Date().getDate())} />
-              : <div className="dx-hero-empty"><ChartNoAxesCombined size={28} /></div>}
+            <Suspense fallback={<div className="dx-hero-empty"><ChartNoAxesCombined size={28} /></div>}><HeroSales sales={salesDaily} /></Suspense>
           </div>
         )}
       </section>
