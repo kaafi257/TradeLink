@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     const id = new URL(req.url, origin).searchParams.get("product") || "";
     const base = process.env.VITE_SUPABASE_URL, key = process.env.VITE_SUPABASE_ANON_KEY;
     if (/^[0-9a-f-]{36}$/i.test(id) && base && key) {
-      const r = await fetch(`${base}/rest/v1/public_products?id=eq.${id}&select=name,description,image_url&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+      const r = await fetch(`${base}/rest/v1/public_products?id=eq.${id}&select=name,description,image_url&limit=1`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(3000) });
       const p = (await r.json())?.[0];
       if (p && p.name) {
         const desc = esc((p.description || "Order this product on TradeLink.").slice(0, 160));
