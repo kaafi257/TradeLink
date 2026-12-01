@@ -1,3 +1,4 @@
+// Dashboard sales figures come from the sales_by_day database function; ranges are This Month, Last Month and This Year.
 import type { SalesPoint } from "./supabase";
 
 export const money = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(n) + " ETB";
