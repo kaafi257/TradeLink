@@ -17,7 +17,6 @@ import "./dashboard-pro.css";
 import "./dashboard-ref.css";
 
 const SalesChart = lazy(() => import("../SalesChart"));
-const HeroSales = lazy(() => import("../HeroSales"));
 
 type Level = "out" | "low" | "ok";
 const levelOf = (p: Product): Level =>
@@ -44,8 +43,8 @@ const DELIVERY_LABEL: Record<string, { label: string; tone: string }> = {
   assigned: { label: "Assigned", tone: "blue" }, in_transit: { label: "On the way", tone: "violet" }, delivered: { label: "Delivered", tone: "green" }, failed: { label: "Failed", tone: "red" },
 };
 
-function Kpi({ tone, icon, label, value, sub, delta, spark, onOpen }: {
-  tone: string; icon: ReactNode; label: string; value: string; sub?: ReactNode; delta?: number | null; spark?: number[]; onOpen?: () => void;
+function Kpi({ tone, icon, label, value, sub, delta, deltaLabel = "vs last month", spark, onOpen }: {
+  tone: string; icon: ReactNode; label: string; value: string; sub?: ReactNode; delta?: number | null; deltaLabel?: string; spark?: number[]; onOpen?: () => void;
 }) {
   const body = (
     <>
@@ -53,7 +52,7 @@ function Kpi({ tone, icon, label, value, sub, delta, spark, onOpen }: {
       <b className="dx-kval">{value}</b>
       {(sub || (delta !== undefined && delta !== null)) && (
         <div className="dx-kfoot">
-          {delta !== undefined && delta !== null ? <><Delta pct={delta} /><span>vs last month</span></> : <span className="dx-sub">{sub}</span>}
+          {delta !== undefined && delta !== null ? <><Delta pct={delta} /><span>{deltaLabel}</span></> : <span className="dx-sub">{sub}</span>}
         </div>
       )}
       {spark && <span className="dx-spark"><Sparkline values={spark} /></span>}
@@ -63,6 +62,8 @@ function Kpi({ tone, icon, label, value, sub, delta, spark, onOpen }: {
     ? <button type="button" className={`dx-kpi ${tone}`} onClick={onOpen} aria-label={`${label}: ${value}`}>{body}</button>
     : <div className={`dx-kpi ${tone}`}>{body}</div>;
 }
+
+const liveOrdersAll = (o: OrderRow[]) => o.filter(x => x.status !== "cancelled");
 
 export default function Dashboard() {
   const { can, profile, products, quotes, quoteCount, newQuoteCount, activities, staff, salesDaily, orders, deliveries } = useAdmin();
@@ -98,6 +99,25 @@ export default function Dashboard() {
   const rangeDelta = prevSeries && prevTotal > 0 ? ((rangeTotal - prevTotal) / prevTotal) * 100 : null;
   const nowName = range === "This Month" ? "This month" : range === "Last Month" ? "Last month" : "This year";
   const prevName = range === "This Month" ? "Last month" : "Month before";
+  // Key figures use the last 30 days against the 30 days before, so they are never empty on the first days of a month.
+  const win = useMemo(() => {
+    const DAY = 86_400_000, now = Date.now(), start = new Date().setHours(0, 0, 0, 0) - 29 * DAY, prevStart = start - 30 * DAY;
+    const build = <T,>(rows: T[], at: (r: T) => string, amount: (r: T) => number) => {
+      const daily = Array<number>(30).fill(0); let cur = 0, prev = 0;
+      for (const r of rows) {
+        const t = +new Date(at(r)); if (t > now) continue;
+        if (t >= start) { const v = amount(r); cur += v; daily[Math.min(29, Math.floor((t - start) / DAY))] += v; }
+        else if (t >= prevStart) prev += amount(r);
+      }
+      return { cur, prev, daily, delta: prev > 0 ? ((cur - prev) / prev) * 100 : null as number | null };
+    };
+    return {
+      sales: build(salesDaily, r => r.sold_at, r => Number(r.total_amount)),
+      orders: build(liveOrdersAll(orders), r => r.created_at, () => 1),
+      quotes: build(quotes, r => r.created_at, () => 1),
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [salesDaily, orders, quotes]);
   const best = series.reduce((b, p) => (p.sales > b.sales ? p : b), { day: "", sales: 0 });
   const monthSpark = monthSeries.slice(0, new Date().getDate()).map(p => p.sales);
 
@@ -163,41 +183,34 @@ export default function Dashboard() {
 
   return (
     <div className="dash-page dx">
-      <section className="dx-hero">
-        <div className="dx-hero-main">
-          <span className="dx-date">{today}</span>
-          <h1>{greeting()}, {firstName}</h1>
-          <div className="dx-pills">
-            {canSeeQuotes && <button onClick={() => navigate("/admin/quotations")} className={newQuoteCount ? "hot" : ""}><Inbox size={15} />{newQuoteCount} new quotes</button>}
-            {canSeeQuotes && <button onClick={() => navigate("/admin/orders")}><ShoppingCart size={15} />{openOrders} open orders</button>}
-            {canPay && <button onClick={() => navigate("/admin/payments")} className={payN.verify ? "hot" : ""}><ShieldCheck size={15} />{payN.verify} to verify</button>}
-            {canPay && <button onClick={() => navigate("/admin/payments")} className={payN.waiting ? "hot" : ""}><Smartphone size={15} />{payN.waiting} waiting for payment</button>}
-            {canSeeDeliveries && <button onClick={() => navigate("/admin/deliveries")}><Truck size={15} />{activeDeliveries.length} deliveries</button>}
-            <button onClick={() => navigate("/admin/products")} className={lowCount + outCount ? "hot" : ""}><Boxes size={15} />{lowCount + outCount} low stock</button>
-          </div>
-          <div className="dx-actions">
-            {can("products.edit") && <button className="dx-btn solid" onClick={() => setProductModal(true)}><Plus size={17} /> Add product</button>}
-            {isLead && <button className="dx-btn ghost" aria-label="Invite staff" title="Invite staff" onClick={() => navigate("/admin/staff")}><UserPlus size={17} /> Staff</button>}
-            {canSeeQuotes && <button className="dx-btn ghost" aria-label="Quotations" title="Quotations" onClick={() => navigate("/admin/quotations")}><FileText size={17} /> Quotes</button>}
-          </div>
+      <header className="dx-top">
+        <div className="dx-top-title">
+          <h1>Overview</h1>
+          <p>{greeting()}, {firstName} <span>· {today}</span></p>
         </div>
-        {canSeeSales && (
-          <div className="dx-hero-card">
-            <Suspense fallback={<div className="dx-hero-empty"><ChartNoAxesCombined size={28} /></div>}><HeroSales sales={salesDaily} /></Suspense>
-          </div>
-        )}
-      </section>
+        <div className="dx-actions">
+          {can("products.edit") && <button className="dx-btn solid" onClick={() => setProductModal(true)}><Plus size={17} /> Add product</button>}
+          {isLead && <button className="dx-btn ghost" aria-label="Invite staff" title="Invite staff" onClick={() => navigate("/admin/staff")}><UserPlus size={17} /> Staff</button>}
+          {canSeeQuotes && <button className="dx-btn ghost" aria-label="Quotations" title="Quotations" onClick={() => navigate("/admin/quotations")}><FileText size={17} /> Quotes</button>}
+        </div>
+      </header>
+      <div className="dx-pills">
+        {canSeeQuotes && <button onClick={() => navigate("/admin/quotations")} className={newQuoteCount ? "hot" : ""}><Inbox size={15} />{newQuoteCount} new quotes</button>}
+        {canSeeQuotes && <button onClick={() => navigate("/admin/orders")}><ShoppingCart size={15} />{openOrders} open orders</button>}
+        {canPay && <button onClick={() => navigate("/admin/payments")} className={payN.verify ? "hot" : ""}><ShieldCheck size={15} />{payN.verify} to verify</button>}
+        {canPay && <button onClick={() => navigate("/admin/payments")} className={payN.waiting ? "hot" : ""}><Smartphone size={15} />{payN.waiting} waiting for payment</button>}
+        {canSeeDeliveries && <button onClick={() => navigate("/admin/deliveries")}><Truck size={15} />{activeDeliveries.length} deliveries</button>}
+        <button onClick={() => navigate("/admin/products")} className={lowCount + outCount ? "hot" : ""}><Boxes size={15} />{lowCount + outCount} low stock</button>
+      </div>
 
       <section className="dx-kpis" aria-label="Key figures">
-        {canSeeSales && <Kpi tone="blue" icon={<ChartNoAxesCombined />} label="Sales" value={salesDaily.length ? money(monthSales) : "—"} delta={salesDelta} spark={monthSpark} onOpen={() => navigate("/admin/sales")} />}
-        {canSeeQuotes && <Kpi tone="green" icon={<ShoppingCart />} label="Orders" value={String(orders.length)} sub={<><i className="d amber" />{openOrders} open</>} onOpen={() => navigate("/admin/orders")} />}
+        {canSeeSales && <Kpi tone="blue" icon={<ChartNoAxesCombined />} label="Sales" value={salesDaily.length ? money(win.sales.cur) : "—"} delta={win.sales.delta} deltaLabel="vs previous 30 days" spark={win.sales.daily} onOpen={() => navigate("/admin/sales")} />}
+        {canSeeQuotes && <Kpi tone="green" icon={<ShoppingCart />} label="Orders" value={String(win.orders.cur)} delta={win.orders.delta} deltaLabel="vs previous 30 days" sub={<>last 30 days</>} spark={win.orders.daily} onOpen={() => navigate("/admin/orders")} />}
+        {canSeeQuotes && <Kpi tone="violet" icon={<Inbox />} label="Quotations" value={String(win.quotes.cur)} delta={win.quotes.delta} deltaLabel="vs previous 30 days" sub={<>last 30 days</>} spark={win.quotes.daily} onOpen={() => navigate("/admin/quotations")} />}
         {canSeeQuotes && <Kpi tone="amber" icon={<Wallet />} label="To collect" value={money(owed)} sub={<>unpaid on orders</>} onOpen={() => navigate("/admin/orders")} />}
-        {canSeeQuotes && <Kpi tone="violet" icon={<Inbox />} label="Quotations" value={String(quoteCount)} sub={newQuoteCount ? <><i className="d red" />{newQuoteCount} new</> : <><i className="d green" />all handled</>} onOpen={() => navigate("/admin/quotations")} />}
-        <Kpi tone="teal" icon={<Package />} label="Products" value={String(products.length)} sub={lowCount + outCount ? <><i className="d red" />{lowCount + outCount} need stock</> : <><i className="d green" />stock OK</>} onOpen={() => navigate("/admin/products")} />
-        {isLead && <Kpi tone="rose" icon={<Users />} label="Staff" value={String(activeStaff)} sub={staff.length - activeStaff > 0 ? <>{staff.length - activeStaff} off</> : <>all active</>} onOpen={() => navigate("/admin/staff")} />}
       </section>
 
-      <section className="dx-grid main">
+      <section className="dx-wide">
         {canSeeSales && (
           <div className="dx-card sales">
             <PanelHead icon={<ChartNoAxesCombined />} title="Sales overview">
@@ -217,6 +230,9 @@ export default function Dashboard() {
             {isLead && <div className="chart-foot"><button onClick={() => navigate("/admin/reports")} aria-label="Open reports">Reports <ArrowRight size={14} /></button></div>}
           </div>
         )}
+      </section>
+
+      <section className="dx-grid main">
 
         {canSeeQuotes && (
           <div className="dx-card pipe">
