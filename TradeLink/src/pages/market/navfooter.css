@@ -92,3 +92,129 @@ html .public-site footer.mk-footer .mk-copy{padding-block:10px}
   html .public-site footer.mk-footer .mk-fcontact li>span,html .public-site footer.mk-footer .mk-fcontact li a{font-size:12.5px;padding-block:3px}
   html .public-site footer.mk-footer .mk-copy{padding-block:8px}
 }
+
+/* =====================================================================
+   Phase 2: phone refinements (final layer, loaded last).
+   Only touches .public-site. Desktop (>= 900px wide) is not affected.
+   ===================================================================== */
+
+/* announcement bar: thumb-sized icon buttons and theme dots with a larger hit area (any touch screen) */
+@media(max-width:760px),(pointer:coarse){
+  html .public-site .tl-ann .tl-wrap{min-height:44px;height:auto}
+  html .public-site .tl-util{gap:0}
+  html .public-site .tl-util button,html .public-site .tl-util a{min-width:44px;min-height:44px;padding:0;justify-content:center}
+  html .public-site .tl-theme{gap:22px;margin-left:8px;padding-right:11px}
+  html .public-site .tl-theme button{position:relative;overflow:visible}
+  html .public-site .tl-theme button::after{content:"";position:absolute;inset:-12px}
+}
+/* footer links and back-to-top: reachable with a thumb (any touch screen) */
+@media(max-width:760px),(pointer:coarse){
+  html .public-site footer.mk-footer li button,html .public-site footer.mk-footer li a,html .public-site footer.mk-footer li>span{min-height:40px}
+  html .public-site footer.mk-footer .mk-fcontact li>span,html .public-site footer.mk-footer .mk-fcontact li a{min-height:40px;align-items:center}
+  html .public-site footer.mk-footer .mk-top{height:40px;padding:0 14px}
+  html .public-site footer.mk-footer .mk-copy{padding-right:64px}
+}
+@media(max-width:480px){
+  /* the default tagline cannot fit beside the icons; messages written in Admin carry a style attribute and stay */
+  html .public-site .tl-ann .tl-wrap>span:first-child:not(.tl-util):not([style]){display:none}
+}
+
+/* --- Compact first screen on phones --- */
+@media(max-width:760px){
+  /* header: larger hit areas without changing the row height */
+  html .public-site .tl-head .tl-logo{padding-block:8px;margin-block:-8px}
+  html .public-site .tl-head .tl-acts .tl-act{width:40px;min-width:40px;height:40px}
+  html .public-site .tl-head .tl-scope,html .public-site .tl-head .tl-scope-btn{height:100%}
+  /* chip row and Retail/Wholesale switch: tighter, but full-height touch areas */
+  html .public-site .tl-nav-in{min-height:0}
+  html .public-site .tl-links{padding-block:4px}
+  html .public-site .tl-links button{height:40px}
+  html .public-site .tl-buy.mobile{height:40px;padding:0;margin:2px 12px 8px}
+  html .public-site .tl-buy.mobile button{height:100%}
+  /* offer banner: a little shorter so the call-to-action sits above the bottom bar */
+  html .public-site .ad-stage:not(.media){height:clamp(268px,74vw,330px)}
+  html .public-site .ad-strip{padding:10px 0 4px}
+  /* text links inside the promo banners */
+  html .public-site .lp-pc button{min-height:44px}
+}
+/* shorter phone page (2-column grids): product rails show two rows, new arrivals three */
+@media(max-width:640px){
+  html .public-site .tl-prods.rail>.tl-card:nth-child(n+5),html .public-site #wholesale .tl-prods>.tl-card:nth-child(n+5){display:none}
+  html .public-site #new-arrivals .tl-prods>.tl-card:nth-child(n+7){display:none}
+}
+/* touch screens of any size: the heart and carousel dots get 44px hit areas */
+@media(pointer:coarse){
+  html .public-site .tl-card .heart{position:absolute}
+  html .public-site .tl-card .heart::after{content:"";position:absolute;inset:-8px}
+  html .public-site .lp-all,html .public-site .tl-sh>button{position:relative}
+  html .public-site .lp-all::after,html .public-site .tl-sh>button::after{content:"";position:absolute;inset:-13px -8px}
+  html .public-site .ad-dots button{position:relative;overflow:visible}
+  html .public-site .ad-dots button::after{content:"";position:absolute;inset:-19px -3px}
+}
+/* a single or odd last deal card fills the row instead of leaving half of it empty */
+@media(max-width:900px){
+  html .public-site .lp-deals>.lp-deal:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:3/2}
+}
+@media(min-width:641px) and (max-width:900px){
+  html .public-site .lp-deals>.lp-deal:last-child:nth-child(odd){aspect-ratio:2/1}
+}
+
+/* --- Tablets (641-1023px) --- */
+@media(min-width:641px) and (max-width:1023px){
+  /* three-column grids: new arrivals shows two full rows instead of 3 + 3 + 2 */
+  html .public-site #new-arrivals .tl-prods>.tl-card:nth-child(n+7){display:none}
+}
+
+/* --- Landscape phones: the header scrolls away so content gets the screen --- */
+@media(max-height:500px) and (orientation:landscape) and (max-width:960px){
+  html .public-site header.tl-head{position:static}
+  html .public-site .tl-head .tl-head-in{flex-wrap:nowrap;gap:8px;padding-block:6px}
+  html .public-site .tl-head .tl-logo{margin-right:0}
+  html .public-site .tl-head .tl-search{order:2;flex:1 1 0;min-width:0}
+  html .public-site .tl-head .tl-acts{order:3}
+  html .public-site .tl-nav-in .tl-buy{display:grid;flex:none;width:190px;height:40px;margin-left:auto}
+  html .public-site .tl-nav-in .tl-buy button{height:100%}
+  html .public-site .tl-buy.mobile{display:none}
+  html .public-site .tl-nav-in{padding-inline:0}
+  html .public-site .ad-stage:not(.media){height:clamp(230px,70vh,300px)}
+  html .public-site #wholesale,html .public-site #retail,html .public-site #new-arrivals,html .public-site #offers,html .public-site #suppliers,html .public-site #best-sellers,html .public-site #rfq,html .public-site #public-products,html .public-site #industries{scroll-margin-top:12px}
+}
+
+/* --- Laptops and large screens (Phase 4) ---------------------------------- */
+/* Hero copy lines up with the logo and section titles instead of hugging the screen edge. */
+@media(min-width:901px){
+  html .public-site .ad-stage:not(.media) .ad-copy{
+    --hw:1320px;
+    --p:calc(max(0px,(100% - var(--hw))/2) + clamp(16px,3vw,40px));
+    padding-left:var(--p);
+    max-width:calc(var(--p) + min(42%,540px));
+  }
+}
+@media(min-width:1700px){html .public-site .ad-stage:not(.media) .ad-copy{--hw:1560px}}
+
+/* Shop by category: a few industries get wider tiles and stay centred; 5 or more use the 8-across tiles. */
+@media(min-width:641px){
+  html .public-site .lp-cats{--g:clamp(12px,1.4vw,20px);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g)}
+  html .public-site .lp-cats>.lp-cat{flex:0 0 min(calc((100% - 3*var(--g))/4),300px);min-width:0}
+}
+@media(min-width:641px) and (max-width:820px){
+  html .public-site .lp-cats{--g:8px}
+}
+@media(min-width:1281px){
+  html .public-site .lp-cats:has(>.lp-cat:nth-child(5))>.lp-cat{flex-basis:calc((100% - 7*var(--g))/8)}
+}
+
+/* Wholesale sourcing (6 items): always whole rows, never 4 + 2 or 5 + 1. */
+@media(min-width:821px) and (max-width:1100px){
+  html .public-site #wholesale .tl-prods{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1101px) and (max-width:1280px){
+  html .public-site #wholesale .tl-prods>.tl-card:nth-child(n+6){display:none}
+}
+
+/* Explore more deals: a single card is centred at normal size, two cards share the row. */
+@media(min-width:901px){
+  html .public-site .lp-deals>.lp-deal:only-child{grid-column:1/-1;justify-self:center;width:min(100%,460px)}
+  html .public-site .lp-deals:has(>.lp-deal:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2)~.lp-deal{aspect-ratio:16/10}
+}

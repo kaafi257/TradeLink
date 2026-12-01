@@ -276,7 +276,7 @@ export function AdStage({ slides }: { slides: AdSlide[] }) {
           onTouchStart={e => { touch.current = e.touches[0].clientX; }} onTouchEnd={e => { const d = e.changedTouches[0].clientX - touch.current; if (n > 1 && Math.abs(d) > 50) go(d < 0 ? 1 : -1); }}>
           <div className="ad-bg" key={`b${s.id}`} aria-hidden="true">
             {s.video ? <video src={s.video} poster={s.image || s.cover} autoPlay muted loop playsInline preload="auto" />
-              : <img src={s.cover || s.image} alt="" />}
+              : <img src={s.cover || s.image} alt="" decoding="async" {...({ fetchpriority: at === 0 ? "high" : "auto" } as Record<string, string>)} />}
           </div>
           <div className="ad-shade" aria-hidden="true" />
           {!s.video && !s.cover && s.image && <figure className="ad-pic" key={`p${s.id}`}><img src={s.image} alt={s.name} decoding="async" /></figure>}
