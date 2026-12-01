@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ShieldCheck, Smartphone,
@@ -77,6 +77,13 @@ export default function Dashboard() {
 
   const series = useMemo(() => buildSeries(salesDaily, range), [salesDaily, range]);
   const hasSales = series.some(p => p.sales > 0);
+  // At the start of a new month "This Month" is empty; open on the most recent period that has sales until the person picks one.
+  const picked = useRef(false);
+  useEffect(() => {
+    if (picked.current || !salesDaily.length) return;
+    const has = (r: Range) => buildSeries(salesDaily, r).some(p => p.sales > 0);
+    if (!has("This Month")) setRange(has("Last Month") ? "Last Month" : "This Year");
+  }, [salesDaily]);
   const monthSeries = useMemo(() => buildSeries(salesDaily, "This Month"), [salesDaily]);
   const monthSales = useMemo(() => monthSeries.reduce((n, p) => n + p.sales, 0), [monthSeries]);
   const sameDaysLast = useMemo(() => buildSeries(salesDaily, "Last Month").slice(0, new Date().getDate()).reduce((n, p) => n + p.sales, 0), [salesDaily]);
@@ -191,7 +198,7 @@ export default function Dashboard() {
         {canSeeSales && (
           <div className="dx-card sales">
             <PanelHead icon={<ChartNoAxesCombined />} title="Sales">
-              <div className="range-tabs">{RANGES.map(r => <button className={range === r ? "on" : ""} key={r} onClick={() => setRange(r)}>{r}</button>)}</div>
+              <div className="range-tabs">{RANGES.map(r => <button className={range === r ? "on" : ""} key={r} onClick={() => { picked.current = true; setRange(r); }}>{r}</button>)}</div>
             </PanelHead>
             {hasSales && (
               <div className="sc-stats">
