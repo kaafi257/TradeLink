@@ -231,3 +231,12 @@ html .public-site header.tl-head{padding-top:env(safe-area-inset-top,0px)}
 html .public-site .tl-bottom{padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
 html .public-site :is(.tl-card,.lp-deal,.mk-sup,.lp-cat){min-width:0}
 html .public-site :is(h1,h2,h3,p,li,.tl-card .info){overflow-wrap:break-word}
+
+/* ---------- Explore more deals: compact picture cards that never cover each other ----------
+   Phones: the single deal card is 16:9 instead of 3:2, so the deal and the banner under it fit one screen.
+   The banner keeps its full picture; its caption sits in a strip under the picture instead of on top of it. */
+@media(max-width:640px){html .public-site .lp-deals>.lp-deal:last-child:nth-child(odd){aspect-ratio:16/9}}
+html .public-site .lp-wide{aspect-ratio:auto;min-height:0;display:flex;flex-direction:column;align-items:stretch}
+html .public-site .lp-wide img{width:100%;height:auto;aspect-ratio:21/7;object-fit:cover;flex:none}
+html .public-site .lp-wide span{position:static;align-self:stretch;padding:7px 14px 8px;border-radius:0;background:transparent;text-align:left;font-size:13px;line-height:1.25}
+@media(max-width:640px){html .public-site .lp-wide img{aspect-ratio:16/7}}
