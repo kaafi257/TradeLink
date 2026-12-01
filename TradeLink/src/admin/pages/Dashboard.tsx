@@ -6,7 +6,7 @@ import {
   PackageCheck, Plus, Receipt, ShoppingCart, Truck, UserPlus, Users, Wallet,
 } from "lucide-react";
 import { PanelHead } from "../../components/ui";
-import { RANGES, buildSeries, money, type Range } from "../../lib/format";
+import { RANGES, buildMonthSeries, buildSeries, money, type Range } from "../../lib/format";
 import { requireSupabase, type OrderRow, type Product } from "../../lib/supabase";
 import { ProductModal } from "../modals";
 import { useAdmin } from "../AdminData";
@@ -14,6 +14,7 @@ import { Delta, Sparkline, StockDonut } from "../DashWidgets";
 import { activityIcon, ago } from "../Records";
 import "./dashboard.css";
 import "./dashboard-pro.css";
+import "./dashboard-ref.css";
 
 const SalesChart = lazy(() => import("../SalesChart"));
 const HeroSales = lazy(() => import("../HeroSales"));
@@ -48,13 +49,13 @@ function Kpi({ tone, icon, label, value, sub, delta, spark, onOpen }: {
 }) {
   const body = (
     <>
-      <span className="dx-ico">{icon}</span>
-      <div className="dx-kbody">
-        <small>{label}</small>
-        <b>{value}</b>
-        {sub && <span className="dx-sub">{sub}</span>}
-      </div>
-      {delta !== undefined && delta !== null && <span className="dx-delta"><Delta pct={delta} /></span>}
+      <div className="dx-khead"><small>{label}</small><span className="dx-ico">{icon}</span></div>
+      <b className="dx-kval">{value}</b>
+      {(sub || (delta !== undefined && delta !== null)) && (
+        <div className="dx-kfoot">
+          {delta !== undefined && delta !== null ? <><Delta pct={delta} /><span>vs last month</span></> : <span className="dx-sub">{sub}</span>}
+        </div>
+      )}
       {spark && <span className="dx-spark"><Sparkline values={spark} /></span>}
     </>
   );
@@ -90,6 +91,13 @@ export default function Dashboard() {
   const sameDaysLast = useMemo(() => buildSeries(salesDaily, "Last Month").slice(0, new Date().getDate()).reduce((n, p) => n + p.sales, 0), [salesDaily]);
   const salesDelta = sameDaysLast > 0 ? ((monthSales - sameDaysLast) / sameDaysLast) * 100 : null;
   const rangeTotal = series.reduce((n, p) => n + p.sales, 0);
+  // The period before the chosen one, drawn as a dotted line. The year view has no earlier year to compare with.
+  const prevSeries = useMemo(() => (range === "This Year" ? undefined : buildMonthSeries(salesDaily, range === "This Month" ? 1 : 2)), [salesDaily, range]);
+  const shown = range === "This Month" ? series.slice(0, new Date().getDate()) : series;
+  const prevTotal = prevSeries ? prevSeries.slice(0, shown.length).reduce((n, q) => n + q.sales, 0) : 0;
+  const rangeDelta = prevSeries && prevTotal > 0 ? ((rangeTotal - prevTotal) / prevTotal) * 100 : null;
+  const nowName = range === "This Month" ? "This month" : range === "Last Month" ? "Last month" : "This year";
+  const prevName = range === "This Month" ? "Last month" : "Month before";
   const best = series.reduce((b, p) => (p.sales > b.sales ? p : b), { day: "", sales: 0 });
   const monthSpark = monthSeries.slice(0, new Date().getDate()).map(p => p.sales);
 
@@ -192,18 +200,19 @@ export default function Dashboard() {
       <section className="dx-grid main">
         {canSeeSales && (
           <div className="dx-card sales">
-            <PanelHead icon={<ChartNoAxesCombined />} title="Sales">
-              <div className="range-tabs">{RANGES.map(r => <button className={range === r ? "on" : ""} key={r} onClick={() => { picked.current = true; setRange(r); }}>{r}</button>)}</div>
+            <PanelHead icon={<ChartNoAxesCombined />} title="Sales overview">
+              <select className="sc-select" aria-label="Sales period" value={range} onChange={e => { picked.current = true; setRange(e.target.value as Range); }}>
+                {RANGES.map(r => <option key={r} value={r}>{r}</option>)}
+              </select>
             </PanelHead>
             {hasSales && (
-              <div className="sc-stats">
-                <div><small>Total sales</small><b>{money(rangeTotal)}</b></div>
-                <div><small>Daily average</small><b>{money(Math.round(rangeTotal / Math.max(1, series.reduce((l, d, i) => (d.sales > 0 ? i + 1 : l), 0))))}</b></div>
-                {best.sales > 0 && <div><small>Best day</small><b>{money(best.sales)}</b><em>{/^\d+$/.test(String(best.day)) ? `Day ${best.day}` : best.day}</em></div>}
-                <div className="sc-legend" aria-hidden="true"><span><i className="bar" />Daily sales</span><span><i className="ln" />7-day average</span></div>
+              <div className="sc-top">
+                <b>{money(rangeTotal)}</b>
+                {rangeDelta !== null && <><Delta pct={rangeDelta} /><span>vs {prevName.toLowerCase()}</span></>}
+                <div className="sc-legend" aria-hidden="true"><span><i className="a" />{nowName}</span>{prevSeries && <span><i className="b" />{prevName}</span>}</div>
               </div>)}
             <div className="chart-wrap">
-              {hasSales ? <Suspense fallback={null}><SalesChart data={series} /></Suspense> : <div className="empty-state"><ChartNoAxesCombined /></div>}
+              {hasSales ? <Suspense fallback={null}><SalesChart data={shown} prev={prevSeries} year={range === "This Year"} nowName={nowName} prevName={prevName} /></Suspense> : <div className="empty-state"><ChartNoAxesCombined /></div>}
             </div>
             {isLead && <div className="chart-foot"><button onClick={() => navigate("/admin/reports")} aria-label="Open reports">Reports <ArrowRight size={14} /></button></div>}
           </div>

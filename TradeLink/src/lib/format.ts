@@ -30,3 +30,16 @@ export function buildSeries(sales: SalesPoint[], range: Range) {
   }
   return out;
 }
+
+/** Real daily totals for one calendar month, `monthsAgo` months back (0 = this month). Used to compare a month with the one before it. */
+export function buildMonthSeries(sales: SalesPoint[], monthsAgo: number) {
+  const now = new Date();
+  const base = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 1);
+  const days = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+  const out = Array.from({ length: days }, (_, i) => ({ day: String(i + 1), sales: 0 }));
+  for (const s of sales) {
+    const d = new Date(s.sold_at);
+    if (d.getFullYear() === base.getFullYear() && d.getMonth() === base.getMonth()) out[d.getDate() - 1].sales += Number(s.total_amount);
+  }
+  return out;
+}

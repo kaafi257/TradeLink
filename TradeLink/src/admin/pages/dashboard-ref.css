@@ -1,0 +1,42 @@
+/* Reference-style dashboard: key figures with the icon at the top right, a delta line and a sparkline; a clean comparison line chart. */
+/* ---- key figure cards ---- */
+.admin-layout .dx-kpi{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px;padding:16px 16px 14px;text-align:left}
+.admin-layout .dx-kpi .dx-khead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.admin-layout .dx-kpi .dx-khead small{font-size:13px;font-weight:600;color:var(--muted)}
+.admin-layout .dx-kpi .dx-ico{position:static;width:34px;height:34px;border-radius:10px;box-shadow:none}
+.admin-layout .dx-kpi .dx-ico svg{width:17px;height:17px}
+.admin-layout .dx-kpi .dx-kval{display:block;font:800 clamp(22px,2vw,28px)/1.1 Manrope,sans-serif;letter-spacing:-.6px;overflow-wrap:anywhere}
+.admin-layout .dx-kpi .dx-kfoot{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);min-height:18px}
+.admin-layout .dx-kpi .dx-sub{display:flex;align-items:center;gap:6px}
+.admin-layout .dx-kpi .dx-spark{display:block!important;position:static;width:100%;max-width:none;margin-top:4px;color:#0b2f5b;opacity:.7}
+.admin-layout .dx-kpi .dx-spark .spark{display:block;width:100%;height:38px}
+html:not([data-theme=dark]) .admin-layout .dx-kpi:has(.dx-delta) .dx-kbody{padding-top:0}
+html[data-theme=dark] .admin-layout .dx-kpi .dx-spark{color:#8cc3ff}
+@media(max-width:719px){.admin-layout .dx-kpi{flex-direction:initial;padding:14px}.admin-layout .dx-kpi .dx-spark{display:block!important}}
+
+/* ---- sales overview ---- */
+.admin-layout .sc-select{height:36px;border:1px solid #d6e0ec;border-radius:10px;background:#fff;color:#0b2342;font:600 13px inherit;padding:0 30px 0 12px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7c8f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 10px center}
+.admin-layout .sc-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:16px 20px 0}
+.admin-layout .sc-top>b{font:800 clamp(22px,2.4vw,30px)/1.1 Manrope,sans-serif;letter-spacing:-.6px;color:#0b2342}
+.admin-layout .sc-top>span{font-size:12.5px;color:#6b7c8f}
+.admin-layout .sc-top .sc-legend{margin-left:auto;gap:16px;font-size:12.5px;color:#4a5b70}
+.admin-layout .sc-legend i.a{width:18px;height:3px;border-radius:2px;background:#0b2342}
+.admin-layout .sc-legend i.b{width:18px;height:0;border-top:2px dotted #9fb0c4;background:none}
+.admin-layout .dx-card.sales .chart-wrap{height:clamp(260px,30vw,340px);padding:6px 10px 0}
+.sc-tip2{background:#0b2342;color:#fff;border-radius:10px;padding:9px 12px;display:grid;gap:4px;box-shadow:0 8px 24px rgba(11,35,66,.28);font-size:12.5px}
+.sc-tip2 small{color:#9fb4cd;font-weight:600}
+.sc-tip2 b,.sc-tip2 span{display:flex;align-items:center;gap:7px;font-weight:700}
+.sc-tip2 em{font-style:normal;font-weight:500;color:#9fb4cd;margin-left:4px}
+.sc-tip2 i{width:9px;height:9px;border-radius:50%;flex:none}.sc-tip2 i.a{background:#fff}.sc-tip2 i.b{background:#9fb0c4}
+@media(max-width:560px){.admin-layout .sc-top{padding:12px 14px 0}.admin-layout .sc-top .sc-legend{margin-left:0;width:100%}}
+/* night mode */
+html[data-theme=dark] .admin-layout .sc-select{background-color:#101c2e;color:#e8eef7;border-color:#33496a}
+html[data-theme=dark] .admin-layout .sc-top>b{color:#e8eef7}
+html[data-theme=dark] .admin-layout .sc-top>span,html[data-theme=dark] .admin-layout .sc-top .sc-legend{color:#9fb4cd}
+html[data-theme=dark] .admin-layout .sc-legend i.a{background:#e8eef7}
+html[data-theme=dark] .admin-layout .sc-main path.recharts-line-curve,html[data-theme=dark] .admin-layout path.recharts-line-curve.sc-main{stroke:#e8eef7}
+html[data-theme=dark] .admin-layout .sc-peak rect,html[data-theme=dark] .admin-layout .sc-peak path{fill:#e8eef7}
+html[data-theme=dark] .admin-layout .sc-peak text{fill:#0b2342}
+html[data-theme=dark] .admin-layout .sc-peak circle{fill:#e8eef7;stroke:#101c2e}
+html[data-theme=dark] .admin-layout .dx-card.sales .recharts-cartesian-grid line{stroke:#ffffff1f}
+html[data-theme=dark] .admin-layout .dx-card.sales .recharts-text{fill:#9fb4cd}
