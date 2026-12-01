@@ -9,15 +9,6 @@ import { supabase, type PublicProduct } from "../lib/supabase";
  *  link so the chat shows the image. WhatsApp pre-fills the message; Telegram cannot, so the message is copied and the chat opens. */
 /** A chat link cannot attach a picture, but it can carry the picture's address: WhatsApp and Telegram show it as an image preview.
  *  Added once, right after the first line, so it is also the first link in the message (the one the preview is built from). */
-function withImage(text: string, imageUrl: string | null): string {
-  if (!imageUrl) return text;
-  let url = imageUrl;
-  try { url = new URL(imageUrl, window.location.origin).href; } catch { return text; }
-  if (text.includes(url)) return text;
-  const lines = text.split("\n");
-  lines.splice(1, 0, `Image: ${url}`);
-  return lines.join("\n");
-}
 
 export function ProductContact({ p, qty, showPrice }: { p: PublicProduct; qty: number; showPrice: boolean }) {
   const contact = useContact();
@@ -45,7 +36,7 @@ export function ProductContact({ p, qty, showPrice }: { p: PublicProduct; qty: n
 
   // Everything below runs synchronously inside the tap, so the browser lets the chat window open.
   const send = (key: "whatsapp" | "telegram", href: string) => {
-    const text = withImage(renderTemplate((key === "whatsapp" ? t.whatsapp_template : t.telegram_template) || DEFAULT_TEMPLATES.whatsapp_template, valuesFor(facts, qty, showPrice)), facts.image_url);
+    const text = renderTemplate((key === "whatsapp" ? t.whatsapp_template : t.telegram_template) || DEFAULT_TEMPLATES.whatsapp_template, valuesFor(facts, qty, showPrice));
     setNote("");
     if (key === "whatsapp") { window.open(`https://wa.me/${waNumber(contact.whatsapp)}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer"); return; }
     // Telegram: the prefilled text is used where the app supports it; the copy is the reliable path.
