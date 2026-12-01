@@ -1,56 +1,55 @@
 import { useMemo } from "react";
-import { Bar, CartesianGrid, Cell, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, ComposedChart, Line, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { money } from "../lib/format";
 
 type Pt = { day: string; sales: number };
-type Row = Pt & { avg: number | null };
-type TipProps = { active?: boolean; payload?: { payload?: Row }[]; label?: string };
+type Row = { day: string; sales: number | null; prev: number | null };
+type TipProps = { active?: boolean; payload?: { payload?: Row }[]; label?: string; year: boolean; nowName: string; prevName: string };
 
-function Tip({ active, payload, label }: TipProps) {
+function Tip({ active, payload, label, year, nowName, prevName }: TipProps) {
   const r = payload?.[0]?.payload;
   if (!active || !r) return null;
-  const avg = r.avg;
   return (
-    <div className="chart-tip sc-tip">
-      <small>{label}</small>
-      <b>{money(r.sales)}</b>
-      {avg !== null && <span><i className="a" />7-day average <em>{money(Math.round(avg))}</em></span>}
+    <div className="sc-tip2">
+      <small>{year ? label : `Day ${label}`}</small>
+      {r.sales !== null && <b><i className="a" />{money(r.sales)}<em>{nowName}</em></b>}
+      {r.prev !== null && <span><i className="b" />{money(r.prev)}<em>{prevName}</em></span>}
     </div>
   );
 }
 
-const compact = (v: number) => (v >= 1_000_000 ? `${+(v / 1_000_000).toFixed(1)}M` : v >= 1000 ? `${+(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : String(v));
+const compact = (v: number) => (v >= 1_000_000 ? `${+(v / 1_000_000).toFixed(1)}M` : v >= 1000 ? `${+(v / 1000).toFixed(v >= 10000 ? 0 : 1)}K` : String(v));
 
-/** Daily sales as bars, with a 7-day average line, the period average as a dashed guide and the best day highlighted. Real values only. */
-export default function SalesChart({ data }: { data: Pt[] }) {
-  const { rows, mean, bestI } = useMemo(() => {
-    // Days after the last sale (the rest of the month) have no average, so the line does not fall to zero.
-    const last = data.reduce((l, d, i) => (d.sales > 0 ? i : l), -1);
-    const rows: Row[] = data.map((d, i) => {
-      if (i > last) return { ...d, avg: null };
-      const from = Math.max(0, i - 6), win = data.slice(from, i + 1);
-      return { ...d, avg: win.reduce((a, x) => a + x.sales, 0) / win.length };
-    });
-    const total = data.reduce((a, d) => a + d.sales, 0);
-    return { rows, mean: last >= 0 ? total / (last + 1) : 0, bestI: data.reduce((b, d, i) => (d.sales > data[b].sales ? i : b), 0) };
-  }, [data]);
-  const dense = rows.length > 45;
+/** Clean line chart: the chosen period as a solid line, the period before it as a dotted line, and the best day pinned with a dark label. Real values only. */
+export default function SalesChart({ data, prev, year, nowName, prevName }: { data: Pt[]; prev?: Pt[]; year: boolean; nowName: string; prevName: string }) {
+  const { rows, peak } = useMemo(() => {
+    const n = Math.max(data.length, prev?.length ?? 0);
+    const rows: Row[] = Array.from({ length: n }, (_, i) => ({ day: data[i]?.day ?? prev?.[i]?.day ?? String(i + 1), sales: data[i] ? data[i].sales : null, prev: prev?.[i] ? prev[i].sales : null }));
+    const peak = data.reduce((b, d) => (d.sales > b.sales ? d : b), { day: "", sales: 0 });
+    return { rows, peak };
+  }, [data, prev]);
   return (
     <ResponsiveContainer width="100%" height="100%">
-      <ComposedChart data={rows} margin={{ top: 14, right: 10, left: 0, bottom: 0 }} barCategoryGap={dense ? "12%" : "28%"}>
-        <defs>
-          <linearGradient id="scBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#4aa8ec" /><stop offset="100%" stopColor="#9fd0f6" /></linearGradient>
-          <linearGradient id="scBest" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0b4f86" /><stop offset="100%" stopColor="#1479c2" /></linearGradient>
-        </defs>
-        <CartesianGrid stroke="#0b4f8614" vertical={false} />
-        <XAxis dataKey="day" tick={{ fontSize: 11.5, fill: "#5b7890" }} axisLine={{ stroke: "#d3e1ef" }} tickLine={false} interval="preserveStartEnd" minTickGap={dense ? 24 : 14} tickMargin={8} />
-        <YAxis width={42} tick={{ fontSize: 11.5, fill: "#5b7890" }} axisLine={false} tickLine={false} tickFormatter={compact} />
-        <Tooltip content={<Tip />} cursor={{ fill: "#1479c214" }} />
-        {mean > 0 && <ReferenceLine y={mean} stroke="#0b4f86" strokeOpacity={0.45} strokeDasharray="5 5" />}
-        <Bar dataKey="sales" radius={[4, 4, 0, 0]} maxBarSize={22}>
-          {rows.map((r, i) => <Cell key={r.day + i} fill={i === bestI && r.sales > 0 ? "url(#scBest)" : "url(#scBar)"} />)}
-        </Bar>
-        <Line type="monotone" dataKey="avg" stroke="#0b2a4a" strokeWidth={2.2} dot={false} activeDot={{ r: 5, fill: "#fff", stroke: "#0b2a4a", strokeWidth: 2.5 }} />
+      <ComposedChart data={rows} margin={{ top: 34, right: 18, left: 0, bottom: 0 }}>
+        <CartesianGrid stroke="#0b234214" vertical={false} strokeDasharray="3 5" />
+        <XAxis dataKey="day" tick={{ fontSize: 11.5, fill: "#6b7c8f" }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={22} tickMargin={10} />
+        <YAxis width={44} tick={{ fontSize: 11.5, fill: "#6b7c8f" }} axisLine={false} tickLine={false} tickFormatter={compact} />
+        <Tooltip content={<Tip year={year} nowName={nowName} prevName={prevName} />} cursor={{ stroke: "#0b234255", strokeDasharray: "3 3" }} />
+        {prev && <Line className="sc-prev" type="monotone" dataKey="prev" stroke="#9fb0c4" strokeWidth={1.8} strokeDasharray="2 5" strokeLinecap="round" dot={false} activeDot={{ r: 4, fill: "#fff", stroke: "#9fb0c4", strokeWidth: 2 }} isAnimationActive={false} connectNulls />}
+        <Line className="sc-main" type="monotone" dataKey="sales" stroke="#0b2342" strokeWidth={2.4} dot={false} activeDot={{ r: 5, fill: "#fff", stroke: "#0b2342", strokeWidth: 2.5 }} isAnimationActive={false} />
+        {peak.sales > 0 && (
+          <ReferenceDot x={peak.day} y={peak.sales} r={0} shape={(p: { cx?: number; cy?: number }) => {
+            const cx = p.cx ?? 0, cy = p.cy ?? 0, label = money(peak.sales), w = Math.max(84, label.length * 7.4 + 20);
+            return (
+              <g className="sc-peak" pointerEvents="none">
+                <rect x={cx - w / 2} y={cy - 38} width={w} height={26} rx={8} fill="#0b2342" />
+                <path d={`M${cx - 5} ${cy - 12} L${cx} ${cy - 6} L${cx + 5} ${cy - 12} Z`} fill="#0b2342" />
+                <text x={cx} y={cy - 21} textAnchor="middle" dominantBaseline="middle" fill="#fff" fontSize="12.5" fontWeight="700">{label}</text>
+                <circle cx={cx} cy={cy} r={5} fill="#0b2342" stroke="#fff" strokeWidth={2} />
+              </g>
+            );
+          }} />
+        )}
       </ComposedChart>
     </ResponsiveContainer>
   );
