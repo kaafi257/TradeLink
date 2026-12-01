@@ -137,9 +137,13 @@ html .public-site footer.mk-footer .mk-copy{padding-block:10px}
   /* text links inside the promo banners */
   html .public-site .lp-pc button{min-height:44px}
 }
-/* shorter phone page (2-column grids): product rails show two rows, new arrivals three */
-@media(max-width:640px){
+/* shorter phone page: rails show full rows. 2 columns -> 4 cards, 3 columns (from ~490px) -> 6 cards */
+@media(max-width:487px){
   html .public-site .tl-prods.rail>.tl-card:nth-child(n+5),html .public-site #wholesale .tl-prods>.tl-card:nth-child(n+5){display:none}
+  html .public-site #new-arrivals .tl-prods>.tl-card:nth-child(n+7){display:none}
+}
+@media(min-width:488px) and (max-width:640px){
+  html .public-site .tl-prods.rail>.tl-card:nth-child(n+7),html .public-site #wholesale .tl-prods>.tl-card:nth-child(n+7){display:none}
   html .public-site #new-arrivals .tl-prods>.tl-card:nth-child(n+7){display:none}
 }
 /* touch screens of any size: the heart and carousel dots get 44px hit areas */
@@ -176,7 +180,7 @@ html .public-site footer.mk-footer .mk-copy{padding-block:10px}
   html .public-site .tl-nav-in .tl-buy button{height:100%}
   html .public-site .tl-buy.mobile{display:none}
   html .public-site .tl-nav-in{padding-inline:0}
-  html .public-site .ad-stage:not(.media){height:clamp(230px,70vh,300px)}
+  html .public-site .ad-stage:not(.media){height:clamp(230px,70vh,300px);height:clamp(230px,70dvh,300px)}
   html .public-site #wholesale,html .public-site #retail,html .public-site #new-arrivals,html .public-site #offers,html .public-site #suppliers,html .public-site #best-sellers,html .public-site #rfq,html .public-site #public-products,html .public-site #industries{scroll-margin-top:12px}
 }
 
@@ -218,3 +222,12 @@ html .public-site footer.mk-footer .mk-copy{padding-block:10px}
   html .public-site .lp-deals:has(>.lp-deal:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
   html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2)~.lp-deal{aspect-ratio:16/10}
 }
+
+/* ---------- Fluid safety layer (all sizes) ----------
+   Safe areas: on a notched phone in landscape nothing sits under the notch or the rounded corners. Zero everywhere else.
+   Overflow: grid and flex children may shrink, long words wrap, and the page can never scroll sideways. */
+html .public-site{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);overflow-x:clip}
+html .public-site header.tl-head{padding-top:env(safe-area-inset-top,0px)}
+html .public-site .tl-bottom{padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}
+html .public-site :is(.tl-card,.lp-deal,.mk-sup,.lp-cat){min-width:0}
+html .public-site :is(h1,h2,h3,p,li,.tl-card .info){overflow-wrap:break-word}
