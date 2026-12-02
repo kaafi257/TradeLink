@@ -42,9 +42,9 @@ export default function SalesChart({ data, prev, year, nowName, prevName }: { da
             const cx = p.cx ?? 0, cy = p.cy ?? 0, label = money(peak.sales), w = Math.max(84, label.length * 7.4 + 20);
             return (
               <g className="sc-peak" pointerEvents="none">
-                <rect x={cx - w / 2} y={cy - 38} width={w} height={26} rx={8} fill="#0b2342" />
+                <rect x={Math.max(cx - w / 2, 48)} y={cy - 38} width={w} height={26} rx={8} fill="#0b2342" />
                 <path d={`M${cx - 5} ${cy - 12} L${cx} ${cy - 6} L${cx + 5} ${cy - 12} Z`} fill="#0b2342" />
-                <text x={cx} y={cy - 21} textAnchor="middle" dominantBaseline="middle" fill="#fff" fontSize="12.5" fontWeight="700">{label}</text>
+                <text x={Math.max(cx, 48 + w / 2)} y={cy - 21} textAnchor="middle" dominantBaseline="middle" fill="#fff" fontSize="12.5" fontWeight="700">{label}</text>
                 <circle cx={cx} cy={cy} r={5} fill="#0b2342" stroke="#fff" strokeWidth={2} />
               </g>
             );
