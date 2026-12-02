@@ -58,3 +58,26 @@ html[data-theme=dark] .admin-layout .dx-top p{color:#9fb4cd}
 .admin-layout .dx-wide{display:block}
 .admin-layout .dx-wide .dx-card.sales{display:block}
 @media(max-width:560px){.admin-layout .dx-top .dx-actions{width:100%}}
+
+/* ---- phones, 360 to 600 px: two key cards per row, one-line alerts, even action buttons ---- */
+@media(max-width:600px){
+  .admin-layout .dx .dx-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .admin-layout .dx .dx-kpi{padding:12px 12px 10px;gap:6px;border-radius:14px}
+  .admin-layout .dx .dx-kpi .dx-khead small{font-size:12px}
+  .admin-layout .dx .dx-kpi .dx-ico{width:28px;height:28px;border-radius:8px}
+  .admin-layout .dx .dx-kpi .dx-ico svg{width:15px;height:15px}
+  .admin-layout .dx .dx-kpi .dx-kval{font-size:clamp(17px,5.3vw,22px)}
+  .admin-layout .dx .dx-kpi .dx-kfoot{flex-wrap:wrap;gap:3px 6px;font-size:11px;align-items:center}
+  .admin-layout .dx .dx-kpi .dx-spark .spark{height:30px}
+  .admin-layout .dx-top{gap:10px}
+  .admin-layout .dx-top h1{font-size:24px}
+  .admin-layout .dx-top p{font-size:13px}
+  .admin-layout .dx-top .dx-actions{width:100%;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px}
+  .admin-layout .dx-top .dx-btn{justify-content:center;padding:0 8px;height:38px;font-size:13px;min-width:0}
+  .admin-layout .dx>.dx-pills{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:2px 12px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .admin-layout .dx>.dx-pills::-webkit-scrollbar{display:none}
+  .admin-layout .dx>.dx-pills button{flex:none;white-space:nowrap;padding:6px 11px;font-size:12.5px}
+  .admin-layout .dx-card.sales .chart-wrap{height:240px;padding:4px 4px 0}
+  .admin-layout .sc-top>b{font-size:22px}
+}
+@media(max-width:380px){.admin-layout .dx .dx-kpi .dx-kfoot>span:last-child:not(:first-child){display:none}}
