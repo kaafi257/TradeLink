@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { ArrowUp, ArrowUpLeft, ArrowUpRight, Clock, CornerUpLeft, CornerUpRight, Flag, LocateFixed, MapPin, PhoneCall, RotateCw, Route as RouteIcon, X } from "lucide-react";
+import { ArrowUp, ArrowUpLeft, ArrowUpRight, Clock, CornerUpLeft, CornerUpRight, Flag, LocateFixed, MapPin, Minus, PhoneCall, Plus, RotateCw, Route as RouteIcon, X } from "lucide-react";
 import { distanceKm } from "../../lib/gps";
 import { etb, navUrl, type Pt } from "./types";
 
@@ -57,6 +57,7 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   const [follow, setFollow] = useState(true);
   const [idx, setIdx] = useState(0);
   const [gpsErr, setGpsErr] = useState("");
+  const [more, setMore] = useState(false);
   const last = useRef<{ at: number; pos: Ll | null }>({ at: 0, pos: null });
   const dest: Ll = [target.lat, target.lng];
 
@@ -156,19 +157,26 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
         </div>
       </header>
       <section className="dm-panel">
-        <button type="button" className={`dm-loc ${follow ? "on" : ""}`} onClick={() => { setFollow(true); if (pos) map.current?.setView(pos, 17, { animate: true }); }} aria-label="Centre on me"><LocateFixed size={22} /></button>
-        <div className="dm-dest"><span className="dm-pin"><MapPin size={18} /></span><div><b>{label}</b><small>{sub}</small></div><span className="dm-ref">{ref_}</span></div>
-        <div className="dm-stats">
-          <span><RouteIcon size={15} />{km != null ? fmtKm(km) : "—"}</span>
-          <span><Clock size={15} />{route ? `${route.min} min` : "—"}</span>
-          {fee != null && <span className="pay">{etb(fee)}</span>}
+        <div className="dm-ctl">
+          <button type="button" className="dm-cb" onClick={() => map.current?.zoomIn()} aria-label="Zoom in"><Plus size={22} /></button>
+          <button type="button" className="dm-cb" onClick={() => map.current?.zoomOut()} aria-label="Zoom out"><Minus size={22} /></button>
+          <button type="button" className={`dm-cb ${follow ? "on" : ""}`} onClick={() => { setFollow(true); if (pos) map.current?.setView(pos, 17, { animate: true }); }} aria-label="Centre on me"><LocateFixed size={22} /></button>
+        </div>
+        <div className="dm-dest"><span className="dm-pin"><MapPin size={18} /></span><div><b>{label}</b><small>{sub}</small></div>
+          {phone && <a className="dm-call" href={`tel:${phone}`} aria-label={`Call ${label}`}><PhoneCall size={22} /></a>}</div>
+        <div className="dm-boxes">
+          <div className="dm-box"><small>Time left</small><b>{route ? `${route.min} min` : "—"}</b></div>
+          <div className="dm-box"><small>Distance</small><b>{km != null ? fmtKm(km) : "—"}</b></div>
+          {fee != null && <div className="dm-box pay"><small>Your pay</small><b>{etb(fee)}</b></div>}
         </div>
         <div className="dm-main">{children}</div>
-        <div className="dm-row">
-          {phone && <a className="dm-sec" href={`tel:${phone}`}><PhoneCall size={17} />Call</a>}
-          <button type="button" className="dm-sec warn" onClick={onCannot}>Cannot deliver</button>
-        </div>
-        <a className="dm-ext" href={navUrl(target)} target="_blank" rel="noopener noreferrer">Open in Google Maps instead</a>
+        <button type="button" className="dm-more" aria-expanded={more} onClick={() => setMore(v => !v)}>{more ? "Less" : `More · order ${ref_}`}</button>
+        {more && (
+          <div className="dm-row">
+            <button type="button" className="dm-sec warn" onClick={onCannot}>Cannot deliver</button>
+            <a className="dm-sec" href={navUrl(target)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+          </div>
+        )}
       </section>
     </div>, document.body);
 }
