@@ -279,3 +279,30 @@ button.ci{border:0;padding:0;cursor:pointer;font:inherit}
 .mk-dbody,.mk-similar{min-width:0;max-width:100%}
 .mk-similar{overflow:hidden}
 @media(max-width:640px){.mk-dialog{grid-template-columns:minmax(0,1fr)}}
+
+/* product popup, phones 360 to 600 px: everything scales with the screen so the price, Add to request and contact buttons are always in reach */
+@media(max-width:600px){
+  .mk-dialog{max-height:min(92vh,calc(100vh - 20px));max-height:min(92dvh,calc(100dvh - 20px))}
+  .mk-dmedia,.mk-dmedia.gal{aspect-ratio:auto!important;min-height:0!important;height:clamp(170px,34vh,340px);height:clamp(170px,34dvh,340px)}
+  .mk-dmedia .tl-gal,.mk-dmedia .tl-gal .stage{height:100%}
+  .tl-gal .stage{aspect-ratio:auto!important}
+  .mk-dmedia img,.tl-gal .main img{object-fit:contain!important;padding:8px;box-sizing:border-box;background:var(--mk-soft,#f2f6fb)}
+  .tl-gal .thumbs{padding:6px}.tl-gal .thumbs button{width:42px;height:42px}
+  .mk-dbody{padding:12px 14px;gap:8px}
+  .mk-qty>span{font-size:12.5px}
+  .mk-qty button{width:40px;height:40px}.mk-qty input{width:clamp(52px,16vw,70px);height:40px}
+  .mk-titlerow h3{font-size:clamp(18px,5.4vw,22px);line-height:1.2}
+  .mk-dbody .mk-price b{font-size:clamp(22px,6.6vw,28px)}
+  .mk-desc{font-size:14px;line-height:1.45}
+  .mk-facts{gap:6px}
+  .mk-similar button{flex-basis:clamp(78px,22vw,100px)}
+  .mk-dialog .mk-dfoot{padding:8px clamp(8px,2.6vw,14px);gap:clamp(8px,2.4vw,12px)}
+  .mk-dfoot .contact-icons{gap:clamp(6px,2vw,10px)}
+  .mk-dfoot .contact-icons .ci{width:clamp(40px,11.4vw,50px);height:clamp(40px,11.4vw,50px)}
+  .mk-dfoot .contact-icons .ci svg{width:clamp(19px,5.6vw,23px);height:clamp(19px,5.6vw,23px)}
+  .mk-dfoot .mk-primary{min-height:clamp(42px,11.4vw,48px);font-size:clamp(13px,3.8vw,14.5px)}
+}
+@media(max-width:600px) and (max-height:700px){
+  .mk-dmedia,.mk-dmedia.gal{height:clamp(120px,26vh,200px);height:clamp(120px,26dvh,200px)}
+  .mk-dbody{gap:6px}
+}
