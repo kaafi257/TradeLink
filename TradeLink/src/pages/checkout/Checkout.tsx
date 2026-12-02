@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Banknote, Landmark, Loader2, Minus, Package, Plus, Smartphone, Trash2, ShoppingBag } from "lucide-react";
+import { Banknote, ChevronUp, Landmark, Loader2, Mail, MessageSquare, Minus, Package, Plus, Smartphone, Trash2, ShoppingBag, Wallet } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { supabase, withPhoto, type PublicProduct } from "../../lib/supabase";
 import { checkoutKey, clearCheckoutCart, fetchCheckoutOptions, loadCheckoutCart, saveIdentity, placeOrder, resetCheckoutKey, saveCheckoutCart, shareOrderLocation, claimOrderCode, saveOrderCode, fetchCities, shareOrderCity, quoteDeliveryFee, type DeliveryQuote, type CityOption, type CheckoutItem, type CheckoutOptions, type PayMethod } from "../../lib/checkout";
@@ -8,6 +8,14 @@ import ShareLocation from "../../components/ShareLocation";
 import CityPicker, { type CityChoice } from "../../components/CityPicker";
 import type { Fix } from "../../lib/gps";
 import { CoShell, etb } from "./parts";
+
+/** One short line under the payment tiles for whichever method is chosen. */
+const PAY_HINT: Record<PayMethod, string> = {
+  bank_transfer: "Commercial Bank of Ethiopia. We confirm it once the money arrives.",
+  telebirr: "Send to our Telebirr number, then upload the receipt. We confirm it once the money arrives.",
+  ebirr: "Send to our eBirr number, then upload the receipt. We confirm it once the money arrives.",
+  cod: "Pay the delivery person in cash when your order arrives.",
+};
 
 const unitPrice = (p: PublicProduct) => {
   const r = Number(p.retail_price ?? 0), s = Number(p.sale_price ?? 0);
@@ -28,6 +36,9 @@ export default function Checkout() {
   const [cities, setCities] = useState<CityOption[]>([]);
   const [cityPick, setCityPick] = useState<CityChoice>({ city: "", zone: "" });
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
+  const [showEmail, setShowEmail] = useState(!!session?.user.email);
+  const [showNote, setShowNote] = useState(false);
+  const [showSum, setShowSum] = useState(false);
   // Cities are optional: if none are set up (or the list cannot load), checkout works exactly as before.
   useEffect(() => { let live = true; fetchCities().then(c => { if (live) setCities(c); }).catch(() => undefined); return () => { live = false; }; }, []);
   const meta = (session?.user.user_metadata ?? {}) as { full_name?: string; phone?: string };
@@ -128,7 +139,7 @@ export default function Checkout() {
       <form className="co-grid" onSubmit={submit}>
         <div className="co-col">
           <section className="co-card" aria-labelledby="co-sum">
-            <h2 id="co-sum"><span>1</span> Your order</h2>
+            <h2 id="co-sum">Your order</h2>
             {lines.map(l => (
               <div className="co-line" key={l.product_id}>
                 <span className="co-th">{l.p.image_url ? <img src={l.p.image_url} alt="" /> : <Package />}</span>
@@ -146,50 +157,56 @@ export default function Checkout() {
           </section>
 
           <section className="co-card" aria-labelledby="co-who">
-            <h2 id="co-who"><span>2</span> Contact and delivery</h2>
+            <h2 id="co-who">Delivery</h2>
             <div className="co-fields">
               <label>Full name<input name="name" required minLength={2} maxLength={120} autoComplete="name" defaultValue={meta.full_name ?? ""} /></label>
               <label>Phone<input name="phone" required type="tel" inputMode="tel" maxLength={20} autoComplete="tel" placeholder="+251 …" defaultValue={meta.phone ?? ""} /></label>
-              <label className="wide">Email <small>(optional)</small><input name="email" type="email" maxLength={160} autoComplete="email" defaultValue={session?.user.email ?? ""} /></label>
               <CityPicker cities={cities} value={cityPick} onChange={setCityPick} />
               <label className="wide">Delivery address<input name="location" required minLength={2} maxLength={160} autoComplete="street-address" placeholder="Area, street, landmark" /></label>
-              <div className="wide"><ShareLocation fix={where} onFix={setWhere} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={300} />
-                <small className="co-note">Turn on GPS and stand where you want to receive the order. Only the delivery team sees it.</small></div>
-              <label className="wide">Delivery instructions <small>(optional)</small><textarea name="notes" rows={2} maxLength={500} placeholder="Gate, floor, a call before arrival…" /></label>
+              <div className="wide co-loc"><ShareLocation compact fix={where} onFix={setWhere} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={300} />
+                <small className="co-note">Turn on GPS. Only the delivery team sees it.</small></div>
+              <div className="wide co-chips">
+                {!showEmail && <button type="button" className="co-chip" onClick={() => setShowEmail(true)}><Mail size={15} aria-hidden="true" /> Email</button>}
+                {!showNote && <button type="button" className="co-chip" onClick={() => setShowNote(true)}><MessageSquare size={15} aria-hidden="true" /> Delivery note</button>}
+              </div>
+              {showEmail && <label className="wide">Email <small>(optional)</small><input name="email" type="email" maxLength={160} autoComplete="email" defaultValue={session?.user.email ?? ""} /></label>}
+              {showNote && <label className="wide">Delivery note <small>(optional)</small><textarea name="notes" rows={2} maxLength={500} placeholder="Gate, floor, a call before arrival…" /></label>}
               <div className="honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
             </div>
           </section>
 
           <section className="co-card" aria-labelledby="co-pay">
-            <h2 id="co-pay"><span>3</span> Payment method</h2>
+            <h2 id="co-pay">Pay with</h2>
             <div className="co-methods" role="radiogroup" aria-label="Payment method">
               {opts?.bank && (
                 <label className={`co-method${method === "bank_transfer" ? " on" : ""}`}>
-                  <input type="radio" name="method" checked={method === "bank_transfer"} onChange={() => setMethod("bank_transfer")} />
-                  <Landmark /><div><b>Bank transfer</b><small>Commercial Bank of Ethiopia. We confirm it once the money arrives.</small></div>
+                  <input type="radio" name="method" aria-label="Bank transfer" checked={method === "bank_transfer"} onChange={() => setMethod("bank_transfer")} />
+                  <span className="co-mi"><Landmark /></span><b>Bank</b>
                 </label>)}
               {opts?.telebirr && (
                 <label className={`co-method${method === "telebirr" ? " on" : ""}`}>
-                  <input type="radio" name="method" checked={method === "telebirr"} onChange={() => setMethod("telebirr")} />
-                  <Smartphone /><div><b>Telebirr</b><small>Send to our Telebirr number, then upload the receipt screenshot. We confirm it once the money arrives.</small></div>
+                  <input type="radio" name="method" aria-label="Telebirr" checked={method === "telebirr"} onChange={() => setMethod("telebirr")} />
+                  <span className="co-mi"><Smartphone /></span><b>Telebirr</b>
                 </label>)}
               {opts?.ebirr && (
                 <label className={`co-method${method === "ebirr" ? " on" : ""}`}>
-                  <input type="radio" name="method" checked={method === "ebirr"} onChange={() => setMethod("ebirr")} />
-                  <Smartphone /><div><b>eBirr</b><small>Send to our eBirr number, then upload the receipt screenshot. We confirm it once the money arrives.</small></div>
+                  <input type="radio" name="method" aria-label="eBirr" checked={method === "ebirr"} onChange={() => setMethod("ebirr")} />
+                  <span className="co-mi"><Wallet /></span><b>eBirr</b>
                 </label>)}
               {opts?.cod && (
                 <label className={`co-method${method === "cod" ? " on" : ""}`}>
-                  <input type="radio" name="method" checked={method === "cod"} onChange={() => setMethod("cod")} />
-                  <Banknote /><div><b>Cash on Delivery</b><small>Pay the delivery person in cash when your order arrives.</small></div>
+                  <input type="radio" name="method" aria-label="Cash on Delivery" checked={method === "cod"} onChange={() => setMethod("cod")} />
+                  <span className="co-mi"><Banknote /></span><b>Cash</b>
                 </label>)}
             </div>
+            {method && <p className="co-pay-hint" aria-live="polite">{PAY_HINT[method]}</p>}
           </section>
         </div>
 
         <aside className="co-col co-aside">
-          <section className="co-card co-total" aria-label="Order total">
-            <h2>Total</h2>
+          <section className={`co-card co-total${showSum ? " open" : ""}`} aria-label="Order total">
+            <button type="button" className="co-sumtoggle" aria-expanded={showSum} onClick={() => setShowSum(v => !v)}><span>Total <ChevronUp size={16} aria-hidden="true" /></span><b>{etb(sub + fee)}</b></button>
+            <h2 className="co-sumh">Total</h2>
             <dl>
               <div><dt>Items</dt><dd>{etb(sub + saved)}</dd></div>
               {saved > 0 && <div className="save"><dt>Discount</dt><dd>− {etb(saved)}</dd></div>}
@@ -197,7 +214,7 @@ export default function Checkout() {
               {quote?.needsLocation && <p className="co-note co-hint">Share your location to see the exact delivery fee for your address.</p>}
               <div className="sum"><dt>Total</dt><dd>{etb(sub + fee)}</dd></div>
             </dl>
-            <p className="co-note">The final total is confirmed by TradeLink when you place the order.</p>
+            <p className="co-note co-final">The final total is confirmed by TradeLink when you place the order.</p>
             {error && <p className="co-err" role="alert">{error}</p>}
             <button className="btn green co-confirm" type="submit" disabled={busy || !method}>{busy ? <><Loader2 className="co-spin" /> Placing order…</> : `Confirm order · ${etb(sub + fee)}`}</button>
           </section>
