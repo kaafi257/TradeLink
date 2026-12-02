@@ -1,8 +1,8 @@
 import DriverTracker from "./DriverTracker";
 import OrderCode from "./OrderCode";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Check, Copy, FileUp, Loader2, Printer, Search, Truck } from "lucide-react";
+import { Check, ChevronRight, Copy, FileUp, Hash, Landmark, Loader2, Printer, Search, Truck, Wallet, BadgeCheck, StickyNote } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { METHOD_LABEL, isTransfer, loadIdentity, myOrders, submitProof, trackOrder, uploadProof, type OrderView } from "../../lib/checkout";
 import { CoShell, StatusBanner, StatusPill, etb, when } from "./parts";
@@ -72,37 +72,36 @@ export default function Order() {
   const p = order.payment;
   return (
     <CoShell back={{ to: "/account", label: "My orders" }}>
-      <h1 className="co-h1">Order {order.order_number}</h1>
-      {p && <StatusBanner payment={p} />}
+      <div className="co-ohead"><h1 className="co-h1">{order.order_number}</h1>{p && <StatusPill status={p.status} />}</div>
+      {p && isTransfer(p.method) && order.status !== "cancelled" && <Steps payment={p} delivery={order.delivery_status} />}
+      {p && !["pending", "submitted", "processing"].includes(p.status) && <StatusBanner payment={p} />}
 
       {p?.bank && isTransfer(p.method) && ["pending", "failed"].includes(p.status) && <BankCard order={order} />}
       {p && isTransfer(p.method) && ["pending", "submitted", "failed"].includes(p.status) && order.status !== "cancelled" && (
         <ProofForm order={order} phone={phone} onDone={o => setOrder(o)} />
       )}
 
-      <section className="co-card">
-        <h2>Payment</h2>
+      <details className="co-card co-fold">
+        <summary><span className="co-ic"><Wallet size={18} /></span><b>{p ? METHOD_LABEL[p.method] : "Payment"}</b>{p && <em>{etb(p.amount)}</em>}<ChevronRight size={18} aria-hidden="true" /></summary>
         {p ? <dl className="co-facts">
           <div><dt>Status</dt><dd><StatusPill status={p.status} /></dd></div>
-          <div><dt>Method</dt><dd>{METHOD_LABEL[p.method]}</dd></div>
-          <div><dt>Amount</dt><dd><b>{etb(p.amount)}</b></dd></div>
-          <div><dt>Payment reference</dt><dd className="mono">{p.reference} <Copy1 text={p.reference} label="payment reference" /></dd></div>
-          {p.customer_txn_ref && <div><dt>Your transfer reference</dt><dd className="mono">{p.customer_txn_ref}</dd></div>}
+          <div><dt>Reference</dt><dd className="mono">{p.reference} <Copy1 text={p.reference} label="payment reference" /></dd></div>
+          {p.customer_txn_ref && <div><dt>Your reference</dt><dd className="mono">{p.customer_txn_ref}</dd></div>}
           {p.paid_at && <div><dt>Paid on</dt><dd>{when(p.paid_at)}</dd></div>}
         </dl> : <p className="co-note">No payment is recorded for this order yet.</p>}
         {order.payments.length > 1 && (
-          <details className="co-hist"><summary>Earlier payment attempts ({order.payments.length - 1})</summary>
+          <details className="co-hist"><summary>Earlier attempts ({order.payments.length - 1})</summary>
             {order.payments.slice(1).map(x => <p key={x.reference}><span className="mono">{x.reference}</span> · {METHOD_LABEL[x.method]} · {etb(x.amount)} · <StatusPill status={x.status} /></p>)}
           </details>)}
-      </section>
+      </details>
 
-      <section className="co-card">
-        <h2>Order</h2>
+      <details className="co-card co-fold">
+        <summary><span className="co-ic"><Truck size={18} /></span><b>{order.items.length} {order.items.length === 1 ? "item" : "items"}</b><em>{etb(order.total)}</em><ChevronRight size={18} aria-hidden="true" /></summary>
         {order.items.map(i => <div className="co-rline" key={i.name}><span>{i.name} <small>× {i.quantity} {i.unit}</small></span><b>{etb(i.line_total)}</b></div>)}
         <div className="co-rline"><span>Delivery</span><b>{Number(order.delivery_fee) > 0 ? etb(order.delivery_fee) : "Free"}</b></div>
         <div className="co-rline sum"><span>Total</span><b>{etb(order.total)}</b></div>
-        <p className="co-note"><Truck size={15} /> Delivery to {order.delivery_location} · <b>{order.delivery_status ? order.delivery_status.replace(/_/g, " ") : order.status === "cancelled" ? "cancelled" : "not dispatched yet"}</b></p>
-      </section>
+        <p className="co-note"><Truck size={15} /> {order.delivery_location} · <b>{order.delivery_status ? order.delivery_status.replace(/_/g, " ") : order.status === "cancelled" ? "cancelled" : "not dispatched yet"}</b></p>
+      </details>
 
       {order.status !== "cancelled" && <OrderCode number={order.order_number} phone={phone} deliveryStatus={order.delivery_status} />}
       {order.delivery_status && phone && <DriverTracker number={order.order_number} phone={phone} />}
@@ -114,15 +113,38 @@ export default function Order() {
   );
 }
 
+/** Pay → Confirm → Deliver, so the customer always sees where the order is. */
+function Steps({ payment, delivery }: { payment: NonNullable<OrderView["payment"]>; delivery: string | null }) {
+  const at = delivery === "in_transit" || delivery === "delivered" || payment.status === "paid" ? 2 : ["submitted", "processing"].includes(payment.status) ? 1 : 0;
+  const icons = [<Wallet key="a" size={16} />, <BadgeCheck key="b" size={16} />, <Truck key="c" size={16} />];
+  const names = ["Pay", "Confirm", "Deliver"];
+  return (
+    <div className="co-card co-steps" role="img" aria-label={`Step ${at + 1} of 3: ${names[at]}`}>
+      <div className="co-stl">{icons.map((ic, i) => <span key={i} style={{ display: "contents" }}><span className={`co-dot${i <= at ? " on" : ""}`}>{ic}</span>{i < 2 && <span className={`co-ln${i < at ? " on" : ""}`} />}</span>)}</div>
+      <div className="co-stn">{names.map(n => <span key={n}>{n}</span>)}</div>
+    </div>
+  );
+}
+
 function BankCard({ order }: { order: OrderView }) {
   const b = order.payment!.bank!;
-  const rows: [string, string][] = [["Pay to", b.bank_name], ["Account name", b.account_name], ["Account number", b.account_number], ["Amount to send", etb(order.payment!.amount)], ["Put this in the payment note", order.payment!.reference]];
+  const pay = order.payment!;
+  const rows: { icon: ReactNode; k: string; v: string; copy?: string; big?: boolean; sub?: string }[] = [
+    { icon: <Landmark size={20} />, k: "Pay to", v: b.bank_name, sub: b.account_name },
+    { icon: <Hash size={20} />, k: "Account", v: b.account_number, copy: b.account_number },
+    { icon: <Wallet size={20} />, k: "Amount", v: etb(pay.amount), copy: String(pay.amount), big: true },
+    { icon: <StickyNote size={20} />, k: "Payment note", v: pay.reference, copy: pay.reference },
+  ];
   return (
-    <section className="co-card co-bank">
-      <h2>Send the payment</h2>
-      <dl className="co-facts">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd className="mono">{v} <Copy1 text={k === "Amount to send" ? String(order.payment!.amount) : v} label={k} /></dd></div>)}</dl>
+    <section className="co-card co-bank" aria-label="Send the payment">
+      {rows.map(r => (
+        <div className="co-kv" key={r.k}>
+          <span className="co-ic">{r.icon}</span>
+          <div><small>{r.k}</small><b className={r.big ? "big" : undefined}>{r.v}</b>{r.sub && <small>{r.sub}</small>}</div>
+          {r.copy && <Copy1 text={r.copy} label={r.k} />}
+        </div>
+      ))}
       {b.note && <p className="co-note">{b.note}</p>}
-      <p className="co-note">Your order is not paid until we see the money in our account.</p>
     </section>
   );
 }
@@ -142,16 +164,18 @@ function ProofForm({ order, phone, onDone }: { order: OrderView; phone: string; 
     } catch (err) { setError(err instanceof Error ? err.message : "Could not send your details."); }
     setBusy(false);
   };
-  const again = order.payment!.status !== "pending";
   return (
-    <section className="co-card">
-      <h2>{again ? "Send the details again" : "I have sent the payment"}</h2>
-      <p className="co-note">Attach a photo or screenshot of your payment receipt (bank, Telebirr or eBirr). The transaction number is optional. We always check that the money arrived.</p>
-      <form className="co-fields" onSubmit={submit}>
-        <label className="wide">Transaction reference <small>(optional)</small><input name="txn" maxLength={40} autoComplete="off" placeholder="e.g. FT26323ABC12" /></label>
-        <label className="wide co-file"><span><FileUp size={16} /> Payment receipt <small>(required: photo, screenshot or PDF)</small></span><input type="file" accept="image/*,application/pdf" onChange={e => setFile(e.target.files?.[0] ?? null)} />{file && <em className="co-fname">{file.name} · {(file.size / 1048576).toFixed(1)} MB</em>}</label>
-        {error && <p className="co-err wide" role="alert">{error}</p>}
-        <button className="btn green wide" type="submit" disabled={busy}>{busy ? "Sending…" : "Send payment details"}</button>
+    <section className="co-card" aria-label="Send payment details">
+      <form className="co-proof" onSubmit={submit}>
+        <label className={`co-drop${file ? " has" : ""}`}>
+          <FileUp size={24} aria-hidden="true" />
+          <span>{file ? file.name : "Receipt"}</span>
+          {file && <em>{(file.size / 1048576).toFixed(1)} MB</em>}
+          <input type="file" aria-label="Payment receipt (photo, screenshot or PDF)" accept="image/*,application/pdf" onChange={e => setFile(e.target.files?.[0] ?? null)} />
+        </label>
+        <input className="co-ref" name="txn" aria-label="Transaction reference (optional)" maxLength={40} autoComplete="off" placeholder="Reference (optional)" />
+        {error && <p className="co-err" role="alert">{error}</p>}
+        <button className="btn green" type="submit" disabled={busy}>{busy ? "Sending…" : "Send payment"}</button>
       </form>
     </section>
   );

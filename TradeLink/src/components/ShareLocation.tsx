@@ -9,8 +9,8 @@ const PinAdjust = lazy(() => import("./PinAdjust"));
  * Asks for the device GPS, waits for an accurate reading, then lets the person drag the pin onto the exact spot.
  * Without `confirm`, every change is reported through onFix. With `confirm`, a Save button sends the final spot.
  */
-export default function ShareLocation({ fix, onFix, confirm, label, doneLabel, maxAccuracy = 150, className = "", compact = false }: {
-  fix: Fix | null; onFix: (f: Fix) => void; confirm?: (f: Fix) => void | Promise<void>; label: string; doneLabel: string; maxAccuracy?: number; className?: string; compact?: boolean;
+export default function ShareLocation({ fix, onFix, confirm, label, doneLabel, maxAccuracy = 150, className = "", compact = false, iconOnly = false }: {
+  fix: Fix | null; onFix: (f: Fix) => void; confirm?: (f: Fix) => void | Promise<void>; label: string; doneLabel: string; maxAccuracy?: number; className?: string; compact?: boolean; iconOnly?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [seen, setSeen] = useState<number | null>(null);
@@ -37,10 +37,11 @@ export default function ShareLocation({ fix, onFix, confirm, label, doneLabel, m
 
   return (
     <div className={`gps-share ${ready ? "ok" : ""} ${className}`}>
-      <button type="button" onClick={() => void go()} disabled={busy}>
-        {busy ? <Loader2 size={16} className="gps-spin" /> : ready && !confirm ? <Check size={16} /> : <Crosshair size={16} />}
-        {busy ? (seen != null ? `Improving accuracy… about ${seen} m` : "Finding your location…") : ready && !confirm ? doneLabel : label}
+      <button type="button" className={iconOnly ? "gps-icon" : undefined} aria-label={iconOnly ? (ready && !confirm ? doneLabel : label) : undefined} onClick={() => void go()} disabled={busy}>
+        {busy ? <Loader2 size={iconOnly ? 20 : 16} className="gps-spin" /> : ready && !confirm ? <Check size={iconOnly ? 20 : 16} /> : <Crosshair size={iconOnly ? 20 : 16} />}
+        {!iconOnly && (busy ? (seen != null ? `Improving accuracy… about ${seen} m` : "Finding your location…") : ready && !confirm ? doneLabel : label)}
       </button>
+      {iconOnly && busy && <small>{seen != null ? `About ${seen} m…` : "Finding you…"}</small>}
       {!draft && !busy && !compact && <small>For the best result choose <b>Precise</b> location when your phone asks, turn on GPS, and stand outside or by a window.</small>}
       {err && <small className="gps-err" role="alert">{err}</small>}
       {draft && (
