@@ -92,3 +92,41 @@
 .co-code-row strong{font:800 34px/1.1 'DM Sans',system-ui,sans-serif;letter-spacing:.14em;color:#0b2d52;font-variant-numeric:tabular-nums}
 .co-km{font-weight:500;color:#5b6b82}
 .co-hint{margin:6px 0 0;font-size:13px}
+
+/* Checkout redesign: one compact page, icon tiles, sticky total on phones */
+.co-card h2{margin:0 0 10px}
+.co-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.co-fields .wide{grid-column:1/-1}
+.co-fields select{min-width:0}
+.co-loc{display:grid;gap:4px}
+.co-loc .co-note{margin:0}
+.co-loc .gps-share button{width:100%;justify-content:center;min-height:46px}
+.co-chips{display:flex;gap:8px;flex-wrap:wrap}.co-chips:empty{display:none}
+.co-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px dashed #9db6cc;border-radius:999px;background:none;color:#0b4f86;font:700 13px 'DM Sans',sans-serif;cursor:pointer}
+.co-chip:hover{background:#eef6fd}
+.co-methods{grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
+.co-method{flex-direction:column;justify-content:center;gap:6px;padding:10px 4px;min-height:84px;border-radius:14px;text-align:center}
+.co-method .co-mi{width:40px;height:40px;border-radius:50%;background:#eaf3fb;display:grid;place-items:center;color:#0b6bb0}
+.co-method .co-mi svg{width:22px;height:22px}
+.co-method b{font-size:13px}
+.co-method.on .co-mi{background:#0b4f86;color:#fff}
+.co-method.on::after{content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#0b4f86;box-shadow:0 0 0 2px #fff}
+.co-pay-hint{margin:10px 0 0;background:#eef6fd;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;color:#27455f}
+.co-sumtoggle{display:none}
+@media(max-width:899px){
+  .co-main{padding-bottom:0}
+  .co-aside{position:sticky;bottom:0;z-index:6;margin:0 calc(-1*clamp(14px,4vw,28px))}
+  .co-total{border-radius:18px 18px 0 0;border-bottom:0;box-shadow:0 -8px 22px #0b375c1f;padding:6px 16px calc(14px + env(safe-area-inset-bottom))}
+  .co-total .co-sumh,.co-total .co-final{display:none}
+  .co-sumtoggle{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:48px;border:0;background:none;padding:0;font:600 13px 'DM Sans',sans-serif;color:#5b7890;cursor:pointer}
+  .co-sumtoggle span{display:inline-flex;align-items:center;gap:6px}
+  .co-sumtoggle svg{transition:transform .2s}.co-total.open .co-sumtoggle svg{transform:rotate(180deg)}
+  .co-sumtoggle b{font:800 22px Manrope,sans-serif;color:#09385e}
+  .co-total dl{display:none}.co-total.open dl{display:grid;margin-bottom:6px}
+  .co-total .co-confirm{margin-top:4px}
+  .co-page{padding-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.co-sumtoggle svg{transition:none}}
+.co-fields>label:has(select[name="city"]){grid-column:1/-1}
+.co-secure{white-space:nowrap}
+@media(max-width:480px){.co-sec-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.co-top{gap:10px}}

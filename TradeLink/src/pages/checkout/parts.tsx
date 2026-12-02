@@ -13,7 +13,7 @@ export function CoShell({ children, back }: { children: ReactNode; back?: { to: 
     <div className="co-page">
       <header className="co-top">
         <Link to="/" aria-label="TradeLink home"><Brand /></Link>
-        <span className="co-secure"><Lock size={15} /> Secure checkout</span>
+        <span className="co-secure"><Lock size={15} aria-hidden="true" /> <span className="co-sec-t">Secure checkout</span></span>
         {back && <Link className="co-back" to={back.to}>{back.label}</Link>}
         {!back && <Link className="co-back" to="/account">My orders</Link>}
       </header>

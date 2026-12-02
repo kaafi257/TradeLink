@@ -9,8 +9,8 @@ const PinAdjust = lazy(() => import("./PinAdjust"));
  * Asks for the device GPS, waits for an accurate reading, then lets the person drag the pin onto the exact spot.
  * Without `confirm`, every change is reported through onFix. With `confirm`, a Save button sends the final spot.
  */
-export default function ShareLocation({ fix, onFix, confirm, label, doneLabel, maxAccuracy = 150, className = "" }: {
-  fix: Fix | null; onFix: (f: Fix) => void; confirm?: (f: Fix) => void | Promise<void>; label: string; doneLabel: string; maxAccuracy?: number; className?: string;
+export default function ShareLocation({ fix, onFix, confirm, label, doneLabel, maxAccuracy = 150, className = "", compact = false }: {
+  fix: Fix | null; onFix: (f: Fix) => void; confirm?: (f: Fix) => void | Promise<void>; label: string; doneLabel: string; maxAccuracy?: number; className?: string; compact?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [seen, setSeen] = useState<number | null>(null);
@@ -41,7 +41,7 @@ export default function ShareLocation({ fix, onFix, confirm, label, doneLabel, m
         {busy ? <Loader2 size={16} className="gps-spin" /> : ready && !confirm ? <Check size={16} /> : <Crosshair size={16} />}
         {busy ? (seen != null ? `Improving accuracy… about ${seen} m` : "Finding your location…") : ready && !confirm ? doneLabel : label}
       </button>
-      {!draft && !busy && <small>For the best result choose <b>Precise</b> location when your phone asks, turn on GPS, and stand outside or by a window.</small>}
+      {!draft && !busy && !compact && <small>For the best result choose <b>Precise</b> location when your phone asks, turn on GPS, and stand outside or by a window.</small>}
       {err && <small className="gps-err" role="alert">{err}</small>}
       {draft && (
         <>
