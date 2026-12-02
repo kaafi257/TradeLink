@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Banknote, ChevronUp, Landmark, Loader2, Mail, MessageSquare, Minus, Package, Plus, Smartphone, Trash2, ShoppingBag, Wallet } from "lucide-react";
+import { Banknote, ChevronDown, ChevronUp, Landmark, Loader2, Mail, MapPin, MessageSquare, Minus, Package, Phone, Plus, Smartphone, Trash2, ShoppingBag, User, Wallet } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { supabase, withPhoto, type PublicProduct } from "../../lib/supabase";
 import { checkoutKey, clearCheckoutCart, fetchCheckoutOptions, loadCheckoutCart, saveIdentity, placeOrder, resetCheckoutKey, saveCheckoutCart, shareOrderLocation, claimOrderCode, saveOrderCode, fetchCities, shareOrderCity, quoteDeliveryFee, type DeliveryQuote, type CityOption, type CheckoutItem, type CheckoutOptions, type PayMethod } from "../../lib/checkout";
@@ -11,10 +11,10 @@ import { CoShell, etb } from "./parts";
 
 /** One short line under the payment tiles for whichever method is chosen. */
 const PAY_HINT: Record<PayMethod, string> = {
-  bank_transfer: "Commercial Bank of Ethiopia. We confirm it once the money arrives.",
-  telebirr: "Send to our Telebirr number, then upload the receipt. We confirm it once the money arrives.",
-  ebirr: "Send to our eBirr number, then upload the receipt. We confirm it once the money arrives.",
-  cod: "Pay the delivery person in cash when your order arrives.",
+  bank_transfer: "Send the money, then upload the receipt.",
+  telebirr: "Send via Telebirr, then upload the receipt.",
+  ebirr: "Send via eBirr, then upload the receipt.",
+  cod: "Pay the driver in cash on arrival.",
 };
 
 const unitPrice = (p: PublicProduct) => {
@@ -36,9 +36,8 @@ export default function Checkout() {
   const [cities, setCities] = useState<CityOption[]>([]);
   const [cityPick, setCityPick] = useState<CityChoice>({ city: "", zone: "" });
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
-  const [showEmail, setShowEmail] = useState(!!session?.user.email);
-  const [showNote, setShowNote] = useState(false);
   const [showSum, setShowSum] = useState(false);
+  const [showItems, setShowItems] = useState(false);
   // Cities are optional: if none are set up (or the list cannot load), checkout works exactly as before.
   useEffect(() => { let live = true; fetchCities().then(c => { if (live) setCities(c); }).catch(() => undefined); return () => { live = false; }; }, []);
   const meta = (session?.user.user_metadata ?? {}) as { full_name?: string; phone?: string };
@@ -94,7 +93,7 @@ export default function Checkout() {
     if (busy) return;
     if (!method) { setError("Choose how you want to pay."); return; }
     if (!lines.length) { setError("Your cart is empty."); return; }
-    if (!where) { setError("Please turn on GPS and press \"Share my delivery location\" so the driver can find you."); return; }
+    if (!where) { setError("Tap the location icon so the driver can find you."); return; }
     if (cities.length && !cityPick.city) { setError("Please choose your city."); return; }
     if (cities.length && (cities.find(c => c.id === cityPick.city)?.zones.length ?? 0) > 0 && !cityPick.zone) { setError("Please choose your area."); return; }
     const f = new FormData(e.currentTarget);
@@ -138,9 +137,15 @@ export default function Checkout() {
       <h1 className="co-h1">Checkout</h1>
       <form className="co-grid" onSubmit={submit}>
         <div className="co-col">
-          <section className="co-card" aria-labelledby="co-sum">
-            <h2 id="co-sum">Your order</h2>
-            {lines.map(l => (
+          <section className="co-card co-c" aria-labelledby="co-sum">
+            <h2 id="co-sum" className="co-sr">Your order</h2>
+            <button type="button" className="co-itemsbar" aria-expanded={showItems} onClick={() => setShowItems(v => !v)}>
+              <span className="co-th"><ShoppingBag /></span>
+              <b>{lines.reduce((n, l) => n + l.quantity, 0)} {lines.reduce((n, l) => n + l.quantity, 0) === 1 ? "item" : "items"}</b>
+              <em>{etb(sub)}</em>
+              <ChevronDown size={18} aria-hidden="true" className={showItems ? "up" : ""} />
+            </button>
+            {showItems && lines.map(l => (
               <div className="co-line" key={l.product_id}>
                 <span className="co-th">{l.p.image_url ? <img src={l.p.image_url} alt="" /> : <Package />}</span>
                 <div className="co-nm"><b>{l.p.name}</b><small>{etb(unitPrice(l.p))} / {l.p.unit}</small></div>
@@ -156,26 +161,23 @@ export default function Checkout() {
             {missing > 0 && <p className="co-note warn">{missing} {missing === 1 ? "product is" : "products are"} no longer available and {missing === 1 ? "was" : "were"} removed from this order.</p>}
           </section>
 
-          <section className="co-card" aria-labelledby="co-who">
-            <h2 id="co-who">Delivery</h2>
+          <section className="co-card co-c" aria-labelledby="co-who">
+            <h2 id="co-who" className="co-sr">Delivery</h2>
             <div className="co-fields">
-              <label>Full name<input name="name" required minLength={2} maxLength={120} autoComplete="name" defaultValue={meta.full_name ?? ""} /></label>
-              <label>Phone<input name="phone" required type="tel" inputMode="tel" maxLength={20} autoComplete="tel" placeholder="+251 …" defaultValue={meta.phone ?? ""} /></label>
-              <CityPicker cities={cities} value={cityPick} onChange={setCityPick} />
-              <label className="wide">Delivery address<input name="location" required minLength={2} maxLength={160} autoComplete="street-address" placeholder="Area, street, landmark" /></label>
-              <div className="wide co-loc"><ShareLocation compact fix={where} onFix={setWhere} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={300} />
-                <small className="co-note">Turn on GPS. Only the delivery team sees it.</small></div>
-              <div className="wide co-chips">
-                {!showEmail && <button type="button" className="co-chip" onClick={() => setShowEmail(true)}><Mail size={15} aria-hidden="true" /> Email</button>}
-                {!showNote && <button type="button" className="co-chip" onClick={() => setShowNote(true)}><MessageSquare size={15} aria-hidden="true" /> Delivery note</button>}
+              <div className="co-f wide"><User size={20} aria-hidden="true" /><input name="name" aria-label="Full name" placeholder="Full name" required minLength={2} maxLength={120} autoComplete="name" defaultValue={meta.full_name ?? ""} /></div>
+              <div className="co-f"><Phone size={20} aria-hidden="true" /><input name="phone" aria-label="Phone" placeholder="Phone" required type="tel" inputMode="tel" maxLength={20} autoComplete="tel" defaultValue={meta.phone ?? ""} /></div>
+              <div className="co-f"><Mail size={20} aria-hidden="true" /><input name="email" aria-label="Email (optional)" placeholder="Email" type="email" maxLength={160} autoComplete="email" defaultValue={session?.user.email ?? ""} /></div>
+              <CityPicker bare cities={cities} value={cityPick} onChange={setCityPick} />
+              <div className="wide co-addr">
+                <div className="co-f"><MapPin size={20} aria-hidden="true" /><input name="location" aria-label="Delivery address" placeholder="Address" required minLength={2} maxLength={160} autoComplete="street-address" /></div>
+                <ShareLocation iconOnly compact fix={where} onFix={setWhere} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={300} />
               </div>
-              {showEmail && <label className="wide">Email <small>(optional)</small><input name="email" type="email" maxLength={160} autoComplete="email" defaultValue={session?.user.email ?? ""} /></label>}
-              {showNote && <label className="wide">Delivery note <small>(optional)</small><textarea name="notes" rows={2} maxLength={500} placeholder="Gate, floor, a call before arrival…" /></label>}
+              <div className="co-f wide"><MessageSquare size={20} aria-hidden="true" /><input name="notes" aria-label="Delivery note (optional)" placeholder="Note for the driver" maxLength={500} /></div>
               <div className="honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
             </div>
           </section>
 
-          <section className="co-card" aria-labelledby="co-pay">
+          <section className="co-card co-c" aria-labelledby="co-pay">
             <h2 id="co-pay">Pay with</h2>
             <div className="co-methods" role="radiogroup" aria-label="Payment method">
               {opts?.bank && (
@@ -216,7 +218,7 @@ export default function Checkout() {
             </dl>
             <p className="co-note co-final">The final total is confirmed by TradeLink when you place the order.</p>
             {error && <p className="co-err" role="alert">{error}</p>}
-            <button className="btn green co-confirm" type="submit" disabled={busy || !method}>{busy ? <><Loader2 className="co-spin" /> Placing order…</> : `Confirm order · ${etb(sub + fee)}`}</button>
+            <button className="btn green co-confirm" type="submit" disabled={busy || !method}>{busy ? <><Loader2 className="co-spin" /> Placing order…</> : "Confirm order"}</button>
           </section>
         </aside>
       </form>

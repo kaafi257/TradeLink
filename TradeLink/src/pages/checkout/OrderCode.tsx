@@ -21,17 +21,16 @@ export default function OrderCode({ number, phone, deliveryStatus }: { number: s
   const code = saved || (view?.state === "show" ? view.code ?? "" : "");
   if (deliveryStatus === "delivered") return null;
   if (!code && !(onTheWay && view && view.state !== "none")) return null;
-  const spaced = code ? `${code.slice(0, 3)} ${code.slice(3)}` : "";
-  return (
+    return (
     <section className="co-card co-code" aria-label="Delivery code">
       <h2><KeyRound size={18} style={{ verticalAlign: -3 }} /> Your delivery code</h2>
       {code ? (
         <>
           <div className="co-code-row">
-            <strong aria-label={`Code ${code.split("").join(" ")}`}>{spaced}</strong>
+            <div className="co-digits" aria-label={`Code ${code.split("").join(" ")}`}>{code.split("").map((d, i) => <span key={i}>{d}</span>)}</div>
             <button type="button" className="co-copy" aria-label="Copy the code" onClick={() => { void navigator.clipboard?.writeText(code).then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }); }}><Copy size={16} />{copied ? " Copied" : ""}</button>
           </div>
-          <p className="co-note">Tell the driver this code <b>only after you have received your order</b>. Keep it private until then.</p>
+          <p className="co-note"><Lock size={14} aria-hidden="true" /> Give it to the driver only after you receive your order.</p>
         </>
       ) : view?.state === "locked" ? (
         <p className="co-note"><Lock size={15} /> Too many wrong codes were entered for this delivery. Please call TradeLink and we will give you a new code.</p>
