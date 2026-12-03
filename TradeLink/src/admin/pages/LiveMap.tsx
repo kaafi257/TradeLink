@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Clock, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck } from "lucide-react";
+import { Ban, Clock, List, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck, X } from "lucide-react";
 import { PageHeading } from "../../components/ui";
 import { usePlaces, useOpsData, effectiveStatus, isLate, isOpen, secondsSince, AGENT_LABEL, JOB_LABEL } from "../ops/ops";
 import OpsMap, { type Layers, type Selection } from "../ops/OpsMap";
 import { DetailPanel } from "../ops/parts";
 import SupplierLocationModal from "../ops/SupplierLocationModal";
+import { Modal, callRpc, useAction } from "../suite";
 import type { SupplierPlace } from "../ops/ops";
 import "../ops/ops.css";
 
@@ -13,6 +14,8 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const [layers, setLayers] = useState<Layers>({ drivers: true, suppliers: true, customers: true, lateOnly: false });
   const [selection, setSelection] = useState<Selection>(null);
   const [tab, setTab] = useState<"active" | "late" | "nopin">("active");
+  const [listOpen, setListOpen] = useState(false);
+  const [cancelJob, setCancelJob] = useState<string | null>(null);
   const pl = usePlaces();
   const [editShop, setEditShop] = useState<SupplierPlace | null>(null);
   const { agents, jobs } = snapshot;
@@ -65,14 +68,18 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       {!error && !loading && jobs.length === 0 && agents.every(a => a.status === "offline") && pl.suppliers.every(x => x.lat == null) && (
         <div className="ops-banner" role="status">No active deliveries or online drivers right now.{unpinned.length > 0 && <> {unpinned.length} delivery{unpinned.length > 1 ? " needs" : "ies need"} map pins (open Deliveries).</>}</div>
       )}
-      <div className="lmb-tiles">
+      <div className="lmb-wrap">
+        <div className={`ops-stage lmb-stage${full ? " full" : ""}`} ref={stage}>
+          <OpsMap agents={agents} jobs={jobs} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} />
+          <div className="lmb-tiles">
         {tile("drivers", "Drivers", counts.drivers, <Truck size={20} />)}
         {tile("suppliers", "Suppliers", counts.suppliers, <ShoppingBag size={20} />)}
         {tile("customers", "Customers", counts.customers, <MapPin size={20} />)}
         {tile("lateOnly", "Late", counts.late, <Clock size={20} />, "late")}
       </div>
-      <div className="lmb-wrap">
-        <aside className="lmb-list" aria-label="Deliveries list">
+          <button type="button" className="lmb-listbtn" aria-label="Show the list" aria-expanded={listOpen} onClick={() => setListOpen(v => !v)}><List size={20} />{lateJobs.length + unpinned.length > 0 && <em>{lateJobs.length + unpinned.length}</em>}</button>
+        <aside className={`lmb-list${listOpen ? " open" : ""}`} aria-label="Deliveries list" hidden={!listOpen}>
+          <button type="button" className="lmb-close" aria-label="Close list" onClick={() => setListOpen(false)}><X size={18} /></button>
           <div className="lmb-seg" role="tablist">
             <button type="button" role="tab" aria-selected={tab === "active"} className={tab === "active" ? "on" : ""} onClick={() => setTab("active")}>Active</button>
             <button type="button" role="tab" aria-selected={tab === "late"} className={tab === "late" ? "on" : ""} onClick={() => setTab("late")}>Late{lateJobs.length > 0 && <em>{lateJobs.length}</em>}</button>
@@ -80,11 +87,11 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
           </div>
           <div className="lmb-rows">
             {tab === "active" && onlineAgents.map(a => (
-              <button type="button" key={a.id} className={`lmb-row${isSel("agent", a.id) ? " sel" : ""}`} onClick={() => setSelection({ kind: "agent", id: a.id })}>
+              <button type="button" key={a.id} className={`lmb-row${isSel("agent", a.id) ? " sel" : ""}`} onClick={() => { setSelection({ kind: "agent", id: a.id }); setListOpen(false); }}>
                 <span className="lmb-rc"><Truck size={20} /></span><span className="lmb-rt"><b>{a.name}</b><small>{AGENT_LABEL[effectiveStatus(a, now)]}</small></span>
               </button>))}
             {(tab === "active" ? openJobs : tab === "late" ? lateJobs : []).map(j => (
-              <button type="button" key={j.id} className={`lmb-row${isSel("job", j.id) ? " sel" : ""}`} onClick={() => setSelection({ kind: "job", id: j.id })}>
+              <button type="button" key={j.id} className={`lmb-row${isSel("job", j.id) ? " sel" : ""}`} onClick={() => { setSelection({ kind: "job", id: j.id }); setListOpen(false); }}>
                 <span className={`lmb-rc ${j.agentId ? "" : "b"}`}>{j.agentId ? <Truck size={20} /> : <ShoppingBag size={20} />}</span>
                 <span className="lmb-rt"><b>{j.customer.name}</b><small>{j.ref} · {j.agentId ? agentName(j.agentId) || JOB_LABEL[j.status] : JOB_LABEL[j.status]}</small></span>
                 {isLate(j, now) ? <span className="lmb-tag late">Late</span> : <span className="lmb-tag">{JOB_LABEL[j.status]}</span>}
@@ -97,23 +104,35 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
             {((tab === "active" && !onlineAgents.length && !openJobs.length) || (tab === "late" && !lateJobs.length) || (tab === "nopin" && !unpinned.length)) && <p className="lmb-empty">{loading ? "Loading…" : "Nothing here"}</p>}
           </div>
         </aside>
-        <div className={`ops-stage lmb-stage${full ? " full" : ""}`} ref={stage}>
-          <OpsMap agents={agents} jobs={jobs} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} />
           <button type="button" className="ops-fs-btn" onClick={toggleFull} aria-label={full ? "Exit full screen" : "Full screen map"} title={full ? "Exit full screen" : "Full screen"}>{full ? <Minimize2 size={20} /> : <Maximize2 size={20} />}</button>
-          {selection && <div className="ops-fs-detail lmb-detail"><DetailPanel selection={selection} agents={agents} jobs={jobs} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onChangeShop={setEditShop} /></div>}
+          {selection && <div className="ops-fs-detail lmb-detail">{selection.kind === "job" && (() => { const j = jobs.find(x => x.id === selection.id); return j && (j.status === "waiting" || j.status === "assigned") ? <button type="button" className="lmb-cancel" onClick={() => setCancelJob(j.id)}><Ban size={16} /> Cancel order</button> : null; })()}<DetailPanel selection={selection} agents={agents} jobs={jobs} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onChangeShop={setEditShop} /></div>}
           <div className="ops-fresh" role="status"><span className="live" />{`Updated ${age} s ago`}{counts.paused > 0 && <b> · {counts.paused} paused</b>}</div>
           <div className="ops-key">
-            <b>Key</b>
-            <span><s className="k-solid" />Delivering</span>
-            <span><s className="k-pick" />Driver heading to pickup</span>
-            <span><s className="k-wait" />Waiting for a driver</span>
+            <span><s className="k-sup" />To supplier</span>
+            <span><s className="k-cus" />To customer</span>
             <span><s className="k-late" />Late</span>
-            <span><u className="k-paused" />Location paused</span>
+            <span><u className="k-paused" />Paused</span>
           </div>
         </div>
       </div>
+      {cancelJob && <CancelModal job={jobs.find(x => x.id === cancelJob)} id={cancelJob} onClose={() => setCancelJob(null)} onDone={() => { setCancelJob(null); setSelection(null); reload(); }} />}
       {editShop && <SupplierLocationModal place={editShop} onClose={() => setEditShop(null)} onDone={() => { setEditShop(null); pl.reload(); }} />}
       <p className="ops-note">Routes are straight lines between points, not driving routes. Distances are estimates. Map data from OpenStreetMap contributors.</p>
     </>
+  );
+}
+
+/** Cancel an order from the map. The server only allows it before the driver picks the goods up. */
+function CancelModal({ job, id, onClose, onDone }: { job?: { ref: string; customer: { name: string } }; id: string; onClose: () => void; onDone: () => void }) {
+  const { busy, run } = useAction();
+  const [why, setWhy] = useState("");
+  return (
+    <Modal title={job?.ref ?? "Order"} kicker="CANCEL ORDER" onClose={onClose}>
+      <div className="su-form">
+        <label>Why is it cancelled?<textarea rows={3} maxLength={300} value={why} onChange={e => setWhy(e.target.value)} /></label>
+        <p className="co-note">Only possible before the driver picks it up. Refunds and stock are handled separately.</p>
+        <button type="button" className="btn red" disabled={busy || why.trim().length < 5} onClick={() => void run(() => callRpc("ops_cancel_delivery", { p_delivery: id, p_reason: why.trim() }), "Order cancelled.").then(ok => { if (ok) onDone(); })}>{busy ? "Cancelling…" : "Cancel order"}</button>
+      </div>
+    </Modal>
   );
 }
