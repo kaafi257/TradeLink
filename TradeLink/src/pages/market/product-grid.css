@@ -54,7 +54,7 @@ html .public-site .mk-sort select{font-size:14px;font-weight:600}
 }
 
 /* Compact phone card (3 columns): small photo tile, short name, price, slim icon-only Shop button */
-@media(max-width:640px){
+@media(max-width:900px){
   html .public-site .tl-prods,html .public-site .tl-prods.rail,html .public-site #new-arrivals .tl-prods,html .public-site #trending .tl-prods,html .public-site .mk-shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
   html .public-site .tl-card{border-radius:16px;display:flex;flex-direction:column;padding:6px;gap:6px;border-color:#dcE5f5}
   html .public-site .tl-card .media{aspect-ratio:1/1;border-radius:12px;background:#fff;border:1px solid #eef3fb}
