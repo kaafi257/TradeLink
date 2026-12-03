@@ -110,3 +110,18 @@
 .dm-dot.pulse{animation:dm-pulse 1.8s ease-out infinite}
 @keyframes dm-pulse{0%{box-shadow:0 0 0 0 #1479c28c,0 2px 8px #0b1f3a73}100%{box-shadow:0 0 0 22px #1479c200,0 2px 8px #0b1f3a73}}
 @media(prefers-reduced-motion:reduce){.dm-dot.pulse{animation:none}}
+
+/* ---------- Home: online strip and tabs ---------- */
+.admin-layout .dv-strip{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #dbe5f3;border-radius:16px;padding:10px 12px 10px 14px}
+.admin-layout .dv-strip>div{flex:1;min-width:0}
+.admin-layout .dv-strip b{display:block;font-size:14.5px;color:#0b1f3a}
+.admin-layout .dv-strip small{display:block;font-size:12.5px;color:#5a6f8f}
+.admin-layout .dv-strip .dv-dot{width:12px;height:12px;border-radius:50%;background:#9aa9b8;flex:none}
+.admin-layout .dv-strip.on .dv-dot{background:#1fa05a}
+.admin-layout .dv-pwr.sm{width:44px;height:44px;background:#7b8a99;color:#fff}
+.admin-layout .dv-strip.on .dv-pwr.sm{background:#14672f;color:#fff}
+.admin-layout .dv-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:#e4ecf4}
+.admin-layout .dv-tabs button{min-height:42px;border:0;border-radius:10px;background:transparent;color:#5a6f8f;font:700 13.5px 'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.admin-layout .dv-tabs button.on{background:#fff;color:#0b1f3a;box-shadow:0 1px 4px #0b1f3a26}
+.admin-layout .dv-tabs i{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#c9dcf6;color:#0b1f3a;font-size:11.5px;line-height:20px;text-align:center;padding:0 5px}
+.admin-layout .dv-tabs i.hot{background:#d92d20;color:#fff}

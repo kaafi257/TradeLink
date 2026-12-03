@@ -40,13 +40,21 @@ export function HomeTab({ c }: { c: Ctx }) {
   const offers = jobs.filter(j => !j.accepted && j.status === "assigned");
   const active = jobs.filter(j => j.accepted || j.status === "in_transit");
   const earn = useLoad(() => callRpc<Earn>("driver_earnings"), [jobs.length]);
+  const hist = useLoad(() => callRpc<Hist[]>("driver_history", { p_limit: 30 }).catch(() => [] as Hist[]), [jobs.length]);
   const { forJob, modal } = useDue(c);
   useAlert(offers.length);
+  const [tab, setTab] = useState<"active" | "new" | "done">("active");
+  // New requests need an answer, so they are shown first whenever one arrives.
+  const prevOffers = useRef(0);
+  useEffect(() => { if (offers.length > prevOffers.current) setTab("new"); prevOffers.current = offers.length; }, [offers.length]);
+  const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" });
+  const doneToday = (hist.data ?? []).filter(h => h.status === "delivered" && new Date(h.at).toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" }) === todayKey);
   return (
     <>
-      <div className={`dv-card dv-online ${c.online ? "on" : ""}`}>
-        <div><b>{c.online ? "You are online" : "You are offline"}</b><p className="dv-muted">{c.online ? "Sharing your location with the team." : "Go online to receive deliveries."}</p></div>
-        <button type="button" className="dv-pwr" onClick={c.toggle} disabled={c.busy} aria-label={c.online ? "Go offline" : "Go online"}><Power size={28} /></button>
+      <div className={`dv-strip ${c.online ? "on" : ""}`}>
+        <span className="dv-dot" aria-hidden />
+        <div><b>{c.online ? "You are online" : "You are offline"}</b><small>{c.online ? "Sharing your location with the team" : "Go online to receive deliveries"}</small></div>
+        <button type="button" className="dv-pwr sm" onClick={c.toggle} disabled={c.busy} aria-label={c.online ? "Go offline" : "Go online"} aria-pressed={c.online}><Power size={20} /></button>
       </div>
       {c.gps && <div className="ops-banner" role="alert">{c.gps}</div>}
       {c.online && !c.here && !c.gps && <div className="ops-banner" role="status">Waiting for your GPS position. Keep location turned on while you work.</div>}
@@ -54,11 +62,30 @@ export function HomeTab({ c }: { c: Ctx }) {
         <div className="dv-stat"><span>Deliveries today</span><b>{earn.data?.today.count ?? 0}</b></div>
         <div className="dv-stat"><span>Earned today</span><b>{etb(earn.data?.today.amount)}</b></div>
       </div>
-      {offers.length > 0 && <h2>New requests ({offers.length})</h2>}
-      {offers.map(j => <JobCard key={j.id} j={j} c={c} />)}
-      {active.length > 0 && <><h2>In progress</h2>{c.online && <DriverMap here={c.here} jobs={active} />}</>}
-      {active.map(j => <JobCard key={j.id} j={j} c={c} due={forJob(j.ref)} />)}
-      {jobs.length === 0 && <div className="dv-card dv-empty"><Truck size={34} />{c.online ? "Waiting for the next delivery request." : "You are offline. Go online to get requests."}</div>}
+      <div className="dv-tabs" role="tablist" aria-label="Deliveries">
+        <button type="button" role="tab" aria-selected={tab === "active"} className={tab === "active" ? "on" : ""} onClick={() => setTab("active")}>In progress{active.length > 0 && <i>{active.length}</i>}</button>
+        <button type="button" role="tab" aria-selected={tab === "new"} className={tab === "new" ? "on" : ""} onClick={() => setTab("new")}>New{offers.length > 0 && <i className="hot">{offers.length}</i>}</button>
+        <button type="button" role="tab" aria-selected={tab === "done"} className={tab === "done" ? "on" : ""} onClick={() => setTab("done")}>Done</button>
+      </div>
+      {tab === "active" && <>
+        {active.length > 0 && c.online && <DriverMap here={c.here} jobs={active} />}
+        {active.map(j => <JobCard key={j.id} j={j} c={c} due={forJob(j.ref)} />)}
+        {active.length === 0 && <div className="dv-card dv-empty"><Truck size={34} />{c.online ? "No delivery in progress." : "You are offline. Go online to get requests."}</div>}
+      </>}
+      {tab === "new" && <>
+        {offers.map(j => <JobCard key={j.id} j={j} c={c} />)}
+        {offers.length === 0 && <div className="dv-card dv-empty"><Truck size={34} />No new requests. Stay online and they will show here.</div>}
+      </>}
+      {tab === "done" && <>
+        {doneToday.map(h => (
+          <div className="dv-card" key={h.id}>
+            <div className="dv-job-top"><span className="dv-ref">{h.ref}</span><span className="dv-pill ok">Delivered</span></div>
+            <p className="dv-muted">{h.customer} · {h.address}</p>
+            <div className="dv-job-top"><small className="dv-muted">{when(h.at)}</small><span className="dv-money">{h.fee != null ? etb(h.fee) : "Pay not set"}</span></div>
+          </div>))}
+        {doneToday.length === 0 && <div className="dv-card dv-empty"><CheckCircle2 size={34} />Nothing delivered yet today.</div>}
+        <button type="button" className="dv-big soft" onClick={() => c.go("jobs")}>See all history</button>
+      </>}
       {modal}
     </>
   );
