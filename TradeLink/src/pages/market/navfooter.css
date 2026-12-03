@@ -240,3 +240,14 @@ html .public-site .lp-wide{aspect-ratio:auto;min-height:0;display:flex;flex-dire
 html .public-site .lp-wide img{width:100%;height:auto;aspect-ratio:21/7;object-fit:cover;flex:none}
 html .public-site .lp-wide span{position:static;align-self:stretch;padding:7px 14px 8px;border-radius:0;background:transparent;text-align:left;font-size:13px;line-height:1.25}
 @media(max-width:640px){html .public-site .lp-wide img{aspect-ratio:16/7}}
+
+/* Shop by category: one compact row of round pictures (swipe sideways when there are many). */
+html .public-site .lp-cats{display:flex;flex-wrap:nowrap;justify-content:safe center;gap:14px;overflow-x:auto;scrollbar-width:none;margin-inline:0;padding:6px 4px 8px;scroll-snap-type:x proximity}
+html .public-site .lp-cats::-webkit-scrollbar{display:none}
+html .public-site .lp-cats>.lp-cat,html .public-site .lp-cats:has(>.lp-cat:nth-child(5))>.lp-cat{flex:0 0 88px!important;scroll-snap-align:start;gap:7px;padding:0;border:0;background:transparent!important;box-shadow:none}
+html .public-site .lp-cats>.lp-cat:hover{transform:none;box-shadow:none}
+html .public-site .lp-cats>.lp-cat .pic{width:72px;height:72px;aspect-ratio:auto;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px #0b1f3a29;transition:transform .2s}
+html .public-site .lp-cats>.lp-cat:hover .pic{transform:scale(1.06)}
+html .public-site .lp-cats>.lp-cat b{font-size:.78rem;line-height:1.2}
+html .public-site .lp-cats>.lp-cat small{display:none}
+@media(min-width:900px){html .public-site .lp-cats{gap:26px}html .public-site .lp-cats>.lp-cat,html .public-site .lp-cats:has(>.lp-cat:nth-child(5))>.lp-cat{flex-basis:110px!important}html .public-site .lp-cats>.lp-cat .pic{width:92px;height:92px}html .public-site .lp-cats>.lp-cat b{font-size:.86rem}}
