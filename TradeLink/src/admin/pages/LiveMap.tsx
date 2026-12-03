@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Maximize2, Minimize2, RefreshCw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Clock, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck } from "lucide-react";
 import { PageHeading } from "../../components/ui";
-import { usePlaces, useOpsData, effectiveStatus, isLate, isOpen, secondsSince } from "../ops/ops";
+import { usePlaces, useOpsData, effectiveStatus, isLate, isOpen, secondsSince, AGENT_LABEL, JOB_LABEL } from "../ops/ops";
 import OpsMap, { type Layers, type Selection } from "../ops/OpsMap";
 import { DetailPanel } from "../ops/parts";
 import SupplierLocationModal from "../ops/SupplierLocationModal";
@@ -12,6 +12,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const { snapshot, unpinned, loading, error, refreshedAt, now, reload } = useOpsData();
   const [layers, setLayers] = useState<Layers>({ drivers: true, suppliers: true, customers: true, lateOnly: false });
   const [selection, setSelection] = useState<Selection>(null);
+  const [tab, setTab] = useState<"active" | "late" | "nopin">("active");
   const pl = usePlaces();
   const [editShop, setEditShop] = useState<SupplierPlace | null>(null);
   const { agents, jobs } = snapshot;
@@ -40,11 +41,17 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   }), [agents, jobs, now, pl.suppliers]);
 
   const toggle = (k: keyof Layers) => setLayers(l => ({ ...l, [k]: !l[k] }));
-  const pill = (k: keyof Layers, label: string, n: number, cls: string) => (
-    <button key={k} type="button" className={`ops-pill ${layers[k] ? "on" : ""}`} aria-pressed={layers[k]} onClick={() => toggle(k)}>
-      <i className={cls} />{label} <em>{n}</em>
+  // The four counters are also the layer switches: tap one to show or hide it on the map.
+  const tile = (k: keyof Layers, label: string, n: number, icon: ReactNode, tone = "") => (
+    <button key={k} type="button" className={`lmb-tile ${tone} ${layers[k] ? "on" : "off"}`} aria-pressed={layers[k]} onClick={() => toggle(k)}>
+      <span className="lmb-ti">{icon}</span><span><b>{n}</b><small>{label}</small></span>
     </button>
   );
+  const openJobs = jobs.filter(isOpen);
+  const lateJobs = openJobs.filter(j => isLate(j, now));
+  const onlineAgents = agents.filter(a => a.status !== "offline");
+  const agentName = (id: string | null) => agents.find(a => a.id === id)?.name ?? "";
+  const isSel = (kind: "agent" | "job", id: string) => selection?.kind === kind && selection.id === id;
   const age = secondsSince(new Date(refreshedAt).toISOString(), now) ?? 0;
 
   return (
@@ -58,18 +65,42 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       {!error && !loading && jobs.length === 0 && agents.every(a => a.status === "offline") && pl.suppliers.every(x => x.lat == null) && (
         <div className="ops-banner" role="status">No active deliveries or online drivers right now.{unpinned.length > 0 && <> {unpinned.length} delivery{unpinned.length > 1 ? " needs" : "ies need"} map pins (open Deliveries).</>}</div>
       )}
-      {!error && unpinned.length > 0 && jobs.length > 0 && <div className="ops-banner" role="status">{unpinned.length} active deliver{unpinned.length > 1 ? "ies are" : "y is"} not on the map yet. Add pins in Deliveries.</div>}
-      <div className="ops-wrap">
-        <div className={`ops-stage${full ? " full" : ""}`} ref={stage}>
+      <div className="lmb-tiles">
+        {tile("drivers", "Drivers", counts.drivers, <Truck size={20} />)}
+        {tile("suppliers", "Suppliers", counts.suppliers, <ShoppingBag size={20} />)}
+        {tile("customers", "Customers", counts.customers, <MapPin size={20} />)}
+        {tile("lateOnly", "Late", counts.late, <Clock size={20} />, "late")}
+      </div>
+      <div className="lmb-wrap">
+        <aside className="lmb-list" aria-label="Deliveries list">
+          <div className="lmb-seg" role="tablist">
+            <button type="button" role="tab" aria-selected={tab === "active"} className={tab === "active" ? "on" : ""} onClick={() => setTab("active")}>Active</button>
+            <button type="button" role="tab" aria-selected={tab === "late"} className={tab === "late" ? "on" : ""} onClick={() => setTab("late")}>Late{lateJobs.length > 0 && <em>{lateJobs.length}</em>}</button>
+            <button type="button" role="tab" aria-selected={tab === "nopin"} className={tab === "nopin" ? "on" : ""} onClick={() => setTab("nopin")}>No pin{unpinned.length > 0 && <em>{unpinned.length}</em>}</button>
+          </div>
+          <div className="lmb-rows">
+            {tab === "active" && onlineAgents.map(a => (
+              <button type="button" key={a.id} className={`lmb-row${isSel("agent", a.id) ? " sel" : ""}`} onClick={() => setSelection({ kind: "agent", id: a.id })}>
+                <span className="lmb-rc"><Truck size={20} /></span><span className="lmb-rt"><b>{a.name}</b><small>{AGENT_LABEL[effectiveStatus(a, now)]}</small></span>
+              </button>))}
+            {(tab === "active" ? openJobs : tab === "late" ? lateJobs : []).map(j => (
+              <button type="button" key={j.id} className={`lmb-row${isSel("job", j.id) ? " sel" : ""}`} onClick={() => setSelection({ kind: "job", id: j.id })}>
+                <span className={`lmb-rc ${j.agentId ? "" : "b"}`}>{j.agentId ? <Truck size={20} /> : <ShoppingBag size={20} />}</span>
+                <span className="lmb-rt"><b>{j.customer.name}</b><small>{j.ref} · {j.agentId ? agentName(j.agentId) || JOB_LABEL[j.status] : JOB_LABEL[j.status]}</small></span>
+                {isLate(j, now) ? <span className="lmb-tag late">Late</span> : <span className="lmb-tag">{JOB_LABEL[j.status]}</span>}
+              </button>))}
+            {tab === "nopin" && unpinned.map(u => (
+              <div key={u.id} className="lmb-row static">
+                <span className="lmb-rc g"><MapPinOff size={20} /></span><span className="lmb-rt"><b>{u.customer}</b><small>{u.ref}{u.area ? ` · ${u.area}` : ""}</small></span>
+              </div>))}
+            {tab === "nopin" && unpinned.length > 0 && <p className="lmb-hint">Add pins in the Deliveries tab.</p>}
+            {((tab === "active" && !onlineAgents.length && !openJobs.length) || (tab === "late" && !lateJobs.length) || (tab === "nopin" && !unpinned.length)) && <p className="lmb-empty">{loading ? "Loading…" : "Nothing here"}</p>}
+          </div>
+        </aside>
+        <div className={`ops-stage lmb-stage${full ? " full" : ""}`} ref={stage}>
           <OpsMap agents={agents} jobs={jobs} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} />
           <button type="button" className="ops-fs-btn" onClick={toggleFull} aria-label={full ? "Exit full screen" : "Full screen map"} title={full ? "Exit full screen" : "Full screen"}>{full ? <Minimize2 size={20} /> : <Maximize2 size={20} />}</button>
-          {full && selection && <div className="ops-fs-detail"><DetailPanel selection={selection} agents={agents} jobs={jobs} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onChangeShop={setEditShop} /></div>}
-          <div className="ops-toolbar">
-            {pill("drivers", "Drivers", counts.drivers, "dot-driver")}
-            {pill("suppliers", "Suppliers", counts.suppliers, "dot-supplier")}
-            {pill("customers", "Customers", counts.customers, "dot-customer")}
-            {pill("lateOnly", "Late only", counts.late, "dot-late")}
-          </div>
+          {selection && <div className="ops-fs-detail lmb-detail"><DetailPanel selection={selection} agents={agents} jobs={jobs} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onChangeShop={setEditShop} /></div>}
           <div className="ops-fresh" role="status"><span className="live" />{`Updated ${age} s ago`}{counts.paused > 0 && <b> · {counts.paused} paused</b>}</div>
           <div className="ops-key">
             <b>Key</b>
@@ -80,7 +111,6 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
             <span><u className="k-paused" />Location paused</span>
           </div>
         </div>
-        <aside className="ops-side"><DetailPanel selection={selection} agents={agents} jobs={jobs} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onChangeShop={setEditShop} /></aside>
       </div>
       {editShop && <SupplierLocationModal place={editShop} onClose={() => setEditShop(null)} onDone={() => { setEditShop(null); pl.reload(); }} />}
       <p className="ops-note">Routes are straight lines between points, not driving routes. Distances are estimates. Map data from OpenStreetMap contributors.</p>

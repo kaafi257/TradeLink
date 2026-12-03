@@ -185,3 +185,39 @@
 .admin-layout .ops-stage.full .ops-fs-btn{top:calc(12px + env(safe-area-inset-top))}
 .admin-layout .ops-fs-detail{position:absolute;z-index:5;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:440px;max-height:42%;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 4px 20px #0b1f3a59}
 .ops-stage.full .ops-key{display:none!important}
+
+/* Live map, option B: counters on top, list on the left, map on the right */
+.admin-layout .lmb-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.admin-layout .lmb-tile{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);text-align:left;cursor:pointer;font-family:inherit}
+.admin-layout .lmb-tile.off{opacity:.55}
+.admin-layout .lmb-tile b{display:block;font-size:22px;line-height:1.05}.admin-layout .lmb-tile small{font-size:12px;color:var(--muted)}
+.admin-layout .lmb-ti{width:40px;height:40px;border-radius:12px;background:#eaf1ff;color:#2f6bff;display:grid;place-items:center;flex:none}
+.admin-layout .lmb-tile.late .lmb-ti{background:#fde8e6;color:#c0392b}
+.admin-layout .lmb-tile:focus-visible,.admin-layout .lmb-row:focus-visible,.admin-layout .lmb-seg button:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
+.admin-layout .lmb-wrap{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:stretch}
+.admin-layout .lmb-list{background:#fff;border:1px solid var(--line);border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;height:calc(100vh - 360px);min-height:480px}
+.admin-layout .lmb-seg{display:flex;background:#eaf1ff;border-radius:14px;padding:4px}
+.admin-layout .lmb-seg button{flex:1;min-height:40px;border:0;border-radius:11px;background:none;font:600 13px 'DM Sans',sans-serif;color:#5b6b8c;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.admin-layout .lmb-seg button.on{background:#fff;color:#0b1f4b;box-shadow:0 1px 4px #0b1f4b1f}
+.admin-layout .lmb-seg em{font-style:normal;font-size:11px;font-weight:700;background:#fde8e6;color:#a8281c;border-radius:99px;padding:1px 7px}
+.admin-layout .lmb-rows{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0;flex:1}
+.admin-layout .lmb-row{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 10px;border:1px solid #eaf1ff;border-radius:16px;background:#fff;text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);width:100%}
+.admin-layout .lmb-row.static{cursor:default}
+.admin-layout .lmb-row.sel{border-color:#2f6bff;background:#f5f9ff}
+.admin-layout .lmb-rc{width:44px;height:44px;border-radius:12px;background:#0b1f4b;color:#fff;display:grid;place-items:center;flex:none}
+.admin-layout .lmb-rc.b{background:#2f6bff}.admin-layout .lmb-rc.g{background:#eaf1ff;color:#2f6bff}
+.admin-layout .lmb-rt{min-width:0;flex:1}.admin-layout .lmb-rt b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.admin-layout .lmb-rt small{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-layout .lmb-tag{font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:#eaf1ff;color:#1b4fd6;white-space:nowrap}.admin-layout .lmb-tag.late{background:#fde8e6;color:#a8281c}
+.admin-layout .lmb-empty,.admin-layout .lmb-hint{margin:8px 4px;color:var(--muted);font-size:13px;text-align:center}
+.admin-layout .lmb-stage{height:calc(100vh - 360px);min-height:480px}
+.admin-layout .lmb-detail{max-width:420px;max-height:46%}
+@media (max-width:1100px){
+  .admin-layout .lmb-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-layout .lmb-wrap{grid-template-columns:1fr}
+  .admin-layout .lmb-stage{order:-1;height:62vh;min-height:380px}
+  .admin-layout .lmb-list{height:auto;max-height:420px;min-height:0}
+}
+@media (max-width:420px){.admin-layout .lmb-tile{padding:8px 10px;gap:8px}.admin-layout .lmb-ti{width:34px;height:34px}}
+.admin-layout .lmb-tile.late.off{opacity:1}
+.admin-layout .lmb-tile.late.on{border-color:#c0392b;background:#fff5f4}
+.admin-layout .lmb-stage .ops-key{bottom:auto;top:12px;left:12px;right:auto}
