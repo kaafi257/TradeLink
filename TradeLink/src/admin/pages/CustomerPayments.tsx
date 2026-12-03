@@ -3,6 +3,7 @@ import { AlertTriangle, Banknote, CheckCircle2, ChevronRight, FileText, Inbox, L
 import { METHOD_LABEL, STATUS_LABEL, type PayMethod, type PayStatus } from "../../lib/checkout";
 import { errorText, requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
+import PaymentVerify from "./PaymentVerify";
 import { ErrorNote, Form, Modal, callRpc, dateOf, dayRange, useAction, useLoad } from "../suite";
 
 type Row = {
@@ -140,12 +141,7 @@ function Detail({ row, onClose, onDone }: { row: Row; onClose: () => void; onDon
       {row.review_note && <p className="su-muted">Note: {row.review_note}</p>}
       {row.proof_path && <p><button className="btn outline" onClick={() => void viewProof()}><FileText size={15} /> Open receipt file</button>{proofUrl && <small> opened in a new tab</small>}<br /><small className="su-muted">A receipt file or screenshot is only a hint and can be faked. Mark it paid only after you see the money in the bank account or in the Telebirr / eBirr app.</small></p>}
 
-      {row.method !== "cod" && row.status === "submitted" && can("payments.verify") && (
-        <Form onSubmit={() => act(() => callRpc("verify_bank_payment", { p_payment: row.id, p_approve: true, p_note: note }), "Transfer verified. The order is paid.")} busy={busy} submit="I see the money. Mark as paid">
-          <label>Note or reason (a reason is required to reject)<input maxLength={300} value={note} onChange={e => setNote(e.target.value)} placeholder="e.g. matches statement line 4012 / amount does not match" /></label>
-          <button type="button" className="btn outline" disabled={busy || !note.trim()} onClick={() => act(() => callRpc("verify_bank_payment", { p_payment: row.id, p_approve: false, p_note: note }), "Transfer rejected. The customer can send new details.")}>Reject transfer</button>
-        </Form>
-      )}
+      {row.method !== "cod" && row.status === "submitted" && can("payments.verify") && <PaymentVerify paymentId={row.id} amount={Number(row.amount)} busy={busy} act={act} />}
       {row.method !== "cod" && row.status === "submitted" && !can("payments.verify") && <div className="info-banner">You can view this transfer, but only people with permission to verify transfers can mark it paid.</div>}
 
       {row.method === "cod" && ["pending", "processing"].includes(row.status) && can("payments.collect") && (

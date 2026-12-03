@@ -75,6 +75,11 @@ export default function Order() {
       <div className="co-ohead"><h1 className="co-h1">{order.order_number}</h1>{p && <StatusPill status={p.status} />}</div>
       {p && isTransfer(p.method) && order.status !== "cancelled" && <Steps payment={p} delivery={order.delivery_status} />}
       {p && !["pending", "submitted", "processing"].includes(p.status) && <StatusBanner payment={p} />}
+      {p && order.status !== "cancelled" && Number(order.paid) > 0 && Number(order.paid) < Number(order.total) && ["pending", "submitted"].includes(p.status) && (
+        <div className="co-banner info" role="status">
+          <span className="co-banner-ic"><Wallet size={18} /></span>
+          <div><b>{etb(order.paid)} received</b><p>{p.method === "cod" ? `The balance of ${etb(p.amount)} is paid to the driver when your order arrives.` : `Please send the balance of ${etb(p.amount)}.`}</p></div>
+        </div>)}
 
       {p?.bank && isTransfer(p.method) && ["pending", "failed"].includes(p.status) && <BankCard order={order} />}
       {p && isTransfer(p.method) && ["pending", "submitted", "failed"].includes(p.status) && order.status !== "cancelled" && (
