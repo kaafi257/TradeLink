@@ -251,3 +251,10 @@ html .public-site .lp-cats>.lp-cat:hover .pic{transform:scale(1.06)}
 html .public-site .lp-cats>.lp-cat b{font-size:.78rem;line-height:1.2}
 html .public-site .lp-cats>.lp-cat small{display:none}
 @media(min-width:900px){html .public-site .lp-cats{gap:26px}html .public-site .lp-cats>.lp-cat,html .public-site .lp-cats:has(>.lp-cat:nth-child(5))>.lp-cat{flex-basis:110px!important}html .public-site .lp-cats>.lp-cat .pic{width:92px;height:92px}html .public-site .lp-cats>.lp-cat b{font-size:.86rem}}
+
+/* Explore more deals: compact picture cards in one swipe row (next card peeks at the edge). */
+html .public-site .lp-deals,html .public-site .lp-deals:has(>.lp-deal:nth-child(2):last-child){display:flex;grid-template-columns:none;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:-14px;padding:2px 14px 8px}
+html .public-site .lp-deals::-webkit-scrollbar{display:none}
+html .public-site .lp-deals>.lp-deal,html .public-site .lp-deals>.lp-deal:last-child:nth-child(odd),html .public-site .lp-deals>.lp-deal:only-child,html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2)~.lp-deal{flex:0 0 260px;width:260px;height:176px;aspect-ratio:auto;grid-column:auto;justify-self:auto;scroll-snap-align:start}
+html .public-site .lp-deals>.lp-deal .cap b{font-size:16px;-webkit-line-clamp:1}
+@media(min-width:901px){html .public-site .lp-deals{margin-inline:0;padding-inline:2px}html .public-site .lp-deals>.lp-deal,html .public-site .lp-deals>.lp-deal:last-child:nth-child(odd),html .public-site .lp-deals>.lp-deal:only-child,html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2)~.lp-deal{flex-basis:300px;width:300px;height:200px}}
