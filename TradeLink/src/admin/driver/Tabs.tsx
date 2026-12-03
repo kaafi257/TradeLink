@@ -51,24 +51,26 @@ export function HomeTab({ c }: { c: Ctx }) {
   const doneToday = (hist.data ?? []).filter(h => h.status === "delivered" && new Date(h.at).toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" }) === todayKey);
   return (
     <>
-      <div className={`dv-strip ${c.online ? "on" : ""}`}>
-        <span className="dv-dot" aria-hidden />
-        <div><b>{c.online ? "You are online" : "You are offline"}</b><small>{c.online ? "Sharing your location with the team" : "Go online to receive deliveries"}</small></div>
-        <button type="button" className="dv-pwr sm" onClick={c.toggle} disabled={c.busy} aria-label={c.online ? "Go offline" : "Go online"} aria-pressed={c.online}><Power size={20} /></button>
+      <div className={`dv-hero ${c.online ? "on" : ""}`}>
+        <div className="dv-hero-top">
+          <span className="dv-dot" aria-hidden />
+          <div><b>{c.online ? "You are online" : "You are offline"}</b><small>{c.online ? "Sharing your location with the team" : "Go online to receive deliveries"}</small></div>
+          <button type="button" className="dv-pwr sm" onClick={c.toggle} disabled={c.busy} aria-label={c.online ? "Go offline" : "Go online"} aria-pressed={c.online}><Power size={22} /></button>
+        </div>
+        <div className="dv-hero-stats">
+          <div><span>Deliveries today</span><b>{earn.data?.today.count ?? 0}</b></div>
+          <div><span>Earned today</span><b>{etb(earn.data?.today.amount)}</b></div>
+        </div>
       </div>
       {c.gps && <div className="ops-banner" role="alert">{c.gps}</div>}
-      {c.online && !c.here && !c.gps && <div className="ops-banner" role="status">Waiting for your GPS position. Keep location turned on while you work.</div>}
-      <div className="dv-stats">
-        <div className="dv-stat"><span>Deliveries today</span><b>{earn.data?.today.count ?? 0}</b></div>
-        <div className="dv-stat"><span>Earned today</span><b>{etb(earn.data?.today.amount)}</b></div>
-      </div>
+      {c.online && !c.here && !c.gps && <div className="ops-banner warn" role="status">Waiting for your GPS position. Keep location turned on while you work.</div>}
       <div className="dv-tabs" role="tablist" aria-label="Deliveries">
         <button type="button" role="tab" aria-selected={tab === "active"} className={tab === "active" ? "on" : ""} onClick={() => setTab("active")}>In progress{active.length > 0 && <i>{active.length}</i>}</button>
         <button type="button" role="tab" aria-selected={tab === "new"} className={tab === "new" ? "on" : ""} onClick={() => setTab("new")}>New{offers.length > 0 && <i className="hot">{offers.length}</i>}</button>
         <button type="button" role="tab" aria-selected={tab === "done"} className={tab === "done" ? "on" : ""} onClick={() => setTab("done")}>Done</button>
       </div>
       {tab === "active" && <>
-        {active.length > 0 && c.online && <DriverMap here={c.here} jobs={active} />}
+        {active.length > 0 && c.online && <div className="dv-mapbox"><DriverMap here={c.here} jobs={active} /></div>}
         {active.map(j => <JobCard key={j.id} j={j} c={c} due={forJob(j.ref)} />)}
         {active.length === 0 && <div className="dv-card dv-empty"><Truck size={34} />{c.online ? "No delivery in progress." : "You are offline. Go online to get requests."}</div>}
       </>}

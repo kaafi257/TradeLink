@@ -125,3 +125,37 @@
 .admin-layout .dv-tabs button.on{background:#fff;color:#0b1f3a;box-shadow:0 1px 4px #0b1f3a26}
 .admin-layout .dv-tabs i{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#c9dcf6;color:#0b1f3a;font-size:11.5px;line-height:20px;text-align:center;padding:0 5px}
 .admin-layout .dv-tabs i.hot{background:#d92d20;color:#fff}
+
+/* ---------- Home polish: colour, hero, compact map and job card ---------- */
+.admin-layout .dv-hero{border-radius:22px;padding:14px;color:#fff;background:linear-gradient(150deg,#5a6b7e,#3d4c5e);display:flex;flex-direction:column;gap:14px}
+.admin-layout .dv-hero.on{background:linear-gradient(150deg,#0a3b66 0%,#1479c2 100%);box-shadow:0 8px 22px #0a3b6640}
+.admin-layout .dv-hero-top{display:flex;align-items:center;gap:12px}
+.admin-layout .dv-hero-top>div{flex:1;min-width:0}
+.admin-layout .dv-hero-top b{display:block;font-size:18px}
+.admin-layout .dv-hero-top small{display:block;font-size:12.5px;color:#cfe3f6}
+.admin-layout .dv-hero .dv-dot{width:12px;height:12px;border-radius:50%;background:#9aa9b8;flex:none}
+.admin-layout .dv-hero.on .dv-dot{background:#3ddc84;box-shadow:0 0 0 4px #3ddc8438}
+.admin-layout .dv-hero .dv-pwr.sm{width:48px;height:48px;background:#ffffff2e;color:#fff;border:2px solid #ffffff80}
+.admin-layout .dv-hero.on .dv-pwr.sm{background:#1fa05a;border-color:#ffffffb3}
+.admin-layout .dv-hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-layout .dv-hero-stats div{background:#ffffff24;border-radius:14px;padding:10px 12px}
+.admin-layout .dv-hero-stats span{display:block;font-size:12px;color:#d6e8f9}
+.admin-layout .dv-hero-stats b{display:block;font-size:24px;margin-top:2px}
+.admin-layout .ops-banner.warn{background:#fff6e0;border-color:#f0d9a0;color:#6b4300}
+.admin-layout .dv-mapbox .pp-wrap .pp-map{height:210px;border-radius:18px;border:1px solid #dbe5f3}
+.admin-layout .dv-tabs{background:#dfeaf6}
+.admin-layout .dv-tabs button.on{color:#0a3b66}
+.admin-layout .dv-job{border-left:5px solid #1479c2;gap:10px}
+.admin-layout .dv-job.s1{border-left-color:#e9a914}
+.admin-layout .dv-job.s4{border-left-color:#14672f}
+.admin-layout .dv-steps{gap:6px}
+.admin-layout .dv-steps div{flex:1;display:flex;flex-direction:column;gap:4px}
+.admin-layout .dv-steps i{display:block;flex:none;height:6px;border-radius:9px;background:#dbe5f3}
+.admin-layout .dv-steps small{font-size:10.5px;font-weight:700;color:#8a9bb2}
+.admin-layout .dv-steps div.on i{background:#1479c2}.admin-layout .dv-steps div.on small{color:#0a3b66}
+.admin-layout .dv-fee{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:99px;background:#e1f4ea;color:#14672f;font:800 14px 'DM Sans',sans-serif}
+.admin-layout .dv-fee.none{background:#fff3d6;color:#7a4b00}
+.admin-layout .dv-km{font-size:13px;font-weight:700;color:#1d4fa8;background:#e3edfb;border-radius:99px;padding:5px 11px}
+.admin-layout .dv-job .dv-row .dv-big.soft{background:#14672f;border-color:#14672f;color:#fff}
+.admin-layout .dv-cannot{align-self:center;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:0;background:none;color:#b3261e;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
+.admin-layout .dv-cannot:disabled{opacity:.45}

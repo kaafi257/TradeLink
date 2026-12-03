@@ -39,9 +39,9 @@ export default function JobCard({ j, c, due }: { j: Job; c: Ctx; due?: ReactNode
   const main = step === 2 ? <button type="button" className="dv-big blue" disabled={c.busy} onClick={() => void run(() => callRpc("driver_mark_picked_up", { p_delivery: j.id }), "Marked as picked up.")}><Package size={18} /> I picked up the order</button> : step === 3 ? <button type="button" className="dv-big" disabled={c.busy || needGps} onClick={() => void run(() => callRpc("driver_start", { p_delivery: j.id }), "Trip started.")}><Play size={18} /> {needGps ? "Go online with GPS to start" : "Start trip to customer"}</button> : step === 4 ? <button type="button" className="dv-big" disabled={c.busy} onClick={() => setSheet("proof")}><Camera size={18} /> Delivered · enter code</button> : null;
 
   return (
-    <article className="dv-card">
+    <article className={`dv-card dv-job s${step}`}>
       <div className="dv-job-top"><span className="dv-ref">{j.ref}</span><span className={`dv-pill ${step === 1 ? "warn" : ""}`}>{LABEL[step]}</span></div>
-      <div className="dv-steps" aria-hidden>{[1, 2, 3, 4].map(n => <i key={n} className={n <= step ? "on" : ""} />)}</div>
+      <div className="dv-steps" aria-hidden>{["Accepted", "Picked up", "On the way"].map((t, n) => <div key={t} className={n + 2 <= step ? "on" : ""}><i /><small>{t}</small></div>)}</div>
       <div className="dv-route">
         <div className="dv-stop"><span className="ic"><Store size={17} /></span><div><b>{j.supplier?.name ?? "Pickup"}</b><small>{j.supplier ? "Pickup point" : "Pickup point not set yet"}</small></div></div>
         <div className="dv-stop"><span className="ic c"><Home size={17} /></span><div><b>{j.customer}</b><small>{j.address}{j.notes ? ` · ${j.notes}` : ""}</small></div></div>
@@ -51,8 +51,8 @@ export default function JobCard({ j, c, due }: { j: Job; c: Ctx; due?: ReactNode
         ? <p className="dv-ready on" role="status"><PackageCheck size={16} /> <span><b>Ready at {c.ready[j.id].supplier ?? "the supplier"}</b>{c.ready[j.id].note ? ` · ${c.ready[j.id].note}` : ""}</span></p>
         : <p className="dv-ready" role="status"><Clock size={16} /> <span>Not marked ready yet. You can still go and ask.</span></p>)}
       <div className="dv-row" style={{ alignItems: "center" }}>
-        <span className="dv-money">{j.fee != null ? `Pay ${etb(j.fee)}` : "Pay not set yet"}</span>
-        {km != null && <span className="dv-muted" style={{ textAlign: "right" }}>{km.toFixed(1)} km away</span>}
+        <span className={`dv-fee ${j.fee != null ? "" : "none"}`}>{j.fee != null ? `Pay ${etb(j.fee)}` : "Pay not set yet"}</span>
+        {km != null && <span className="dv-km">{km.toFixed(1)} km away</span>}
       </div>
       {due}
 
@@ -69,7 +69,7 @@ export default function JobCard({ j, c, due }: { j: Job; c: Ctx; due?: ReactNode
         </div>
       )}
       {main}
-      {step >= 2 && <button type="button" className="dv-big danger" disabled={c.busy} onClick={() => setSheet("cancel")}><MapPin size={18} /> Cannot deliver</button>}
+      {step >= 2 && <button type="button" className="dv-cannot" disabled={c.busy} onClick={() => setSheet("cancel")}><MapPin size={15} /> Cannot deliver</button>}
 
       {drive && target && (
         <DriveMode target={target} ref_={j.ref} fee={j.fee} phone={j.phone} here={c.here} hidden={sheet !== ""}
