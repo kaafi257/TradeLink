@@ -52,3 +52,26 @@ html .public-site .mk-sort select{font-size:14px;font-weight:600}
   html .public-site .mk-dept-row em{font-size:12px}
   html .public-site .mk-shop-mode{display:none}
 }
+
+/* Compact phone card (3 columns): small photo tile, short name, price, slim icon-only Shop button */
+@media(max-width:640px){
+  html .public-site .tl-prods,html .public-site .tl-prods.rail,html .public-site #new-arrivals .tl-prods,html .public-site #trending .tl-prods,html .public-site .mk-shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  html .public-site .tl-card{border-radius:16px;display:flex;flex-direction:column;padding:6px;gap:6px;border-color:#dcE5f5}
+  html .public-site .tl-card .media{aspect-ratio:1/1;border-radius:12px;background:#fff;border:1px solid #eef3fb}
+  html .public-site .tl-card .media img{padding:3px}
+  html .public-site .tl-card .info{padding:0 2px!important;gap:3px;flex:1;display:flex;flex-direction:column}
+  html .public-site .tl-card h3{font-size:12px;line-height:1.25;min-height:0;font-weight:600}
+  html .public-site .tl-card .price{flex-direction:column;align-items:flex-start;gap:0}
+  html .public-site .tl-card .price b{font-size:13px}
+  html .public-site .tl-card .price s{font-size:11px}
+  html .public-site .tl-card .moq:not(.biz){display:none}
+  html .public-site .tl-card .moq.biz{font-size:11px}
+  html .public-site .tl-card .shop{height:40px;margin-top:auto;border-radius:12px;background:#0b1f4b}
+  html .public-site .tl-card .shop.done{background:#0c7a4d}
+  html .public-site .tl-card .shop .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  html .public-site .tl-card .shop svg{width:20px;height:20px}
+  html .public-site .tl-card .new,html .public-site .tl-card .off,html .public-site .tl-card .out{left:5px;top:5px;font-size:10px;padding:2px 6px;border-radius:999px}
+  html .public-site .tl-card .new{background:#0b1f4b;color:#fff}
+  html .public-site .tl-card .out{top:auto;bottom:5px}
+  html .public-site .tl-card .heart{width:34px;height:34px;right:3px;top:3px}
+}
