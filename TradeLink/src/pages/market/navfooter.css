@@ -259,6 +259,12 @@ html .public-site .lp-deals>.lp-deal,html .public-site .lp-deals>.lp-deal:last-c
 html .public-site .lp-deals>.lp-deal .cap b{font-size:16px;-webkit-line-clamp:1}
 @media(min-width:901px){html .public-site .lp-deals{margin-inline:0;padding-inline:2px}html .public-site .lp-deals>.lp-deal,html .public-site .lp-deals>.lp-deal:last-child:nth-child(odd),html .public-site .lp-deals>.lp-deal:only-child,html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2)~.lp-deal{flex-basis:300px;width:300px;height:200px}}
 
-/* Deal cards: show the whole product picture (no cropping), above the caption. */
-html .public-site .lp-deals>.lp-deal img{inset:0 0 58px 0;height:calc(100% - 58px);object-fit:contain;object-position:center}
+/* Deal cards: the whole product picture, large on the right; text and time on the left. */
+html .public-site .lp-deals>.lp-deal:not(.nopic){background:linear-gradient(135deg,#0b3a63,#1479c2)}
+html .public-site .lp-deals>.lp-deal:not(.nopic)::after{display:none}
+html .public-site .lp-deals>.lp-deal:not(.nopic) img{inset:0 0 0 auto;width:62%;height:100%;object-fit:contain;object-position:right center}
+html .public-site .lp-deals>.lp-deal:not(.nopic) .badge{left:12px;top:12px}
+html .public-site .lp-deals>.lp-deal:not(.nopic) .cap{right:auto;width:52%;left:14px;bottom:50px}
+html .public-site .lp-deals>.lp-deal:not(.nopic) .cap em{-webkit-line-clamp:2}
+html .public-site .lp-deals>.lp-deal:not(.nopic) .left{right:auto;top:auto;left:14px;bottom:14px}
 html .public-site .lp-deals>.lp-deal.nopic img{display:none}
