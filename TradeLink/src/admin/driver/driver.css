@@ -159,3 +159,6 @@
 .admin-layout .dv-job .dv-row .dv-big.soft{background:#14672f;border-color:#14672f;color:#fff}
 .admin-layout .dv-cannot{align-self:center;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:0;background:none;color:#b3261e;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
 .admin-layout .dv-cannot:disabled{opacity:.45}
+
+.admin-layout .dv-scan{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#0b1f3a}
+.admin-layout .dv-code[maxlength="11"]{font-size:24px;letter-spacing:.2em}

@@ -1,9 +1,18 @@
 import { useState } from "react";
-import { PackageCheck, Undo2, Truck } from "lucide-react";
+import { PackageCheck, Undo2, Truck, BadgeCheck, UserRound, ScanLine } from "lucide-react";
+import { qrPath } from "../../lib/qr";
 import { errorText, requireSupabase } from "../../lib/supabase";
 import { Pill, dateTime, useLoad } from "./ops";
 
-type Pickup = { id: string; ref: string; status: string; createdAt: string; driver: string | null; readyAt: string | null; readyNote: string | null; items: string };
+type Pickup = { id: string; ref: string; status: string; createdAt: string; driver: string | null; readyAt: string | null; readyNote: string | null; items: string; code: string | null; shop: string | null; total: number; lines: Line[] };
+type Line = { name: string; size: string | null; qty: number; unit: string; price: number; total: number };
+const etb = (n: number) => `${Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 })} ETB`;
+const num = (n: number) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 3 });
+
+function Qr({ text }: { text: string }) {
+  const { d, size } = qrPath(text);
+  return <svg className="sp-qr" viewBox={`-2 -2 ${size + 4} ${size + 4}`} role="img" aria-label={`QR code ${text}`} shapeRendering="crispEdges"><rect x="-2" y="-2" width={size + 4} height={size + 4} fill="#fff" /><path d={d} fill="#0b1f3a" /></svg>;
+}
 
 /** Customer deliveries waiting for this supplier's goods. The supplier taps one button when the goods are ready for the driver.
  *  Only the order number and the supplier's own items are shown: never the customer's name, phone or address. */
@@ -28,9 +37,29 @@ export default function Pickups() {
       {err && <p className="sp-note err" role="alert">{err}</p>}
       <ul className="sp-pickups">
         {data.map(p => (
-          <li key={p.id}>
-            <div className="sp-pk-top"><b>{p.ref}</b>{p.readyAt ? <Pill s="ready_for_pickup" label="Ready" /> : <Pill s="new" label="Not ready" />}<small>{p.driver ? `Driver: ${p.driver}` : "No driver yet"}</small></div>
-            <p className="sp-pk-items">{p.items}</p>
+          <li key={p.id} className="sp-pcard">
+            <div className="sp-pc-head">
+              <small>{p.shop ?? "Your shop"} · Pickup order</small>
+              <b>{p.ref}</b>
+              <span className="sp-pc-chips"><span className="ok"><BadgeCheck size={14} /> Payment approved</span>{p.readyAt ? <span className="rd"><PackageCheck size={14} /> Ready</span> : null}</span>
+              <span className="sp-pc-drv"><UserRound size={14} /> {p.driver ? `Driver: ${p.driver}` : "No driver yet"}</span>
+            </div>
+            <div className="sp-pc-lines">
+              {p.lines?.length ? p.lines.map((l, i) => (
+                <div key={i} className="sp-pc-line">
+                  <div><b>{l.name}</b>{l.size ? <em>{l.size}</em> : null}<small>{num(l.qty)} {l.unit} × {etb(l.price)}</small></div>
+                  <strong>{etb(l.total)}</strong>
+                </div>
+              )) : <p className="sp-pk-items">{p.items}</p>}
+              <div className="sp-pc-total"><span>Total for you</span><b>{etb(p.total)}</b></div>
+            </div>
+            {p.code ? (
+              <div className="sp-pc-qr">
+                <Qr text={`TL:${p.code}`} />
+                <p><ScanLine size={15} /> The driver scans this code</p>
+                <code aria-label="Pickup code">{p.code.slice(0, 4)} {p.code.slice(4)}</code>
+              </div>
+            ) : <p className="sp-muted sp-pc-wait">The QR code appears when a driver is assigned.</p>}
             {p.readyAt ? <small className="sp-muted">Ready since {dateTime(p.readyAt)}{p.readyNote ? ` · ${p.readyNote}` : ""}</small> : (
               <input aria-label={`Note for ${p.ref}`} placeholder="Note for the driver (optional)" maxLength={200} value={note[p.id] ?? ""} onChange={e => setNote(n => ({ ...n, [p.id]: e.target.value }))} />
             )}
