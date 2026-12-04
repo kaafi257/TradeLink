@@ -169,3 +169,20 @@
 .admin-layout .dv-mapbox .pp-wrap{flex:1;display:flex;min-width:0}
 .admin-layout .dv-mapbox .pp-wrap .pp-map{flex:1;height:auto;min-height:210px}
 .admin-layout .dv-empty{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+
+/* Driver app fit: use the whole phone width and a tighter scale so more of the job is on screen without scrolling. */
+.admin-layout .admin-content:has(.dv){--pad:10px;padding-top:8px;max-width:none}
+.admin-layout .dv{max-width:680px;gap:10px;padding-bottom:84px;min-height:calc(100vh - 76px);min-height:calc(100dvh - 76px)}
+.admin-layout .dv-hero{padding:10px 12px;gap:8px;border-radius:18px}
+.admin-layout .dv-hero-top b{font-size:16px}.admin-layout .dv-hero-top small{font-size:12px}
+.admin-layout .dv-hero .dv-pwr.sm{width:42px;height:42px}
+.admin-layout .dv-hero-stats{gap:8px}.admin-layout .dv-hero-stats div{padding:7px 10px;border-radius:12px}
+.admin-layout .dv-hero-stats span{font-size:11.5px}.admin-layout .dv-hero-stats b{font-size:19px;margin-top:0}
+.admin-layout .dv-tabs button{min-height:38px;font-size:13px}
+.admin-layout .dv-card{padding:12px;gap:8px;border-radius:16px}
+.admin-layout .dv-job{gap:8px}
+.admin-layout .dv-big{min-height:48px;font-size:15px;border-radius:14px}
+.admin-layout .dv-stop{gap:10px}.admin-layout .dv-stop .ic{width:32px;height:32px}
+.admin-layout .dv-cannot{min-height:36px}
+.admin-layout .dv-nav button{min-height:50px}
+.admin-layout .dv-mapbox{min-height:170px}.admin-layout .dv-mapbox .pp-wrap .pp-map{min-height:170px;border-radius:16px}
