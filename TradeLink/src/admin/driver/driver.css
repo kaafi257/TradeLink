@@ -162,3 +162,10 @@
 
 .admin-layout .dv-scan{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#0b1f3a}
 .admin-layout .dv-code[maxlength="11"]{font-size:24px;letter-spacing:.2em}
+
+/* Driver Home: the screen is always full. The map takes the spare height above the job card, so there is no empty gap at the bottom. */
+.admin-layout .dv{box-sizing:border-box;min-height:calc(100vh - 88px);min-height:calc(100dvh - 88px)}
+.admin-layout .dv-mapbox{flex:1 1 210px;display:flex;min-height:210px}
+.admin-layout .dv-mapbox .pp-wrap{flex:1;display:flex;min-width:0}
+.admin-layout .dv-mapbox .pp-wrap .pp-map{flex:1;height:auto;min-height:210px}
+.admin-layout .dv-empty{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
