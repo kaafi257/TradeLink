@@ -64,7 +64,7 @@ export function FailModal({ d, manager, onClose, onDone }: { d: DeliveryRow; man
   const [reason, setReason] = useState("");
   const go = () => run(() => manager
     ? callRpc("ops_fail_delivery", { p_delivery: d.id, p_category: cat, p_reason: reason.trim() })
-    : callRpc("driver_fail", { p_delivery: d.id, p_reason: reason.trim(), p_category: cat }), "Marked as failed.").then(ok => { if (ok) onDone(); });
+    : callRpc("driver_fail", { p_delivery: d.id, p_reason: reason.trim(), p_category: cat }), manager ? "Marked as failed." : "Request sent. The team will answer.").then(ok => { if (ok) onDone(); });
   return (
     <Modal title={ref(d)} kicker="FAILED DELIVERY" onClose={onClose}>
       <div className="su-form">

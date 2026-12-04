@@ -16,6 +16,7 @@ import DeliveryFilters, { NO_FILTERS, dateRange, type Filters } from "../ops/Del
 import { ATTENTION, type ListExtras } from "../ops/cities";
 import { CodeModal, FailModal, OverrideModal, ReassignModal, ReissueModal, failLabel } from "../ops/FailedTools";
 import { CashModal, type Due } from "../ops/CashModal";
+import CancelRequests, { useCancelRequests } from "../ops/CancelRequests";
 import "./deliveries-calm.css";
 import DeliveryDashboard, { type DashTab } from "../ops/DeliveryDashboard";
 import { Form, Modal, Tabs, callRpc, useAction, useLoad } from "../suite";
@@ -58,6 +59,9 @@ function DeliveryList({ preset }: { preset?: Partial<Filters> }) {
   const due = useLoad(() => (can("payments.collect") ? callRpc<Due[]>("my_cod_due") : Promise.resolve([] as Due[])), [deliveries.length]);
   const dueFor = (n?: string) => (due.data ?? []).find(x => x.order_number === n);
   const [cash, setCash] = useState<Due | null>(null);
+  const [reqKey, setReqKey] = useState(0);
+  const cancelReqs = useCancelRequests(can("deliveries.assign"), deliveries.length + reqKey * 1000);
+  const askedCancel = (id: string) => (cancelReqs.data ?? []).some(r => r.delivery_id === id);
   const [pin, setPin] = useState<DeliveryRow | null>(null);
   const [tool, setTool] = useState<{ kind: "code" | "override" | "fail" | "reassign" | "reissue"; d: DeliveryRow } | null>(null);
   const canOverride = can("deliveries.override");
@@ -83,13 +87,14 @@ function DeliveryList({ preset }: { preset?: Partial<Filters> }) {
   return (
     <>
       <PageHeading title="Deliveries" sub={profile.role === "delivery" ? "Deliveries assigned to you." : "Track every assigned delivery. Assign new ones from the Orders page."} />
+      <CancelRequests rows={cancelReqs.data ?? []} onChanged={() => { setReqKey(k => k + 1); void reload(); }} />
       <DeliveryFilters value={filters} onChange={setFilters} drivers={driverOptions} cities={cityOptions} zones={zoneOptions} showReady={boss && readyMap.data !== null} showBoss={boss} attentionCount={attentionCount} shown={rows.length} total={deliveries.length} />
       <div className="dl-calm"><RecordList isEmpty={!rows.length} empty={deliveries.length ? "No deliveries match these filters" : "No deliveries yet"} icon={<Truck />}>
         {rows.map((d, i) => {
           const tn: Tone = d.status === "delivered" ? "good" : d.status === "failed" ? "bad" : "info";
           return (
             <RecCard key={d.id} i={i} tone={tn} title={<span className="docno">{d.orders?.order_number ?? d.order_id.slice(0, 8)}</span>} sub={d.orders?.customer_name}
-              facts={[...(readyOf(d.id) ? [{ icon: <PackageCheck size={14} />, text: `Ready at ${readyOf(d.id)!.supplier ?? "supplier"}`, tone: "stock" as const }] : []), ...(d.status === "failed" && ex(d.id)?.failCategory ? [{ icon: <X size={14} />, text: `${failLabel(ex(d.id)?.failCategory)}${ex(d.id)?.attempt && ex(d.id)!.attempt! > 1 ? ` · attempt ${ex(d.id)!.attempt}` : ""}`, tone: "warn" as const }] : []), ...(ex(d.id)?.attention ?? []).map(a => ({ icon: <AlertTriangle size={14} />, text: ATTENTION[a] ?? a, tone: "warn" as const })), { icon: <MapPin size={14} />, text: d.orders?.delivery_location ?? "", tone: "place" }, { icon: <Building2 size={14} />, text: [ex(d.id)?.city, ex(d.id)?.zone].filter(Boolean).join(" · ") }, { icon: <User size={14} />, text: who(d.assigned_to) }, { icon: <Clock size={14} />, text: d.scheduled_at ? shortDate(d.scheduled_at) : "", tone: "time" }]}
+              facts={[...(askedCancel(d.id) ? [{ icon: <AlertTriangle size={14} />, text: "Cancel requested", tone: "warn" as const }] : []), ...(readyOf(d.id) ? [{ icon: <PackageCheck size={14} />, text: `Ready at ${readyOf(d.id)!.supplier ?? "supplier"}`, tone: "stock" as const }] : []), ...(d.status === "failed" && ex(d.id)?.failCategory ? [{ icon: <X size={14} />, text: `${failLabel(ex(d.id)?.failCategory)}${ex(d.id)?.attempt && ex(d.id)!.attempt! > 1 ? ` · attempt ${ex(d.id)!.attempt}` : ""}`, tone: "warn" as const }] : []), ...(ex(d.id)?.attention ?? []).map(a => ({ icon: <AlertTriangle size={14} />, text: ATTENTION[a] ?? a, tone: "warn" as const })), { icon: <MapPin size={14} />, text: d.orders?.delivery_location ?? "", tone: "place" }, { icon: <Building2 size={14} />, text: [ex(d.id)?.city, ex(d.id)?.zone].filter(Boolean).join(" · ") }, { icon: <User size={14} />, text: who(d.assigned_to) }, { icon: <Clock size={14} />, text: d.scheduled_at ? shortDate(d.scheduled_at) : "", tone: "time" }]}
               status={<StatusChip tone={tn} pulse={d.status === "in_transit"} icon={d.status === "delivered" ? <CheckCheck size={14} /> : d.status === "failed" ? <X size={14} /> : <Truck size={14} />}>{label(d.status)}</StatusChip>}
               actions={<>
                 {canPin && d.status !== "delivered" && d.status !== "failed" && <IconBtn icon={<MapPinned size={17} />} label="Map pins" onClick={() => setPin(d)} />}

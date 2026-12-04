@@ -4,7 +4,7 @@ import { callRpc, ErrorNote, useLoad } from "../suite";
 import { useContact } from "../../lib/contact";
 import { imageToDataUrl } from "../../lib/photo";
 import DriverMap from "../ops/DriverMap";
-import JobCard from "./JobCard";
+import JobCard, { type CancelReq } from "./JobCard";
 import { ReportSheet } from "./Sheets";
 import DriverMoney, { type EarnPlus } from "./DriverMoney";
 import { etb, type Ctx, type Earn, type Hist, type Job, type Prof } from "./types";
@@ -20,8 +20,10 @@ function useDue(c: Ctx) {
     const d = due.data?.find(x => x.order_number === ref);
     return d ? <button type="button" className="dv-big blue" onClick={() => setCash(d)}>Collect {etb(d.amount)} cash</button> : null;
   };
+  const reqs = useLoad(() => callRpc<(CancelReq & { delivery_id: string })[]>("driver_my_cancel_requests").catch(() => []), [c.mine?.jobs.length]);
+  const reqOf = (id: string): CancelReq | undefined => (reqs.data ?? []).find(r => r.delivery_id === id);
   const modal = cash ? <CashModal due={cash} onClose={() => setCash(null)} onDone={() => { setCash(null); due.reload(); }} /> : null;
-  return { forJob, modal };
+  return { forJob, modal, reqOf };
 }
 
 /** Plays a short sound and vibrates when a new request arrives while the app is open. */
@@ -41,7 +43,7 @@ export function HomeTab({ c }: { c: Ctx }) {
   const active = jobs.filter(j => j.accepted || j.status === "in_transit");
   const earn = useLoad(() => callRpc<Earn>("driver_earnings"), [jobs.length]);
   const hist = useLoad(() => callRpc<Hist[]>("driver_history", { p_limit: 30 }).catch(() => [] as Hist[]), [jobs.length]);
-  const { forJob, modal } = useDue(c);
+  const { forJob, modal, reqOf } = useDue(c);
   useAlert(offers.length);
   const [tab, setTab] = useState<"active" | "new" | "done">("active");
   // New requests need an answer, so they are shown first whenever one arrives.
@@ -71,7 +73,7 @@ export function HomeTab({ c }: { c: Ctx }) {
       </div>
       {tab === "active" && <>
         {active.length > 0 && c.online && <div className="dv-mapbox"><DriverMap here={c.here} jobs={active} /></div>}
-        {active.map(j => <JobCard key={j.id} j={j} c={c} due={forJob(j.ref)} />)}
+        {active.map(j => <JobCard key={j.id} j={j} c={c} due={forJob(j.ref)} req={reqOf(j.id)} />)}
         {active.length === 0 && <div className="dv-card dv-empty"><Truck size={34} />{c.online ? "No delivery in progress." : "You are offline. Go online to get requests."}</div>}
       </>}
       {tab === "new" && <>
@@ -96,12 +98,12 @@ export function HomeTab({ c }: { c: Ctx }) {
 export function JobsTab({ c }: { c: Ctx }) {
   const [view, setView] = useState<"active" | "history">("active");
   const hist = useLoad(() => callRpc<Hist[]>("driver_history", { p_limit: 80 }), [c.mine?.jobs.length]);
-  const { forJob, modal } = useDue(c);
+  const { forJob, modal, reqOf } = useDue(c);
   const jobs: Job[] = c.mine?.jobs ?? [];
   return (
     <>
       <div className="dv-seg" role="tablist"><button className={view === "active" ? "on" : ""} onClick={() => setView("active")}>Active ({jobs.length})</button><button className={view === "history" ? "on" : ""} onClick={() => setView("history")}>History</button></div>
-      {view === "active" && (jobs.length ? jobs.map(j => <JobCard key={j.id} j={j} c={c} due={forJob(j.ref)} />) : <div className="dv-card dv-empty"><Truck size={34} />No active deliveries.</div>)}
+      {view === "active" && (jobs.length ? jobs.map(j => <JobCard key={j.id} j={j} c={c} due={forJob(j.ref)} req={reqOf(j.id)} />) : <div className="dv-card dv-empty"><Truck size={34} />No active deliveries.</div>)}
       {view === "history" && <>
         <ErrorNote text={hist.error} />
         {hist.data?.length === 0 && <div className="dv-card dv-empty"><History size={34} />Completed and cancelled deliveries will appear here.</div>}
