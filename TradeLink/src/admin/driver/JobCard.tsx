@@ -11,7 +11,9 @@ const STEP = (j: Job) => (j.status === "in_transit" ? 4 : j.pickedUp ? 3 : j.acc
 const LABEL = ["", "New request", "Accepted", "Picked up", "On the way"];
 
 /** One delivery with its next step as a big button. New requests are answered with Accept or Decline. */
-export default function JobCard({ j, c, due }: { j: Job; c: Ctx; due?: ReactNode }) {
+export type CancelReq = { status: string; decision_note: string | null };
+
+export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: ReactNode; req?: CancelReq }) {
   const [sheet, setSheet] = useState<"" | "reject" | "cancel" | "proof">("");
   const [drive, setDrive] = useState(false);
   const { notify } = useAdmin();
@@ -69,7 +71,9 @@ export default function JobCard({ j, c, due }: { j: Job; c: Ctx; due?: ReactNode
         </div>
       )}
       {main}
-      {step >= 2 && <button type="button" className="dv-cannot" disabled={c.busy} onClick={() => setSheet("cancel")}><MapPin size={15} /> Cannot deliver</button>}
+      {req?.status === "pending" && <p className="dv-ready" role="status"><Clock size={16} /> <span><b>Cancel requested</b> · waiting for the team. You can still finish the delivery.</span></p>}
+      {req?.status === "declined" && <p className="dv-ready" role="status"><X size={16} /> <span><b>Cancel declined</b>{req.decision_note ? ` · ${req.decision_note}` : " · please continue the delivery."}</span></p>}
+      {step >= 2 && req?.status !== "pending" && <button type="button" className="dv-cannot" disabled={c.busy} onClick={() => setSheet("cancel")}><MapPin size={15} /> Cannot deliver</button>}
 
       {drive && target && (
         <DriveMode target={target} ref_={j.ref} fee={j.fee} phone={j.phone} here={c.here} hidden={sheet !== ""}
@@ -78,8 +82,8 @@ export default function JobCard({ j, c, due }: { j: Job; c: Ctx; due?: ReactNode
       )}
       {sheet === "reject" && <ReasonSheet title="Decline this delivery" hint="Why can't you take it?" cta="Decline delivery" busy={c.busy} onClose={() => setSheet("")}
         onSubmit={r => void run(() => callRpc("driver_respond", { p_delivery: j.id, p_accept: false, p_reason: r }), "Declined. The team will reassign it.").then(() => setSheet(""))} />}
-      {sheet === "cancel" && <ReasonSheet title="Cannot deliver" hint="What went wrong?" cta="Cancel this delivery" busy={c.busy} categories={FAIL_KINDS} onClose={() => setSheet("")}
-        onSubmit={(r, k) => void run(() => callRpc("driver_fail", { p_delivery: j.id, p_reason: r, p_category: k ?? "other" }), "Reported to the team.").then(() => setSheet(""))} />}
+      {sheet === "cancel" && <ReasonSheet title="Ask to cancel" hint="What went wrong? The team will approve or decline." cta="Send cancel request" busy={c.busy} categories={FAIL_KINDS} onClose={() => setSheet("")}
+        onSubmit={(r, k) => void run(() => callRpc("driver_request_cancel", { p_delivery: j.id, p_reason: r, p_category: k ?? "other" }), "Request sent. The team will answer.").then(() => setSheet(""))} />}
       {sheet === "proof" && <ProofSheet ref_={j.ref} busy={c.busy} onClose={() => setSheet("")}
         onSubmit={finish} />}
     </article>
