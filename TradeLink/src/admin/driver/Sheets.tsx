@@ -92,23 +92,39 @@ export function ScanSheet({ ref_, busy, onCode, onClose }: { ref_: string; busy:
     sending.current = false;
     if (m) setErr(m);
   };
+  const [why, setWhy] = useState("");
   useEffect(() => {
     let stop = false, stream: MediaStream | null = null, timer = 0;
     const Detector = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
     (async () => {
-      if (!Detector || !navigator.mediaDevices?.getUserMedia) { setCam("off"); return; }
+      if (!navigator.mediaDevices?.getUserMedia) { setWhy("This browser has no camera access here."); setCam("off"); return; }
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        if (stop || !video.current) { stream.getTracks().forEach(t => t.stop()); return; }
+      } catch { setWhy("Camera is blocked. Allow the camera for this site in your browser settings."); setCam("off"); return; }
+      if (stop || !video.current) { stream.getTracks().forEach(t => t.stop()); return; }
+      try {
         video.current.srcObject = stream; await video.current.play(); setCam("on");
-        const det = new Detector({ formats: ["qr_code"] });
+        // Phones with a built-in QR reader use it; every other phone uses the small jsQR reader on a camera snapshot.
+        const det = Detector ? new Detector({ formats: ["qr_code"] }) : null;
+        const jsQR = det ? null : (await import("jsqr")).default;
+        const canvas = document.createElement("canvas"), g = canvas.getContext("2d", { willReadFrequently: true });
         const tick = async () => {
           if (stop) return;
-          try { const r = await det.detect(video.current!); if (r[0]?.rawValue && !sending.current) await send(r[0].rawValue); } catch { /* keep scanning */ }
-          timer = window.setTimeout(() => void tick(), 400);
+          const v = video.current;
+          try {
+            let raw = "";
+            if (det && v) raw = (await det.detect(v))[0]?.rawValue ?? "";
+            else if (jsQR && g && v && v.videoWidth) {
+              const w = Math.min(640, v.videoWidth), h = Math.round((w * v.videoHeight) / v.videoWidth);
+              canvas.width = w; canvas.height = h; g.drawImage(v, 0, 0, w, h);
+              raw = jsQR(g.getImageData(0, 0, w, h).data, w, h)?.data ?? "";
+            }
+            if (raw && !sending.current) await send(raw);
+          } catch { /* keep scanning */ }
+          timer = window.setTimeout(() => void tick(), 300);
         };
         void tick();
-      } catch { setCam("off"); }
+      } catch { setWhy("Could not start the camera."); setCam("off"); }
     })();
     return () => { stop = true; window.clearTimeout(timer); stream?.getTracks().forEach(t => t.stop()); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -116,7 +132,7 @@ export function ScanSheet({ ref_, busy, onCode, onClose }: { ref_: string; busy:
   return (
     <Sheet title={`Scan pickup · ${ref_}`} onClose={onClose}>
       {cam !== "off" && <video ref={video} className="dv-scan" playsInline muted />}
-      <p className="dv-muted"><ScanLine size={14} style={{ verticalAlign: -2 }} /> {cam === "off" ? "Your phone cannot scan here. Type the 8 characters under the supplier's QR." : "Point the camera at the QR on the supplier's card. Or type the 8 characters under it."}</p>
+      <p className="dv-muted"><ScanLine size={14} style={{ verticalAlign: -2 }} /> {cam === "off" ? `${why || "The camera is not available."} Type the 8 characters under the supplier's QR.` : "Point the camera at the QR on the supplier's card. Or type the 8 characters under it."}</p>
       <label className="dv-field"><span><KeyRound size={14} style={{ verticalAlign: -2 }} /> Code under the QR</span>
         <input className="dv-code" autoCapitalize="characters" autoComplete="off" maxLength={11} placeholder="ABCD EFGH" value={code} aria-label="Pickup code" onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9 :]/g, ""))} />
       </label>

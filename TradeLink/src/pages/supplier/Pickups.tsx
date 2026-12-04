@@ -59,7 +59,7 @@ export default function Pickups() {
                 <p><ScanLine size={15} /> The driver scans this code</p>
                 <code aria-label="Pickup code">{p.code.slice(0, 4)} {p.code.slice(4)}</code>
               </div>
-            ) : <p className="sp-muted sp-pc-wait">The QR code appears when a driver is assigned.</p>}
+            ) : <p className="sp-muted sp-pc-wait">{p.driver ? "The QR code is not ready yet. Ask the TradeLink team to finish the update." : "The QR code appears when a driver is assigned."}</p>}
             {p.readyAt ? <small className="sp-muted">Ready since {dateTime(p.readyAt)}{p.readyNote ? ` · ${p.readyNote}` : ""}</small> : (
               <input aria-label={`Note for ${p.ref}`} placeholder="Note for the driver (optional)" maxLength={200} value={note[p.id] ?? ""} onChange={e => setNote(n => ({ ...n, [p.id]: e.target.value }))} />
             )}
