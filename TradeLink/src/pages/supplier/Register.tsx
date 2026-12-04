@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Building2, CheckCircle2, MapPin, ClipboardCheck, FileText, ImagePlus, Loader2, ShieldCheck, Store, Upload, X } from "lucide-react";
+import { Building2, CheckCircle2, ChevronLeft, MapPin, ClipboardCheck, FileText, ImagePlus, Loader2, Lock, ShieldCheck, Store, Upload, UserRound, X } from "lucide-react";
 import { Brand } from "../../components/Brand";
 import { TURNSTILE_SITE_KEY, Turnstile } from "../../components/Turnstile";
 import { isSupabaseConfigured, requireSupabase, supabase, type BusinessType, type PublicIndustry, type SupplierDocument } from "../../lib/supabase";
@@ -48,6 +48,21 @@ export default function SupplierRegister() {
   const [done, setDone] = useState<{ warnings: string[] } | null>(null);
   const logoInput = useRef<HTMLInputElement>(null);
   const docInput = useRef<HTMLInputElement>(null);
+  const [step, setStep] = useState<1 | 2>(1);
+  const step1 = useRef<HTMLDivElement>(null);
+  const step2 = useRef<HTMLDivElement>(null);
+  /** Checks the fields of one step and shows the browser's own message on the first one that is wrong. */
+  const stepOk = (box: HTMLDivElement | null) => {
+    for (const el of Array.from(box?.querySelectorAll<HTMLInputElement>("input,select,textarea") ?? [])) if (!el.checkValidity()) { el.reportValidity(); return false; }
+    return true;
+  };
+  const goNext = () => {
+    setError("");
+    if (!stepOk(step1.current)) return;
+    if (!industryId) { setError("Please choose your industry."); return; }
+    if (!shop) { setError("Please press \"Share my shop location\" while you are inside your shop."); return; }
+    setStep(2); window.scrollTo({ top: 0 });
+  };
 
   useEffect(() => {
     if (!supabase) return;
@@ -81,6 +96,8 @@ export default function SupplierRegister() {
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
+    if (step === 1) { goNext(); return; }
+    if (!stepOk(step2.current)) return;
     const f = new FormData(e.currentTarget);
     const g = (k: string) => String(f.get(k) ?? "").trim();
     if (g("password") !== String(f.get("password2") ?? "")) { setError("The two passwords do not match."); return; }
@@ -136,7 +153,7 @@ export default function SupplierRegister() {
   }
 
   return (
-    <div className="sp sp-auth">
+    <div className="sp sp-auth sp-reg">
       <aside className="sp-auth-side">
         <Brand light />
         <h1>Sell your products on TradeLink</h1>
@@ -144,11 +161,16 @@ export default function SupplierRegister() {
         <ol>{STEPS.map(({ Icon, title, text }, i) => <li key={title}><span><Icon size={18} /></span><div><b>{i + 1}. {title}</b><small>{text}</small></div></li>)}</ol>
       </aside>
       <main className="sp-auth-main">
-        <form className="sp-auth-card" onSubmit={e => void submit(e)} noValidate={false}>
-          <div className="sp-auth-brand"><Brand /></div>
+        <div className="sp-m-head"><span className="pill"><Brand /></span><h1>Become a supplier</h1><p>Two quick steps.</p></div>
+        <form className="sp-auth-card" onSubmit={e => void submit(e)} noValidate>
           <h2>Supplier registration</h2>
+          <div className="sp-tabs" role="tablist" aria-label="Registration steps">
+            <button type="button" role="tab" aria-selected={step === 1} className={step === 1 ? "on" : ""} onClick={() => setStep(1)}><Building2 size={16} /> 1 · Business</button>
+            <button type="button" role="tab" aria-selected={step === 2} className={step === 2 ? "on" : ""} onClick={() => { if (step === 1) goNext(); }}><UserRound size={16} /> 2 · Owner</button>
+          </div>
           {!isSupabaseConfigured && <p className="sp-note warn">Supabase is not configured yet.</p>}
 
+          <div ref={step1} className={`sp-step ${step === 1 ? "" : "sp-hide"}`}>
           <fieldset>
             <legend><Building2 size={16} /> Business</legend>
             <label>Business name<input name="business_name" required minLength={2} maxLength={80} autoComplete="organization" /></label>
@@ -167,56 +189,65 @@ export default function SupplierRegister() {
               </label>
             </div>
             <div className="row">
-              <label>City / region<input name="location" required minLength={2} maxLength={80} placeholder="e.g. Dire Dawa" /></label>
-              <label>Street address <em>(optional)</em><input name="address" maxLength={200} autoComplete="street-address" /></label>
+              <label>City<input name="location" required minLength={2} maxLength={80} placeholder="e.g. Dire Dawa" /></label>
+              <label>Street<input name="address" maxLength={200} autoComplete="street-address" placeholder="Optional" /></label>
             </div>
-            <label>About the business<textarea name="about" required minLength={10} maxLength={300} rows={3} placeholder="What you sell and who you serve (shown on your public profile)" /></label>
+            <label>About<textarea name="about" required minLength={10} maxLength={300} rows={3} placeholder="What you sell and who you serve" /></label>
           </fieldset>
 
           <fieldset>
             <legend><MapPin size={16} /> Shop location</legend>
-            <p className="sp-note">Register while you are inside your shop. Turn on GPS and press the button. Drivers use this exact point to collect orders. It is private and never shown on the public site.</p>
-            <ShareLocation fix={shop} onFix={setShop} label="Share my shop location" doneLabel="Shop location saved" />
+            <ShareLocation className="sp-loc" compact fix={shop} onFix={setShop} label="Share my shop location" doneLabel="Shop location saved" />
+            <p className="sp-hint"><Lock size={13} /> Stand in your shop with GPS on. Only drivers see it.</p>
           </fieldset>
+          </div>
+
+          <div ref={step2} className={`sp-step ${step === 2 ? "" : "sp-hide"}`}>
 
           <fieldset>
-            <legend><FileText size={16} /> Owner and contact</legend>
-            <label>Owner's full name<input name="owner_name" required minLength={2} maxLength={120} autoComplete="name" /></label>
+            <legend><UserRound size={16} /> Owner and login</legend>
+            <label>Full name<input name="owner_name" required minLength={2} maxLength={120} autoComplete="name" /></label>
             <div className="row">
               <label>Phone<input name="phone" type="tel" required minLength={6} maxLength={40} autoComplete="tel" placeholder="+251…" /></label>
-              <label>Email (your login)<input name="email" type="email" required maxLength={160} autoComplete="email" /></label>
+              <label>Email<input name="email" type="email" required maxLength={160} autoComplete="email" /></label>
             </div>
-            <p className="sp-note">Your phone and email are private. They are never shown on the public site.</p>
             <div className="row">
               <label>Password<input name="password" type="password" required minLength={8} maxLength={72} autoComplete="new-password" /></label>
-              <label>Repeat password<input name="password2" type="password" required minLength={8} maxLength={72} autoComplete="new-password" /></label>
+              <label>Repeat<input name="password2" type="password" required minLength={8} maxLength={72} autoComplete="new-password" /></label>
             </div>
           </fieldset>
 
           <fieldset>
-            <legend><ImagePlus size={16} /> Logo and documents <em>(optional now, you can add them later)</em></legend>
+            <legend><ImagePlus size={16} /> Logo and documents <em>(optional)</em></legend>
             <div className="sp-files">
               <div className="sp-logo-pick">
                 <button type="button" className="sp-logo-box" onClick={() => logoInput.current?.click()} aria-label="Choose a logo">
                   {logoPreview && !previewBad ? <img src={logoPreview} alt="Logo preview" onError={() => setPreviewBad(true)} /> : <ImagePlus size={24} />}
                 </button>
-                <div><b>Business logo</b><small>{logo ? logo.name : "JPG, PNG or WebP"}</small>
+                <div><b>Business logo</b><small>{logo ? logo.name : "Optional"}</small>
                   {logo && <button type="button" className="sp-link" onClick={() => setLogo(null)}>Remove</button>}</div>
                 <input ref={logoInput} type="file" accept={LOGO_ACCEPT} hidden onChange={e => { pickLogo(e.target.files?.[0]); e.target.value = ""; }} />
               </div>
               <div className="sp-docs">
                 <button type="button" className="sp-btn line sm" onClick={() => docInput.current?.click()}><Upload size={15} /> Add documents</button>
-                <small>Business licence, tax or ID. PDF, JPG or PNG, 5 MB each.</small>
+                <small>Licence, tax or ID · 5 MB each</small>
                 <input ref={docInput} type="file" accept={DOC_ACCEPT} multiple hidden onChange={e => { addDocs(e.target.files); e.target.value = ""; }} />
                 {docs.length > 0 && <ul>{docs.map(d => <li key={d.name + d.size}><FileText size={14} /> <span>{d.name}</span><button type="button" aria-label={`Remove ${d.name}`} onClick={() => setDocs(l => l.filter(x => x !== d))}><X size={14} /></button></li>)}</ul>}
               </div>
             </div>
           </fieldset>
+          <p className="sp-hint"><Lock size={13} /> Phone and email stay private.</p>
+          </div>
 
           <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sp-hp" />
           {TURNSTILE_SITE_KEY && <Turnstile onToken={setToken} />}
           {error && <p className="sp-note err" role="alert">{error}</p>}
-          <button className="sp-btn primary wide" type="submit" disabled={busy || !isSupabaseConfigured}>{busy ? <><Loader2 size={16} className="spin" /> Submitting…</> : "Submit application"}</button>
+          <div className="sp-nav">
+            {step === 2 && <button type="button" className="sp-back" aria-label="Back to step 1" onClick={() => setStep(1)}><ChevronLeft size={22} /></button>}
+            {step === 1
+              ? <button className="sp-btn primary wide sp-go" type="button" onClick={goNext}>Continue</button>
+              : <button className="sp-btn primary wide sp-go" type="submit" disabled={busy || !isSupabaseConfigured}>{busy ? <><Loader2 size={16} className="spin" /> Submitting…</> : "Submit application"}</button>}
+          </div>
           <p className="sp-foot">Already registered? <Link to="/login">Sign in</Link> · <Link to="/">Back to TradeLink</Link></p>
         </form>
       </main>
