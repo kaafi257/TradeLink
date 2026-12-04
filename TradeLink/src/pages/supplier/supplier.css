@@ -409,3 +409,27 @@
   .sp-reg .row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sp-reg .sp-files{grid-template-columns:minmax(0,1fr)}
 }
+
+/* pickup card: order lines, total and the QR the driver scans */
+.sp-pickups li.sp-pcard{display:grid!important;grid-template-columns:minmax(0,1fr);padding:0;gap:0;overflow:hidden;border-radius:18px;box-shadow:0 10px 26px -14px rgba(11,31,58,.35)}
+.sp-pcard>:not(.sp-pc-head):not(.sp-pc-lines):not(.sp-pc-qr){margin:0 14px}
+.sp-pcard>.sp-btn{margin:0 14px 14px;justify-self:stretch}
+.sp-pcard>input{width:calc(100% - 28px)!important;margin:12px 14px 10px!important}
+.sp-pcard>small{margin:10px 14px 8px}
+.sp-pc-head{display:grid;gap:4px;padding:16px 16px 14px;color:#fff;background:linear-gradient(135deg,#0a3b66,#1479c2)}
+.sp-pc-head small{opacity:.8;font-size:12px}.sp-pc-head>b{font-size:26px;letter-spacing:-.4px}
+.sp-pc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.sp-pc-chips span{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.18)}
+.sp-pc-chips .ok{background:#d9f5e3;color:#14672f}
+.sp-pc-drv{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.92}
+.sp-pc-lines{display:grid;gap:0;padding:6px 16px 0}
+.sp-pc-line{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.sp-pc-line>div{display:grid;gap:2px;min-width:0}.sp-pc-line b{font-size:15px}
+.sp-pc-line em{justify-self:start;font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eaf1fb;color:#1d4fa8}
+.sp-pc-line small{color:var(--muted)}.sp-pc-line strong{white-space:nowrap;font-size:15px}
+.sp-pc-total{display:flex;justify-content:space-between;align-items:center;padding:12px 0 14px}.sp-pc-total span{font-weight:700;color:var(--muted)}.sp-pc-total b{font-size:20px;color:#14672f}
+.sp-pc-qr{display:grid;justify-items:center;gap:6px;padding:16px;margin:0 14px;border-radius:16px;background:#f4f8fd;border:1.5px dashed #b9c9de}
+.sp-qr{width:min(220px,64vw);height:auto;border-radius:10px;box-shadow:0 4px 14px -8px rgba(11,31,58,.5)}
+.sp-pc-qr p{margin:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#1d4fa8}
+.sp-pc-qr code{font:800 20px/1 ui-monospace,monospace;letter-spacing:3px;color:#0b1f3a}
+.sp-pc-wait{padding:10px 14px}

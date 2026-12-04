@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Camera, KeyRound, RefreshCw } from "lucide-react";
+import { useEffect } from "react";
+import { Camera, KeyRound, RefreshCw, ScanLine } from "lucide-react";
 import { imageToDataUrl } from "../../lib/photo";
 
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -73,6 +74,54 @@ export function ReportSheet({ jobs, busy, onSubmit, onClose }: { jobs: { id: str
       {jobs.length > 0 && <label className="dv-field">Which delivery?<select value={d} onChange={e => setD(e.target.value)}>{jobs.map(j => <option key={j.id} value={j.id}>{j.ref}</option>)}<option value="">Not about one delivery</option></select></label>}
       <label className="dv-field">Details (optional)<textarea value={note} maxLength={500} onChange={e => setNote(e.target.value)} /></label>
       <button type="button" className="dv-big" disabled={busy} onClick={() => onSubmit(d || null, kind, note)}>Send to the team</button>
+    </Sheet>
+  );
+}
+
+/** Pickup: scan the supplier's QR with the camera (where the phone supports it) or type the 8 characters under the QR. The server checks the code. */
+export function ScanSheet({ ref_, busy, onCode, onClose }: { ref_: string; busy: boolean; onCode: (code: string) => Promise<string | null>; onClose: () => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [code, setCode] = useState("");
+  const [err, setErr] = useState("");
+  const [cam, setCam] = useState<"starting" | "on" | "off">("starting");
+  const sending = useRef(false);
+  const send = async (c: string) => {
+    if (sending.current || !c.trim()) return;
+    sending.current = true; setErr("");
+    const m = await onCode(c.trim());
+    sending.current = false;
+    if (m) setErr(m);
+  };
+  useEffect(() => {
+    let stop = false, stream: MediaStream | null = null, timer = 0;
+    const Detector = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
+    (async () => {
+      if (!Detector || !navigator.mediaDevices?.getUserMedia) { setCam("off"); return; }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        if (stop || !video.current) { stream.getTracks().forEach(t => t.stop()); return; }
+        video.current.srcObject = stream; await video.current.play(); setCam("on");
+        const det = new Detector({ formats: ["qr_code"] });
+        const tick = async () => {
+          if (stop) return;
+          try { const r = await det.detect(video.current!); if (r[0]?.rawValue && !sending.current) await send(r[0].rawValue); } catch { /* keep scanning */ }
+          timer = window.setTimeout(() => void tick(), 400);
+        };
+        void tick();
+      } catch { setCam("off"); }
+    })();
+    return () => { stop = true; window.clearTimeout(timer); stream?.getTracks().forEach(t => t.stop()); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <Sheet title={`Scan pickup · ${ref_}`} onClose={onClose}>
+      {cam !== "off" && <video ref={video} className="dv-scan" playsInline muted />}
+      <p className="dv-muted"><ScanLine size={14} style={{ verticalAlign: -2 }} /> {cam === "off" ? "Your phone cannot scan here. Type the 8 characters under the supplier's QR." : "Point the camera at the QR on the supplier's card. Or type the 8 characters under it."}</p>
+      <label className="dv-field"><span><KeyRound size={14} style={{ verticalAlign: -2 }} /> Code under the QR</span>
+        <input className="dv-code" autoCapitalize="characters" autoComplete="off" maxLength={11} placeholder="ABCD EFGH" value={code} aria-label="Pickup code" onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9 :]/g, ""))} />
+      </label>
+      {err && <p className="dv-err" role="alert">{err}</p>}
+      <button type="button" className="dv-big" disabled={busy || code.replace(/\s/g, "").length < 8} onClick={() => void send(code.replace(/\s/g, ""))}>Confirm pickup</button>
     </Sheet>
   );
 }
