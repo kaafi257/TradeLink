@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Bell, ClipboardList, ShieldCheck, Smartphone } from "lucide-react";
 import { requireSupabase } from "../lib/supabase";
 import { useAdmin } from "./AdminData";
+import { useBuzzOnIncrease } from "../lib/vibrate";
 
 type Counts = { verify: number; waiting: number };
 
@@ -33,6 +34,7 @@ export default function NotificationBell({ role }: { role: string }) {
   }, [open]);
   const quotes = ["owner", "manager", "sales"].includes(role) ? newQuoteCount : 0;
   const total = quotes + c.verify + c.waiting;
+  useBuzzOnIncrease(total);
   const go = (to: string) => { setOpen(false); nav(to); };
   const items = [
     c.verify > 0 && { Icon: ShieldCheck, text: `${c.verify} ${c.verify === 1 ? "transfer" : "transfers"} to verify`, hint: "Customer sent proof", to: "/admin/payments", hot: true },

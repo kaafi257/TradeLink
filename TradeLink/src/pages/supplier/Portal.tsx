@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { useBuzzOnIncrease } from "../../lib/vibrate";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { BadgeCheck, Bell, Boxes, Building2, CheckCircle2, CircleDashed, ClipboardList, Clock, Megaphone, Wallet, Home, LayoutDashboard, LogOut, Menu, Package, Palette, PauseCircle, X, XCircle } from "lucide-react";
 import { Brand } from "../../components/Brand";
@@ -153,6 +154,7 @@ const NAV = [
 
 function Shell() {
   const { supplier, loading, loadError, unread, notifications, markRead, profile } = useSupplier();
+  useBuzzOnIncrease(unread);
   const { signOut } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
