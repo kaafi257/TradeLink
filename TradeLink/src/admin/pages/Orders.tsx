@@ -4,6 +4,8 @@ import { money, shortDate } from "../../lib/format";
 import { errorText, requireSupabase, type OrderRow } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { AssignModal, SaleModal } from "../workflowModals";
+import { CheckPaymentModal, InlineAssign, type SubmittedPayment } from "./OrderInline";
+import { callRpc, dayRange, useLoad } from "../suite";
 import "./orders.css";
 
 const STATUS: Record<string, { label: string; dot: string }> = {
@@ -15,17 +17,23 @@ const STATUS: Record<string, { label: string; dot: string }> = {
   cancelled: { label: "Cancelled", dot: "grey" },
 };
 const initials = (n: string) => (n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
-const TABS: [string, string][] = [["all", "All"], ["confirmed", "To sell"], ["ready", "Ready"], ["dispatched", "On the way"], ["completed", "Done"], ["cancelled", "Cancelled"]];
+const TABS: [string, string][] = [["todo", "To do"], ["dispatched", "On the way"], ["completed", "Done"], ["all", "All"], ["cancelled", "Cancelled"]];
 
 export default function Orders() {
   const { orders, deliveries, search, can, notify, reload } = useAdmin();
   const [sale, setSale] = useState<OrderRow | null>(null);
   const [assign, setAssign] = useState<OrderRow | null>(null);
-  const [tab, setTab] = useState("all");
+  const [tab, setTab] = useState("todo");
+  const [check, setCheck] = useState<OrderRow | null>(null);
+  const canVerify = can("payments.verify");
+  const subs = useLoad(() => (canVerify ? callRpc<SubmittedPayment[]>("payment_list", { p_search: null, p_method: null, p_status: "submitted", ...dayRange(365), p_limit: 300 }) : Promise.resolve([] as SubmittedPayment[])), [canVerify, orders.length]);
+  const waiting = (o: OrderRow) => (subs.data ?? []).find(p => p.order_number === o.order_number);
+  const todo = (o: OrderRow) => (o.status === "confirmed") || (o.status === "ready" && !deliveries.some(d => d.order_id === o.id && d.status !== "failed")) || (o.status === "pending" && !!waiting(o));
+  const match = (o: OrderRow, k: string) => (k === "all" ? true : k === "todo" ? todo(o) : o.status === k);
   const [open, setOpen] = useState<string | null>(null);
   const s = search.toLowerCase();
-  const count = (k: string) => (k === "all" ? orders.length : orders.filter(o => o.status === k).length);
-  const rows = orders.filter(o => (tab === "all" || o.status === tab) && `${o.order_number} ${o.customer_name} ${o.phone} ${o.delivery_location}`.toLowerCase().includes(s));
+  const count = (k: string) => orders.filter(o => match(o, k)).length;
+  const rows = orders.filter(o => match(o, tab) && `${o.order_number} ${o.customer_name} ${o.phone} ${o.delivery_location}`.toLowerCase().includes(s));
 
   const cancel = async (o: OrderRow) => {
     if (!window.confirm(`Cancel order ${o.order_number}? This cannot be undone.`)) return;
@@ -39,7 +47,7 @@ export default function Orders() {
 
   return (
     <div className="ord">
-      <header className="ord-h"><h1>Orders</h1><p>Record the sale, assign a delivery, then it is delivered.</p></header>
+      <header className="ord-h"><h1>Orders</h1><p>Check the payment, record the sale and assign a driver, all from this list.</p></header>
       <nav className="ord-tabs" aria-label="Order status">
         {TABS.map(([k, label]) => <button key={k} className={tab === k ? "on" : ""} aria-pressed={tab === k} onClick={() => setTab(k)}>{label}<span>{count(k)}</span></button>)}
       </nav>
@@ -54,6 +62,7 @@ export default function Orders() {
             const total = Number(o.total_amount), paid = Number(o.amount_paid), due = Math.max(0, total - paid);
             const st = STATUS[o.status] ?? { label: o.status, dot: "grey" };
             const isOpen = open === o.id;
+            const pay = o.status === "pending" || o.status === "confirmed" ? waiting(o) : undefined;
             const canSell = o.status === "confirmed" && can("sales.record");
             const canCancel = o.status === "confirmed" && can("orders.cancel");
             const canDeliver = o.status === "ready" && !hasDelivery && can("deliveries.assign");
@@ -66,8 +75,9 @@ export default function Orders() {
                   <span className="ord-am r"><b>{money(total)}</b>{total > 0 && o.status !== "cancelled" && <small className={due > 0 ? "due" : "ok"}>{due > 0 ? `${money(due)} unpaid` : "Paid"}</small>}</span>
                   <span className={`ord-st ${st.dot}`}><i />{st.label}</span>
                   <span className="ord-ac">
-                    {canSell && <button className="ord-b main" onClick={() => setSale(o)}>Record sale</button>}
-                    {canDeliver && <button className="ord-b main" onClick={() => setAssign(o)}>Assign delivery</button>}
+                    {canSell && !pay && <button className="ord-b main" onClick={() => setSale(o)}>Record sale</button>}
+                    {pay && canVerify && <button className="ord-b main" onClick={() => setCheck(o)}>Check payment</button>}
+                    {canDeliver && <InlineAssign order={o} onDone={() => void reload()} onMore={() => setAssign(o)} />}
                     {canCancel && <button className="ord-b" onClick={() => void cancel(o)}>Cancel</button>}
                   </span>
                 </div>
@@ -81,6 +91,7 @@ export default function Orders() {
               </div>);
           })}
         </div>)}
+      {check && waiting(check) && <CheckPaymentModal order={check} payment={waiting(check)!} onClose={() => setCheck(null)} onDone={() => { setCheck(null); subs.reload(); void reload(); }} />}
       {sale && <SaleModal order={sale} onClose={() => setSale(null)} />}
       {assign && <AssignModal order={assign} onClose={() => setAssign(null)} />}
     </div>
