@@ -4,6 +4,7 @@ import { METHOD_LABEL, STATUS_LABEL, type PayMethod, type PayStatus } from "../.
 import { errorText, requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import PaymentVerify from "./PaymentVerify";
+import AssignQueue, { type ToAssign } from "./AssignQueue";
 import { ErrorNote, Form, Modal, callRpc, dateOf, dayRange, useAction, useLoad } from "../suite";
 
 type Row = {
@@ -41,7 +42,9 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
   const stats = useLoad(() => callRpc<Stats>("payment_stats"), []);
   const prov = useLoad(() => callRpc<Provider[]>("payment_providers"), []);
   const recon = useLoad(() => callRpc<Recon[]>("payment_reconciliation"), []);
-  const refresh = () => { list.reload(); stats.reload(); recon.reload(); onChanged?.(); };
+  const queue = useLoad(() => callRpc<ToAssign[]>("payments_to_assign").catch(() => [] as ToAssign[]), []);
+  const [assignOn, setAssignOn] = useState(false);
+  const refresh = () => { list.reload(); stats.reload(); recon.reload(); queue.reload(); onChanged?.(); };
   const rows = list.data ?? [];
   const by = stats.data?.by_status ?? {};
   const total = Object.values(by).reduce((a, c) => a + Number(c.count), 0);
@@ -64,12 +67,14 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
 
       <div className="pm-filters" role="group" aria-label="Filter by status">
         {FILTERS.map(f => (
-          <button key={f.id} className={`${status === f.id ? "on" : ""}${f.hot && countOf(f.id) > 0 ? " hot" : ""}`} onClick={() => setStatus(f.id)} aria-pressed={status === f.id}>
+          <button key={f.id} className={`${!assignOn && status === f.id ? "on" : ""}${f.hot && countOf(f.id) > 0 ? " hot" : ""}`} onClick={() => { setAssignOn(false); setStatus(f.id); }} aria-pressed={!assignOn && status === f.id}>
             {f.label}<i>{countOf(f.id)}</i>
           </button>
         ))}
+        <button className={`${assignOn ? "on" : ""}${(queue.data ?? []).length > 0 ? " hot" : ""}`} onClick={() => setAssignOn(true)} aria-pressed={assignOn}>Assign driver<i>{(queue.data ?? []).length}</i></button>
       </div>
 
+      {assignOn ? <AssignQueue rows={queue.data ?? []} loading={queue.loading} reload={queue.reload} /> : <>
       <div className="pm-toolbar" role="search">
         <label className="pm-search"><Search size={17} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Order number, reference, name or phone" aria-label="Search payments" /></label>
         <select value={method} onChange={e => setMethod(e.target.value)} aria-label="Method"><option value="">All methods</option><option value="bank_transfer">Bank transfer</option><option value="telebirr">Telebirr</option><option value="ebirr">eBirr</option><option value="cod">Cash on Delivery</option></select>
@@ -94,6 +99,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
         ))}
         {!rows.length && <div className="pm-empty"><Inbox /><b>{list.loading ? "Loading…" : "No customer payments here"}</b><small>{list.loading ? "" : "Orders placed at checkout appear here, with the payment method and status."}</small></div>}
       </div>
+      </>}
 
       <section className="pm-panel" aria-label="Reconciliation">
         <header><span className="pm-ic blue"><ShieldCheck /></span><div><b>Reconciliation</b><small>Does each order's paid amount match its verified payments?</small></div></header>
@@ -112,7 +118,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
 }
 
 function Detail({ row, onClose, onDone }: { row: Row; onClose: () => void; onDone: () => void }) {
-  const { can } = useAdmin();
+  const { can, orders, notify } = useAdmin();
   const { busy, run } = useAction();
   const [note, setNote] = useState("");
   const [refund, setRefund] = useState("");
@@ -120,7 +126,18 @@ function Detail({ row, onClose, onDone }: { row: Row; onClose: () => void; onDon
   const [proofUrl, setProofUrl] = useState("");
   const audit = useLoad(() => callRpc<Audit[]>("payment_audit", { p_payment: row.id }), [row.id]);
   const left = Number(row.amount) - Number(row.refunded);
-  const act = (fn: () => Promise<unknown>, msg: string) => void run(fn, msg).then(ok => { if (ok) onDone(); });
+  const wasSubmitted = row.method !== "cod" && row.status === "submitted";
+  // After a transfer is verified, finish the order by itself: record the sale, take stock, make it Ready. The next step is the Assign driver tab.
+  const finishOrder = async () => {
+    const id = orders.find(o => o.order_number === row.order_number)?.id;
+    if (!id) return;
+    try {
+      const res = await callRpc<string>("complete_paid_order", { p_order: id });
+      if (res === "done") notify("Order is ready. Pick a driver in Assign driver.");
+      else if (res === "low_stock") notify("Paid. Not enough stock yet, so the order waits in Assign driver.");
+    } catch { /* the 0054 update may not be installed yet; the payment itself is already saved */ }
+  };
+  const act = (fn: () => Promise<unknown>, msg: string) => void run(fn, msg).then(async ok => { if (ok) { if (wasSubmitted) await finishOrder(); onDone(); } });
 
   const viewProof = async () => {
     if (row.proof_path!.startsWith("db:")) {

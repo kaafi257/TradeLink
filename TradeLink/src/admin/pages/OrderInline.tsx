@@ -1,3 +1,4 @@
+import "./orders.css";
 import { useState } from "react";
 import { Truck } from "lucide-react";
 import { errorText, type OrderRow } from "../../lib/supabase";

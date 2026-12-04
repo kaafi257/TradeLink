@@ -166,3 +166,9 @@
 .sv-chips button.on{background:#0b1f4b;color:#fff;border-color:#0b1f4b}
 .sv>.btn{height:48px;border-radius:14px;font-weight:600;font-size:15px;cursor:pointer}
 .sv>.btn:not(.outline){background:#0b1f4b;color:#fff;border:0}.sv>.btn:disabled{opacity:.45;cursor:not-allowed}
+.admin-layout .pm .pm-card.aq{flex-wrap:wrap;align-items:center}
+.admin-layout .pm .aq-act{display:flex;gap:8px;flex-wrap:wrap;width:100%;justify-content:flex-end}
+.admin-layout .pm .aq-act .btn{min-height:44px}
+.admin-layout .pm .aq-act .ord-asg{width:100%;justify-content:flex-end}
+.admin-layout .pm .aq-act .ord-asg select{height:44px;flex:1;max-width:none}
+.admin-layout .pm .aq-act .ord-b{height:44px}
