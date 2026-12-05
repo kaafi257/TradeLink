@@ -12,7 +12,7 @@ export const supabase = isSupabaseConfigured
   ? createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null;
 
-export type Role = "super_admin" | "owner" | "manager" | "sales" | "inventory" | "delivery" | "dispatcher" | "staff" | "supplier";
+export type Role = "super_admin" | "owner" | "manager" | "sales" | "inventory" | "delivery" | "dispatcher" | "finance" | "staff" | "supplier";
 export type Profile = { id: string; full_name: string; email: string; role: Role; active: boolean; super?: boolean };
 export type Product = {
   id: string; name: string; category: string; sku: string | null; description: string | null;
@@ -94,6 +94,7 @@ export const PERMISSIONS: { key: string; label: string }[] = [
   { key: "catalogue.manage", label: "Manage industries and categories" },
   { key: "reports.view", label: "View business reports" },
   { key: "reports.sensitive", label: "See full customer phone and email in reports" },
+  { key: "payments.verify", label: "Verify customer payments and finish the order" },
   { key: "payments.view", label: "View payments received and supplier balances" },
   { key: "payments.manage", label: "Record supplier payouts" },
   { key: "commissions.manage", label: "Set category commission rates" },

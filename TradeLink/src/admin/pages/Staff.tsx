@@ -20,7 +20,7 @@ async function inviteError(error: unknown): Promise<string> {
 }
 
 const roleName = (r: string) => (r === "dispatcher" ? "Delivery manager" : r === "super_admin" ? "Super admin" : r);
-const ALL_ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "staff"];
+const ALL_ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "finance", "staff"];
 
 export default function Staff() {
   const { staff, profile, search, notify, reload } = useAdmin();
