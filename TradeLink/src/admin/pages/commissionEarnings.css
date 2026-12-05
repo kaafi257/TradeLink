@@ -1,0 +1,26 @@
+.ce-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;align-items:end;padding:22px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#0b1f4b 0%,#14336f 60%,#2457b8 100%);box-shadow:0 18px 40px -26px #0b1f4b;margin-bottom:14px}
+.ce-hero small{display:block;color:#b9cbef;font-size:12.5px;font-weight:600}
+.ce-hero-main b{display:block;font-size:clamp(28px,5vw,40px);line-height:1.1;font-weight:800;margin:4px 0 8px;overflow-wrap:anywhere}
+.ce-delta{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14)}
+.ce-delta.up{color:#8ef0b6}.ce-delta.down{color:#ffb4b4}
+.ce-hero-stats{display:flex;gap:22px;flex-wrap:wrap}
+.ce-hero-stats b{font-size:18px;font-weight:700}
+.ce-seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:#eef3fa;margin-bottom:14px;max-width:100%}
+.ce-seg button{border:0;background:transparent;color:#44587a;font:600 13px/1 inherit;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.ce-seg button.on{background:#fff;color:#10264d;box-shadow:0 1px 3px #0b1f3a22}
+.ce-card{background:#fff;border:1px solid #e1e9f5;border-radius:18px;padding:16px;margin-bottom:14px}
+.ce-card-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.ce-card-head h3{margin:0;font-size:15px}.ce-card-head span{font-size:12.5px;color:#5b6f8f}
+.ce-bars{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:12px}
+.ce-bars button{flex:1;min-width:3px;border:0;border-radius:4px 4px 0 0;background:#c9d9f6;cursor:pointer;padding:0}
+.ce-bars button.on,.ce-bars button:hover{background:#2457b8}
+.ce-axis{display:flex;justify-content:space-between;font-size:11.5px;color:#7b8ba6;margin-top:6px}
+.ce-table{width:100%;border-collapse:collapse;font-size:14px}
+.ce-table th{text-align:left;font-size:12px;color:#5b6f8f;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:12px 14px;background:#f6f9fe;white-space:nowrap}
+.ce-table th button{border:0;background:none;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;display:inline-flex;align-items:center;gap:4px;cursor:pointer;padding:0}
+.ce-table td{padding:12px 14px;border-top:1px solid #edf2fa}
+.ce-empty{text-align:center;color:#5b6f8f}
+.ce-share{display:flex;align-items:center;gap:8px;min-width:110px}
+.ce-share i{display:block;height:8px;border-radius:99px;background:linear-gradient(90deg,#2457b8,#6f9bec);max-width:70%}
+.ce-share em{font-style:normal;font-size:12.5px;font-weight:700;color:#10264d}
+@media(max-width:700px){.ce-hero{grid-template-columns:minmax(0,1fr);padding:18px}.ce-hero-stats{gap:16px}}

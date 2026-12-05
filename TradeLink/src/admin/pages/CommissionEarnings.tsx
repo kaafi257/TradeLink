@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { Building2, Layers, Package, Percent, Receipt, Wallet } from "lucide-react";
-import { DataTable, SummaryStrip } from "../../components/ui";
+import { ArrowDownRight, ArrowUpRight, Building2, ChevronsUpDown, Layers, Package, Receipt } from "lucide-react";
+import { DataTable } from "../../components/ui";
 import { requireSupabase } from "../../lib/supabase";
 import { ErrorNote, Tabs, useLoad } from "../suite";
+import "./commissionEarnings.css";
 
 type Row = {
   id: string; created_at: string; product_id: string | null; product_name: string; quantity: number; supplier_amount: number; rate: number; commission: number;
@@ -28,13 +29,18 @@ export default function CommissionEarnings() {
     return { rows: out, cats: new Map(((cats.data ?? []) as { id: string; name: string }[]).map(c => [c.id, c.name])) };
   }, []);
 
-  const rows = useMemo(() => {
+  const { rows, prev, since } = useMemo(() => {
+    const all = data?.rows ?? [];
     const p = PERIODS.find(x => x[0] === period)?.[2] ?? null;
-    if (p == null) return data?.rows ?? [];
+    if (p == null) return { rows: all, prev: null as Row[] | null, since: 0 };
     const now = new Date();
     const since = p === "month" ? new Date(now.getFullYear(), now.getMonth(), 1).getTime() : p === 1 ? new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() : Date.now() - p * 864e5;
-    return (data?.rows ?? []).filter(r => new Date(r.created_at).getTime() >= since);
+    const len = (p === "month" ? Date.now() : Date.now()) - since;
+    const before = p === "month" ? new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime() : since - len;
+    const end = p === "month" ? since : since;
+    return { rows: all.filter(r => new Date(r.created_at).getTime() >= since), prev: all.filter(r => { const t = new Date(r.created_at).getTime(); return t >= before && t < end; }), since };
   }, [data, period]);
+  void since;
 
   const total = rows.reduce((a, r) => a + Number(r.commission), 0);
   const base = rows.reduce((a, r) => a + Number(r.supplier_amount), 0);
@@ -52,25 +58,65 @@ export default function CommissionEarnings() {
     return [...m.values()].sort((a, b) => b.commission - a.commission);
   }, [rows, view, data]);
 
+  const prevTotal = prev ? prev.reduce((a, r) => a + Number(r.commission), 0) : null;
+  const delta = prevTotal != null && prevTotal > 0 ? ((total - prevTotal) / prevTotal) * 100 : null;
+  const bars = useMemo(() => {
+    if (!rows.length) return [] as { label: string; value: number }[];
+    const times = rows.map(r => new Date(r.created_at).getTime());
+    const span = (Math.max(...times) - Math.min(...times)) / 864e5;
+    const monthly = span > 62, m = new Map<string, number>();
+    for (const r of rows) { const d = new Date(r.created_at); const k = monthly ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` : d.toISOString().slice(0, 10); m.set(k, (m.get(k) ?? 0) + Number(r.commission)); }
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-31).map(([k, value]) => ({ label: monthly ? new Date(k + "-01T00:00").toLocaleDateString(undefined, { month: "short", year: "2-digit" }) : new Date(k + "T00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }), value }));
+  }, [rows]);
+  const [hi, setHi] = useState<number | null>(null);
+  const bmax = Math.max(1, ...bars.map(b => b.value));
+  const [sort, setSort] = useState<"name" | "sales" | "commission">("commission");
+  const sorted = useMemo(() => [...groups].sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : sort === "sales" ? b.sales - a.sales : b.commission - a.commission)), [groups, sort]);
   const share = (n: number) => (total > 0 ? `${Math.round((n / total) * 100)}%` : "—");
   return (
     <>
-      <SummaryStrip items={[
-        { icon: <Wallet />, tone: "mint", value: etb(total), label: "Commission earned" },
-        { icon: <Receipt />, tone: "blue", value: rows.length, label: "Sales" },
-        { icon: <Percent />, tone: "gold", value: base > 0 ? `${((total / base) * 100).toFixed(1)}%` : "—", label: "Average rate" },
-      ]} />
-      <div className="su-row" role="group" aria-label="Period" style={{ flexWrap: "wrap", gap: 8, margin: "4px 0 10px" }}>
-        {PERIODS.map(([id, label]) => <button key={id} type="button" className={`su-ico-btn${period === id ? " good" : ""}`} aria-pressed={period === id} onClick={() => { setPeriod(id); setMore(1); }}>{label}</button>)}
+      <section className="ce-hero">
+        <div className="ce-hero-main">
+          <small>Commission earned</small>
+          <b>{etb(total)}</b>
+          {delta != null && <span className={`ce-delta ${delta >= 0 ? "up" : "down"}`}>{delta >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}{Math.abs(delta).toFixed(0)}% vs previous period</span>}
+        </div>
+        <div className="ce-hero-stats">
+          <div><small>Sales</small><b>{rows.length}</b></div>
+          <div><small>Supplier sales</small><b>{etb(base)}</b></div>
+          <div><small>Average rate</small><b>{base > 0 ? `${((total / base) * 100).toFixed(1)}%` : "—"}</b></div>
+        </div>
+      </section>
+      <div className="ce-seg" role="group" aria-label="Period">
+        {PERIODS.map(([id, label]) => <button key={id} type="button" className={period === id ? "on" : ""} aria-pressed={period === id} onClick={() => { setPeriod(id); setMore(1); }}>{label}</button>)}
       </div>
+      {bars.length > 0 && (
+        <section className="ce-card" aria-label="Commission over time">
+          <div className="ce-card-head"><h3>Commission over time</h3><span>{hi != null ? <><b>{etb(bars[hi].value)}</b> · {bars[hi].label}</> : "Tap a bar for details"}</span></div>
+          <div className="ce-bars" onMouseLeave={() => setHi(null)}>
+            {bars.map((b, i) => <button key={b.label} type="button" aria-label={`${b.label}: ${etb(b.value)}`} className={i === hi ? "on" : ""} onMouseEnter={() => setHi(i)} onClick={() => setHi(i)} style={{ height: `${Math.max(b.value ? 6 : 2, (b.value / bmax) * 100)}%` }} />)}
+          </div>
+          <div className="ce-axis"><span>{bars[0].label}</span><span>{bars[bars.length - 1].label}</span></div>
+        </section>)}
       <Tabs label="Where commission came from" value={view} onChange={v => { setView(v); setMore(1); }} tabs={[
         { id: "supplier", label: "Suppliers", icon: <Building2 /> }, { id: "category", label: "Categories", icon: <Layers /> },
         { id: "product", label: "Products", icon: <Package /> }, { id: "sales", label: "Each sale", icon: <Receipt /> }]} />
       <ErrorNote text={error} />
       {view !== "sales" ? (
-        <DataTable headers={[view === "supplier" ? "Supplier" : view === "category" ? "Category" : "Product", "Sales", "Units", "Supplier sales", "Commission", "Share"]} isEmpty={!groups.length} empty={loading ? "Loading…" : "No commission in this period yet."}>
-          {groups.map(g => <tr key={g.key}><td><b>{g.name}</b></td><td>{g.sales}</td><td>{new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 }).format(g.units)}</td><td>{etb(g.base)}</td><td><b>{etb(g.commission)}</b></td><td>{share(g.commission)}</td></tr>)}
-        </DataTable>
+        <div className="table-panel"><div className="table-scroll">
+          <table className="ce-table">
+            <thead><tr>
+              <th><button type="button" onClick={() => setSort("name")}>{view === "supplier" ? "Supplier" : view === "category" ? "Category" : "Product"}<ChevronsUpDown size={13} /></button></th>
+              <th><button type="button" onClick={() => setSort("sales")}>Sales<ChevronsUpDown size={13} /></button></th><th>Units</th><th>Supplier sales</th>
+              <th><button type="button" onClick={() => setSort("commission")}>Commission<ChevronsUpDown size={13} /></button></th><th>Share</th>
+            </tr></thead>
+            <tbody>
+              {sorted.length === 0 ? <tr><td colSpan={6} className="ce-empty">{loading ? "Loading…" : "No commission in this period yet."}</td></tr> : sorted.map(g => (
+                <tr key={g.key}><td><b>{g.name}</b></td><td>{g.sales}</td><td>{new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 }).format(g.units)}</td><td>{etb(g.base)}</td><td><b>{etb(g.commission)}</b></td>
+                  <td><span className="ce-share"><i style={{ width: `${total > 0 ? Math.max(3, (g.commission / total) * 100) : 0}%` }} /><em>{share(g.commission)}</em></span></td></tr>))}
+            </tbody>
+          </table>
+        </div></div>
       ) : (
         <>
           <DataTable headers={["Date", "Order", "Product", "Supplier", "Qty", "Supplier sale", "Rate", "Commission"]} isEmpty={!rows.length} empty={loading ? "Loading…" : "No sales in this period yet."}>
