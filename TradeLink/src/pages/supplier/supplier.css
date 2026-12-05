@@ -433,3 +433,14 @@
 .sp-pc-qr p{margin:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#1d4fa8}
 .sp-pc-qr code{font:800 20px/1 ui-monospace,monospace;letter-spacing:3px;color:#0b1f3a}
 .sp-pc-wait{padding:10px 14px}
+
+/* pickup card: product detail rows */
+.sp-pc-line{align-items:flex-start}
+.sp-pc-img{flex:none;width:56px;height:56px;border-radius:12px;background:#f1f5fb;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;color:#8a9bb2}
+.sp-pc-img img{width:100%;height:100%;object-fit:contain;background:#fff}
+.sp-pc-tags{display:flex;flex-wrap:wrap;gap:4px}
+.sp-pc-line .sp-pc-tags em{justify-self:auto}
+.sp-pc-about{line-height:1.35}
+.sp-pc-qty{font-weight:700;color:#0b1f3a!important}
+.sp-pc-line>div{flex:1}
+.sp-pc-qr code{font-size:26px;letter-spacing:5px}

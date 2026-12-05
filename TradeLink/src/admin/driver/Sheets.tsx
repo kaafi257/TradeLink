@@ -132,9 +132,9 @@ export function ScanSheet({ ref_, busy, onCode, onClose }: { ref_: string; busy:
   return (
     <Sheet title={`Scan pickup · ${ref_}`} onClose={onClose}>
       {cam !== "off" && <video ref={video} className="dv-scan" playsInline muted />}
-      <p className="dv-muted"><ScanLine size={14} style={{ verticalAlign: -2 }} /> {cam === "off" ? `${why || "The camera is not available."} Type the 8 characters under the supplier's QR.` : "Point the camera at the QR on the supplier's card. Or type the 8 characters under it."}</p>
-      <label className="dv-field"><span><KeyRound size={14} style={{ verticalAlign: -2 }} /> Code under the QR</span>
-        <input className="dv-code" autoCapitalize="characters" autoComplete="off" maxLength={11} placeholder="ABCD EFGH" value={code} aria-label="Pickup code" onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9 :]/g, ""))} />
+      <p className="dv-muted"><ScanLine size={14} style={{ verticalAlign: -2 }} /> {cam === "off" ? `${why || "The camera is not available."} Type the 8 numbers under the supplier's QR.` : "Point the camera at the QR on the supplier's card. Or type the 8 numbers under it."}</p>
+      <label className="dv-field"><span><KeyRound size={14} style={{ verticalAlign: -2 }} /> Number under the QR</span>
+        <input className="dv-code" inputMode="numeric" autoComplete="off" maxLength={9} placeholder="1234 5678" value={code} aria-label="Pickup number" onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ""))} />
       </label>
       {err && <p className="dv-err" role="alert">{err}</p>}
       <button type="button" className="dv-big" disabled={busy || code.replace(/\s/g, "").length < 8} onClick={() => void send(code.replace(/\s/g, ""))}>Confirm pickup</button>
