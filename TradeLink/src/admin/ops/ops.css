@@ -249,3 +249,10 @@
   .admin-layout .lmb-detail{left:12px;max-width:none}
   .admin-layout .lmb-stage .ops-key{display:none}
 }
+.admin-layout .pp-stage{position:relative;background:#dfeaf6;cursor:grab}
+.admin-layout .pp-inner{position:absolute;inset:0}
+.admin-layout .pp-stage.d3{cursor:default}
+.admin-layout .pp-stage.d3 .pp-inner{inset:auto;left:-40%;top:-52%;width:180%;height:215%;transform-origin:50% 50%;transition:transform .7s linear}
+.admin-layout .pp-sky{position:absolute;z-index:400;left:0;right:0;top:0;height:40%;pointer-events:none;background:linear-gradient(#dfeaf6 25%,#dfeaf600)}
+.admin-layout .pp-locate.pp-tilt{top:58px;font:800 13px 'DM Sans',sans-serif}
+.admin-layout .pp-locate.pp-tilt.on{background:#0b1f3a;color:#fff}
