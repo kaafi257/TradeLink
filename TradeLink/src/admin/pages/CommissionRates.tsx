@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Building2, Info, Layers } from "lucide-react";
+import { Building2, Info, Layers, Wallet } from "lucide-react";
+import CommissionEarnings from "./CommissionEarnings";
 import { DataTable, PageHeading, SummaryStrip } from "../../components/ui";
 import { money } from "../../lib/format";
 import { requireSupabase } from "../../lib/supabase";
@@ -26,7 +27,7 @@ function RateCell({ value, canEdit, onSave, onClear, placeholder }: { value: num
 
 export default function CommissionRates() {
   const { can, search } = useAdmin();
-  const [tab, setTab] = useState<"categories" | "suppliers">("categories");
+  const [tab, setTab] = useState<"earned" | "categories" | "suppliers">("earned");
   const cats = useLoad(() => callRpc<CatRow[]>("commission_categories"), []);
   const sups = useLoad(async () => {
     const { data, error } = await requireSupabase().from("suppliers").select("id, name, status, fee_rate").order("name");
@@ -41,14 +42,17 @@ export default function CommissionRates() {
 
   return (
     <>
-      <PageHeading title="Commissions" sub="TradeLink's commission on supplier products, by category or by supplier." />
+      <PageHeading title="Commissions" sub="What TradeLink earned, where it came from, and the rates." />
+      {tab !== "earned" && <>
       <div className="info-banner"><Info /> Commission = rate × the supplier's price. A category rate wins; if a category has none, the supplier's own rate is used. The rate is saved on each sale when it happens, so changes never alter past sales.</div>
       <SummaryStrip items={[
         { icon: <Layers />, tone: "blue", value: withRate, label: "Categories with a rate" },
         { icon: <Building2 />, tone: "mint", value: (sups.data ?? []).filter(x => Number(x.fee_rate) > 0).length, label: "Suppliers with a rate" },
         { icon: <Info />, tone: "gold", value: money(earned), label: "Earned (category view)" },
       ]} />
-      <Tabs label="Commission views" value={tab} onChange={setTab} tabs={[{ id: "categories", label: "By category", icon: <Layers /> }, { id: "suppliers", label: "By supplier", icon: <Building2 /> }]} />
+      </>}
+      <Tabs label="Commission views" value={tab} onChange={setTab} tabs={[{ id: "earned", label: "Earned", icon: <Wallet /> }, { id: "categories", label: "By category", icon: <Layers /> }, { id: "suppliers", label: "By supplier", icon: <Building2 /> }]} />
+      {tab === "earned" && <CommissionEarnings />}
       {tab === "categories" && <>
         <ErrorNote text={cats.error} />
         <DataTable headers={["Industry", "Category", "Rate", "Sales", "Commission earned"]} isEmpty={!rows.length} empty={cats.loading ? "Loading…" : "No categories yet. Add them in Categories."}>
