@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./ops.css";
@@ -13,6 +13,10 @@ export default function DriverMap({ here, jobs }: { here: [number, number] | nul
   const map = useRef<any>(null);
   const group = useRef<any>(null);
   const fitted = useRef(false);
+  // Normal (flat, north-up) or 3D (tilted, turns with the road, follows the driver). Opens in Normal; remembers the last choice.
+  const [tilt, setTilt] = useState(() => { try { return localStorage.getItem("tl-map-3d") === "1"; } catch { return false; } });
+  const [rot, setRot] = useState(0);
+  const prev = useRef<[number, number] | null>(null);
 
   useEffect(() => {
     if (!host.current) return;
@@ -36,6 +40,36 @@ export default function DriverMap({ here, jobs }: { here: [number, number] | nul
     if (pts.length && !fitted.current) { fitted.current = true; m.fitBounds(pts, { padding: [30, 30], maxZoom: 16 }); }
   }, [here, jobs]);
 
+  useEffect(() => {
+    if (!here) return;
+    const p = prev.current;
+    if (p) {
+      const dy = (here[0] - p[0]) * 111320, dx = (here[1] - p[1]) * 111320 * Math.cos((here[0] * Math.PI) / 180);
+      if (Math.hypot(dx, dy) > 8) {
+        const h = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
+        setRot(r => { const d = ((h - (r % 360)) % 360 + 540) % 360 - 180; return r + d; });
+        prev.current = here;
+      }
+    } else prev.current = here;
+  }, [here]);
+  useEffect(() => {
+    const m = map.current; if (!m) return;
+    [m.dragging, m.touchZoom, m.doubleClickZoom].forEach(x => (tilt ? x.disable() : x.enable()));
+    try { localStorage.setItem("tl-map-3d", tilt ? "1" : "0"); } catch { /* optional */ }
+    setTimeout(() => { m.invalidateSize(); if (tilt && here) m.setView(here, Math.max(m.getZoom(), 16), { animate: false }); }, 80);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tilt]);
+  useEffect(() => { if (tilt && here && map.current) map.current.setView(here, Math.max(map.current.getZoom(), 16), { animate: true }); }, [here, tilt]);
+
   const recenter = () => { const m = map.current; if (m && here) m.setView(here, Math.max(m.getZoom(), 16)); };
-  return <div className="pp-wrap"><button type="button" className="pp-locate" onClick={recenter} aria-label="Centre on my position">◎</button><div ref={host} className="pp-map" style={{ cursor: "grab" }} aria-label="Map with your position, pickup and drop-off" /></div>;
+  return (
+    <div className="pp-wrap">
+      <button type="button" className="pp-locate" onClick={recenter} aria-label="Centre on my position">◎</button>
+      <button type="button" className={`pp-locate pp-tilt${tilt ? " on" : ""}`} onClick={() => setTilt(v => !v)} aria-pressed={tilt} aria-label={tilt ? "Switch to normal flat map" : "Switch to 3D navigation view"}>{tilt ? "3D" : "2D"}</button>
+      <div className={`pp-map pp-stage${tilt ? " d3" : ""}`} aria-label="Map with your position, pickup and drop-off">
+        <div ref={host} className="pp-inner" style={tilt ? { transform: `perspective(760px) rotateX(56deg) rotateZ(${-rot}deg)` } : undefined} />
+        {tilt && <div className="pp-sky" aria-hidden="true" />}
+      </div>
+    </div>
+  );
 }
