@@ -1,4 +1,4 @@
--- 0054: finish a paid order automatically (record sale, take stock, make it Ready) and list paid orders waiting for a driver.
+-- 0056: finish a paid order automatically (record sale, take stock, make it Ready) and list paid orders waiting for a driver.
 -- Additive: two new functions. record_sale and the payment functions are not changed.
 
 create or replace function public.complete_paid_order(p_order uuid) returns text

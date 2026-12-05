@@ -50,6 +50,8 @@ export function ProofSheet({ ref_, busy, onSubmit, onClose }: { ref_: string; bu
   };
   return (
     <Sheet title={`Confirm delivery · ${ref_}`} onClose={onClose}>
+      <input ref={photo} type="file" accept="image/*" capture="environment" hidden onChange={e => void readPhoto(e.target.files?.[0])} />
+      <button type="button" className="dv-big blue" disabled={busy || reading} onClick={() => photo.current?.click()}><Camera size={18} /> {reading ? "Reading…" : "Take photo of the QR"}</button>
       <label className="dv-field"><span><KeyRound size={14} style={{ verticalAlign: -2 }} /> Customer's 6-digit code</span>
         <input className="dv-code" inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={6} placeholder="• • • • • •" value={code} aria-label="Customer's 6-digit code" onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
       </label>
@@ -93,6 +95,25 @@ export function ScanSheet({ ref_, busy, onCode, onClose }: { ref_: string; busy:
     if (m) setErr(m);
   };
   const [why, setWhy] = useState("");
+  const [reading, setReading] = useState(false);
+  const photo = useRef<HTMLInputElement>(null);
+  // Camera blocked in the browser? Take a photo with the phone's own camera instead and read the QR from the picture.
+  const readPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setReading(true); setErr("");
+    try {
+      const bmp = await createImageBitmap(file);
+      const w = Math.min(1280, bmp.width), h = Math.round((w * bmp.height) / bmp.width);
+      const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+      const g = canvas.getContext("2d", { willReadFrequently: true });
+      if (!g) throw new Error("canvas");
+      g.drawImage(bmp, 0, 0, w, h);
+      const jsQR = (await import("jsqr")).default;
+      const raw = jsQR(g.getImageData(0, 0, w, h).data, w, h)?.data ?? "";
+      if (raw) await send(raw); else setErr("Could not read the QR in that photo. Try again closer, or type the 8 numbers.");
+    } catch { setErr("Could not read that photo. Type the 8 numbers under the QR."); }
+    finally { setReading(false); if (photo.current) photo.current.value = ""; }
+  };
   useEffect(() => {
     let stop = false, stream: MediaStream | null = null, timer = 0;
     const Detector = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
@@ -132,8 +153,10 @@ export function ScanSheet({ ref_, busy, onCode, onClose }: { ref_: string; busy:
   return (
     <Sheet title={`Scan pickup · ${ref_}`} onClose={onClose}>
       {cam !== "off" && <video ref={video} className="dv-scan" playsInline muted />}
-      <p className="dv-muted"><ScanLine size={14} style={{ verticalAlign: -2 }} /> {cam === "off" ? `${why || "The camera is not available."} Type the 8 numbers under the supplier's QR.` : "Point the camera at the QR on the supplier's card. Or type the 8 numbers under it."}</p>
-      <label className="dv-field"><span><KeyRound size={14} style={{ verticalAlign: -2 }} /> Number under the QR</span>
+      <p className="dv-muted"><ScanLine size={14} style={{ verticalAlign: -2 }} /> {cam === "off" ? `${why || "The camera is not available."} Tap "Take photo of the QR", or type the 8 numbers under it.` : "Point the camera at the QR on the supplier's card. Or type the 8 numbers under it."}</p>
+      <input ref={photo} type="file" accept="image/*" capture="environment" hidden onChange={e => void readPhoto(e.target.files?.[0])} />
+      <button type="button" className="dv-big blue" disabled={busy || reading} onClick={() => photo.current?.click()}><Camera size={18} /> {reading ? "Reading…" : "Take photo of the QR"}</button>
+      <label className="dv-field"><span><KeyRound size={14} style={{ verticalAlign: -2 }} /> Number under the QR · {Math.min(8, code.replace(/\s/g, "").length)}/8</span>
         <input className="dv-code" inputMode="numeric" autoComplete="off" maxLength={9} placeholder="1234 5678" value={code} aria-label="Pickup number" onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ""))} />
       </label>
       {err && <p className="dv-err" role="alert">{err}</p>}
