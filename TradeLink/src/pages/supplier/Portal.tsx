@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { useBuzzOnIncrease } from "../../lib/vibrate";
+import NotifyWatcher from "../../components/NotifyWatcher";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { BadgeCheck, Bell, Boxes, Building2, CheckCircle2, CircleDashed, ClipboardList, Clock, Megaphone, Wallet, Home, LayoutDashboard, LogOut, Menu, Package, Palette, PauseCircle, X, XCircle } from "lucide-react";
 import { Brand } from "../../components/Brand";
@@ -154,7 +154,6 @@ const NAV = [
 
 function Shell() {
   const { supplier, loading, loadError, unread, notifications, markRead, profile } = useSupplier();
-  useBuzzOnIncrease(unread);
   const { signOut } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -179,6 +178,7 @@ function Shell() {
   const title = NAV.find(n => (n.end ? pathname === n.to : pathname.startsWith(n.to)))?.label ?? "Supplier portal";
   return (
     <div className="sp sp-shell">
+      <NotifyWatcher />
       {drawer && <button className="sp-scrim" aria-label="Close menu" onClick={() => setDrawer(false)} />}
       <aside className={`sp-side${drawer ? " open" : ""}`} aria-label="Supplier menu">
         <div className="sp-side-top"><Brand light /><button className="sp-icon sp-close" aria-label="Close menu" onClick={() => setDrawer(false)}><X size={20} /></button></div>

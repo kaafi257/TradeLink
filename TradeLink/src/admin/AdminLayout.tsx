@@ -9,6 +9,7 @@ import "./adminPages.css";
 import "../appThemes.css";
 import ThemePicker from "../components/ThemePicker";
 import NotificationBell from "./NotificationBell";
+import NotifyWatcher from "../components/NotifyWatcher";
 import { AdminDataProvider, useAdmin } from "./AdminData";
 import { NAV, NAV_GROUPS, allowed, currentItem } from "./nav";
 import Dashboard from "./pages/Dashboard";
@@ -172,6 +173,7 @@ function Shell() {
           <div className="global-search"><Search size={19} /><input ref={searchRef} aria-label="Search this page" placeholder="Search this page…" value={search} onChange={e => setSearch(e.target.value)} /></div>
           <div className="top-actions">
             <button className="mobile-search" aria-label="Search this page" aria-expanded={searchOpen} onClick={() => setSearchOpen(o => !o)}><Search size={19} /></button>
+            <NotifyWatcher />
             <NotificationBell role={role} />
             <div className="user-menu">
               <div className="avatar">{(displayName || "A").slice(0, 1).toUpperCase()}</div>
