@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Banknote, History as HistoryIcon, Receipt } from "lucide-react";
+import { Banknote, History as HistoryIcon, Pencil, Receipt, XCircle } from "lucide-react";
 import { callRpc, dateOf, ErrorNote, Form, Modal, useAction, useLoad } from "../suite";
 
 type Row = { driver: string; name: string; deliveries: number; earned: number; unpriced: number; earnedAll: number; paidAll: number; owed: number; paidInPeriod: number };
@@ -30,6 +30,8 @@ function History({ row, canPay, onClose, onChanged }: { row: Row; canPay: boolea
   const list = useLoad(() => callRpc<Pay[]>("ops_driver_payouts", { p_driver: row.driver }), [row.driver]);
   const { busy, run } = useAction();
   const [why, setWhy] = useState<Record<string, string>>({});
+  const [open, setOpen] = useState<{ id: string; mode: "edit" | "cancel" } | null>(null);
+  const [amt, setAmt] = useState("");
   return (
     <Modal title={row.name} kicker="PAYOUT HISTORY" onClose={onClose}>
       <ErrorNote text={list.error} />
@@ -39,10 +41,20 @@ function History({ row, canPay, onClose, onChanged }: { row: Row; canPay: boolea
           <b>{etb(p.amount)}</b><span>{dateOf(p.paidOn)} · {p.method.replace(/_/g, " ")}{p.reference ? ` · ${p.reference}` : ""}</span>
           <small>Recorded by {p.by ?? "staff"}{p.note ? ` · ${p.note}` : ""}</small>
           {p.voided && <small className="warn">Cancelled: {p.voidReason}</small>}
-          {canPay && !p.voided && (
-            <div className="pay-void"><input aria-label="Why cancel this record" placeholder="Why is this record wrong?" value={why[p.id] ?? ""} onChange={e => setWhy(w => ({ ...w, [p.id]: e.target.value }))} />
-              <button type="button" className="ops-pill" disabled={busy || (why[p.id] ?? "").trim().length < 5} onClick={() => void run(() => callRpc("ops_void_payout", { p_payout: p.id, p_reason: why[p.id] }).then(() => { list.reload(); onChanged(); }), "Record cancelled.")}>Cancel record</button></div>
-          )}
+          {canPay && !p.voided && (open?.id !== p.id ? (
+            <div className="prc-act">
+              <button type="button" className="ops-pill" onClick={() => { setOpen({ id: p.id, mode: "edit" }); setAmt(String(p.amount)); }}><Pencil size={14} /> Edit amount</button>
+              <button type="button" className="ops-pill" onClick={() => setOpen({ id: p.id, mode: "cancel" })}><XCircle size={14} /> Cancel payment</button>
+            </div>
+          ) : (
+            <div className="pay-void">
+              {open.mode === "edit" && <input aria-label="Correct amount in ETB" inputMode="decimal" placeholder="Correct amount (ETB)" value={amt} onChange={e => setAmt(e.target.value.replace(/[^0-9.]/g, ""))} />}
+              <input aria-label={open.mode === "edit" ? "Why change the amount" : "Why cancel this record"} placeholder={open.mode === "edit" ? "Why is the amount changed?" : "Why is this record wrong?"} value={why[p.id] ?? ""} onChange={e => setWhy(w => ({ ...w, [p.id]: e.target.value }))} />
+              <button type="button" className="drs-btn" disabled={busy || (why[p.id] ?? "").trim().length < 5 || (open.mode === "edit" && !(Number(amt) > 0))}
+                onClick={() => void run(() => (open.mode === "edit" ? callRpc("ops_edit_payout", { p_payout: p.id, p_amount: Number(amt), p_reason: why[p.id] }) : callRpc("ops_void_payout", { p_payout: p.id, p_reason: why[p.id] })).then(() => { setOpen(null); list.reload(); onChanged(); }), open.mode === "edit" ? "Amount updated." : "Payment cancelled.")}>{open.mode === "edit" ? "Save new amount" : "Cancel payment"}</button>
+              <button type="button" className="ops-pill" onClick={() => setOpen(null)}>Back</button>
+            </div>
+          ))}
         </div>
       ))}
     </Modal>
