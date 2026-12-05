@@ -141,3 +141,18 @@
   .ord.prd:not(.inv) .ord-ac{grid-area:ac;padding:0;border:0;align-self:center;justify-content:flex-end}
   .ord.prd:not(.inv) .ord-ac:empty{display:none}
 }
+
+/* Customers: same list as Orders and Products */
+.cst .ord-row{grid-template-columns:minmax(0,1.7fr) minmax(0,1.3fr) 110px 110px minmax(90px,auto)}
+.cst .ord-ac .ord-b{display:inline-flex;align-items:center;gap:6px;text-decoration:none;line-height:32px}
+.cst .cst-lo{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:820px){
+  .ord.cst:not(.inv) .ord-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"pb ac" "lo ct" "la la";gap:8px 12px;padding:13px 14px;align-items:center}
+  .ord.cst:not(.inv) .prd-pb{grid-area:pb}
+  .ord.cst:not(.inv) .cst-lo{grid-area:lo;justify-self:start;white-space:normal}
+  .ord.cst:not(.inv) .cst-ct{grid-area:ct;padding:0;border:0;justify-items:end;grid-column:auto}
+  .ord.cst:not(.inv) .cst-ct b{font-size:14px;color:inherit}
+  .ord.cst:not(.inv) .cst-ct b::after{content:" enquiries";font-weight:500;color:var(--o-mute)}
+  .ord.cst:not(.inv) .cst-la{grid-area:la;justify-self:start}
+  .ord.cst:not(.inv) .ord-ac{grid-area:ac;padding:0;border:0;align-self:center}
+}
