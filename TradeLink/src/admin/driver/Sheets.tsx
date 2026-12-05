@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useEffect } from "react";
-import { Camera, KeyRound, RefreshCw, ScanLine } from "lucide-react";
+import { Camera, Flashlight, FlashlightOff, KeyRound, RefreshCw, ScanLine, SwitchCamera, X } from "lucide-react";
+import { createPortal } from "react-dom";
 import { imageToDataUrl } from "../../lib/photo";
 
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -94,6 +95,15 @@ export function ScanSheet({ ref_, busy, onCode, onClose }: { ref_: string; busy:
   };
   const [why, setWhy] = useState("");
   const [reading, setReading] = useState(false);
+  const [facing, setFacing] = useState<"environment" | "user">("environment");
+  const [canFlip, setCanFlip] = useState(false);
+  const [torch, setTorch] = useState<boolean | null>(null); // null = this phone cannot switch the light from the browser
+  const [typing, setTyping] = useState(false);
+  const track = useRef<MediaStreamTrack | null>(null);
+  const toggleTorch = async () => {
+    try { await track.current?.applyConstraints({ advanced: [{ torch: !torch } as MediaTrackConstraintSet] }); setTorch(!torch); }
+    catch { setTorch(null); }
+  };
   const photo = useRef<HTMLInputElement>(null);
   // Camera blocked in the browser? Take a photo with the phone's own camera instead and read the QR from the picture.
   const readPhoto = async (file: File | undefined) => {
@@ -115,18 +125,24 @@ export function ScanSheet({ ref_, busy, onCode, onClose }: { ref_: string; busy:
   useEffect(() => {
     let stop = false, stream: MediaStream | null = null, timer = 0;
     const Detector = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
+    setCam("starting"); setTorch(null); track.current = null;
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia) { setWhy("This browser has no camera access here."); setCam("off"); return; }
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing } });
       } catch { setWhy("Camera is blocked. Allow the camera for this site in your browser settings."); setCam("off"); return; }
       if (stop || !video.current) { stream.getTracks().forEach(t => t.stop()); return; }
       try {
         video.current.srcObject = stream; await video.current.play(); setCam("on");
+        track.current = stream.getVideoTracks?.()[0] ?? null;
+        if ((track.current?.getCapabilities?.() as { torch?: boolean } | undefined)?.torch) setTorch(false);
+        navigator.mediaDevices.enumerateDevices?.().then(l => { if (!stop) setCanFlip(l.filter(x => x.kind === "videoinput").length > 1); }).catch(() => {});
         // Phones with a built-in QR reader use it; every other phone uses the small jsQR reader on a camera snapshot.
         const det = Detector ? new Detector({ formats: ["qr_code"] }) : null;
         const jsQR = det ? null : (await import("jsqr")).default;
         const canvas = document.createElement("canvas"), g = canvas.getContext("2d", { willReadFrequently: true });
+        // The camera sees the same QR many times a second. Do not send a code that was just refused again for 10 seconds.
+        let lastRaw = "", lastAt = 0;
         const tick = async () => {
           if (stop) return;
           const v = video.current;
@@ -138,7 +154,10 @@ export function ScanSheet({ ref_, busy, onCode, onClose }: { ref_: string; busy:
               canvas.width = w; canvas.height = h; g.drawImage(v, 0, 0, w, h);
               raw = jsQR(g.getImageData(0, 0, w, h).data, w, h)?.data ?? "";
             }
-            if (raw && !sending.current) await send(raw);
+            if (raw && !sending.current && (raw !== lastRaw || Date.now() - lastAt > 10000)) {
+              await send(raw);
+              lastRaw = raw; lastAt = Date.now();
+            }
           } catch { /* keep scanning */ }
           timer = window.setTimeout(() => void tick(), 300);
         };
@@ -147,18 +166,36 @@ export function ScanSheet({ ref_, busy, onCode, onClose }: { ref_: string; busy:
     })();
     return () => { stop = true; window.clearTimeout(timer); stream?.getTracks().forEach(t => t.stop()); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return (
-    <Sheet title={`Scan pickup · ${ref_}`} onClose={onClose}>
-      {cam !== "off" && <video ref={video} className="dv-scan" playsInline muted />}
-      <p className="dv-muted"><ScanLine size={14} style={{ verticalAlign: -2 }} /> {cam === "off" ? `${why || "The camera is not available."} Tap "Take photo of the QR", or type the 8 numbers under it.` : "Point the camera at the QR on the supplier's card. Or type the 8 numbers under it."}</p>
-      <input ref={photo} type="file" accept="image/*" capture="environment" hidden onChange={e => void readPhoto(e.target.files?.[0])} />
-      <button type="button" className="dv-big blue" disabled={busy || reading} onClick={() => photo.current?.click()}><Camera size={18} /> {reading ? "Reading…" : "Take photo of the QR"}</button>
-      <label className="dv-field"><span><KeyRound size={14} style={{ verticalAlign: -2 }} /> Number under the QR · {Math.min(8, code.replace(/\s/g, "").length)}/8</span>
-        <input className="dv-code" inputMode="numeric" autoComplete="off" maxLength={9} placeholder="1234 5678" value={code} aria-label="Pickup number" onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ""))} />
-      </label>
-      {err && <p className="dv-err" role="alert">{err}</p>}
-      <button type="button" className="dv-big" disabled={busy || code.replace(/\s/g, "").length < 8} onClick={() => void send(code.replace(/\s/g, ""))}>Confirm pickup</button>
-    </Sheet>
+  }, [facing]);
+  const digits = code.replace(/\s/g, "");
+  const hint = reading || busy ? "Checking…" : err || (cam === "off" ? why || "The camera is not available." : cam === "starting" ? "Starting the camera…" : "Point the camera at the supplier's QR");
+  // Full screen, drawn at the top of the app so the bottom menu and the job card cannot cover it.
+  return createPortal(
+    <div className="dv-qr" role="dialog" aria-modal="true" aria-label={`Scan pickup · ${ref_}`}>
+      <video ref={video} className={`dv-qr-video ${facing === "user" ? "mirror" : ""}`} hidden={cam === "off"} playsInline muted />
+      <div className="dv-qr-top">
+        <button type="button" className="dv-qr-round" onClick={onClose} aria-label="Close"><X size={20} /></button>
+        <h2>Scan pickup<small>{ref_}</small></h2>
+        {torch === null ? <span className="dv-qr-gap" /> : <button type="button" className={`dv-qr-round ${torch ? "on" : ""}`} onClick={() => void toggleTorch()} aria-pressed={torch} aria-label="Light">{torch ? <Flashlight size={20} /> : <FlashlightOff size={20} />}</button>}
+      </div>
+      <div className="dv-qr-mid">{!typing && <div className="dv-qr-frame" aria-hidden><i /><i /><i /><i /></div>}</div>
+      <div className="dv-qr-bottom">
+        <p className={`dv-qr-pill ${err ? "bad" : ""}`} role="status"><ScanLine size={18} /> <span>{hint}</span></p>
+        {typing && (
+          <div className="dv-qr-type">
+            <label className="dv-field"><span><KeyRound size={14} style={{ verticalAlign: -2 }} /> Number under the QR · {Math.min(8, digits.length)}/8</span>
+              <input className="dv-code" autoFocus inputMode="numeric" autoComplete="off" maxLength={9} placeholder="1234 5678" value={code} aria-label="Pickup number" onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ""))} />
+            </label>
+            <button type="button" className="dv-big" disabled={busy || digits.length < 8} onClick={() => void send(digits)}>Confirm pickup</button>
+          </div>)}
+        <input ref={photo} type="file" accept="image/*" capture="environment" hidden onChange={e => void readPhoto(e.target.files?.[0])} />
+        <div className="dv-qr-tools">
+          <button type="button" className="dv-qr-round" disabled={busy || reading} onClick={() => photo.current?.click()} aria-label="Take photo of the QR"><Camera size={22} /></button>
+          <button type="button" className="dv-qr-num" aria-expanded={typing} onClick={() => setTyping(!typing)}><KeyRound size={16} /> {typing ? "Hide number" : "Type the number"}</button>
+          {canFlip && cam !== "off" ? <button type="button" className="dv-qr-round" onClick={() => setFacing(facing === "user" ? "environment" : "user")} aria-label="Switch camera"><SwitchCamera size={22} /></button> : <span className="dv-qr-gap" />}
+        </div>
+      </div>
+    </div>,
+    document.querySelector(".admin-layout") ?? document.body,
   );
 }
