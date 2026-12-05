@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, Boxes, CheckCircle2, Hourglass, Package, Truck, Wallet } from "lucide-react";
+import { AlertTriangle, Boxes, CheckCircle2, ChevronRight, Hourglass, Package, PackageCheck, Truck, Wallet } from "lucide-react";
 import { requireSupabase } from "../../lib/supabase";
 import { useSupplier } from "./context";
+import { Qr, usePickups } from "./Pickups";
 import { Pill, Spinner, dateOf, money, qty, useLoad } from "./ops";
 
 type Dash = {
@@ -43,6 +44,7 @@ export default function Dashboard() {
     const rows = (data ?? []) as { quantity: number; commission: number; supplier_earning: number }[];
     return { earning: rows.reduce((a, r) => a + Number(r.supplier_earning), 0), commission: rows.reduce((a, r) => a + Number(r.commission), 0), units: rows.reduce((a, r) => a + Number(r.quantity), 0) };
   });
+  const { data: pk } = usePickups();
   const pts = useMemo(() => (d?.series ?? []).map(x => ({ label: new Date(x.day + "T00:00").toLocaleDateString([], { month: "short", day: "numeric" }), value: Number(x.value) })), [d]);
   if (loading) return <Spinner />;
   if (!d) return <p className="sp-note err" role="alert">{error}</p>;
@@ -53,14 +55,8 @@ export default function Dashboard() {
   ].filter(Boolean) as { Icon: typeof Package; text: string; to: string }[];
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  const kpis = [
-    ...(earn ? [{ Icon: Wallet, label: "Earnings · 30 days", value: money(earn.earning), note: `${Math.round(earn.units)} sold`, to: "/supplier/payments", tone: 1 }] : []),
-    { Icon: Truck, label: "Wholesale sales", value: money(d.sales_total), note: `${money(d.sales_open)} in open orders`, to: "/supplier/orders", tone: 2 },
-    { Icon: Hourglass, label: "New orders", value: String(d.orders_new), note: d.orders_new ? "Waiting for your answer" : "Nothing waiting", to: "/supplier/orders", hot: d.orders_new > 0, tone: 3 },
-    { Icon: Package, label: "Products", value: String(d.products_total), note: `${d.products_active} active`, to: "/supplier/products", tone: 4 },
-  ];
   const flow = [
-    { label: "New", n: d.orders_new }, { label: "Preparing", n: d.orders_accepted }, { label: "On the way", n: d.orders_awaiting_delivery }, { label: "Delivered", n: d.orders_completed },
+    { label: "New", n: d.orders_new, Icon: Hourglass }, { label: "Packing", n: d.orders_accepted, Icon: PackageCheck }, { label: "With driver", n: d.orders_awaiting_delivery, Icon: Truck }, { label: "Paid", n: d.orders_completed, Icon: Wallet },
   ];
   const headline = earn ? { label: "Earned in the last 30 days", value: money(earn.earning), note: `${Math.round(earn.units)} sold · after TradeLink commission` } : { label: "Wholesale sales · 30 days", value: money(d.sales_total), note: `${money(d.sales_open)} in open orders` };
   return (
@@ -77,15 +73,19 @@ export default function Dashboard() {
         </div>
       </header>
       {attn.length > 0 && <div className="sd-attn" role="status">{attn.map(a => <button key={a.text} onClick={() => nav(a.to)}><a.Icon size={16} />{a.text}</button>)}</div>}
-      <div className="sd-kpis">
-        {kpis.map(k => (
-          <button key={k.label} className={`sd-kpi t${k.tone}${k.hot ? " hot" : ""}`} onClick={() => nav(k.to)}>
-            <span><k.Icon size={18} /></span><small>{k.label}</small><b>{k.value}</b><em>{k.note}</em>
-          </button>))}
-      </div>
+      {pk && pk.length > 0 && (
+        <section className="sd-ready" aria-label="Ready for the driver">
+          <h3><Truck size={18} /> Ready for the driver <span>{pk.length}</span></h3>
+          {pk.slice(0, 3).map(p => (
+            <button key={p.id} className="sd-ready-card" onClick={() => nav("/supplier/orders")}>
+              {p.code ? <span className="q"><Qr text={`TL:${p.code}`} /></span> : <span className="q"><Truck size={28} /></span>}
+              <span className="g"><b>{p.ref}</b><small>{p.driver ? `${p.driver} is coming` : "Driver not chosen yet"}</small>{p.code && <code>{p.code.slice(0, 4)} {p.code.slice(4)}</code>}</span>
+              <ChevronRight size={20} />
+            </button>))}
+        </section>)}
       <section className="sd-card">
-        <div className="sd-card-head"><h3>Orders</h3><button className="sp-link" onClick={() => nav("/supplier/orders")}>All orders</button></div>
-        <div className="sd-flow">{flow.map((f, i) => <div key={f.label} className={f.n ? "on" : ""}><b>{f.n}</b><small>{f.label}</small>{i < flow.length - 1 && <i aria-hidden="true" />}</div>)}</div>
+        <div className="sd-card-head"><h3>Your orders</h3><button className="sp-link" onClick={() => nav("/supplier/orders")}>All orders</button></div>
+        <div className="sd-flow">{flow.map((f, i) => <button type="button" key={f.label} className={f.n ? "on" : ""} onClick={() => nav("/supplier/orders")}><f.Icon size={20} /><b>{f.n}</b><small>{f.label}</small>{i < flow.length - 1 && <i aria-hidden="true" />}</button>)}</div>
         {d.recent.length === 0 ? <p className="sd-none"><i><Boxes size={22} /></i>No orders yet<small>New purchase orders from stores appear here.</small></p> : (
           <ul className="sd-list">{d.recent.map(o => (
             <li key={o.id}><button onClick={() => nav("/supplier/orders")}><span><b>{o.po_number}</b><small>{o.store_name} · {dateOf(o.created_at)}</small></span><Pill s={o.status} /><em>{money(o.total_amount)}</em></button></li>))}
