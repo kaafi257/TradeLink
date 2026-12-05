@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Box, ArrowUp, ArrowUpLeft, ArrowUpRight, Clock, CornerUpLeft, CornerUpRight, Flag, LocateFixed, MapPin, Minus, PhoneCall, Plus, RotateCw, Route as RouteIcon, X } from "lucide-react";
+import { Box, ArrowUp, ArrowUpLeft, ArrowUpRight, Clock, Compass, CornerUpLeft, CornerUpRight, Flag, LocateFixed, MapPin, Minus, PhoneCall, Plus, RotateCw, Route as RouteIcon, X } from "lucide-react";
 import { distanceKm } from "../../lib/gps";
 import { etb, navUrl, type Pt } from "./types";
 
@@ -63,7 +63,10 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   const [more, setMore] = useState(false);
   // 3D view: the map tilts and turns so the road ahead points up, like a car navigation screen. 2D is the flat north-up map.
   const [tilt, setTilt] = useState(() => { try { return localStorage.getItem("tl-drive-3d") !== "0"; } catch { return true; } });
-  const [rot, setRot] = useState(0);
+  const [rot, setRot] = useState(0); // travel heading
+  const [view, setView] = useState(0); // how far the map is turned; follows the heading unless the driver turns it by hand
+  const [auto, setAuto] = useState(true);
+  const ptrs = useRef(new Map<number, { x: number; y: number }>());
   const prevPos = useRef<Ll | null>(null);
   const last = useRef<{ at: number; pos: Ll | null }>({ at: 0, pos: null });
   const dest: Ll = [target.lat, target.lng];
@@ -159,6 +162,21 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   useEffect(() => {
     const a = document.getElementById("dm-arrow"); if (a) a.style.transform = tilt ? `rotate(${rot}deg)` : "none";
   }, [rot, tilt, pos]);
+  // Heading-up: the map turns with the car until the driver takes over
+  useEffect(() => { if (auto) setView(v => v + ((rot - v) % 360 + 540) % 360 - 180); }, [rot, auto]);
+  // Turn the map by hand: twist with two fingers, or slide one finger sideways. 360 degrees, any direction.
+  const down = (e: React.PointerEvent) => { if (!tilt) return; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); };
+  const moveP = (e: React.PointerEvent) => {
+    const m = ptrs.current; const old = m.get(e.pointerId); if (!tilt || !old) return;
+    if (m.size >= 2) {
+      const [a, b] = [...m.values()]; const other = e.pointerId === [...m.keys()][0] ? b : a;
+      const ang = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
+      const d = ang(other, { x: e.clientX, y: e.clientY }) - ang(other, old);
+      const dd = ((d + 540) % 360) - 180; setAuto(false); setView(v => v - dd);
+    } else { setAuto(false); setView(v => v - (e.clientX - old.x) * 0.45); }
+    m.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  };
+  const up = (e: React.PointerEvent) => { ptrs.current.delete(e.pointerId); };
   useEffect(() => { if (!pos && map.current) map.current.setView(dest, 15); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
   // Advance to the next turn once the driver passes one
@@ -175,7 +193,7 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
 
   return createPortal(
     <div className="dm" role="dialog" aria-label={`Drive to ${label}`} style={hidden ? { display: "none" } : undefined}>
-      <div className={`dm-stage${tilt ? " d3" : ""}`}><div ref={host} className="dm-map" style={tilt ? { transform: `perspective(760px) rotateX(56deg) rotateZ(${-rot}deg)` } : undefined} /></div>
+      <div className={`dm-stage${tilt ? " d3" : ""}`} onPointerDown={down} onPointerMove={moveP} onPointerUp={up} onPointerCancel={up}><div ref={host} className="dm-map" style={tilt ? { transform: `perspective(760px) rotateX(56deg) rotateZ(${-view}deg)`, transition: auto ? undefined : "none" } : undefined} /></div>
       {tilt && <div className="dm-sky" aria-hidden="true" />}
       <header className="dm-top">
         <button type="button" className="dm-x" onClick={onClose} aria-label="Exit drive mode"><X size={22} /></button>
@@ -187,9 +205,10 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
       <section className="dm-panel">
         <div className="dm-ctl">
           <button type="button" className={`dm-cb ${tilt ? "on" : ""}`} onClick={() => setTilt(v => !v)} aria-pressed={tilt} aria-label={tilt ? "Switch to flat 2D map" : "Switch to 3D navigation view"}><Box size={22} /></button>
+          {tilt && <button type="button" className={`dm-cb ${auto ? "on" : ""}`} onClick={() => setAuto(v => !v)} aria-pressed={auto} aria-label={auto ? "Map turns with you. Tap to turn it by hand" : "Tap to turn the map with your direction"}><Compass size={22} style={{ transform: `rotate(${-view}deg)` }} /></button>}
           <button type="button" className="dm-cb" onClick={() => map.current?.zoomIn()} aria-label="Zoom in"><Plus size={22} /></button>
           <button type="button" className="dm-cb" onClick={() => map.current?.zoomOut()} aria-label="Zoom out"><Minus size={22} /></button>
-          <button type="button" className={`dm-cb ${follow ? "on" : ""}`} onClick={() => { setFollow(true); if (pos) map.current?.setView(pos, 17, { animate: true }); }} aria-label="Centre on me"><LocateFixed size={22} /></button>
+          <button type="button" className={`dm-cb ${follow ? "on" : ""}`} onClick={() => { setFollow(true); setAuto(true); if (pos) map.current?.setView(pos, 17, { animate: true }); }} aria-label="Centre on me"><LocateFixed size={22} /></button>
         </div>
         <div className="dm-dest"><span className="dm-pin"><MapPin size={18} /></span><div><b>{label}</b><small>{sub}</small></div>
           {phone && <a className="dm-call" href={`tel:${phone}`} aria-label={`Call ${label}`}><PhoneCall size={22} /></a>}</div>
