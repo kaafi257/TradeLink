@@ -50,8 +50,6 @@ export function ProofSheet({ ref_, busy, onSubmit, onClose }: { ref_: string; bu
   };
   return (
     <Sheet title={`Confirm delivery · ${ref_}`} onClose={onClose}>
-      <input ref={photo} type="file" accept="image/*" capture="environment" hidden onChange={e => void readPhoto(e.target.files?.[0])} />
-      <button type="button" className="dv-big blue" disabled={busy || reading} onClick={() => photo.current?.click()}><Camera size={18} /> {reading ? "Reading…" : "Take photo of the QR"}</button>
       <label className="dv-field"><span><KeyRound size={14} style={{ verticalAlign: -2 }} /> Customer's 6-digit code</span>
         <input className="dv-code" inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={6} placeholder="• • • • • •" value={code} aria-label="Customer's 6-digit code" onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
       </label>
