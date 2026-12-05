@@ -116,14 +116,13 @@ export function LivePromos({ items, supplierName, scopeText, onOpen, imageOf }: 
         <div className="lp-deals">
           {list.map(p => {
             const left = p.ends_at ? timeLeft(p.ends_at, now) : "";
-            const who = p.supplier_id ? supplierName(p.supplier_id) : undefined;
             const img = imageOf?.(p);
             return (
               <button key={p.id} className={`lp-deal k-${p.kind}${img ? "" : " nopic"}`} onClick={() => onOpen(p)} aria-label={`${p.name}: ${offerText(p)}`}>
                 {img && <img src={img} alt="" loading="lazy" decoding="async" />}
                 <span className="badge">{offerText(p)}</span>
                 {left && <span className={`left${p.kind === "flash" ? " hot" : ""}`}>{left}</span>}
-                <span className="cap"><small>{KIND_LABEL[p.kind]}{who ? ` · ${who}` : ""}</small><b>{p.name}</b><em>{p.banner_text || [scopeText(p), offerSub(p)].filter(Boolean).join(" · ")}</em></span>
+                <span className="cap"><b>{scopeText(p) || p.name}</b></span>
               </button>
             );
           })}
