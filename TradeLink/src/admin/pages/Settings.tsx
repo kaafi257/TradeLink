@@ -4,7 +4,7 @@ import { PageHeading } from "../../components/ui";
 import { PERMISSIONS, errorText, requireSupabase, type Role } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 
-const ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "staff"];
+const ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "finance", "staff"];
 
 export default function SettingsPage() {
   const { profile, notify, reload } = useAdmin();
