@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { CONTACT } from "../config";
 import { supabase } from "./supabase";
 import { useTemplates } from "./messageTemplate";
+import type { SocialKey } from "./socials";
 
-export type Contact = { phone: string; whatsapp: string; telegram: string; email: string; address: string; hours: string };
+export type Contact = { phone: string; whatsapp: string; telegram: string; email: string; address: string; hours: string; socials: Partial<Record<SocialKey, string>> };
 
 /** Contact details come from the database (Admin → Communication); the VITE_CONTACT_* variables are only a fallback. */
-let current: Contact = { ...CONTACT, email: "", address: "", hours: "" };
+let current: Contact = { ...CONTACT, email: "", address: "", hours: "", socials: {} };
 let started = false;
 const listeners = new Set<(c: Contact) => void>();
 
@@ -18,6 +19,7 @@ export async function loadContact() {
   current = {
     phone: use(data.phone, CONTACT.phone), whatsapp: use(data.whatsapp, CONTACT.whatsapp), telegram: use(data.telegram, CONTACT.telegram),
     email: use(data.email, ""), address: use(data.address, ""), hours: use(data.working_hours, ""),
+    socials: data.socials && typeof data.socials === "object" ? (data.socials as Contact["socials"]) : {},
   };
   listeners.forEach(l => l(current));
 }

@@ -5,6 +5,7 @@ import { ContactIcons } from "../../components/ContactActions";
 import { ProductContact } from "../../components/ProductContact";
 import { money } from "../../lib/format";
 import { useContact } from "../../lib/contact";
+import { SocialIcons } from "../../lib/socials";
 import { track } from "../../lib/track";
 import { useProductImages } from "../../lib/gallery";
 import { ProductGallery } from "../../components/ProductGallery";
@@ -736,6 +737,7 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
           <Brand />
           <p>Wholesale and retail, one marketplace.</p>
           <ContactIcons />
+          <SocialIcons socials={c.socials} />
         </div>
         {industries.length > 0 && (
           <nav aria-label="Shop by industry"><h4>Shop</h4>
