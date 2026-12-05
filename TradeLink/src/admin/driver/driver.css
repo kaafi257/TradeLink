@@ -160,7 +160,34 @@
 .admin-layout .dv-cannot{align-self:center;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:0;background:none;color:#b3261e;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
 .admin-layout .dv-cannot:disabled{opacity:.45}
 
-.admin-layout .dv-scan{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#0b1f3a}
+/* Pickup QR scanner: full-screen camera, corner frame, round tool buttons. */
+.dv-qr{position:fixed;inset:0;z-index:2000;background:#06101f;color:#fff;display:flex;flex-direction:column;overflow:hidden;font-family:'DM Sans','Inter',system-ui,sans-serif}
+.dv-qr-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dv-qr-video.mirror{transform:scaleX(-1)}
+.dv-qr-top,.dv-qr-mid,.dv-qr-bottom{position:relative}
+.dv-qr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 28px;background:linear-gradient(#000a,#0000)}
+.dv-qr-top h2{margin:0;font-size:18px;font-weight:700;color:#fff;text-align:center;line-height:1.2}
+.dv-qr-top h2 small{display:block;font-size:12px;font-weight:500;opacity:.8}
+.dv-qr .dv-qr-round{flex:none;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#0008;color:#fff;display:grid;place-items:center;cursor:pointer}
+.dv-qr .dv-qr-round.on{background:#fff;color:#0b1f3a}
+.dv-qr .dv-qr-round:disabled{opacity:.45}
+.dv-qr-gap{flex:none;width:48px}
+.dv-qr-mid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.dv-qr-frame{position:relative;width:min(72vw,44vh,320px);aspect-ratio:1}
+.dv-qr-frame i{position:absolute;width:34px;height:34px;border:0 solid #fff}
+.dv-qr-frame i:nth-child(1){left:0;top:0;border-width:4px 0 0 4px;border-top-left-radius:10px}
+.dv-qr-frame i:nth-child(2){right:0;top:0;border-width:4px 4px 0 0;border-top-right-radius:10px}
+.dv-qr-frame i:nth-child(3){left:0;bottom:0;border-width:0 0 4px 4px;border-bottom-left-radius:10px}
+.dv-qr-frame i:nth-child(4){right:0;bottom:0;border-width:0 4px 4px 0;border-bottom-right-radius:10px}
+.dv-qr-bottom{width:100%;max-width:560px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000a)}
+.dv-qr-pill{display:flex;align-items:center;gap:8px;margin:0;max-width:100%;padding:10px 16px;border-radius:999px;background:#fff;color:#0b1f3a;font-size:13px;font-weight:600;line-height:1.3}
+.dv-qr-pill svg{flex:none;color:#1f8a4c}
+.dv-qr-pill.bad{background:#fdecea;color:#b3261e}
+.dv-qr-pill.bad svg{color:#b3261e}
+.dv-qr-type{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:#fff;color:#0b1f3a}
+.admin-layout .dv-qr-type .dv-code{box-sizing:border-box;max-width:100%}
+.dv-qr-tools{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dv-qr .dv-qr-num{min-height:48px;padding:0 18px;border:0;border-radius:999px;background:#0008;color:#fff;display:inline-flex;align-items:center;gap:8px;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
 .admin-layout .dv-code[maxlength="9"]{font-size:24px;letter-spacing:.2em}
 
 /* Driver Home: the screen is always full. The map takes the spare height above the job card, so there is no empty gap at the bottom. */
