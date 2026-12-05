@@ -161,7 +161,7 @@
 .admin-layout .dv-cannot:disabled{opacity:.45}
 
 .admin-layout .dv-scan{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#0b1f3a}
-.admin-layout .dv-code[maxlength="11"]{font-size:24px;letter-spacing:.2em}
+.admin-layout .dv-code[maxlength="9"]{font-size:24px;letter-spacing:.2em}
 
 /* Driver Home: the screen is always full. The map takes the spare height above the job card, so there is no empty gap at the bottom. */
 .admin-layout .dv{box-sizing:border-box;min-height:calc(100vh - 88px);min-height:calc(100dvh - 88px)}
