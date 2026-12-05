@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { ArrowUp, ArrowUpLeft, ArrowUpRight, Clock, CornerUpLeft, CornerUpRight, Flag, LocateFixed, MapPin, Minus, PhoneCall, Plus, RotateCw, Route as RouteIcon, X } from "lucide-react";
+import { Box, ArrowUp, ArrowUpLeft, ArrowUpRight, Clock, CornerUpLeft, CornerUpRight, Flag, LocateFixed, MapPin, Minus, PhoneCall, Plus, RotateCw, Route as RouteIcon, X } from "lucide-react";
 import { distanceKm } from "../../lib/gps";
 import { etb, navUrl, type Pt } from "./types";
 
@@ -40,6 +40,9 @@ async function fetchRoute(a: Ll, b: Ll, signal: AbortSignal): Promise<Route | nu
 }
 
 const dot = (bg: string, pulse = false) => L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13], html: `<div class="dm-dot${pulse ? " pulse" : ""}" style="background:${bg}"></div>` });
+const arrow = () => L.divIcon({ className: "", iconSize: [40, 40], iconAnchor: [20, 20], html: `<div class="dm-arrow" id="dm-arrow"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L35 36 L20 28 L5 36 Z" fill="#1479c2" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>` });
+/** Compass bearing in degrees from a to b. */
+const bearing = (a: Ll, b: Ll) => { const r = Math.PI / 180, y = Math.sin((b[1] - a[1]) * r) * Math.cos(b[0] * r), x = Math.cos(a[0] * r) * Math.sin(b[0] * r) - Math.sin(a[0] * r) * Math.cos(b[0] * r) * Math.cos((b[1] - a[1]) * r); return (Math.atan2(y, x) / r + 360) % 360; };
 const Icon = ({ k }: { k: Instr["icon"] }) => k === "left" ? <CornerUpLeft size={30} /> : k === "right" ? <CornerUpRight size={30} /> : k === "slight-left" ? <ArrowUpLeft size={30} /> : k === "slight-right" ? <ArrowUpRight size={30} /> : k === "uturn" || k === "round" ? <RotateCw size={28} /> : k === "arrive" ? <Flag size={28} /> : <ArrowUp size={30} />;
 const fmtKm = (km: number) => (km < 1 ? `${Math.max(10, Math.round(km * 100) * 10)} m` : `${km.toFixed(1)} km`);
 
@@ -58,6 +61,10 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   const [idx, setIdx] = useState(0);
   const [gpsErr, setGpsErr] = useState("");
   const [more, setMore] = useState(false);
+  // 3D view: the map tilts and turns so the road ahead points up, like a car navigation screen. 2D is the flat north-up map.
+  const [tilt, setTilt] = useState(() => { try { return localStorage.getItem("tl-drive-3d") !== "0"; } catch { return true; } });
+  const [rot, setRot] = useState(0);
+  const prevPos = useRef<Ll | null>(null);
   const last = useRef<{ at: number; pos: Ll | null }>({ at: 0, pos: null });
   const dest: Ll = [target.lat, target.lng];
 
@@ -65,7 +72,13 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   useEffect(() => {
     if (!navigator.geolocation) { setGpsErr("This device cannot share its location."); return; }
     const id = navigator.geolocation.watchPosition(
-      p => { setGpsErr(""); setPos([p.coords.latitude, p.coords.longitude]); },
+      p => {
+        setGpsErr(""); const np: Ll = [p.coords.latitude, p.coords.longitude];
+        const h = p.coords.heading != null && Number.isFinite(p.coords.heading) && (p.coords.speed ?? 0) > 1 ? p.coords.heading
+          : prevPos.current && distanceKm(prevPos.current[0], prevPos.current[1], np[0], np[1]) * 1000 > 6 ? bearing(prevPos.current, np) : null;
+        if (h != null) { setRot(r => { let d = ((h - (r % 360)) % 360 + 540) % 360 - 180; return r + d; }); prevPos.current = np; } else if (!prevPos.current) prevPos.current = np;
+        setPos(np);
+      },
       e => setGpsErr(e.code === 1 ? "Location is off. Allow location for this site to see your position." : "Finding your location…"),
       { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
     return () => navigator.geolocation.clearWatch(id);
@@ -129,9 +142,23 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   }, [route, pos === null]);
   useEffect(() => {
     const m = map.current; if (!m || !pos) return;
-    if (!layers.current.me) layers.current.me = L.marker(pos, { icon: dot("#1479c2", true), zIndexOffset: 500 }).addTo(m); else layers.current.me.setLatLng(pos);
+    if (!layers.current.me) layers.current.me = L.marker(pos, { icon: tilt ? arrow() : dot("#1479c2", true), zIndexOffset: 500 }).addTo(m); else layers.current.me.setLatLng(pos);
     if (follow) m.setView(pos, Math.max(m.getZoom(), 16), { animate: true });
   }, [pos, follow]);
+  // Switching 2D / 3D: swap the driver icon, lock panning in 3D (the map follows the driver), and let Leaflet measure its new size.
+  useEffect(() => {
+    const m = map.current; if (!m) return;
+    layers.current.me?.setIcon(tilt ? arrow() : dot("#1479c2", true));
+    const h = [m.dragging, m.touchZoom, m.doubleClickZoom];
+    h.forEach(x => (tilt ? x.disable() : x.enable()));
+    if (tilt) setFollow(true);
+    setTimeout(() => { m.invalidateSize(); if (pos) m.setView(pos, Math.max(m.getZoom(), 16), { animate: false }); }, 80);
+    try { localStorage.setItem("tl-drive-3d", tilt ? "1" : "0"); } catch { /* optional */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tilt]);
+  useEffect(() => {
+    const a = document.getElementById("dm-arrow"); if (a) a.style.transform = tilt ? `rotate(${rot}deg)` : "none";
+  }, [rot, tilt, pos]);
   useEffect(() => { if (!pos && map.current) map.current.setView(dest, 15); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
   // Advance to the next turn once the driver passes one
@@ -148,7 +175,8 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
 
   return createPortal(
     <div className="dm" role="dialog" aria-label={`Drive to ${label}`} style={hidden ? { display: "none" } : undefined}>
-      <div ref={host} className="dm-map" />
+      <div className={`dm-stage${tilt ? " d3" : ""}`}><div ref={host} className="dm-map" style={tilt ? { transform: `perspective(760px) rotateX(56deg) rotateZ(${-rot}deg)` } : undefined} /></div>
+      {tilt && <div className="dm-sky" aria-hidden="true" />}
       <header className="dm-top">
         <button type="button" className="dm-x" onClick={onClose} aria-label="Exit drive mode"><X size={22} /></button>
         <div className="dm-turn" role="status" aria-live="polite">
@@ -158,6 +186,7 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
       </header>
       <section className="dm-panel">
         <div className="dm-ctl">
+          <button type="button" className={`dm-cb ${tilt ? "on" : ""}`} onClick={() => setTilt(v => !v)} aria-pressed={tilt} aria-label={tilt ? "Switch to flat 2D map" : "Switch to 3D navigation view"}><Box size={22} /></button>
           <button type="button" className="dm-cb" onClick={() => map.current?.zoomIn()} aria-label="Zoom in"><Plus size={22} /></button>
           <button type="button" className="dm-cb" onClick={() => map.current?.zoomOut()} aria-label="Zoom out"><Minus size={22} /></button>
           <button type="button" className={`dm-cb ${follow ? "on" : ""}`} onClick={() => { setFollow(true); if (pos) map.current?.setView(pos, 17, { animate: true }); }} aria-label="Centre on me"><LocateFixed size={22} /></button>

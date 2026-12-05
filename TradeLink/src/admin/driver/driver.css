@@ -186,3 +186,10 @@
 .admin-layout .dv-cannot{min-height:36px}
 .admin-layout .dv-nav button{min-height:50px}
 .admin-layout .dv-mapbox{min-height:170px}.admin-layout .dv-mapbox .pp-wrap .pp-map{min-height:170px;border-radius:16px}
+
+/* Drive mode 3D: the map tilts and turns with the road. The map box is oversized so the tilted corners stay covered. */
+.dm-stage{position:absolute;inset:0;z-index:0;overflow:hidden;background:#dfeaf6}
+.dm-stage .dm-map{position:absolute;inset:0}
+.dm-stage.d3 .dm-map{inset:auto;left:-40%;top:-52%;width:180%;height:215%;transform-origin:50% 50%;transition:transform .7s linear}
+.dm-sky{position:absolute;z-index:1;left:0;right:0;top:0;height:46%;pointer-events:none;background:linear-gradient(#dfeaf6 30%,#dfeaf600)}
+.dm-arrow{width:40px;height:40px;transition:transform .7s linear;filter:drop-shadow(0 2px 4px #0b1f3a66)}
