@@ -1,0 +1,4 @@
+/* Social media icons (icons only) */
+.mk-social{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.mk-social a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#eaf1ff;color:#0b1f4b;transition:background .2s,color .2s,transform .2s}
+.mk-social a:hover,.mk-social a:focus-visible{background:#0b1f4b;color:#fff;transform:translateY(-1px)}
