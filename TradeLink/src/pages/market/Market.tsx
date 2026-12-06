@@ -6,6 +6,7 @@ import { ProductContact } from "../../components/ProductContact";
 import { money } from "../../lib/format";
 import { useContact } from "../../lib/contact";
 import { SocialIcons } from "../../lib/socials";
+import "./footerA2.css";
 import { track } from "../../lib/track";
 import { useProductImages } from "../../lib/gallery";
 import { ProductGallery } from "../../components/ProductGallery";
@@ -729,47 +730,40 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
 }) {
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const c = useContact();
+  const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 761px)").matches);
+  useEffect(() => { const m = window.matchMedia("(min-width: 761px)"); const f = () => setWide(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const maps = c.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}` : "";
   return (
-    <footer className="mk-footer" id="contact">
-      <div className="mk-wrap mk-fgrid">
-        <div className="mk-fbrand">
-          <Brand />
-          <p>Wholesale and retail, one marketplace.</p>
-          <ContactIcons />
-          <SocialIcons socials={c.socials} />
-        </div>
-        {industries.length > 0 && (
-          <nav aria-label="Shop by industry"><h4>Shop</h4>
-            <ul>{industries.slice(0, 6).map(i => <li key={i.id}><button onClick={() => onIndustry(i)}>{i.name}</button></li>)}</ul>
-          </nav>
-        )}
-        <div className="mk-fcol">
-          <nav aria-label="Marketplace"><h4>Marketplace</h4>
+    <footer className="mk-footer mk-f2" id="contact">
+      <div className="mk-wrap mk-f2-in">
+        <div className="mk-f2-top"><Brand /><SocialIcons socials={c.socials} /></div>
+        <div className="mk-f2-secs">
+          {industries.length > 0 && (
+            <details className="mk-f2-sec" open={wide} key={`shop${wide}`}>
+              <summary><h4>Shop</h4><ChevronDown size={18} aria-hidden="true" /></summary>
+              <ul>{industries.slice(0, 6).map(i => <li key={i.id}><button onClick={() => onIndustry(i)}>{i.name}</button></li>)}</ul>
+            </details>
+          )}
+          <details className="mk-f2-sec" open={wide} key={`mkt${wide}`}>
+            <summary><h4>Marketplace</h4><ChevronDown size={18} aria-hidden="true" /></summary>
             <ul>
               <li><button onClick={() => go("public-products")}>All products</button></li>
               <li><button onClick={onRequest}>Request a quote</button></li>
-            </ul>
-          </nav>
-          <nav aria-label="Sellers and staff"><h4>Sell on TradeLink</h4>
-            <ul>
               <li><a href="/supplier/register">Become a supplier</a></li>
               <li><a href="/login" onClick={e => { e.preventDefault(); onAccount(); }}>{signedIn ? "Admin" : "Sign in"}</a></li>
             </ul>
-          </nav>
-
-        </div>
-        {(c.phone || c.email || c.address || c.hours) && (
-          <address className="mk-fcontact" aria-label="Contact">
-            <h4>Contact</h4>
+          </details>
+          <details className="mk-f2-sec mk-fcontact" open key={`ct${wide}`}>
+            <summary><h4>Contact</h4><ChevronDown size={18} aria-hidden="true" /></summary>
             <ul>
-              {c.phone && <li><a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Phone size={14} />{c.phone}</a></li>}
-              {c.email && <li><a href={`mailto:${c.email}`}><Mail size={14} />{c.email}</a></li>}
-              {c.address && <li>{maps ? <a href={maps} target="_blank" rel="noopener noreferrer"><MapPin size={14} />{c.address}</a> : <span><MapPin size={14} />{c.address}</span>}</li>}
-              {c.hours && <li><span><Clock size={14} />{c.hours}</span></li>}
+              {c.phone && <li><a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Phone size={16} />{c.phone}</a></li>}
+              {c.email && <li><a href={`mailto:${c.email}`}><Mail size={16} />{c.email}</a></li>}
+              {c.address && <li>{maps ? <a href={maps} target="_blank" rel="noopener noreferrer"><MapPin size={16} />{c.address}</a> : <span><MapPin size={16} />{c.address}</span>}</li>}
+              {c.hours && <li><span><Clock size={16} />{c.hours}</span></li>}
             </ul>
-          </address>
-        )}
+            <ContactIcons />
+          </details>
+        </div>
       </div>
       <div className="mk-wrap mk-copy">
         <small>© {new Date().getFullYear()} TradeLink</small>
