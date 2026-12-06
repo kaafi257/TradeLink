@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Eye, EyeOff, Globe, Megaphone, MessageCircle, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, FileText, Globe, Megaphone, MessageCircle, Plus, Search, Trash2, Wrench } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DataTable, PageHeading, SummaryStrip } from "../../components/ui";
 import { StatusChip } from "../Records";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
-import { ErrorNote, Form, Modal, callRpc, dateOf, useAction, useLoad } from "../suite";
+import { ErrorNote, Form, Modal, Tabs, callRpc, dateOf, useAction, useLoad } from "../suite";
+import { MaintenanceTab, PagesTab, SeoTab } from "./WebsiteContent";
 
 type Banner = { id: string; message: string; link: string | null; active: boolean; starts_at: string | null; ends_at: string | null; sort_order: number };
 type Day = { day: string; visits: number };
@@ -15,6 +16,7 @@ const liveNow = (b: Banner) => b.active && (!b.starts_at || new Date(b.starts_at
 export default function Website() {
   const { can, search, profile } = useAdmin();
   const [modal, setModal] = useState(false);
+  const [tab, setTab] = useState<"overview" | "pages" | "seo" | "maintenance">("overview");
   const { busy, run } = useAction();
   const edit = can("website.manage");
   const banners = useLoad(async () => {
@@ -33,7 +35,12 @@ export default function Website() {
 
   return (
     <>
-      <PageHeading title="Website Management" sub="Announcement banners and traffic for the public website." action={edit ? <button className="btn green" onClick={() => setModal(true)}><Plus size={16} /> New banner</button> : undefined} />
+      <PageHeading title="Website Management" sub="Banners, traffic, content pages, search details and maintenance mode for the public website." action={edit && tab === "overview" ? <button className="btn green" onClick={() => setModal(true)}><Plus size={16} /> New banner</button> : undefined} />
+      <Tabs label="Website sections" value={tab} onChange={setTab} tabs={[{ id: "overview", label: "Overview", icon: <Globe /> }, { id: "pages", label: "Pages", icon: <FileText /> }, { id: "seo", label: "Search & sharing", icon: <Search /> }, { id: "maintenance", label: "Maintenance", icon: <Wrench /> }]} />
+      {tab === "pages" && <PagesTab edit={edit} />}
+      {tab === "seo" && <SeoTab edit={edit} />}
+      {tab === "maintenance" && <MaintenanceTab edit={edit} />}
+      {tab === "overview" && <>
       <ErrorNote text={banners.error} />
       <SummaryStrip items={[
         { icon: <Megaphone />, tone: "mint", value: rows.filter(liveNow).length, label: "Live banners" },
@@ -53,6 +60,7 @@ export default function Website() {
               <button className="su-ico-btn bad" disabled={busy} aria-label="Delete banner" onClick={() => remove(b)}><Trash2 size={14} /></button></span>}</td></tr>
         ))}
       </DataTable>
+      </>}
       <p className="su-muted" style={{ marginTop: 12 }}><MessageCircle size={13} /> Phone, WhatsApp and address shown on the website are set in <Link to="/admin/communication">Communication</Link>; products, industries and categories in <Link to="/admin/categories">Categories</Link>.</p>
       {modal && <NewBanner uid={profile.id} onClose={() => setModal(false)} onDone={() => { setModal(false); banners.reload(); }} />}
     </>

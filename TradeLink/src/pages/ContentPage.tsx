@@ -1,0 +1,37 @@
+import { Fragment, useEffect, type ReactNode } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Brand } from "../components/Brand";
+import { PAGE_SLUGS, useSiteSettings } from "../lib/siteSettings";
+
+/** Turns plain text into paragraphs, "## " headings and "- " lists. Everything is rendered as text, never as HTML. */
+function Body({ text }: { text: string }) {
+  const out: ReactNode[] = [];
+  text.split(/\n{2,}/).forEach((block, i) => {
+    const lines = block.split("\n").filter(l => l.trim());
+    if (!lines.length) return;
+    if (lines.every(l => l.startsWith("- "))) out.push(<ul key={i}>{lines.map((l, j) => <li key={j}>{l.slice(2)}</li>)}</ul>);
+    else lines.forEach((l, j) => out.push(l.startsWith("## ") ? <h2 key={`${i}-${j}`}>{l.slice(3)}</h2> : <p key={`${i}-${j}`}>{l}</p>));
+  });
+  return <Fragment>{out}</Fragment>;
+}
+
+export default function ContentPage() {
+  const { slug = "" } = useParams();
+  const { settings, loaded } = useSiteSettings();
+  const doc = PAGE_SLUGS.some(p => p.slug === slug) ? settings.pages[slug] : undefined;
+  const ok = !!doc?.published && !!doc.body?.trim();
+  const title = doc?.title || PAGE_SLUGS.find(p => p.slug === slug)?.label || "Page";
+  useEffect(() => { if (ok) document.title = `${title} · TradeLink`; }, [ok, title]);
+  return (
+    <div style={{ minHeight: "100vh", background: "#f6f8fb" }}>
+      <header style={{ background: "#fff", borderBottom: "1px solid #e4e9f0" }}><div style={{ maxWidth: 820, margin: "0 auto", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}><Link to="/" aria-label="TradeLink home"><Brand /></Link><Link to="/" style={{ fontWeight: 600, color: "#0b2a4a" }}>Back to shop</Link></div></header>
+      <main style={{ maxWidth: 820, margin: "0 auto", padding: "32px 20px 64px" }}>
+        {!loaded ? <p>Loading…</p> : !ok ? (<><h1>Page not found</h1><p>This page is not available.</p></>) : (
+          <article className="cp" style={{ background: "#fff", border: "1px solid #e4e9f0", borderRadius: 16, padding: "28px 26px", lineHeight: 1.65, color: "#17263a" }}>
+            <h1 style={{ marginTop: 0, color: "#0b2a4a" }}>{title}</h1>
+            <Body text={doc!.body!} />
+          </article>)}
+      </main>
+    </div>
+  );
+}
