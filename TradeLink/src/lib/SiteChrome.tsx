@@ -29,10 +29,12 @@ export function SeoHead() {
 export function MaintenanceGate({ children }: { children: React.ReactNode }) {
   const { settings } = useSiteSettings();
   const { pathname } = useLocation();
-  const { profile } = useAuth();
+  const { profile, loading } = useAuth();
   // Staff (anyone with a profile), sign-in pages and the supplier portal always get through, so the team can keep working and can see the shop.
   const open = ["/admin", "/login", "/set-password", "/supplier"].some(p => pathname.startsWith(p));
-  if (!settings.maintenance.on || open || profile) return <>{children}</>;
+  if (!settings.maintenance.on || open) return <>{children}</>;
+  if (loading) return null; // wait for the sign-in check so staff never see the closed page flash
+  if (profile) return <>{children}</>;
   return (
     <div role="alert" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#f6f8fb", textAlign: "center" }}>
       <div style={{ maxWidth: 460 }}>
