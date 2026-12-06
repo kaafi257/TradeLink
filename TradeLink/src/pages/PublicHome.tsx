@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useSiteSettings } from "../lib/siteSettings";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Briefcase, Check, ChevronDown, Lock, ClipboardList, Package, Percent, Plus, Search, ShoppingBag, Sparkles, Tag, Trash2, User, X, Layers } from "lucide-react";
 
@@ -521,6 +522,11 @@ export default function PublicHome() {
     : q ? "No products match your search."
     : "Our product list is being updated. Please check back soon or contact us.";
 
+  const { settings: site } = useSiteSettings();
+  const on = (k: string) => !site.homepage.hidden?.includes(k);
+  const rowT = (k: string, d: string) => site.homepage.rows?.[k]?.title?.trim() || d;
+  const rowS = (k: string, d: string) => (site.homepage.rows?.[k]?.sub?.trim() ?? "") || d;
+
   return (
     <div className={`public-site${hasCart ? " has-cart" : ""}`}>
       <AnnouncementBar products={products.length} industries={mInds.filter(i => (indCount.get(i.id) ?? 0) > 0).length} wishCount={wishCount} onWishlist={() => setWishOpen(true)} onTrack={() => setTrackOpen(true)} />
@@ -536,19 +542,19 @@ export default function PublicHome() {
       <TradeNav mode={mode} industries={headerInds} categories={cats} counts={counts} onMode={changeMode} onPickIndustry={openIndustry} onPickCategory={openCategory} open={menuOpen} setOpen={setMenuOpen} onRfq={() => setRfqOpen(true)} signedIn={!!session} onAccount={() => navigate(session ? "/admin" : "/login")} onAll={() => go("public-products")} />
       <ModeToggle mode={mode} onMode={changeMode} className="mobile" />
       <LandingHero photos={heroPhotos} promos={[...heroPromos, ...liveHero].slice(0, 8)} slides={adSlides} offerPct={offerPct} onShop={() => go("public-products")} onQuote={() => setRfqOpen(true)} />
-      <BrowseCategories items={catCards} onPick={openIndustry} onMore={() => setMenuOpen(true)} />
-      <LivePromos items={promos} supplierName={supplierName} scopeText={promoScope} onOpen={openPromo} imageOf={promoImage} />
-      {wideBanners.length > 0 ? <WideBanners items={wideBanners} /> : <PromoBanners offerCount={sale.length} offerPct={offerPct} onOffers={() => go("offers")} onQuote={() => setRfqOpen(true)} onSupplier={() => navigate("/supplier/register")} />}
-      <TradeRow id="offers" title="Grab our best deals" sub={sale.length ? "Lowest prices right now" : "Popular right now"} shelf={shelf} items={bestDeals} max={10} rail onAll={() => go("public-products")} />
-      <TradeRow id="featured" title={starList.length ? "Featured picks" : "Fresh savers"} sub={starList.length ? "Chosen by TradeLink" : "Fresh finds from our suppliers"} shelf={shelf} items={starList.length ? starList : featured} max={10} rail onAll={() => go("public-products")} />
-      <TradeRow id="new-arrivals" title="New arrivals" shelf={shelf} items={newest} max={8} onAll={() => go("public-products")} />
+      {on("browse") && <BrowseCategories items={catCards} onPick={openIndustry} onMore={() => setMenuOpen(true)} />}
+      {on("promos") && <LivePromos items={promos} supplierName={supplierName} scopeText={promoScope} onOpen={openPromo} imageOf={promoImage} />}
+      {on("banners") && (wideBanners.length > 0 ? <WideBanners items={wideBanners} /> : <PromoBanners offerCount={sale.length} offerPct={offerPct} onOffers={() => go("offers")} onQuote={() => setRfqOpen(true)} onSupplier={() => navigate("/supplier/register")} />)}
+      {on("offers") && <TradeRow id="offers" title={rowT("offers", "Grab our best deals")} sub={rowS("offers", sale.length ? "Lowest prices right now" : "Popular right now")} shelf={shelf} items={bestDeals} max={10} rail onAll={() => go("public-products")} />}
+      {on("featured") && <TradeRow id="featured" title={rowT("featured", starList.length ? "Featured picks" : "Fresh savers")} sub={rowS("featured", starList.length ? "Chosen by TradeLink" : "Fresh finds from our suppliers")} shelf={shelf} items={starList.length ? starList : featured} max={10} rail onAll={() => go("public-products")} />}
+      {on("new-arrivals") && <TradeRow id="new-arrivals" title={rowT("new-arrivals", "New arrivals")} sub={rowS("new-arrivals", "")} shelf={shelf} items={newest} max={8} onAll={() => go("public-products")} />}
       <CategoryDeals items={promos.filter(c => (effCategory !== "all" && c.scope === "category" && c.category_id === effCategory) || (effCategory === "all" && effIndustry !== "all" && c.scope === "category" && cats.find(x => x.id === c.category_id)?.industry_id === effIndustry))} onOpen={openPromo} imageOf={promoImage} />
       <MarketShop shelf={shelf} onMode={changeMode} industries={indTabs} categories={cats} counts={counts}
         industry={effIndustry} category={effCategory} setIndustry={setIndustryId} setCategory={setCategoryId}
         search={search} setSearch={setSearch} items={shown} emptyText={emptyMessage} />
-      <TradeRow id="wholesale" title="Wholesale sourcing" sub="Buy in bulk. Minimum order shown." shelf={shelf} mode="business" items={wholesaleList} onAll={() => { changeMode("business"); go("public-products"); }} />
-      <RfqBanner onOpen={() => setRfqOpen(true)} />
-      <TrustNewsletter products={products.length} suppliers={suppliers.length} industries={catCards.length} />
+      {on("wholesale") && <TradeRow id="wholesale" title={rowT("wholesale", "Wholesale sourcing")} sub={rowS("wholesale", "Buy in bulk. Minimum order shown.")} shelf={shelf} mode="business" items={wholesaleList} onAll={() => { changeMode("business"); go("public-products"); }} />}
+      {on("rfq") && <RfqBanner onOpen={() => setRfqOpen(true)} />}
+      {on("trust") && <TrustNewsletter products={products.length} suppliers={suppliers.length} industries={catCards.length} />}
       <MarketFooter industries={headerInds} onIndustry={openIndustry} onRequest={() => setQuoteOpen(true)} signedIn={!!session} onAccount={() => navigate(session ? "/admin" : "/login")} />
 
       {cart.length > 0 && !quoteOpen && (

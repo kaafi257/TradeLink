@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { callRpc, useAction, ErrorNote } from "../suite";
-import { PAGE_SLUGS, useSiteSettings, type PageDoc } from "../../lib/siteSettings";
+import { callRpc, useAction, useLoad, ErrorNote } from "../suite";
+import { HOME_SECTIONS, PAGE_SLUGS, useSiteSettings, type PageDoc } from "../../lib/siteSettings";
 
 /** Save one settings group (maintenance, seo or pages). */
 function useSave(reload: () => void) {
@@ -74,3 +74,88 @@ export function PagesTab({ edit }: { edit: boolean }) {
 }
 
 export { ErrorNote, SETUP };
+
+export function HomepageTab({ edit }: { edit: boolean }) {
+  const { settings, loaded, reload } = useSiteSettings();
+  const { busy, save } = useSave(reload);
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [rows, setRows] = useState<Record<string, { title?: string; sub?: string }>>({});
+  useEffect(() => { setHidden(settings.homepage.hidden ?? []); setRows(settings.homepage.rows ?? {}); }, [settings.homepage]);
+  const flip = (id: string) => setHidden(h => h.includes(id) ? h.filter(x => x !== id) : [...h, id]);
+  const setRow = (id: string, k: "title" | "sub", v: string) => setRows(r => ({ ...r, [id]: { ...r[id], [k]: v } }));
+  const dirty = JSON.stringify([hidden.slice().sort(), rows]) !== JSON.stringify([(settings.homepage.hidden ?? []).slice().sort(), settings.homepage.rows ?? {}]);
+  return (
+    <div className="su-card"><h3><span>Homepage sections</span><span className="su-muted">{HOME_SECTIONS.length - hidden.length} of {HOME_SECTIONS.length} showing</span></h3>
+      <p>Choose what customers see on the homepage, and rename the product rows. A section with nothing to show stays hidden on its own. The hero, search and product list always show.</p>
+      <div className="hp-list">
+        {HOME_SECTIONS.map(sec => {
+          const shown = !hidden.includes(sec.id);
+          return (
+            <div key={sec.id} className={`hp-item${shown ? "" : " off"}`}>
+              <label className="hp-top"><input type="checkbox" disabled={!edit} checked={shown} onChange={() => flip(sec.id)} /><span><b>{sec.label}</b><small>{sec.note}</small></span><em>{shown ? "Showing" : "Hidden"}</em></label>
+              {sec.row && shown && (
+                <div className="hp-txt">
+                  <label>Title<input disabled={!edit} maxLength={60} value={rows[sec.id]?.title ?? ""} placeholder={sec.row.title} onChange={e => setRow(sec.id, "title", e.target.value)} /></label>
+                  <label>Subtitle<input disabled={!edit} maxLength={90} value={rows[sec.id]?.sub ?? ""} placeholder={sec.row.sub || "None"} onChange={e => setRow(sec.id, "sub", e.target.value)} /></label>
+                </div>)}
+            </div>);
+        })}
+      </div>
+      <div className="su-row end">
+        {edit && <button className="btn" disabled={busy || !dirty} onClick={() => { setHidden(settings.homepage.hidden ?? []); setRows(settings.homepage.rows ?? {}); }}>Undo changes</button>}
+        {edit && <button className="btn green" disabled={busy || !dirty || !loaded} onClick={() => void save("homepage", { hidden, rows: Object.fromEntries(Object.entries(rows).filter(([, v]) => v.title?.trim() || v.sub?.trim())) }, "Homepage saved.")}>{busy ? "Saving…" : "Save homepage"}</button>}
+      </div>
+      <a href="/" target="_blank" rel="noopener noreferrer" className="su-muted">Open the website to check it</a>
+    </div>
+  );
+}
+
+type Insights = {
+  days: number; visits: number; prev_visits: number; visitors: number; prev_visitors: number; viewers: number; searchers: number; product_views: number; searches: number; empty_searches: number; business: number; individual: number;
+  top_terms: { term: string; n: number; empty: number }[]; missed_terms: { term: string; n: number }[]; top_products: { name: string; n: number }[]; top_categories: { name: string; n: number }[]; top_industries: { name: string; n: number }[];
+};
+const delta = (now: number, prev: number) => prev <= 0 ? (now > 0 ? "new" : "—") : `${now >= prev ? "+" : ""}${Math.round(((now - prev) / prev) * 100)}%`;
+function Rank({ title, rows, empty }: { title: string; rows: { label: string; n: number; note?: string }[]; empty: string }) {
+  const max = Math.max(1, ...rows.map(r => r.n));
+  return (
+    <div className="su-card"><h3><span>{title}</span></h3>
+      {rows.length === 0 ? <p className="su-muted">{empty}</p> : <ol className="in-rank">{rows.map(r => <li key={r.label}><span><b>{r.label}</b>{r.note && <small>{r.note}</small>}</span><i style={{ width: `${(r.n / max) * 100}%` }} /><em>{r.n}</em></li>)}</ol>}
+    </div>
+  );
+}
+export function InsightsTab() {
+  const [days, setDays] = useState(30);
+  const q = useLoad(() => callRpc<Insights>("site_insights", { p_days: days }), [days]);
+  const d = q.data;
+  const pct = (a: number, b: number) => b > 0 ? `${Math.round((a / b) * 100)}%` : "—";
+  return (
+    <div className="in-wrap">
+      <div className="su-row" role="group" aria-label="Period">{[7, 30, 90].map(n => <button key={n} className="su-ico-btn" aria-pressed={days === n} style={days === n ? { background: "#0b2a4a", color: "#fff" } : undefined} onClick={() => setDays(n)}>Last {n} days</button>)}</div>
+      <ErrorNote text={q.error ? `${q.error} ${q.error.toLowerCase().includes("function") ? "Run the website update (0062_homepage_and_insights.sql) in Supabase." : ""}` : ""} />
+      {d && <>
+        <div className="in-kpi">
+          <div><small>Visitors</small><b>{d.visitors}</b><span>{delta(d.visitors, d.prev_visitors)} vs before</span></div>
+          <div><small>Visits</small><b>{d.visits}</b><span>{delta(d.visits, d.prev_visits)} vs before</span></div>
+          <div><small>Product views</small><b>{d.product_views}</b><span>{d.viewers} visitors looked</span></div>
+          <div><small>Searches</small><b>{d.searches}</b><span>{d.empty_searches} found nothing</span></div>
+        </div>
+        <div className="su-card"><h3><span>From visit to interest</span><span className="su-muted">share of visitors</span></h3>
+          <div className="in-fun">
+            {[["Visited the website", d.visitors, "100%"], ["Searched for something", d.searchers, pct(d.searchers, d.visitors)], ["Opened a product", d.viewers, pct(d.viewers, d.visitors)]].map(([l, n, p]) => (
+              <div key={String(l)}><span>{l}</span><i style={{ width: d.visitors > 0 ? `${Math.max(3, (Number(n) / d.visitors) * 100)}%` : "3%" }} /><b>{n} <small>{p}</small></b></div>))}
+          </div>
+          <p className="su-muted">Buyers: {d.business} businesses, {d.individual} individuals (by the option they chose on the site).</p>
+        </div>
+        <div className="in-grid">
+          <Rank title="Most viewed products" rows={d.top_products.map(r => ({ label: r.name, n: r.n }))} empty="No product views yet." />
+          <Rank title="Most opened departments" rows={d.top_industries.map(r => ({ label: r.name, n: r.n }))} empty="No department views yet." />
+          <Rank title="Most opened categories" rows={d.top_categories.map(r => ({ label: r.name, n: r.n }))} empty="No category views yet." />
+          <Rank title="What people search for" rows={d.top_terms.map(r => ({ label: r.term, n: r.n, note: r.empty ? `${r.empty} without results` : undefined }))} empty="No searches yet." />
+          <Rank title="Searches that found nothing" rows={d.missed_terms.map(r => ({ label: r.term, n: r.n }))} empty="Every search found something." />
+        </div>
+        <p className="su-muted">Searches that found nothing are products customers want and you do not list yet. Counts are anonymous: no names and no addresses.</p>
+      </>}
+      {!d && q.loading && <p className="su-muted">Loading…</p>}
+    </div>
+  );
+}
