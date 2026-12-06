@@ -476,3 +476,11 @@ button.sd-flow-btn,.sd-flow>button{position:relative;display:grid;justify-items:
 .sd-flow>button svg{color:#9ab1c6}.sd-flow>button.on svg{color:#0b4f86}
 .sd-flow>button b{font:800 22px/1 'Manrope',sans-serif;color:#9ab1c6}.sd-flow>button small{color:#5b7890;font-size:12px;font-weight:600}
 .sd-flow>button.on{background:#e3eefb;border-color:#c9dcf3}.sd-flow>button.on b{color:#0b1f4b}
+
+/* Desktop: pickup cards and ready-for-driver cards sit in a grid instead of stretching across the page */
+@media(min-width:900px){
+  .sp-pickups{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));align-items:start;gap:16px}
+  .sd-ready{grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+  .sd-ready>h3{grid-column:1/-1}
+  .sd-flow>button{padding:16px 8px}
+}
