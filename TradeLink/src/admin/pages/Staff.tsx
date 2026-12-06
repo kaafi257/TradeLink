@@ -34,7 +34,8 @@ export default function Staff() {
   }, []);
   const s = search.toLowerCase();
   const rows = staff.filter(m => `${m.full_name} ${m.email} ${m.role}`.toLowerCase().includes(s));
-  const canEdit = (m: Profile) => m.id !== profile.id && (profile.super ? true : isOwner ? m.role !== "owner" && m.role !== "super_admin" : !["owner", "manager", "super_admin"].includes(m.role));
+  // Only the owner (or a super admin) registers staff, changes a role or switches an account on or off. The database enforces the same rule.
+  const canEdit = (m: Profile) => (isOwner || !!profile.super) && m.id !== profile.id && (profile.super ? true : isOwner ? m.role !== "owner" && m.role !== "super_admin" : !["owner", "manager", "super_admin"].includes(m.role));
 
   const invite = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -76,8 +77,8 @@ export default function Staff() {
     <div className="pm sop">
       <section className="pm-hero" aria-label="Team overview">
         <div className="pm-hero-top">
-          <div><small>Team</small><h1>Staff Management</h1><p>Invite employees and manage their access roles.</p></div>
-          {tab === "team" && <button className="pm-hero-btn" onClick={() => setAdding(a => !a)}><UserPlus size={16} /> {adding ? "Close" : "Add staff"}</button>}
+          <div><small>Team</small><h1>Staff Management</h1><p>{isOwner || profile.super ? "Invite employees and manage their access roles." : "The team and their roles. Only the owner can add people or change access."}</p></div>
+          {tab === "team" && (isOwner || !!profile.super) && <button className="pm-hero-btn" onClick={() => setAdding(a => !a)}><UserPlus size={16} /> {adding ? "Close" : "Add staff"}</button>}
         </div>
         <div className="pm-kpis">
           <div className="pm-kpi out"><span><Users /></span><small>Team members</small><b>{staff.length}</b></div>

@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
     const { data: { user } } = await userClient.auth.getUser();
     if (!user) throw new Error("Unauthorized");
     const { data: actor } = await userClient.from("profiles").select("role, active").eq("id", user.id).single();
-    if (!actor || !actor.active || !["owner", "manager", "super_admin"].includes(actor.role)) throw new Error("Only an active owner or manager can invite staff");
+    if (!actor || !actor.active || !["owner", "super_admin"].includes(actor.role)) throw new Error("Only the owner can invite staff");
     const { email, full_name, role, redirect_to, password } = await req.json();
     if (typeof email !== "string" || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 160) throw new Error("Please enter a valid email address");
     if (typeof full_name !== "string" || full_name.trim().length < 2 || full_name.length > 120) throw new Error("Please enter the staff member's full name");
