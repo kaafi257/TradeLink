@@ -156,3 +156,18 @@
   .ord.cst:not(.inv) .cst-la{grid-area:la;justify-self:start}
   .ord.cst:not(.inv) .ord-ac{grid-area:ac;padding:0;border:0;align-self:center}
 }
+
+/* Calm palette: neutral surfaces, colour only where it carries meaning (cancelled, money owed) */
+.ord-tabs button.on{background:#0b2a4a;box-shadow:none}
+.ord-tabs button span{background:#f1f3f6;color:#68788c}
+.ord-tabs button.on span{background:rgba(255,255,255,.18);color:#fff}
+.ord-av{background:#f1f3f6;color:#44566b}
+.ord-st,.ord-st.sky,.ord-st.teal,.ord-st.indigo,.ord-st.green,.ord-st.amber{background:none;padding:0;color:var(--o-ink);font-weight:600}
+.ord-st i,.ord-st.sky i,.ord-st.teal i,.ord-st.indigo i,.ord-st.green i,.ord-st.amber i{background:#8a97a8}
+.ord-st.red{background:none;padding:0;color:#a73a2f}.ord-st.red i{background:#c9473d}
+.ord-sel,.ord-sel.sky,.ord-sel.teal,.ord-sel.indigo,.ord-sel.green{background-color:#f1f3f6;color:var(--o-ink)}
+.ord-sel.red{background-color:#f1f3f6;color:#a73a2f}
+.ord-am small.ok{background:none;padding:0;color:var(--o-mute);font-weight:500}
+.ord-am small.due{background:none;padding:0;color:#a73a2f;font-weight:600}
+.ord-b.main{background:#0b2a4a;box-shadow:none}.ord-b.main:hover{background:#103a63}
+.ord-item{box-shadow:none}
