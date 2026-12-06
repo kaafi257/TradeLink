@@ -734,7 +734,8 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
   const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 761px)").matches);
   useEffect(() => { const m = window.matchMedia("(min-width: 761px)"); const f = () => setWide(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const { settings: site } = useSiteSettings();
-  const livePages = PAGE_SLUGS.filter(p => site.pages[p.slug]?.published && site.pages[p.slug]?.body?.trim());
+  const hasFaq = (site.faq.items ?? []).some(i => i.q.trim() && i.a.trim());
+  const livePages = PAGE_SLUGS.filter(p => (site.pages[p.slug]?.published && site.pages[p.slug]?.body?.trim()) || (p.slug === "faq" && hasFaq));
   const fset = site.footer;
   const fhid = fset.hidden ?? [];
   const extra = (fset.custom ?? []).map(l => ({ label: l.label.trim(), url: cleanUrl(l.url) })).filter(l => l.label && l.url);
@@ -768,7 +769,7 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
           {livePages.length > 0 && !fhid.includes("info") && (
             <details className="mk-f2-sec" open={wide} key={`info${wide}`}>
               <summary><h4>Information</h4><ChevronDown size={18} aria-hidden="true" /></summary>
-              <ul>{livePages.map(p => <li key={p.slug}><a href={`/p/${p.slug}`}>{site.pages[p.slug].title || p.label}</a></li>)}</ul>
+              <ul>{livePages.map(p => <li key={p.slug}><a href={`/p/${p.slug}`}>{site.pages[p.slug]?.title || p.label}</a></li>)}</ul>
             </details>
           )}
           <details className="mk-f2-sec mk-fcontact" open key={`ct${wide}`}>

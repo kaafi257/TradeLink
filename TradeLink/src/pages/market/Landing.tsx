@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { ArrowRight, BadgePercent, Check, ChevronLeft, ChevronRight, FileText, Gift, Percent, Zap, Mail, Package, Send, ShieldCheck, Star, Store, Truck } from "lucide-react";
+import { ArrowRight, BadgePercent, Check, ChevronLeft, ChevronRight, FileText, Gift, Percent, Zap, Mail, Package, Send, ShieldCheck, Star, Store, Tag, Truck, Phone } from "lucide-react";
 import { IconFor } from "../../lib/icons";
 import { lookFor } from "../../lib/theme";
 import { supabase, type PublicIndustry, type PublicProduct } from "../../lib/supabase";
 import { KIND_LABEL, etb, offerSub, offerText, timeLeft, type PublicPromo } from "../../lib/promo";
 import { Reveal } from "./Market";
-import { useSiteSettings } from "../../lib/siteSettings";
+import { DEFAULT_BADGES, TRUST_BADGES, useSiteSettings } from "../../lib/siteSettings";
 import "./landing.css";
 
 const tone = (name: string) => { const l = lookFor(name); return { "--ta": l.a, "--tt": l.tint, "--ti": l.ink } as CSSProperties; };
 
 /** Reference-style hero: words on the left, real product photos on the right. Nothing here is invented: the discount badge only shows while a real sale price exists. */
+const BADGE_ICON: Record<string, typeof Truck> = { delivery: Truck, quotes: FileText, verified: ShieldCheck, phone: Phone, wholesale: Tag };
 export type HeroPromo = { id: string; src: string; tag: string; title: string; body: string; cta: string; run: () => void };
 export function LandingHero({ photos, offerPct, promos = [], slides = [], onShop, onQuote }: { photos: { id: string; src: string; name: string }[]; offerPct: number; promos?: HeroPromo[]; slides?: AdSlide[]; onShop: () => void; onQuote: () => void }) {
   const [pi, setPi] = useState(0);
@@ -30,9 +31,7 @@ export function LandingHero({ photos, offerPct, promos = [], slides = [], onShop
             <button className="lp-btn line" onClick={onQuote}>{ht.quote?.trim() || "Request a quote"}</button>
           </div>
           <ul className="lp-assure" aria-label="Why TradeLink">
-            <li><Truck size={22} /><span><b>Delivery</b></span></li>
-            <li><FileText size={22} /><span><b>Quotes</b></span></li>
-            <li><ShieldCheck size={22} /><span><b>Verified</b></span></li>
+            {TRUST_BADGES.filter(x => (settings.trust.on ?? DEFAULT_BADGES).includes(x.id)).map(x => { const I = BADGE_ICON[x.id] ?? ShieldCheck; return <li key={x.id}><I size={22} /><span><b>{x.label}</b></span></li>; })}
           </ul>
         </div>
         {promo ? (

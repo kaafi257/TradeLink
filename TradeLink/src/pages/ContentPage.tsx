@@ -19,7 +19,8 @@ export default function ContentPage() {
   const { slug = "" } = useParams();
   const { settings, loaded } = useSiteSettings();
   const doc = PAGE_SLUGS.some(p => p.slug === slug) ? settings.pages[slug] : undefined;
-  const ok = !!doc?.published && !!doc.body?.trim();
+  const faq = slug === "faq" ? (settings.faq.items ?? []).filter(i => i.q.trim() && i.a.trim()) : [];
+  const ok = (!!doc?.published && !!doc.body?.trim()) || faq.length > 0;
   const title = doc?.title || PAGE_SLUGS.find(p => p.slug === slug)?.label || "Page";
   useEffect(() => { if (ok) document.title = `${title} · TradeLink`; }, [ok, title]);
   return (
@@ -29,7 +30,8 @@ export default function ContentPage() {
         {!loaded ? <p>Loading…</p> : !ok ? (<><h1>Page not found</h1><p>This page is not available.</p></>) : (
           <article className="cp" style={{ background: "#fff", border: "1px solid #e4e9f0", borderRadius: 16, padding: "28px 26px", lineHeight: 1.65, color: "#17263a" }}>
             <h1 style={{ marginTop: 0, color: "#0b2a4a" }}>{title}</h1>
-            <Body text={doc!.body!} />
+            {doc?.published && doc.body?.trim() && <Body text={doc.body} />}
+            {faq.length > 0 && <div className="cp-faq">{faq.map((i, n) => <details key={n} style={{ borderTop: "1px solid #e4e9f0", padding: "10px 0" }}><summary style={{ cursor: "pointer", fontWeight: 700, minHeight: 44, display: "flex", alignItems: "center" }}>{i.q}</summary><p style={{ margin: "4px 0 8px", whiteSpace: "pre-line" }}>{i.a}</p></details>)}</div>}
           </article>)}
       </main>
     </div>
