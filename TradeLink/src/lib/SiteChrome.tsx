@@ -1,0 +1,42 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { Brand } from "../components/Brand";
+import { useSiteSettings } from "./siteSettings";
+
+const setMeta = (attr: "name" | "property", key: string, value: string) => {
+  if (!value) return;
+  let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+  if (!el) { el = document.createElement("meta"); el.setAttribute(attr, key); document.head.appendChild(el); }
+  el.setAttribute("content", value);
+};
+
+/** Applies the search and sharing details from Website Management (title, description, share image). */
+export function SeoHead() {
+  const { settings } = useSiteSettings();
+  const { pathname } = useLocation();
+  const { title, description, image } = settings.seo;
+  useEffect(() => {
+    if (pathname.startsWith("/admin") || pathname.startsWith("/p/")) return;
+    if (title) { document.title = title; setMeta("property", "og:title", title); }
+    if (description) { setMeta("name", "description", description); setMeta("property", "og:description", description); }
+    if (image) setMeta("property", "og:image", image);
+  }, [title, description, image, pathname]);
+  return null;
+}
+
+/** Shows the maintenance message to visitors while the site is closed. Staff pages and sign-in stay reachable. */
+export function MaintenanceGate({ children }: { children: React.ReactNode }) {
+  const { settings } = useSiteSettings();
+  const { pathname } = useLocation();
+  const open = pathname.startsWith("/admin") || pathname.startsWith("/login") || pathname.startsWith("/set-password");
+  if (!settings.maintenance.on || open) return <>{children}</>;
+  return (
+    <div role="alert" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#f6f8fb", textAlign: "center" }}>
+      <div style={{ maxWidth: 460 }}>
+        <Brand />
+        <h1 style={{ color: "#0b2a4a", margin: "22px 0 8px" }}>We will be right back</h1>
+        <p style={{ color: "#44566b", lineHeight: 1.6 }}>{settings.maintenance.message?.trim() || "We are updating the shop and will be back shortly."}</p>
+      </div>
+    </div>
+  );
+}

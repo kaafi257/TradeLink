@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { PAGE_SLUGS, useSiteSettings } from "../../lib/siteSettings";
 import { Mail, Phone, ArrowRight, Building2, Check, MapPin, ChevronRight, ClipboardList, Clock, Download, Eye, Flame, Headphones, Heart, LogIn, Menu, Package, Plus, Search, ShoppingBag, Store, Sparkles, Tag, Trash2, User, Briefcase, X, Layers, MessageCircle, ArrowUpDown, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
 import { Brand, LogoMark } from "../../components/Brand";
 import { ContactIcons } from "../../components/ContactActions";
@@ -732,6 +733,8 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
   const c = useContact();
   const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 761px)").matches);
   useEffect(() => { const m = window.matchMedia("(min-width: 761px)"); const f = () => setWide(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  const { settings: site } = useSiteSettings();
+  const livePages = PAGE_SLUGS.filter(p => site.pages[p.slug]?.published && site.pages[p.slug]?.body?.trim());
   const maps = c.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}` : "";
   return (
     <footer className="mk-footer mk-f2" id="contact">
@@ -753,6 +756,12 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
               <li><a href="/login" onClick={e => { e.preventDefault(); onAccount(); }}>{signedIn ? "Admin" : "Sign in"}</a></li>
             </ul>
           </details>
+          {livePages.length > 0 && (
+            <details className="mk-f2-sec" open={wide} key={`info${wide}`}>
+              <summary><h4>Information</h4><ChevronDown size={18} aria-hidden="true" /></summary>
+              <ul>{livePages.map(p => <li key={p.slug}><a href={`/p/${p.slug}`}>{site.pages[p.slug].title || p.label}</a></li>)}</ul>
+            </details>
+          )}
           <details className="mk-f2-sec mk-fcontact" open key={`ct${wide}`}>
             <summary><h4>Contact</h4><ChevronDown size={18} aria-hidden="true" /></summary>
             <ul>

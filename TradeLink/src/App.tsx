@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import SetPassword from "./pages/SetPassword";
 import { SiteGate } from "./lib/siteControls";
 import { ActAsBanner } from "./lib/viewAs";
+import { MaintenanceGate, SeoHead } from "./lib/SiteChrome";
 
 // The admin workspace (and its charts) is only downloaded by people who sign in.
 const AdminLayout = lazy(() => import("./admin/AdminLayout"));
@@ -19,6 +20,7 @@ const IndustryStore = lazy(() => import("./pages/industry/IndustryStore"));
 const Checkout = lazy(() => import("./pages/checkout/Checkout"));
 const Order = lazy(() => import("./pages/checkout/Order"));
 const Account = lazy(() => import("./pages/checkout/Account"));
+const ContentPage = lazy(() => import("./pages/ContentPage"));
 
 /** Invite and reset emails land on the site root; send those visitors to choose a password first. */
 function EmailLinkGate() {
@@ -37,12 +39,15 @@ export default function App() {
       <EmailLinkGate />
       <ActAsBanner />
       <Suspense fallback={<div className="loading-screen"><Brand /><p>Loading TradeLink…</p></div>}>
+        <SeoHead />
+        <MaintenanceGate>
         <Routes>
           <Route path="/" element={<SiteGate site="marketplace"><PublicHome /></SiteGate>} />
           <Route path="/clothing/*" element={<SiteGate site="clothing"><Clothing /></SiteGate>} />
           <Route path="/industry/:id" element={<IndustryStore />} />
           <Route path="/supplier/register" element={<SiteGate site="supplier"><SupplierRegister /></SiteGate>} />
           <Route path="/supplier/*" element={<SiteGate site="supplier"><SupplierPortal /></SiteGate>} />
+          <Route path="/p/:slug" element={<ContentPage />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order/:number" element={<Order />} />
           <Route path="/account" element={<Account />} />
@@ -51,6 +56,7 @@ export default function App() {
           <Route path="/admin/*" element={<AdminLayout />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </MaintenanceGate>
       </Suspense>
     </AuthProvider>
   );
