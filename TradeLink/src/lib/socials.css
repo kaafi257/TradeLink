@@ -1,4 +1,10 @@
-/* Social media icons (icons only) */
-.mk-social{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
-.mk-social a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#eaf1ff;color:#0b1f4b;transition:background .2s,color .2s,transform .2s}
-.mk-social a:hover,.mk-social a:focus-visible{background:#0b1f4b;color:#fff;transform:translateY(-1px)}
+/* Social media icons: white circle, each icon in its own brand colour. Doubled class beats the older footer link rules. */
+ul.mk-social{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+ul.mk-social.mk-social li a.sn{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0b1f4b;box-shadow:0 1px 3px #0b1f4b33;transition:transform .2s,box-shadow .2s}
+ul.mk-social.mk-social li a.sn::before{display:none}
+ul.mk-social.mk-social li a.sn:hover,ul.mk-social.mk-social li a.sn:focus-visible,ul.mk-social.mk-social li a.sn:active{background:#fff;transform:translateY(-2px);box-shadow:0 6px 14px #0b1f4b44}
+ul.mk-social.mk-social li a.sn-facebook{color:#1877f2}
+ul.mk-social.mk-social li a.sn-youtube{color:#f00}
+ul.mk-social.mk-social li a.sn-linkedin{color:#0a66c2}
+ul.mk-social.mk-social li a.sn-x{color:#000}
+@media(prefers-reduced-motion:reduce){ul.mk-social.mk-social li a.sn{transition:none}}
