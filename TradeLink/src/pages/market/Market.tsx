@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { PAGE_SLUGS, useSiteSettings } from "../../lib/siteSettings";
+import { PAGE_SLUGS, cleanUrl, useSiteSettings } from "../../lib/siteSettings";
 import { Mail, Phone, ArrowRight, Building2, Check, MapPin, ChevronRight, ClipboardList, Clock, Download, Eye, Flame, Headphones, Heart, LogIn, Menu, Package, Plus, Search, ShoppingBag, Store, Sparkles, Tag, Trash2, User, Briefcase, X, Layers, MessageCircle, ArrowUpDown, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
 import { Brand, LogoMark } from "../../components/Brand";
 import { ContactIcons } from "../../components/ContactActions";
@@ -735,19 +735,22 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
   useEffect(() => { const m = window.matchMedia("(min-width: 761px)"); const f = () => setWide(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const { settings: site } = useSiteSettings();
   const livePages = PAGE_SLUGS.filter(p => site.pages[p.slug]?.published && site.pages[p.slug]?.body?.trim());
+  const fset = site.footer;
+  const fhid = fset.hidden ?? [];
+  const extra = (fset.custom ?? []).map(l => ({ label: l.label.trim(), url: cleanUrl(l.url) })).filter(l => l.label && l.url);
   const maps = c.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}` : "";
   return (
     <footer className="mk-footer mk-f2" id="contact">
       <div className="mk-wrap mk-f2-in">
         <div className="mk-f2-top"><Brand /><SocialIcons socials={c.socials} /></div>
         <div className="mk-f2-secs">
-          {industries.length > 0 && (
+          {industries.length > 0 && !fhid.includes("shop") && (
             <details className="mk-f2-sec" open={wide} key={`shop${wide}`}>
               <summary><h4>Shop</h4><ChevronDown size={18} aria-hidden="true" /></summary>
               <ul>{industries.slice(0, 6).map(i => <li key={i.id}><button onClick={() => onIndustry(i)}>{i.name}</button></li>)}</ul>
             </details>
           )}
-          <details className="mk-f2-sec" open={wide} key={`mkt${wide}`}>
+          {!fhid.includes("marketplace") && <details className="mk-f2-sec" open={wide} key={`mkt${wide}`}>
             <summary><h4>Marketplace</h4><ChevronDown size={18} aria-hidden="true" /></summary>
             <ul>
               <li><button onClick={() => go("public-products")}>All products</button></li>
@@ -755,8 +758,14 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
               <li><a href="/supplier/register">Become a supplier</a></li>
               <li><a href="/login" onClick={e => { e.preventDefault(); onAccount(); }}>{signedIn ? "Admin" : "Sign in"}</a></li>
             </ul>
-          </details>
-          {livePages.length > 0 && (
+          </details>}
+          {extra.length > 0 && (
+            <details className="mk-f2-sec" open={wide} key={`more${wide}`}>
+              <summary><h4>{fset.title?.trim() || "More"}</h4><ChevronDown size={18} aria-hidden="true" /></summary>
+              <ul>{extra.map(l => <li key={l.label + l.url}><a href={l.url} {...(/^https?:/i.test(l.url) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{l.label}</a></li>)}</ul>
+            </details>
+          )}
+          {livePages.length > 0 && !fhid.includes("info") && (
             <details className="mk-f2-sec" open={wide} key={`info${wide}`}>
               <summary><h4>Information</h4><ChevronDown size={18} aria-hidden="true" /></summary>
               <ul>{livePages.map(p => <li key={p.slug}><a href={`/p/${p.slug}`}>{site.pages[p.slug].title || p.label}</a></li>)}</ul>

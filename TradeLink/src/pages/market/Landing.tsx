@@ -5,6 +5,7 @@ import { lookFor } from "../../lib/theme";
 import { supabase, type PublicIndustry, type PublicProduct } from "../../lib/supabase";
 import { KIND_LABEL, etb, offerSub, offerText, timeLeft, type PublicPromo } from "../../lib/promo";
 import { Reveal } from "./Market";
+import { useSiteSettings } from "../../lib/siteSettings";
 import "./landing.css";
 
 const tone = (name: string) => { const l = lookFor(name); return { "--ta": l.a, "--tt": l.tint, "--ti": l.ink } as CSSProperties; };
@@ -16,15 +17,17 @@ export function LandingHero({ photos, offerPct, promos = [], slides = [], onShop
   useEffect(() => { if (promos.length < 2) return; const t = window.setInterval(() => setPi(i => (i + 1) % promos.length), 6000); return () => window.clearInterval(t); }, [promos.length]);
   const promo = promos.length ? promos[pi % promos.length] : null;
   const [a, b, c] = photos;
+  const { settings } = useSiteSettings();
+  const ht = settings.hero;
   if (slides.length) return <AdStage slides={slides} />;
   return (
     <section className="lp-hero" id="top" aria-label="Welcome">
       <div className="lp-wrap lp-hero-in">
         <div className="lp-copy">
-          <h1>Wholesale and retail.<br />In one place.</h1>
+          {ht.title?.trim() ? <h1>{ht.title.trim()}</h1> : <h1>Wholesale and retail.<br />In one place.</h1>}
           <div className="lp-cta">
-            <button className="lp-btn solid" onClick={onShop}>Shop now</button>
-            <button className="lp-btn line" onClick={onQuote}>Request a quote</button>
+            <button className="lp-btn solid" onClick={onShop}>{ht.shop?.trim() || "Shop now"}</button>
+            <button className="lp-btn line" onClick={onQuote}>{ht.quote?.trim() || "Request a quote"}</button>
           </div>
           <ul className="lp-assure" aria-label="Why TradeLink">
             <li><Truck size={22} /><span><b>Delivery</b></span></li>
