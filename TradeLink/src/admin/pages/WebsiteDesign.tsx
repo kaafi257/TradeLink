@@ -16,7 +16,7 @@ const DEFAULTS = { main: "#0e2a40", accent: "#0b5d99", soft: "#e9f2fb" };
 
 function useSave(reload: () => void) {
   const { busy, run } = useAction();
-  return { busy, save: (key: string, value: unknown, msg: string) => run(async () => { await callRpc("set_site_setting", { p_key: key, p_value: value }); reload(); }, msg) };
+  return { busy, save: (key: string, value: unknown, msg: string, draft = false) => run(async () => { await callRpc(draft ? "save_site_draft" : "set_site_setting", { p_key: key, p_value: value }); reload(); }, draft ? "Saved as a draft. Publish it in Changes." : msg) };
 }
 
 export function DesignTab({ edit }: { edit: boolean }) {
@@ -65,9 +65,9 @@ function BrandPart({ edit }: { edit: boolean }) {
     }, "Picture added. Press Save brand to use it.");
   };
   const valid = [main, accent, soft].every(c => HEX.test(c));
-  const saveAll = () => {
+  const saveAll = (draft = false) => {
     if (!valid) return;
-    void save("brand", { logo, favicon: fav, main, accent, soft }, "Brand saved.");
+    void save("brand", { logo, favicon: fav, main, accent, soft }, "Brand saved.", draft);
   };
   return (
     <div className="wd-grid">
@@ -88,7 +88,8 @@ function BrandPart({ edit }: { edit: boolean }) {
         {!valid && <p className="wd-bad">Use a colour code like #0e2a40.</p>}
         {edit && <div className="su-row" style={{ justifyContent: "flex-end" }}>
           <button className="btn ghost" onClick={() => { setMain(DEFAULTS.main); setAccent(DEFAULTS.accent); setSoft(DEFAULTS.soft); }}>Reset colours</button>
-          <button className="btn green" disabled={busy || up.busy || !valid} onClick={saveAll}>Save brand</button></div>}
+          <button className="btn ghost" disabled={busy || up.busy || !valid} onClick={() => saveAll(true)}>Save draft</button>
+          <button className="btn green" disabled={busy || up.busy || !valid} onClick={() => saveAll()}>Save brand</button></div>}
       </div>
       <div className="su-card">
         <h3><span>Live samples</span></h3>
@@ -122,6 +123,7 @@ function HeroPart({ edit }: { edit: boolean }) {
         <p className="su-muted">Leave a box empty to keep the default text. Pictures and promotions on the hero stay in the Homepage tab.</p>
         {edit && <div className="su-row" style={{ justifyContent: "flex-end" }}>
           <button className="btn ghost" disabled={busy} onClick={() => { setTitle(""); setShop(""); setQuote(""); }}>Reset</button>
+          <button className="btn ghost" disabled={busy} onClick={() => void save("hero", { title: title.trim(), shop: shop.trim(), quote: quote.trim() }, "Hero saved.", true)}>Save draft</button>
           <button className="btn green" disabled={busy} onClick={() => void save("hero", { title: title.trim(), shop: shop.trim(), quote: quote.trim() }, "Hero saved.")}>Save hero</button></div>}
       </div>
       <div className="su-card"><h3><span>Preview</span></h3>
@@ -170,6 +172,7 @@ function MenuPart({ edit }: { edit: boolean }) {
         <LinkRows rows={custom} setRows={setCustom} edit={edit} max={3} />
         {bad && <p className="wd-bad">Each extra link needs a name and a full address (https://…), a page like /p/about, mailto: or tel:.</p>}
         {edit && <div className="su-row" style={{ justifyContent: "flex-end" }}>
+          <button className="btn ghost" disabled={busy || bad} onClick={() => void save("menu", { hidden, labels: Object.fromEntries(Object.entries(labels).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()])), custom: goodLinks(custom) }, "Menu saved.", true)}>Save draft</button>
           <button className="btn green" disabled={busy || bad} onClick={() => void save("menu", { hidden, labels: Object.fromEntries(Object.entries(labels).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()])), custom: goodLinks(custom) }, "Menu saved.")}>Save menu</button></div>}
       </div>
       <div className="su-card"><h3><span>Preview</span></h3>
@@ -198,6 +201,7 @@ function FooterPart({ edit }: { edit: boolean }) {
         <LinkRows rows={custom} setRows={setCustom} edit={edit} max={6} />
         {bad && <p className="wd-bad">Each link needs a name and a full address (https://…), a page like /p/about, mailto: or tel:.</p>}
         {edit && <div className="su-row" style={{ justifyContent: "flex-end" }}>
+          <button className="btn ghost" disabled={busy || bad} onClick={() => void save("footer", { hidden, title: title.trim(), custom: goodLinks(custom) }, "Footer saved.", true)}>Save draft</button>
           <button className="btn green" disabled={busy || bad} onClick={() => void save("footer", { hidden, title: title.trim(), custom: goodLinks(custom) }, "Footer saved.")}>Save footer</button></div>}
       </div>
       <div className="su-card"><h3><span>Preview</span></h3>
