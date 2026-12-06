@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Brand } from "../components/Brand";
+import { useAuth } from "./auth";
 import { useSiteSettings } from "./siteSettings";
 
 const setMeta = (attr: "name" | "property", key: string, value: string) => {
@@ -28,14 +29,17 @@ export function SeoHead() {
 export function MaintenanceGate({ children }: { children: React.ReactNode }) {
   const { settings } = useSiteSettings();
   const { pathname } = useLocation();
-  const open = pathname.startsWith("/admin") || pathname.startsWith("/login") || pathname.startsWith("/set-password");
-  if (!settings.maintenance.on || open) return <>{children}</>;
+  const { profile } = useAuth();
+  // Staff (anyone with a profile), sign-in pages and the supplier portal always get through, so the team can keep working and can see the shop.
+  const open = ["/admin", "/login", "/set-password", "/supplier"].some(p => pathname.startsWith(p));
+  if (!settings.maintenance.on || open || profile) return <>{children}</>;
   return (
     <div role="alert" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#f6f8fb", textAlign: "center" }}>
       <div style={{ maxWidth: 460 }}>
         <Brand />
         <h1 style={{ color: "#0b2a4a", margin: "22px 0 8px" }}>We will be right back</h1>
         <p style={{ color: "#44566b", lineHeight: 1.6 }}>{settings.maintenance.message?.trim() || "We are updating the shop and will be back shortly."}</p>
+        <p style={{ marginTop: 28 }}><a href="/login" style={{ color: "#0b2a4a", fontWeight: 600, fontSize: 14 }}>Staff sign in</a></p>
       </div>
     </div>
   );
