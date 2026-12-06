@@ -26,7 +26,7 @@ export default function Staff() {
   const { staff, profile, search, notify, reload } = useAdmin();
   const isOwner = profile.role === "owner";
   // Mirrors the database rule: only an owner can grant or change the manager/owner roles.
-  const assignable: Role[] = profile.super ? ["owner", ...ALL_ROLES] : isOwner ? ALL_ROLES : ALL_ROLES.filter(r => r !== "manager");
+  const assignable: Role[] = profile.super ? ["super_admin", "owner", ...ALL_ROLES] : isOwner ? ALL_ROLES : ALL_ROLES.filter(r => r !== "manager");
   const [busy, setBusy] = useState(false);
   const [sups, setSups] = useState<Supplier[]>([]);
   useEffect(() => {
