@@ -8,7 +8,8 @@ import { useAdmin } from "../AdminData";
 import { ErrorNote, Form, Modal, Tabs, callRpc, dateOf, useAction, useLoad } from "../suite";
 import { HomepageTab, InsightsTab, MaintenanceTab, PagesTab, SeoTab } from "./WebsiteContent";
 
-type Banner = { id: string; message: string; link: string | null; active: boolean; starts_at: string | null; ends_at: string | null; sort_order: number };
+type Banner = { id: string; message: string; link: string | null; active: boolean; starts_at: string | null; ends_at: string | null; sort_order: number; style?: string; audience?: string; cta_label?: string | null; code?: string | null; views?: number; clicks?: number };
+const AUD: Record<string, string> = { all: "Everyone", visitors: "Visitors not signed in", signed_in: "Signed-in customers" };
 type Day = { day: string; visits: number };
 
 const liveNow = (b: Banner) => b.active && (!b.starts_at || new Date(b.starts_at) <= new Date()) && (!b.ends_at || new Date(b.ends_at) > new Date());
@@ -53,9 +54,10 @@ export default function Website() {
         <ErrorNote text={traffic.error} />
         <div className="su-chart" role="img" aria-label={`${total} visits in the last 14 days`}>{days.map(d => <i key={d.day} title={`${d.day}: ${Number(d.visits)}`} style={{ height: `${Math.max(3, (Number(d.visits) / max) * 100)}%` }} />)}</div>
       </div>
-      <DataTable headers={["Message", "Link", "Shows", "Status", "Actions"]} isEmpty={!rows.length} empty={banners.loading ? "Loading…" : "No banners yet. A live banner appears at the top of the website."}>
+      <DataTable headers={["Message", "Type", "Shows", "Results", "Status", "Actions"]} isEmpty={!rows.length} empty={banners.loading ? "Loading…" : "No banners yet. A live banner appears at the top of the website."}>
         {rows.filter(b => b.message.toLowerCase().includes(s)).map(b => (
-          <tr key={b.id}><td><b>{b.message}</b></td><td>{b.link || "—"}</td><td>{b.starts_at || b.ends_at ? `${dateOf(b.starts_at)} → ${b.ends_at ? dateOf(b.ends_at) : "no end"}` : "Always"}</td>
+          <tr key={b.id}><td><b>{b.message}</b>{b.code && <><br /><small>Code {b.code}</small></>}<br /><small>{b.link || "No link"}</small></td><td>{b.style === "popup" ? "Pop-up" : "Top bar"}<br /><small>{AUD[b.audience ?? "all"]}</small></td><td>{b.starts_at || b.ends_at ? `${dateOf(b.starts_at)} → ${b.ends_at ? dateOf(b.ends_at) : "no end"}` : "Always"}</td>
+            <td>{Number(b.views) > 0 || Number(b.clicks) > 0 ? <>{Number(b.views)} seen<br /><small>{Number(b.clicks)} clicked{Number(b.views) > 0 ? ` · ${((Number(b.clicks) / Number(b.views)) * 100).toFixed(1)}%` : ""}</small></> : "—"}</td>
             <td>{liveNow(b) ? <StatusChip tone="good">Live</StatusChip> : <StatusChip tone="muted">{b.active ? "Scheduled / ended" : "Off"}</StatusChip>}</td>
             <td>{edit && <span className="su-row" style={{ flexWrap: "nowrap" }}>
               <button className="su-ico-btn" disabled={busy} onClick={() => toggle(b)}>{b.active ? <EyeOff size={14} /> : <Eye size={14} />}{b.active ? "Turn off" : "Turn on"}</button>
@@ -75,10 +77,15 @@ function NewBanner({ uid, onClose, onDone }: { uid: string; onClose: () => void;
   const [link, setLink] = useState("");
   const [starts, setStarts] = useState("");
   const [ends, setEnds] = useState("");
+  const [style, setStyle] = useState("bar");
+  const [audience, setAudience] = useState("all");
+  const [cta, setCta] = useState("");
+  const [code, setCode] = useState("");
   const submit = async () => {
     const ok = await run(async () => {
       const { error } = await requireSupabase().from("site_banners").insert({
         message: message.trim(), link: link.trim() || null, starts_at: starts ? new Date(starts).toISOString() : null, ends_at: ends ? new Date(ends).toISOString() : null, created_by: uid,
+        ...(style === "popup" || audience !== "all" || cta.trim() || code.trim() ? { style, audience, cta_label: cta.trim() || null, code: code.trim() || null } : {}),
       });
       if (error) throw error;
     }, "Banner saved.");
@@ -88,6 +95,10 @@ function NewBanner({ uid, onClose, onDone }: { uid: string; onClose: () => void;
     <Modal title="New banner" kicker="WEBSITE" onClose={onClose}>
       <Form onSubmit={() => void submit()} busy={busy} submit="Save banner">
         <label>Message<input required minLength={3} maxLength={160} value={message} onChange={e => setMessage(e.target.value)} placeholder="Free delivery on orders this week" /></label>
+        <div className="two"><label>Where it shows<select value={style} onChange={e => setStyle(e.target.value)}><option value="bar">Top bar of the website</option><option value="popup">Pop-up (once per visitor)</option></select></label>
+          <label>Who sees it<select value={audience} onChange={e => setAudience(e.target.value)}>{Object.entries(AUD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label></div>
+        {style === "popup" && <div className="two"><label>Discount code (optional)<input maxLength={24} pattern="[A-Za-z0-9_\-]{2,24}" title="Letters, numbers, - and _" value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="WELCOME10" /></label>
+          <label>Button text (optional)<input maxLength={30} value={cta} onChange={e => setCta(e.target.value)} placeholder="Shop now" /></label></div>}
         <label>Link (optional)<input value={link} pattern="(/|https://).*" title="Start with / or https://" onChange={e => setLink(e.target.value)} placeholder="/industry/…  or  https://…" /></label>
         <div className="two"><label>Starts (optional)<input type="datetime-local" value={starts} onChange={e => setStarts(e.target.value)} /></label><label>Ends (optional)<input type="datetime-local" value={ends} onChange={e => setEnds(e.target.value)} /></label></div>
       </Form>
