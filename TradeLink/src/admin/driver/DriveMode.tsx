@@ -193,7 +193,7 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
 
   return createPortal(
     <div className="dm" role="dialog" aria-label={`Drive to ${label}`} style={hidden ? { display: "none" } : undefined}>
-      <div className={`dm-stage${tilt ? " d3" : ""}`} onPointerDown={down} onPointerMove={moveP} onPointerUp={up} onPointerCancel={up}><div ref={host} className="dm-map" style={tilt ? { transform: `perspective(760px) rotateX(36deg) rotateZ(${-view}deg)`, transition: auto ? undefined : "none" } : undefined} /></div>
+      <div className={`dm-stage${tilt ? " d3" : ""}`} onPointerDown={down} onPointerMove={moveP} onPointerUp={up} onPointerCancel={up}><div ref={host} className="dm-map" style={tilt ? { transform: `perspective(760px) rotateX(30deg) rotateZ(${-view}deg)`, transition: auto ? undefined : "none" } : undefined} /></div>
       {tilt && <div className="dm-sky" aria-hidden="true" />}
       <header className="dm-top">
         <button type="button" className="dm-x" onClick={onClose} aria-label="Exit drive mode"><X size={22} /></button>
