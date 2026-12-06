@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, Briefcase, PackageSearch, Phone, Building2, Check, ChevronDown, ChevronRight, ClipboardList, Clock, Flame, Grid3x3, Headphones, Heart, Home, LogIn, MapPin, Menu, MessageCircle, Package, Percent, Search, ShoppingBag, ShieldCheck, Sparkles, Star, Store, Tag, Truck, User, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { cleanUrl, useSiteSettings } from "../../lib/siteSettings";
 import { Brand } from "../../components/Brand";
 import { loadIdentity, ordersByContact, trackOrder, STATUS_LABEL, STATUS_TONE, type OrderView } from "../../lib/checkout";
 import { ContactIcons } from "../../components/ContactActions";
@@ -194,14 +195,19 @@ export function TradeNav({ mode, industries, categories, counts, onMode, onPickI
     return () => { document.removeEventListener("mousedown", off); document.removeEventListener("keydown", esc); };
   }, [open, setOpen]);
   const go = (m: Mode | null, id: string) => { if (m) onMode(m); setOpen(false); window.setTimeout(() => nav(id), 60); };
+  const { settings } = useSiteSettings();
+  const menu = settings.menu;
+  const hid = menu.hidden ?? [];
+  const lab = (k: string, d: string) => menu.labels?.[k]?.trim() || d;
   return (
     <nav className={`tl-nav${open ? " is-open" : ""}`} aria-label="Marketplace" ref={ref}>
       <div className="tl-wrap tl-nav-in">
         <button className={`tl-allcat${open ? " on" : ""}`} aria-expanded={open} onClick={() => setOpen(!open)}><Menu size={17} /><b>Categories</b></button>
         <div className="tl-links">
-          <button onClick={() => go("business", "wholesale")}>Wholesale</button>
-          <button onClick={() => go(null, "new-arrivals")}>New</button>
-          <button className="rfq" onClick={onRfq}>Get a quote</button>
+          {!hid.includes("wholesale") && <button onClick={() => go("business", "wholesale")}>{lab("wholesale", "Wholesale")}</button>}
+          {!hid.includes("new") && <button onClick={() => go(null, "new-arrivals")}>{lab("new", "New")}</button>}
+          {(menu.custom ?? []).map(l => { const u = cleanUrl(l.url); return u && l.label.trim() ? <button key={l.label + u} onClick={() => { if (/^https?:/i.test(u)) window.open(u, "_blank", "noopener,noreferrer"); else window.location.assign(u); }}>{l.label.trim()}</button> : null; })}
+          {!hid.includes("quote") && <button className="rfq" onClick={onRfq}>{lab("quote", "Get a quote")}</button>}
         </div>
         <ModeToggle mode={mode} onMode={onMode} />
       </div>

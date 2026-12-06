@@ -22,6 +22,11 @@ export function SeoHead() {
     if (description) { setMeta("name", "description", description); setMeta("property", "og:description", description); }
     if (image) setMeta("property", "og:image", image);
   }, [title, description, image, pathname]);
+  const favicon = settings.brand.favicon;
+  useEffect(() => {
+    if (!favicon) return;
+    document.head.querySelectorAll<HTMLLinkElement>('link[rel="icon"]').forEach(l => { l.href = favicon; });
+  }, [favicon]);
   return null;
 }
 

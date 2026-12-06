@@ -1,3 +1,4 @@
+import type React from "react";
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 
@@ -6,7 +7,17 @@ export type Seo = { title?: string; description?: string; image?: string };
 export type PageDoc = { title?: string; body?: string; published?: boolean };
 export type RowText = { title?: string; sub?: string };
 export type Homepage = { hidden?: string[]; rows?: Record<string, RowText> };
-export type SiteSettings = { maintenance: Maintenance; seo: Seo; pages: Record<string, PageDoc>; homepage: Homepage };
+export type Brand = { logo?: string; favicon?: string; main?: string; accent?: string; soft?: string };
+export type HeroText = { title?: string; shop?: string; quote?: string };
+export type MenuLink = { label: string; url: string };
+export type MenuSet = { hidden?: string[]; labels?: Record<string, string>; custom?: MenuLink[] };
+export type FooterSet = { hidden?: string[]; title?: string; custom?: MenuLink[] };
+export type SiteSettings = { maintenance: Maintenance; seo: Seo; pages: Record<string, PageDoc>; homepage: Homepage; brand: Brand; hero: HeroText; menu: MenuSet; footer: FooterSet };
+
+export const HEX = /^#[0-9a-fA-F]{6}$/;
+/** Only web addresses, site paths, mail and phone links are allowed in menus. Anything else is dropped. */
+export const cleanUrl = (u: string) => { const t = u.trim(); return /^(https?:\/\/|\/(?!\/)|mailto:|tel:)/i.test(t) ? t : ""; };
+export const emptySettings = (): SiteSettings => ({ maintenance: {}, seo: {}, pages: {}, homepage: {}, brand: {}, hero: {}, menu: {}, footer: {} });
 
 /** Homepage sections the owner can show or hide. Rows can also have their own title and subtitle. */
 export const HOME_SECTIONS: { id: string; label: string; note: string; row?: { title: string; sub: string } }[] = [
@@ -30,7 +41,7 @@ export const PAGE_SLUGS: { slug: string; label: string }[] = [
   { slug: "privacy", label: "Privacy policy" },
 ];
 
-const EMPTY: SiteSettings = { maintenance: {}, seo: {}, pages: {}, homepage: {} };
+const EMPTY: SiteSettings = emptySettings();
 let cache: SiteSettings | null = null;
 let inflight: Promise<SiteSettings> | null = null;
 
@@ -39,7 +50,7 @@ export function loadSiteSettings(force = false): Promise<SiteSettings> {
   if (!supabase) return Promise.resolve(EMPTY);
   if (inflight && !force) return inflight;
   inflight = Promise.resolve(supabase.from("site_settings").select("key, value")).then(({ data, error }) => {
-    const out: SiteSettings = { maintenance: {}, seo: {}, pages: {}, homepage: {} };
+    const out: SiteSettings = emptySettings();
     if (!error) for (const r of (data ?? []) as { key: keyof SiteSettings; value: never }[]) (out as unknown as Record<string, unknown>)[r.key] = r.value;
     cache = out; inflight = null; return out;
   }, () => { inflight = null; return EMPTY; });
@@ -53,4 +64,13 @@ export function useSiteSettings(): { settings: SiteSettings; loaded: boolean; re
   const reload = () => { void loadSiteSettings(true).then(s => { set(s); setLoaded(true); }); };
   useEffect(() => { let on = true; void loadSiteSettings().then(s => { if (on) { set(s); setLoaded(true); } }); return () => { on = false; }; }, []);
   return { settings, loaded, reload };
+}
+
+/** Brand colours as CSS variables for the public site. Only valid colours are used; nothing set means the usual navy and blue. */
+export function brandVars(b: Brand): React.CSSProperties | undefined {
+  const v: Record<string, string> = {};
+  if (b.main && HEX.test(b.main)) { v["--tl-navy"] = b.main; v["--lp-navy"] = b.main; }
+  if (b.accent && HEX.test(b.accent)) { v["--tl-blue"] = b.accent; v["--lp-blue"] = b.accent; }
+  if (b.soft && HEX.test(b.soft)) v["--lp-soft"] = b.soft;
+  return Object.keys(v).length ? (v as React.CSSProperties) : undefined;
 }
