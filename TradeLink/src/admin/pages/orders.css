@@ -171,3 +171,25 @@
 .ord-am small.due{background:none;padding:0;color:#a73a2f;font-weight:600}
 .ord-b.main{background:#0b2a4a;box-shadow:none}.ord-b.main:hover{background:#103a63}
 .ord-item{box-shadow:none}
+
+/* Marketing & Promotions: same list as Orders and Products */
+.mkt .ord-row{grid-template-columns:minmax(0,1.7fr) minmax(0,1.2fr) minmax(0,1.3fr) 140px 120px minmax(110px,auto)}
+.mkt .ord-ac{flex-wrap:wrap}
+.mkt .ord-ac .ord-b{display:inline-flex;align-items:center;gap:5px}
+.mkt .ord-ac .ord-b svg{margin:0}
+.mkt .ord-dt{white-space:normal}
+.mkt .pm-chips{margin:10px 0 12px}
+.mk-ico{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--o-line);background:#f5f8fb;display:grid;place-items:center;color:#5b6b7e}
+.mkt .ord-item+.ord-item{border-top:1px solid var(--o-line)}
+@media(max-width:820px){
+  .ord.mkt:not(.inv) .ord-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"pb ac" "st rs" "sc sc" "wn wn";gap:7px 12px;padding:13px 14px;align-items:center}
+  .ord.mkt:not(.inv) .prd-pb{grid-area:pb}
+  .ord.mkt:not(.inv) .ord-st{grid-area:st;justify-self:start}
+  .ord.mkt:not(.inv) .mk-rs{grid-area:rs;padding:0;border:0;grid-column:auto;justify-items:end}
+  .ord.mkt:not(.inv) .mk-rs b{font-size:14px;color:inherit}
+  .ord.mkt:not(.inv) .mk-sc{grid-area:sc;justify-self:start}
+  .ord.mkt:not(.inv) .mk-wn{grid-area:wn;justify-self:start}
+  .ord.mkt:not(.inv) .ord-ac{grid-area:ac;padding:0;border:0;align-self:center;justify-content:flex-end}
+  .ord.mkt:not(.inv) .ord-ac:empty{display:none}
+  .ord.mkt:not(.inv) .ord-ac .ord-b{height:36px}
+}

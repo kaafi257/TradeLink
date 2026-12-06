@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
-import { BarChart3, CalendarClock, CheckCircle2, Gift, Megaphone, Pause, PanelTop, Pencil, Play, Plus, Power, Square, Star, Ticket, Trash2, Undo2, XCircle, Zap } from "lucide-react";
-import { PageHeading, SummaryStrip } from "../../components/ui";
-import { CampaignCard, CampaignForm, CouponCard, CouponForm } from "../../components/promo/PromoUI";
-import { STATUS_LABEL, STATUS_ORDER, couponStatus, etb, rpc, type Coupon, type CouponResult, type Promo, type PromoResult, type PromoStatus } from "../../lib/promo";
+import { BarChart3, CheckCircle2, ChevronDown, Gift, Megaphone, Pause, Pencil, Play, Plus, Power, Square, Star, Ticket, Trash2, Undo2, XCircle, Zap } from "lucide-react";
+import { SummaryStrip } from "../../components/ui";
+import { CampaignForm, CouponForm, KIND_ICON } from "../../components/promo/PromoUI";
+import { KIND_LABEL, STATUS_LABEL, STATUS_ORDER, couponOffer, couponStatus, etb, offerSub, offerText, rpc, windowText, type Coupon, type CouponResult, type Promo, type PromoResult, type PromoStatus } from "../../lib/promo";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import CampaignScenes from "./CampaignScenes";
-import { ErrorNote, Modal, Tabs, callRpc, useAction, useLoad } from "../suite";
+import { ErrorNote, Modal, callRpc, useAction, useLoad } from "../suite";
+import { shortDate } from "../../lib/format";
+import "./orders.css";
 
 type Supplier = { id: string; name: string };
 type Tab = "campaigns" | "approvals" | "coupons" | "featured" | "analytics" | "banner";
@@ -20,6 +22,7 @@ export default function Marketing() {
   const [couponForm, setCouponForm] = useState<Coupon | null | "new">(null);
   const [reject, setReject] = useState<{ kind: "promo" | "coupon"; id: string; name: string } | null>(null);
   const [reason, setReason] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
   const { busy, run } = useAction();
 
   const promos = useLoad(async () => {
@@ -70,23 +73,23 @@ export default function Marketing() {
     return (
       <>
         {r.status === "draft" && mine && <>
-          <button className="btn outline" onClick={() => setPromoForm(r)}><Pencil size={14} /> Edit</button>
-          <button className="btn green" disabled={busy} onClick={() => void act(r.id, "start", r.starts_at && new Date(r.starts_at) > new Date() ? "Scheduled. It will start by itself." : "Promotion started.")}><Play size={14} /> {r.starts_at && new Date(r.starts_at) > new Date() ? "Schedule" : "Start"}</button>
-          <button className="btn outline" disabled={busy} aria-label="Delete draft" onClick={() => void act(r.id, "delete", "Draft deleted.")}><Trash2 size={14} /></button>
+          <button className="ord-b" onClick={() => setPromoForm(r)}><Pencil size={14} /> Edit</button>
+          <button className="ord-b main" disabled={busy} onClick={() => void act(r.id, "start", r.starts_at && new Date(r.starts_at) > new Date() ? "Scheduled. It will start by itself." : "Promotion started.")}><Play size={14} /> {r.starts_at && new Date(r.starts_at) > new Date() ? "Schedule" : "Start"}</button>
+          <button className="ord-b" disabled={busy} aria-label="Delete draft" onClick={() => void act(r.id, "delete", "Draft deleted.")}><Trash2 size={14} /></button>
         </>}
         {r.status === "draft" && !mine && <small className="su-muted">Supplier is still editing.</small>}
         {r.status === "pending" && <>
-          <button className="btn green" disabled={busy} onClick={() => void act(r.id, "approve", "Approved.")}><CheckCircle2 size={14} /> Approve</button>
-          <button className="btn outline" disabled={busy} onClick={() => { setReason(""); setReject({ kind: "promo", id: r.id, name: r.name }); }}><XCircle size={14} /> Reject</button>
+          <button className="ord-b main" disabled={busy} onClick={() => void act(r.id, "approve", "Approved.")}><CheckCircle2 size={14} /> Approve</button>
+          <button className="ord-b" disabled={busy} onClick={() => { setReason(""); setReject({ kind: "promo", id: r.id, name: r.name }); }}><XCircle size={14} /> Reject</button>
         </>}
-        {r.status === "scheduled" && <button className="btn outline" disabled={busy} onClick={() => void act(r.id, "cancel", "Scheduled campaign cancelled.")}><Undo2 size={14} /> Cancel</button>}
+        {r.status === "scheduled" && <button className="ord-b" disabled={busy} onClick={() => void act(r.id, "cancel", "Scheduled campaign cancelled.")}><Undo2 size={14} /> Cancel</button>}
         {r.status === "active" && <>
-          <button className="btn outline" disabled={busy} onClick={() => void act(r.id, "pause", "Paused. Earlier prices are back.")}><Pause size={14} /> Pause</button>
-          <button className="btn outline" disabled={busy} onClick={() => void act(r.id, "end", "Ended. Earlier prices are back.")}><Square size={14} /> End</button>
+          <button className="ord-b" disabled={busy} onClick={() => void act(r.id, "pause", "Paused. Earlier prices are back.")}><Pause size={14} /> Pause</button>
+          <button className="ord-b" disabled={busy} onClick={() => void act(r.id, "end", "Ended. Earlier prices are back.")}><Square size={14} /> End</button>
         </>}
         {r.status === "paused" && <>
-          <button className="btn green" disabled={busy} onClick={() => void act(r.id, "resume", "Resumed.")}><Play size={14} /> Resume</button>
-          <button className="btn outline" disabled={busy} onClick={() => void act(r.id, "end", "Ended.")}><Square size={14} /> End</button>
+          <button className="ord-b main" disabled={busy} onClick={() => void act(r.id, "resume", "Resumed.")}><Play size={14} /> Resume</button>
+          <button className="ord-b" disabled={busy} onClick={() => void act(r.id, "end", "Ended.")}><Square size={14} /> End</button>
         </>}
       </>
     );
@@ -97,12 +100,12 @@ export default function Marketing() {
     return (
       <>
         {c.approval === "pending" && <>
-          <button className="btn green" disabled={busy} onClick={() => void cact(c.id, "approve", "Coupon approved.")}><CheckCircle2 size={14} /> Approve</button>
-          <button className="btn outline" disabled={busy} onClick={() => { setReason(""); setReject({ kind: "coupon", id: c.id, name: c.code }); }}><XCircle size={14} /> Reject</button>
+          <button className="ord-b main" disabled={busy} onClick={() => void cact(c.id, "approve", "Coupon approved.")}><CheckCircle2 size={14} /> Approve</button>
+          <button className="ord-b" disabled={busy} onClick={() => { setReason(""); setReject({ kind: "coupon", id: c.id, name: c.code }); }}><XCircle size={14} /> Reject</button>
         </>}
-        {c.approval === "approved" && <button className="btn outline" disabled={busy} onClick={() => void cact(c.id, c.active ? "pause" : "resume", c.active ? "Coupon paused." : "Coupon is live again.")}><Power size={14} /> {c.active ? "Pause" : "Resume"}</button>}
-        {c.owner === "store" && !(cr.get(c.id)?.uses) && <button className="btn outline" onClick={() => setCouponForm(c)}><Pencil size={14} /> Edit</button>}
-        {!(cr.get(c.id)?.uses) && (c.owner === "store" || c.approval !== "pending") && <button className="btn outline" disabled={busy} aria-label="Delete coupon" onClick={() => void cact(c.id, "delete", "Coupon deleted.")}><Trash2 size={14} /></button>}
+        {c.approval === "approved" && <button className="ord-b" disabled={busy} onClick={() => void cact(c.id, c.active ? "pause" : "resume", c.active ? "Coupon paused." : "Coupon is live again.")}><Power size={14} /> {c.active ? "Pause" : "Resume"}</button>}
+        {c.owner === "store" && !(cr.get(c.id)?.uses) && <button className="ord-b" onClick={() => setCouponForm(c)}><Pencil size={14} /> Edit</button>}
+        {!(cr.get(c.id)?.uses) && (c.owner === "store" || c.approval !== "pending") && <button className="ord-b" disabled={busy} aria-label="Delete coupon" onClick={() => void cact(c.id, "delete", "Coupon deleted.")}><Trash2 size={14} /></button>}
       </>
     );
   };
@@ -113,24 +116,90 @@ export default function Marketing() {
   const maxRev = Math.max(1, ...topResults.map(x => Number(x.res.revenue)));
   const err = promos.error || coupons.error;
 
+  const DOT: Record<PromoStatus, string> = { draft: "grey", pending: "amber", scheduled: "blue", active: "green", paused: "amber", expired: "grey" };
+  const Stat = ({ s: st }: { s: PromoStatus }) => <span className={`ord-st ${DOT[st]}`}><i />{STATUS_LABEL[st]}</span>;
+  const head = (a: string, b: string) => <div className="ord-row head" role="row"><span>{a}</span><span>{b}</span><span>When</span><span className="r">Result</span><span>Status</span><span /></div>;
+
+  const campaignRow = (r: Promo) => {
+    const res = pr.get(r.id), isOpen = open === r.id, Icon = KIND_ICON[r.kind];
+    const live = r.status === "active" || r.status === "expired" || r.status === "paused";
+    const owner = r.owner === "supplier" && r.scope !== "store" ? supName(r.supplier_id) ?? "Supplier" : "TradeLink";
+    const count = r.promotion_items?.length ?? 0;
+    return (
+      <div key={r.id} className={`ord-item${isOpen ? " open" : ""}`} role="rowgroup">
+        <div className="ord-row" role="row">
+          <button className="prd-pb" onClick={() => setOpen(isOpen ? null : r.id)} aria-expanded={isOpen} aria-label={`Details of ${r.name}`}>
+            <span className="mk-ico"><Icon size={18} /></span>
+            <span className="ord-cu"><b>{r.name}</b><small>{offerText(r)} · {KIND_LABEL[r.kind]}</small></span>
+            <ChevronDown size={15} />
+          </button>
+          <span className="ord-dt mk-sc">{scopeText(r)}</span>
+          <span className="ord-dt mk-wn">{windowText(r)}</span>
+          <span className="ord-am r mk-rs"><b>{live && res ? etb(res.revenue) : "—"}</b>{live && res && <small>{Number(res.units)} units · {Number(res.orders)} orders</small>}</span>
+          <Stat s={r.status} />
+          <span className="ord-ac">{promoActions(r)}</span>
+        </div>
+        {isOpen && (
+          <dl className="ord-more">
+            <div><dt>Offer</dt><dd>{offerText(r)}{offerSub(r) ? ` · ${offerSub(r)}` : ""}</dd></div>
+            <div><dt>Applies to</dt><dd>{scopeText(r)}</dd></div>
+            <div><dt>Created by</dt><dd>{owner}</dd></div>
+            <div><dt>Products</dt><dd>{count || "—"}</dd></div>
+            <div><dt>Homepage banner</dt><dd>{r.show_banner ? "Yes" : "No"}</dd></div>
+            <div><dt>Created</dt><dd>{shortDate(r.created_at)}</dd></div>
+            {live && res && <div><dt>Sold on promotion</dt><dd>{Number(res.units)} units{r.kind === "bogo" ? ` + ${Number(res.free_units)} free` : ""}</dd></div>}
+            {r.review_note && <div className="wide"><dt>{r.status === "draft" ? "Changes requested" : "Review note"}</dt><dd>{r.review_note}</dd></div>}
+            {r.note && <div className="wide"><dt>Note</dt><dd>{r.note}</dd></div>}
+          </dl>)}
+      </div>
+    );
+  };
+
+  const couponRow = (c: Coupon) => {
+    const x = cr.get(c.id), used = Number(x?.uses ?? 0), st = couponStatus(c, used), isOpen = open === c.id;
+    const rules = [c.min_order ? `Min order ${etb(c.min_order)}` : "", c.max_discount ? `Max ${etb(c.max_discount)} off` : "", c.max_uses ? `${used}/${c.max_uses} used` : ""].filter(Boolean).join(" · ");
+    const owner = c.owner === "supplier" ? supName(c.supplier_id) ?? "Supplier" : "TradeLink";
+    return (
+      <div key={c.id} className={`ord-item${isOpen ? " open" : ""}`} role="rowgroup">
+        <div className="ord-row" role="row">
+          <button className="prd-pb" onClick={() => setOpen(isOpen ? null : c.id)} aria-expanded={isOpen} aria-label={`Details of ${c.code}`}>
+            <span className="mk-ico"><Ticket size={18} /></span>
+            <span className="ord-cu"><b>{c.code}</b><small>{couponOffer(c)}{c.name ? ` · ${c.name}` : ""}</small></span>
+            <ChevronDown size={15} />
+          </button>
+          <span className="ord-dt mk-sc">{rules || "No limits"}</span>
+          <span className="ord-dt mk-wn">{windowText(c)}</span>
+          <span className="ord-am r mk-rs"><b>{x && used > 0 ? etb(x.discount) : "—"}</b>{x && used > 0 && <small>given · {Number(x.orders)} orders</small>}</span>
+          <Stat s={st} />
+          <span className="ord-ac">{couponActions(c)}</span>
+        </div>
+        {isOpen && (
+          <dl className="ord-more">
+            <div><dt>Discount</dt><dd>{couponOffer(c)}{c.discount_type === "percent" ? " off eligible items" : " off the order"}</dd></div>
+            <div><dt>Created by</dt><dd>{owner}</dd></div>
+            <div><dt>Created</dt><dd>{shortDate(c.created_at)}</dd></div>
+            <div><dt>Requests</dt><dd>{used}</dd></div>
+            <div><dt>Became orders</dt><dd>{Number(x?.orders ?? 0)}</dd></div>
+            <div><dt>Revenue</dt><dd>{etb(x?.revenue ?? 0)}</dd></div>
+            {c.review_note && <div className="wide"><dt>{c.approval === "draft" ? "Changes requested" : "Review note"}</dt><dd>{c.review_note}</dd></div>}
+          </dl>)}
+      </div>
+    );
+  };
+
+  const TABS: [Tab, string, number?][] = [["campaigns", "Campaigns", rows.length], ["approvals", "Approvals", pendingPromos.length + pendingCoupons.length], ["coupons", "Coupons", crow.length], ["featured", "Featured"], ["analytics", "Analytics"], ["banner", "Homepage banner"]];
+  const couponShown = crow.filter(c => `${c.code} ${c.name ?? ""}`.toLowerCase().includes(s));
+
   return (
-    <>
-      <PageHeading title="Marketing & Promotions" sub="Campaigns, coupons and featured picks for TradeLink and its suppliers." action={edit && (tab === "campaigns" || tab === "coupons") ? <button className="btn green" onClick={() => (tab === "campaigns" ? setPromoForm("new") : setCouponForm("new"))}><Plus size={16} /> {tab === "campaigns" ? "New campaign" : "New coupon"}</button> : undefined} />
+    <div className="ord mkt">
+      <header className="ord-h act">
+        <div><h1>Marketing & Promotions</h1><p>Campaigns, coupons and featured picks for TradeLink and its suppliers.</p></div>
+        {edit && (tab === "campaigns" || tab === "coupons") && <button className="ord-b main" onClick={() => (tab === "campaigns" ? setPromoForm("new") : setCouponForm("new"))}><Plus size={15} /> {tab === "campaigns" ? "New campaign" : "New coupon"}</button>}
+      </header>
       <ErrorNote text={err} />
-      <SummaryStrip items={[
-        { icon: <Play />, tone: "mint", value: running.length, label: "Running" },
-        { icon: <CalendarClock />, tone: "blue", value: counts.get("scheduled") ?? 0, label: "Scheduled" },
-        { icon: <CheckCircle2 />, tone: "gold", value: pendingPromos.length + pendingCoupons.length, label: "Waiting for approval" },
-        { icon: <Ticket />, tone: "red", value: crow.filter(c => couponStatus(c, cr.get(c.id)?.uses) === "active").length, label: "Live coupons" },
-      ]} />
-      <Tabs label="Marketing views" value={tab} onChange={setTab} tabs={[
-        { id: "campaigns", label: "Campaigns", icon: <Megaphone /> },
-        { id: "approvals", label: "Approvals", icon: <CheckCircle2 />, count: pendingPromos.length + pendingCoupons.length },
-        { id: "coupons", label: "Coupons", icon: <Ticket /> },
-        { id: "featured", label: "Featured", icon: <Star /> },
-        { id: "analytics", label: "Analytics", icon: <BarChart3 /> },
-        { id: "banner", label: "Homepage banner", icon: <PanelTop /> },
-      ]} />
+      <nav className="ord-tabs" aria-label="Marketing views">
+        {TABS.map(([k, label, n]) => <button key={k} className={tab === k ? "on" : ""} aria-pressed={tab === k} onClick={() => setTab(k)}>{label}{n !== undefined && <span>{n}</span>}</button>)}
+      </nav>
 
       {tab === "banner" && <CampaignScenes canEdit={edit} />}
 
@@ -139,25 +208,23 @@ export default function Marketing() {
           <button className={filter === "all" ? "on" : ""} onClick={() => setFilter("all")}>All <i>{rows.length}</i></button>
           {STATUS_ORDER.filter(st => counts.get(st)).map(st => <button key={st} className={filter === st ? "on" : ""} onClick={() => setFilter(st)}>{STATUS_LABEL[st]} <i>{counts.get(st)}</i></button>)}
         </div>
-        {shown.length === 0 ? <div className="pm-empty"><Megaphone size={26} />{promos.loading ? "Loading…" : rows.length ? "No campaign matches." : "No campaigns yet. Create your first sale, flash sale or Buy X Get Y."}</div> : (
-          <div className="pm-grid">{shown.map(r => <CampaignCard key={r.id} p={r} scopeText={scopeText(r)} owner={r.owner === "supplier" && r.scope !== "store" ? supName(r.supplier_id) ?? "Supplier" : undefined} result={pr.get(r.id)} banner={r.show_banner} actions={promoActions(r)} />)}</div>
+        {shown.length === 0 ? <div className="ord-empty"><Megaphone size={26} /><b>{promos.loading ? "Loading…" : rows.length ? "No campaign matches" : "No campaigns yet"}</b>{!rows.length && !promos.loading && <small>Create your first sale, flash sale or Buy X Get Y.</small>}</div> : (
+          <div className="ord-table" role="table" aria-label="Campaigns">{head("Campaign", "Applies to")}{shown.map(campaignRow)}</div>
         )}
         <p className="su-muted" style={{ marginTop: 14 }}>Sales put the discounted price on each product, so the storefront shows it and quotes use it. Buy X Get Y adds free units when a request is priced. A product can be in only one promotion at a time. Wholesale prices are never changed.</p>
       </>}
 
       {tab === "approvals" && <>
-        {pendingPromos.length + pendingCoupons.length === 0 ? <div className="pm-empty"><CheckCircle2 size={26} />Nothing is waiting for approval.</div> : (
-          <div className="pm-grid">
-            {pendingPromos.map(r => <CampaignCard key={r.id} p={r} scopeText={scopeText(r)} owner={r.scope !== "store" ? supName(r.supplier_id) ?? "Supplier" : undefined} actions={promoActions(r)} />)}
-            {pendingCoupons.map(c => <CouponCard key={c.id} c={c} owner={supName(c.supplier_id) ?? "Supplier"} actions={couponActions(c)} />)}
-          </div>
-        )}
+        {pendingPromos.length + pendingCoupons.length === 0 ? <div className="ord-empty"><CheckCircle2 size={26} /><b>Nothing is waiting for approval</b></div> : <>
+          {pendingPromos.length > 0 && <div className="ord-table" role="table" aria-label="Campaigns waiting">{head("Campaign", "Applies to")}{pendingPromos.map(campaignRow)}</div>}
+          {pendingCoupons.length > 0 && <div className="ord-table" role="table" aria-label="Coupons waiting" style={{ marginTop: pendingPromos.length ? 14 : 0 }}>{head("Coupon", "Rules")}{pendingCoupons.map(couponRow)}</div>}
+        </>}
         <p className="su-muted" style={{ marginTop: 14 }}>Approving checks again that the campaign does not overlap another one. A campaign with a future start time becomes Scheduled; otherwise it goes live now.</p>
       </>}
 
       {tab === "coupons" && <>
-        {crow.length === 0 ? <div className="pm-empty"><Ticket size={26} />{coupons.loading ? "Loading…" : "No coupons yet."}</div> : (
-          <div className="pm-grid">{crow.filter(c => `${c.code} ${c.name ?? ""}`.toLowerCase().includes(s)).map(c => <CouponCard key={c.id} c={c} used={cr.get(c.id)?.uses} result={cr.get(c.id)} owner={c.owner === "supplier" ? supName(c.supplier_id) ?? "Supplier" : undefined} actions={couponActions(c)} />)}</div>
+        {couponShown.length === 0 ? <div className="ord-empty"><Ticket size={26} /><b>{coupons.loading ? "Loading…" : crow.length ? "No coupon matches" : "No coupons yet"}</b></div> : (
+          <div className="ord-table" role="table" aria-label="Coupons">{head("Coupon", "Rules")}{couponShown.map(couponRow)}</div>
         )}
         <p className="su-muted" style={{ marginTop: 14 }}>Customers type a code on the request form. The discount comes off when the request is priced and shows on the quote, order and sale. Orders, discount and revenue count only paid sales.</p>
       </>}
@@ -196,10 +263,10 @@ export default function Marketing() {
       {reject && <Modal title={`Reject ${reject.name}`} kicker="APPROVALS" onClose={() => setReject(null)}>
         <form className="pm-form" onSubmit={e => { e.preventDefault(); const r = reject; void (r.kind === "promo" ? act : cact)(r.id, "reject", "Sent back to the supplier.", reason).then(ok => { if (ok) setReject(null); }); }}>
           <label>Reason the supplier will see<textarea required rows={3} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} placeholder="e.g. The discount is too deep for this product" /></label>
-          <div className="pm-foot"><button type="button" className="btn outline" onClick={() => setReject(null)}>Cancel</button><button className="btn green" disabled={busy || !reason.trim()}>Send back</button></div>
+          <div className="pm-foot"><button type="button" className="ord-b" onClick={() => setReject(null)}>Cancel</button><button className="ord-b main" disabled={busy || !reason.trim()}>Send back</button></div>
         </form>
       </Modal>}
-    </>
+    </div>
   );
 }
 
