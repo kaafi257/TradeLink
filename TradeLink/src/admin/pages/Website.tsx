@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, EyeOff, BarChart3, FileText, Globe, History, LayoutDashboard, Megaphone, MessageCircle, Palette, Plus, Search, ShieldCheck, Trash2, Wrench } from "lucide-react";
+import { Eye, EyeOff, BarChart3, FileText, Globe, History, LayoutDashboard, Megaphone, MessageCircle, Palette, Plus, Search, ShieldCheck, Trash2, Users, Wrench } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DataTable, PageHeading, SummaryStrip } from "../../components/ui";
 import { StatusChip } from "../Records";
@@ -9,6 +9,7 @@ import { ErrorNote, Form, Modal, Tabs, callRpc, dateOf, useAction, useLoad } fro
 import { DesignTab } from "./WebsiteDesign";
 import { TrustFaqTab } from "./WebsiteTrust";
 import { ChangesTab } from "./WebsiteChanges";
+import { AudienceTab } from "./WebsiteAudience";
 import { HomepageTab, InsightsTab, MaintenanceTab, PagesTab, SeoTab } from "./WebsiteContent";
 
 type Banner = { id: string; message: string; link: string | null; active: boolean; starts_at: string | null; ends_at: string | null; sort_order: number; style?: string; audience?: string; cta_label?: string | null; code?: string | null; views?: number; clicks?: number };
@@ -20,7 +21,7 @@ const liveNow = (b: Banner) => b.active && (!b.starts_at || new Date(b.starts_at
 export default function Website() {
   const { can, search, profile } = useAdmin();
   const [modal, setModal] = useState(false);
-  const [tab, setTab] = useState<"overview" | "homepage" | "design" | "trust" | "changes" | "insights" | "pages" | "seo" | "maintenance">("overview");
+  const [tab, setTab] = useState<"overview" | "homepage" | "design" | "trust" | "changes" | "audience" | "insights" | "pages" | "seo" | "maintenance">("overview");
   const { busy, run } = useAction();
   const edit = can("website.manage");
   const banners = useLoad(async () => {
@@ -40,11 +41,12 @@ export default function Website() {
   return (
     <>
       <PageHeading title="Website Management" sub="Banners, traffic, content pages, search details and maintenance mode for the public website." action={edit && tab === "overview" ? <button className="btn green" onClick={() => setModal(true)}><Plus size={16} /> New banner</button> : undefined} />
-      <Tabs label="Website sections" value={tab} onChange={setTab} tabs={[{ id: "overview", label: "Overview", icon: <Globe /> }, { id: "homepage", label: "Homepage", icon: <LayoutDashboard /> }, { id: "design", label: "Design", icon: <Palette /> }, { id: "trust", label: "Trust & FAQ", icon: <ShieldCheck /> }, { id: "changes", label: "Changes", icon: <History /> }, { id: "insights", label: "Insights", icon: <BarChart3 /> }, { id: "pages", label: "Pages", icon: <FileText /> }, { id: "seo", label: "Search & sharing", icon: <Search /> }, { id: "maintenance", label: "Maintenance", icon: <Wrench /> }]} />
+      <Tabs label="Website sections" value={tab} onChange={setTab} tabs={[{ id: "overview", label: "Overview", icon: <Globe /> }, { id: "homepage", label: "Homepage", icon: <LayoutDashboard /> }, { id: "design", label: "Design", icon: <Palette /> }, { id: "trust", label: "Trust & FAQ", icon: <ShieldCheck /> }, { id: "changes", label: "Changes", icon: <History /> }, { id: "audience", label: "Audience", icon: <Users /> }, { id: "insights", label: "Insights", icon: <BarChart3 /> }, { id: "pages", label: "Pages", icon: <FileText /> }, { id: "seo", label: "Search & sharing", icon: <Search /> }, { id: "maintenance", label: "Maintenance", icon: <Wrench /> }]} />
       {tab === "homepage" && <HomepageTab edit={edit} />}
       {tab === "design" && <DesignTab edit={edit} />}
       {tab === "trust" && <TrustFaqTab edit={edit} />}
       {tab === "changes" && <ChangesTab edit={edit} />}
+      {tab === "audience" && <AudienceTab edit={edit} />}
       {tab === "insights" && <InsightsTab />}
       {tab === "pages" && <PagesTab edit={edit} />}
       {tab === "seo" && <SeoTab edit={edit} />}

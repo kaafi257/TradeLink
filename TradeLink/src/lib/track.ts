@@ -17,7 +17,7 @@ function sessionId(): string {
 }
 
 const seen = new Set<string>();
-export function track(kind: "visit" | "product_view" | "category_view" | "industry_view" | "search", opts: { ref?: string; term?: string; results?: number; mode?: "business" | "individual" } = {}) {
+export function track(kind: "visit" | "product_view" | "category_view" | "industry_view" | "search" | "not_found", opts: { ref?: string; term?: string; results?: number; mode?: "business" | "individual" } = {}) {
   if (!supabase || trackState.off) return;
   const key = `${kind}:${opts.ref ?? ""}:${(opts.term ?? "").toLowerCase()}`;
   if (kind !== "search" && seen.has(key)) return; // one product or category view per page load is enough

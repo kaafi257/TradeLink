@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
-import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { track } from "./lib/track";
 import { Brand } from "./components/Brand";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { arrivedFromEmailLink } from "./lib/supabase";
@@ -54,10 +55,17 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/set-password" element={<SetPassword />} />
           <Route path="/admin/*" element={<AdminLayout />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundRedirect />} />
         </Routes>
         </MaintenanceGate>
       </Suspense>
     </AuthProvider>
   );
+}
+
+/** Unknown addresses still go to the homepage, but the path is counted (anonymously) so staff can see broken links. */
+function NotFoundRedirect() {
+  const { pathname } = useLocation();
+  useEffect(() => { track("not_found", { term: pathname }); }, [pathname]);
+  return <Navigate to="/" replace />;
 }
