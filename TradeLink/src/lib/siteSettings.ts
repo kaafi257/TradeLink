@@ -12,12 +12,24 @@ export type HeroText = { title?: string; shop?: string; quote?: string };
 export type MenuLink = { label: string; url: string };
 export type MenuSet = { hidden?: string[]; labels?: Record<string, string>; custom?: MenuLink[] };
 export type FooterSet = { hidden?: string[]; title?: string; custom?: MenuLink[] };
-export type SiteSettings = { maintenance: Maintenance; seo: Seo; pages: Record<string, PageDoc>; homepage: Homepage; brand: Brand; hero: HeroText; menu: MenuSet; footer: FooterSet };
+export type FaqItem = { q: string; a: string };
+export type Faq = { items?: FaqItem[] };
+export type Trust = { on?: string[] };
+/** Ready-made trust badges. Each one is tied to something TradeLink really does, so nothing can be claimed that is not true. */
+export const TRUST_BADGES: { id: string; label: string; note: string }[] = [
+  { id: "delivery", label: "Delivery", note: "We arrange delivery" },
+  { id: "quotes", label: "Quotes", note: "Every order starts with a written quote" },
+  { id: "verified", label: "Verified", note: "Suppliers are reviewed by our team" },
+  { id: "phone", label: "Phone support", note: "Needs a phone number in Communication" },
+  { id: "wholesale", label: "Wholesale prices", note: "Business buyers get bulk prices" },
+];
+export const DEFAULT_BADGES = ["delivery", "quotes", "verified"];
+export type SiteSettings = { maintenance: Maintenance; seo: Seo; pages: Record<string, PageDoc>; homepage: Homepage; brand: Brand; hero: HeroText; menu: MenuSet; footer: FooterSet; faq: Faq; trust: Trust };
 
 export const HEX = /^#[0-9a-fA-F]{6}$/;
 /** Only web addresses, site paths, mail and phone links are allowed in menus. Anything else is dropped. */
 export const cleanUrl = (u: string) => { const t = u.trim(); return /^(https?:\/\/|\/(?!\/)|mailto:|tel:)/i.test(t) ? t : ""; };
-export const emptySettings = (): SiteSettings => ({ maintenance: {}, seo: {}, pages: {}, homepage: {}, brand: {}, hero: {}, menu: {}, footer: {} });
+export const emptySettings = (): SiteSettings => ({ maintenance: {}, seo: {}, pages: {}, homepage: {}, brand: {}, hero: {}, menu: {}, footer: {}, faq: {}, trust: {} });
 
 /** Homepage sections the owner can show or hide. Rows can also have their own title and subtitle. */
 export const HOME_SECTIONS: { id: string; label: string; note: string; row?: { title: string; sub: string } }[] = [
