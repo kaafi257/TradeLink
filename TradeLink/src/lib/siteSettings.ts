@@ -57,15 +57,33 @@ const EMPTY: SiteSettings = emptySettings();
 let cache: SiteSettings | null = null;
 let inflight: Promise<SiteSettings> | null = null;
 
+const PREVIEW_KEY = "tl_preview";
+/** Staff preview: drafts chosen in Website Management > Changes, shown only in the tab that was opened for it. */
+export function previewDrafts(): Partial<SiteSettings> | null {
+  try { const raw = sessionStorage.getItem(PREVIEW_KEY); return raw ? (JSON.parse(raw) as Partial<SiteSettings>) : null; } catch { return null; }
+}
+export function startPreview(drafts: Record<string, unknown>) { try { sessionStorage.setItem(PREVIEW_KEY, JSON.stringify(drafts)); } catch { /* ignore */ } }
+export function stopPreview() { try { sessionStorage.removeItem(PREVIEW_KEY); } catch { /* ignore */ } }
+
 export function loadSiteSettings(force = false): Promise<SiteSettings> {
   if (cache && !force) return Promise.resolve(cache);
   if (!supabase) return Promise.resolve(EMPTY);
   if (inflight && !force) return inflight;
-  inflight = Promise.resolve(supabase.from("site_settings").select("key, value")).then(({ data, error }) => {
+  const read = async () => {
     const out: SiteSettings = emptySettings();
+    const { data, error } = await supabase!.from("site_settings").select("key, value");
     if (!error) for (const r of (data ?? []) as { key: keyof SiteSettings; value: never }[]) (out as unknown as Record<string, unknown>)[r.key] = r.value;
+    return out;
+  };
+  inflight = (async () => {
+    // Scheduled changes whose time has come go live here. If none exist (or the update is not installed) this does nothing.
+    const due = Promise.resolve(supabase!.rpc("site_apply_due")).then(r => Number(r.data) || 0, () => 0);
+    let out = await read();
+    if ((await due) > 0) out = await read();
+    const pv = previewDrafts();
+    if (pv) out = { ...out, ...pv } as SiteSettings;
     cache = out; inflight = null; return out;
-  }, () => { inflight = null; return EMPTY; });
+  })().catch(() => { inflight = null; return EMPTY; });
   return inflight;
 }
 

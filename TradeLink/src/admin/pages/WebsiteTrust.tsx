@@ -14,7 +14,7 @@ export function TrustFaqTab({ edit }: { edit: boolean }) {
   const [q, setQ] = useState(""); const [a, setA] = useState("");
   useEffect(() => { setOn(settings.trust.on ?? DEFAULT_BADGES); }, [settings.trust]);
   useEffect(() => { setItems(settings.faq.items ?? []); }, [settings.faq]);
-  const save = (key: string, value: unknown, msg: string) => run(async () => { await callRpc("set_site_setting", { p_key: key, p_value: value }); reload(); }, msg);
+  const save = (key: string, value: unknown, msg: string, draft = false) => run(async () => { await callRpc(draft ? "save_site_draft" : "set_site_setting", { p_key: key, p_value: value }); reload(); }, draft ? "Saved as a draft. Publish it in Changes." : msg);
   const clean = (list: FaqItem[]) => list.map(i => ({ q: i.q.trim(), a: i.a.trim() })).filter(i => i.q && i.a);
   const add = () => {
     if (!q.trim() || !a.trim() || items.length >= MAX) return;
@@ -34,6 +34,7 @@ export function TrustFaqTab({ edit }: { edit: boolean }) {
         <p className="su-muted">Ready-made on purpose: each badge matches something TradeLink really does.</p>
         {edit && <div className="su-row" style={{ justifyContent: "flex-end" }}>
           <button className="btn ghost" disabled={busy} onClick={() => setOn(DEFAULT_BADGES)}>Reset</button>
+          <button className="btn ghost" disabled={busy} onClick={() => void save("trust", { on: TRUST_BADGES.map(b => b.id).filter(id => on.includes(id)) }, "Badges saved.", true)}>Save draft</button>
           <button className="btn green" disabled={busy} onClick={() => void save("trust", { on: TRUST_BADGES.map(b => b.id).filter(id => on.includes(id)) }, "Badges saved.")}>Save badges</button></div>}
       </div>
       <div className="su-card">
@@ -54,7 +55,8 @@ export function TrustFaqTab({ edit }: { edit: boolean }) {
               <button className="su-ico-btn bad" aria-label="Remove question" onClick={() => { if (window.confirm("Remove this question?")) setItems(items.filter((_, n) => n !== i)); }}><Trash2 size={14} /></button></div>}
           </div>
         ))}
-        {edit && items.length > 0 && <div className="su-row" style={{ justifyContent: "flex-end" }}><button className="btn green" disabled={busy || !changed} onClick={() => void save("faq", { items: clean(items) }, "FAQ saved.")}>Save FAQ</button></div>}
+        {edit && items.length > 0 && <div className="su-row" style={{ justifyContent: "flex-end" }}><button className="btn ghost" disabled={busy || !changed} onClick={() => void save("faq", { items: clean(items) }, "FAQ saved.", true)}>Save draft</button>
+          <button className="btn green" disabled={busy || !changed} onClick={() => void save("faq", { items: clean(items) }, "FAQ saved.")}>Save FAQ</button></div>}
         <p className="su-muted">Visitors see these at /p/faq. The page stays hidden until there is at least one question.</p>
       </div>
     </div>

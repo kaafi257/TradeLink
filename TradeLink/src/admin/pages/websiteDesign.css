@@ -53,3 +53,5 @@
 .wd-ta{border:1px solid #cbd8f0;border-radius:12px;padding:10px 12px;font:500 14px inherit;color:inherit;background:#fff;resize:vertical;width:100%;box-sizing:border-box}
 .wd-faq{display:flex;flex-direction:column;gap:8px;border:1px solid #dce5f5;border-radius:14px;padding:12px}
 .wd-faq>input{height:44px;border:1px solid #cbd8f0;border-radius:12px;padding:0 12px;font:700 14px inherit;color:inherit;background:#fff}
+.wd-chk{border:1px solid #dce5f5;border-radius:14px;padding:10px 14px;min-height:44px}
+@media(max-width:860px){.wd-grid[style]{grid-template-columns:1fr!important}}
