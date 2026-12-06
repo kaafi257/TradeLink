@@ -6,6 +6,7 @@ import { Brand } from "../../components/Brand";
 import { loadIdentity, ordersByContact, trackOrder, STATUS_LABEL, STATUS_TONE, type OrderView } from "../../lib/checkout";
 import { ContactIcons } from "../../components/ContactActions";
 import { useContact } from "../../lib/contact";
+import { useAuth } from "../../lib/auth";
 import { applyCoupon } from "../../lib/coupon";
 import { IconFor } from "../../lib/icons";
 import { lookFor } from "../../lib/theme";
@@ -35,18 +36,24 @@ function ThemeSwitch() {
 export function AnnouncementBar({ products, wishCount = 0, onWishlist, onTrack }: { products: number; industries: number; wishCount?: number; onWishlist?: () => void; onTrack?: () => void }) {
   const c = useContact();
   // Live banners written in Admin → Website Management. If none (or the table is not set up yet) the usual line is shown.
+  const { session } = useAuth();
   const [banners, setBanners] = useState<{ id: string; message: string; link: string | null }[]>([]);
   useEffect(() => {
     if (!supabase) return;
     void supabase.rpc("sync_promotions").then(() => undefined, () => undefined);   // starts or ends scheduled promotions that are due
-    void supabase.from("site_banners").select("id, message, link").order("sort_order").order("created_at", { ascending: false }).limit(3)
-      .then(({ data, error }) => { if (!error && data) setBanners(data); });
+    // Newer columns first (pop-ups, audience); if they are not set up yet, fall back to the original query.
+    void supabase.from("site_banners").select("id, message, link, style, audience").order("sort_order").order("created_at", { ascending: false }).limit(6)
+      .then(async ({ data, error }) => {
+        if (!error && data) { setBanners((data as { id: string; message: string; link: string | null; style: string; audience: string }[]).filter(b => b.style !== "popup" && (b.audience === "all" || (b.audience === "signed_in") === !!session)).slice(0, 3).map(b => { void supabase!.rpc("banner_hit", { p_id: b.id, p_kind: "view" }).then(() => undefined, () => undefined); return b; })); return; }
+        const old = await supabase!.from("site_banners").select("id, message, link").order("sort_order").order("created_at", { ascending: false }).limit(3);
+        if (!old.error && old.data) setBanners(old.data);
+      });
   }, []);
   return (
     <div className="tl-ann" role="region" aria-label="Marketplace information">
       <div className="tl-wrap">
         {banners.map(b => b.link
-          ? <a key={b.id} href={b.link} style={{ color: "inherit", fontWeight: 700 }}>{b.message}</a>
+          ? <a key={b.id} href={b.link} onClick={() => { void supabase?.rpc("banner_hit", { p_id: b.id, p_kind: "click" }).then(() => undefined, () => undefined); }} style={{ color: "inherit", fontWeight: 700 }}>{b.message}</a>
           : <span key={b.id} style={{ fontWeight: 700 }}>{b.message}</span>)}
         {banners.length === 0 && <span>Wholesale and retail, one marketplace{products > 0 ? ` · ${products} products` : ""}</span>}
         <span className="tl-util" role="navigation" aria-label="Quick links">
