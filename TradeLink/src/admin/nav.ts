@@ -1,5 +1,5 @@
 import {
-  Activity as ActivityIcon, Boxes, Box, Building2, ChartNoAxesCombined, ClipboardList, FileText, Globe, HandCoins, Headset, Layers, MessageCircle, Home, Megaphone,
+  Activity as ActivityIcon, BadgeCheck, Boxes, Box, Building2, ChartNoAxesCombined, ClipboardList, FileText, Globe, HandCoins, Headset, Layers, MessageCircle, Home, Megaphone,
   PackageCheck, Percent, Receipt, RotateCcw, Settings, ShieldCheck, Star, LayoutDashboard, Truck, Users, Wallet,
 } from "lucide-react";
 import type { Role } from "../lib/supabase";
@@ -43,6 +43,7 @@ export const NAV: NavItem[] = [
 
   { path: "/admin/website", label: "Website Management", icon: Globe, group: "Administration", roles: [], perm: "website.manage" },
   { path: "/admin/staff", label: "Staff Management", icon: HandCoins, group: "Administration", roles: ["owner", "manager"] },
+  { path: "/admin/hr", label: "Staff & HR", icon: BadgeCheck, group: "Administration", roles: ["owner"] },
   { path: "/admin/settings", label: "Settings", icon: Settings, group: "Administration", roles: ["owner", "manager"] },
 ];
 
