@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { BarChart3, CheckCircle2, ChevronDown, Gift, Megaphone, Pause, Pencil, Play, Plus, Power, Square, Star, Ticket, Trash2, Undo2, XCircle, Zap } from "lucide-react";
+import { BarChart3, CheckCircle2, ChevronDown, Gift, Megaphone, Pause, Copy, Pencil, Play, Plus, Power, Square, Star, Ticket, Trash2, Undo2, XCircle, Zap } from "lucide-react";
 import { SummaryStrip } from "../../components/ui";
 import { CampaignForm, CouponForm, KIND_ICON } from "../../components/promo/PromoUI";
 import { KIND_LABEL, STATUS_LABEL, STATUS_ORDER, couponOffer, couponStatus, etb, offerSub, offerText, rpc, windowText, type Coupon, type CouponResult, type Promo, type PromoResult, type PromoStatus } from "../../lib/promo";
@@ -105,6 +105,7 @@ export default function Marketing() {
         </>}
         {c.approval === "approved" && <button className="ord-b" disabled={busy} onClick={() => void cact(c.id, c.active ? "pause" : "resume", c.active ? "Coupon paused." : "Coupon is live again.")}><Power size={14} /> {c.active ? "Pause" : "Resume"}</button>}
         {c.owner === "store" && !(cr.get(c.id)?.uses) && <button className="ord-b" onClick={() => setCouponForm(c)}><Pencil size={14} /> Edit</button>}
+        {c.owner === "store" && <button className="ord-b" aria-label={`Duplicate ${c.code}`} title="Duplicate" onClick={() => setCouponForm({ ...c, id: "", code: "" })}><Copy size={14} /></button>}
         {!(cr.get(c.id)?.uses) && (c.owner === "store" || c.approval !== "pending") && <button className="ord-b" disabled={busy} aria-label="Delete coupon" onClick={() => void cact(c.id, "delete", "Coupon deleted.")}><Trash2 size={14} /></button>}
       </>
     );
@@ -157,7 +158,7 @@ export default function Marketing() {
 
   const couponRow = (c: Coupon) => {
     const x = cr.get(c.id), used = Number(x?.uses ?? 0), st = couponStatus(c, used), isOpen = open === c.id;
-    const rules = [c.min_order ? `Min order ${etb(c.min_order)}` : "", c.max_discount ? `Max ${etb(c.max_discount)} off` : "", c.max_uses ? `${used}/${c.max_uses} used` : ""].filter(Boolean).join(" · ");
+    const rules = [c.min_order ? `Min order ${etb(c.min_order)}` : "", c.max_discount ? `Max ${etb(c.max_discount)} off` : "", c.max_uses ? `${used}/${c.max_uses} used` : "", c.audience === "new" ? "New customers" : c.audience === "returning" ? "Returning customers" : ""].filter(Boolean).join(" · ");
     const owner = c.owner === "supplier" ? supName(c.supplier_id) ?? "Supplier" : "TradeLink";
     return (
       <div key={c.id} className={`ord-item${isOpen ? " open" : ""}`} role="rowgroup">
@@ -178,9 +179,13 @@ export default function Marketing() {
             <div><dt>Discount</dt><dd>{couponOffer(c)}{c.discount_type === "percent" ? " off eligible items" : " off the order"}</dd></div>
             <div><dt>Created by</dt><dd>{owner}</dd></div>
             <div><dt>Created</dt><dd>{shortDate(c.created_at)}</dd></div>
+            <div><dt>Who can use it</dt><dd>{c.audience === "new" ? "New customers" : c.audience === "returning" ? "Returning customers" : "Everyone"}</dd></div>
+            <div><dt>Uses per customer</dt><dd>{c.per_customer ?? 1}</dd></div>
+            <div><dt>Uses left</dt><dd>{c.max_uses ? Math.max(0, c.max_uses - used) : "Unlimited"}</dd></div>
             <div><dt>Requests</dt><dd>{used}</dd></div>
-            <div><dt>Became orders</dt><dd>{Number(x?.orders ?? 0)}</dd></div>
+            <div><dt>Became orders</dt><dd>{Number(x?.orders ?? 0)}{used > 0 ? ` (${Math.round((Number(x?.orders ?? 0) / used) * 100)}%)` : ""}</dd></div>
             <div><dt>Revenue</dt><dd>{etb(x?.revenue ?? 0)}</dd></div>
+            <div><dt>Discount given</dt><dd>{etb(x?.discount ?? 0)}</dd></div>
             {c.review_note && <div className="wide"><dt>{c.approval === "draft" ? "Changes requested" : "Review note"}</dt><dd>{c.review_note}</dd></div>}
           </dl>)}
       </div>
@@ -257,7 +262,7 @@ export default function Marketing() {
         <CampaignForm role="admin" initial={promoForm === "new" ? null : promoForm} products={productOpts} categories={categories.map(c => ({ id: c.id, name: c.name }))} suppliers={sups.data ?? []}
           onCancel={() => setPromoForm(null)} onDone={() => { setPromoForm(null); reloadAll(); }} />
       </Modal>}
-      {couponForm && <Modal title={couponForm === "new" ? "New coupon" : "Edit coupon"} kicker="MARKETING" onClose={() => setCouponForm(null)}>
+      {couponForm && <Modal title={couponForm === "new" || !couponForm.id ? "New coupon" : "Edit coupon"} kicker="MARKETING" onClose={() => setCouponForm(null)}>
         <CouponForm role="admin" initial={couponForm === "new" ? null : couponForm} onCancel={() => setCouponForm(null)} onDone={() => { setCouponForm(null); reloadAll(); }} />
       </Modal>}
       {reject && <Modal title={`Reject ${reject.name}`} kicker="APPROVALS" onClose={() => setReject(null)}>

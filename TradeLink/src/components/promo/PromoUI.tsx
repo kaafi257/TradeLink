@@ -189,7 +189,7 @@ export function CouponForm({ role, initial, onDone, onCancel }: { role: "admin" 
   const [f, setF] = useState(() => ({
     code: initial?.code ?? "", name: initial?.name ?? "", type: initial?.discount_type ?? "percent", percent: initial?.percent != null ? String(initial.percent) : "10",
     amount: initial?.amount != null ? String(initial.amount) : "", min: initial?.min_order != null ? String(initial.min_order) : "", cap: initial?.max_discount != null ? String(initial.max_discount) : "",
-    uses: initial?.max_uses != null ? String(initial.max_uses) : "", starts: toLocalInput(initial?.starts_at), ends: toLocalInput(initial?.ends_at),
+    uses: initial?.max_uses != null ? String(initial.max_uses) : "", per: String(initial?.per_customer ?? 1), aud: (initial?.audience ?? "all") as "all" | "new" | "returning", starts: toLocalInput(initial?.starts_at), ends: toLocalInput(initial?.ends_at),
   }));
   const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF(s => ({ ...s, [k]: v }));
@@ -198,7 +198,7 @@ export function CouponForm({ role, initial, onDone, onCancel }: { role: "admin" 
     try {
       const id = await rpc<string>("save_coupon", { p: {
         id: initial?.id ?? null, code: f.code, name: f.name, discount_type: f.type, percent: f.type === "percent" ? f.percent : null, amount: f.type === "fixed" ? f.amount : null,
-        min_order: f.min || null, max_discount: f.type === "percent" ? f.cap || null : null, max_uses: f.uses || null, starts_at: fromLocalInput(f.starts), ends_at: fromLocalInput(f.ends),
+        min_order: f.min || null, max_discount: f.type === "percent" ? f.cap || null : null, max_uses: f.uses || null, per_customer: f.per || 1, audience: f.aud, starts_at: fromLocalInput(f.starts), ends_at: fromLocalInput(f.ends),
       } });
       onDone(id);
     } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
@@ -222,10 +222,14 @@ export function CouponForm({ role, initial, onDone, onCancel }: { role: "admin" 
         <label>Usage limit<input type="number" min="1" step="1" value={f.uses} onChange={e => set("uses", e.target.value)} placeholder="Unlimited" /></label>
       </div>
       <div className="pm-two">
+        <label>Uses per customer<input type="number" min="1" max="100" step="1" required value={f.per} onChange={e => set("per", e.target.value)} /></label>
+        <div className="pm-field"><span>Who can use it</span><Seg value={f.aud} onChange={v => set("aud", v)} items={[{ id: "all", label: "Everyone" }, { id: "new", label: "New" }, { id: "returning", label: "Returning" }]} /></div>
+      </div>
+      <div className="pm-two">
         <label>Valid from<input type="datetime-local" value={f.starts} onChange={e => set("starts", e.target.value)} /></label>
         <label>Valid until<input type="datetime-local" value={f.ends} onChange={e => set("ends", e.target.value)} /></label>
       </div>
-      <p className="pm-hint">{role === "supplier" ? "A coupon from a supplier only takes money off that supplier's items, after TradeLink approves it. " : ""}Each phone number can use a code once. The discount is applied automatically when the request is priced, and never on items that already have a Buy X Get Y offer.</p>
+      <p className="pm-hint">{role === "supplier" ? "A coupon from a supplier only takes money off that supplier's items, after TradeLink approves it. " : ""}A customer is a phone number. New customers have no earlier order; returning customers have at least one. The discount is applied automatically when the request is priced, and never on items that already have a Buy X Get Y offer.</p>
       {err && <p className="pm-err" role="alert">{err}</p>}
       <div className="pm-foot"><button type="button" className={BTN[role].line} onClick={onCancel}>Cancel</button><button className={BTN[role].primary} disabled={busy}>{busy ? "Saving…" : initial ? "Save changes" : "Save draft"}</button></div>
     </form>

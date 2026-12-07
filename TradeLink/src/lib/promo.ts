@@ -12,7 +12,7 @@ export type Promo = {
 };
 export type Coupon = {
   id: string; code: string; name: string | null; discount_type: "percent" | "fixed"; percent: number | null; amount: number | null; min_order: number | null; max_discount: number | null;
-  max_uses: number | null; starts_at: string | null; ends_at: string | null; active: boolean; approval: "draft" | "pending" | "approved"; owner: "store" | "supplier";
+  max_uses: number | null; per_customer?: number; audience?: "all" | "new" | "returning"; starts_at: string | null; ends_at: string | null; active: boolean; approval: "draft" | "pending" | "approved"; owner: "store" | "supplier";
   supplier_id: string | null; review_note: string | null; created_at: string;
 };
 export type PromoResult = { promotion_id: string; units: number; revenue: number; orders: number; free_units: number };
