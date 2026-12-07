@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import NotifyWatcher from "../../components/NotifyWatcher";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { BadgeCheck, Bell, Building2, Headset, CheckCircle2, CircleDashed, ClipboardList, Clock, Megaphone, Wallet, Home, LayoutDashboard, LogOut, Menu, Package, Palette, PauseCircle, X, XCircle } from "lucide-react";
+import { BadgeCheck, Bell, Building2, UserRound, CheckCircle2, CircleDashed, ClipboardList, Clock, Megaphone, Wallet, LayoutDashboard, LogOut, Menu, Package, Palette, PauseCircle, X, XCircle } from "lucide-react";
 import { Brand } from "../../components/Brand";
 import { useAuth } from "../../lib/auth";
 import { IconFor } from "../../lib/icons";
@@ -10,7 +10,6 @@ import { BUSINESS_TYPES } from "./Register";
 import { SupplierProvider, useSupplier } from "./context";
 import { logoUrl } from "./files";
 import Profile from "./Profile";
-import Support from "./Support";
 import Dashboard from "./Dashboard";
 import Payments from "./Payments";
 import Products from "./Products";
@@ -147,9 +146,6 @@ const NAV = [
   { to: "/supplier/orders", end: false, label: "Purchase orders", Icon: ClipboardList, ops: true },
   { to: "/supplier/payments", end: false, label: "Payments", Icon: Wallet, ops: true },
   { to: "/supplier/promotions", end: false, label: "Promotions", Icon: Megaphone, ops: true },
-  { to: "/supplier/notifications", end: false, label: "Notifications", Icon: Bell },
-  { to: "/supplier/support", end: false, label: "Customer service", Icon: Headset },
-  { to: "/supplier/profile", end: false, label: "Business profile", Icon: Building2 },
 ];
 
 function Shell() {
@@ -175,7 +171,7 @@ function Shell() {
       </Screen>
     );
   }
-  const title = NAV.find(n => (n.end ? pathname === n.to : pathname.startsWith(n.to)))?.label ?? "Supplier portal";
+  const title = pathname.startsWith("/supplier/profile") ? "My profile" : pathname.startsWith("/supplier/notifications") ? "Notifications" : NAV.find(n => (n.end ? pathname === n.to : pathname.startsWith(n.to)))?.label ?? "Supplier portal";
   return (
     <div className="sp sp-shell">
       <NotifyWatcher />
@@ -185,13 +181,13 @@ function Shell() {
         <nav>
           {NAV.filter(n => !n.ops || supplier.status === "approved").map(({ to, end, label, Icon }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? "on" : "")}>
-              <Icon size={18} /> {label}{label === "Notifications" && unread > 0 && <i>{unread}</i>}
+              <Icon size={18} /> {label}
             </NavLink>
           ))}
         </nav>
         <div className="sp-side-foot">
           <div className="side-theme"><span><Palette size={16} /><em>Theme</em></span><ThemePicker /></div>
-          <button onClick={() => navigate("/")}><Home size={18} /> TradeLink site</button>
+          <NavLink to="/supplier/profile" className={({ isActive }) => `sp-foot-link${isActive ? " on" : ""}`}><UserRound size={18} /> My profile</NavLink>
           <button onClick={() => void signOut()}><LogOut size={18} /> Sign out</button>
         </div>
       </aside>
@@ -227,7 +223,7 @@ function Shell() {
               <Route path="payments" element={<Payments />} />
               <Route path="promotions" element={<Promotions />} />
             </>}
-            <Route path="support" element={<Support />} />
+            <Route path="support" element={<Navigate to="/supplier/profile" replace />} />
             <Route path="profile" element={<Profile />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="*" element={<Navigate to="/supplier" replace />} />
