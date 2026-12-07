@@ -109,11 +109,16 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   useEffect(() => {
     if (!host.current) return;
     const m = L.map(host.current, { center: dest, zoom: 15, zoomControl: false, attributionControl: true });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(m);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap", keepBuffer: 4 }).addTo(m);
     layers.current.to = L.marker(dest, { icon: dot("#d4351c") }).addTo(m);
     m.on("dragstart", () => setFollow(false));
     map.current = m; setTimeout(() => m.invalidateSize(), 60);
-    return () => { m.remove(); map.current = null; layers.current = {}; };
+    // The drive view is hidden while the scanner or a sheet is open. When it comes back (or the phone turns) the map must measure
+    // itself again, otherwise it only loads pictures for a small area and the far edge of the tilted 3D map stays empty.
+    const el = host.current;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { if (el.offsetWidth > 0) m.invalidateSize({ animate: false }); }) : null;
+    ro?.observe(el);
+    return () => { ro?.disconnect(); m.remove(); map.current = null; layers.current = {}; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target.lat, target.lng]);
 
@@ -148,6 +153,8 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
     if (!layers.current.me) layers.current.me = L.marker(pos, { icon: tilt ? arrow() : dot("#1479c2", true), zIndexOffset: 500 }).addTo(m); else layers.current.me.setLatLng(pos);
     if (follow) m.setView(pos, Math.max(m.getZoom(), 16), { animate: true });
   }, [pos, follow]);
+  // Coming back from the scanner or a sheet: measure the map again once it is visible.
+  useEffect(() => { if (!hidden) { const t = setTimeout(() => map.current?.invalidateSize({ animate: false }), 50); return () => clearTimeout(t); } }, [hidden]);
   // Switching 2D / 3D: swap the driver icon, lock panning in 3D (the map follows the driver), and let Leaflet measure its new size.
   useEffect(() => {
     const m = map.current; if (!m) return;
