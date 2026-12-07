@@ -6,12 +6,14 @@ import { useAdmin } from "../AdminData";
 import { ProductModal } from "../modals";
 import "./orders.css";
 
-const low = (p: Product) => Number(p.reorder_level) > 0 && Number(p.stock_quantity) <= Number(p.reorder_level);
+/** Supplier products have no counted stock: the supplier's In stock switch is the stock. */
+const bySupplier = (p: Product) => !!p.supplier_product_id;
+const low = (p: Product) => !bySupplier(p) && Number(p.reorder_level) > 0 && Number(p.stock_quantity) <= Number(p.reorder_level);
 const TABS: [string, string, (p: Product) => boolean][] = [
   ["all", "All", () => true],
   ["active", "Active", p => p.active],
   ["off", "Off", p => !p.active],
-  ["low", "Low stock", p => low(p) || Number(p.stock_quantity) <= 0],
+  ["low", "Low stock", p => !bySupplier(p) && (low(p) || Number(p.stock_quantity) <= 0)],
 ];
 const AUD: Record<string, string> = { b2b: "Wholesale only", b2c: "Retail only", both: "Wholesale and retail" };
 
@@ -45,7 +47,7 @@ export default function Products() {
             const isOpen = open === p.id;
             const img = photoUrl(p.image_url);
             const stock = Number(p.stock_quantity);
-            const lvl = stock <= 0 ? { label: "Out of stock", dot: "red" } : low(p) ? { label: "Low", dot: "amber" } : null;
+            const lvl = bySupplier(p) ? null : stock <= 0 ? { label: "Out of stock", dot: "red" } : low(p) ? { label: "Low", dot: "amber" } : null;
             const st = !p.active ? { label: "Off", dot: "grey" } : lvl ?? { label: "Active", dot: "green" };
             const retail = Number(p.retail_price), sale = p.sale_price != null ? Number(p.sale_price) : 0;
             return (
@@ -59,7 +61,7 @@ export default function Products() {
                   <span className="ord-dt prd-cat">{p.category || "—"}</span>
                   <span className="ord-dt prd-pk">{p.package_size || "—"}</span>
                   <span className="ord-am r prd-pr"><b>{p.wholesale_price ? money(p.wholesale_price) : "Set price"}</b>{retail > 0 && <small>Retail {money(retail)}</small>}</span>
-                  <span className="ord-am r prd-sk"><b>{p.stock_quantity} {p.unit}</b></span>
+                  <span className="ord-am r prd-sk"><b>{bySupplier(p) ? "In stock" : `${p.stock_quantity} ${p.unit}`}</b></span>
                   <span className={`ord-st ${st.dot}`}><i />{st.label}</span>
                   <span className="ord-ac">{canEdit && <button className="ord-b main" onClick={() => setModal({ editing: p })} aria-label={`Edit ${p.name}`}>Edit</button>}</span>
                 </div>
