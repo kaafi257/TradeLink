@@ -256,6 +256,24 @@ function Countdown({ endsAt }: { endsAt: string }) {
 
 const SLIDE_MS = 8000;
 /** The big advertising area: full-width HD picture or video, the offer, a live countdown and one button. Rotates by itself. */
+/** A muted looping promotion video. Phones can refuse autoplay (data saver, low power) or a file type, so it starts itself,
+ *  retries on the first touch, and falls back to the still picture if the file cannot be played. */
+function AdVideo({ src, poster }: { src: string; poster?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const v = ref.current; if (!v) return;
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    const start = () => { void v.play().catch(() => undefined); };
+    start();
+    v.addEventListener("canplay", start);
+    window.addEventListener("pointerdown", start, { once: true });
+    return () => { v.removeEventListener("canplay", start); window.removeEventListener("pointerdown", start); };
+  }, [src]);
+  if (failed) return poster ? <img src={poster} alt="" decoding="async" /> : null;
+  return <video ref={ref} src={src} poster={poster} autoPlay muted loop playsInline preload="auto" onError={() => setFailed(true)} />;
+}
+
 export function AdStage({ slides }: { slides: AdSlide[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -276,7 +294,7 @@ export function AdStage({ slides }: { slides: AdSlide[] }) {
         <div className={`ad-stage${s.video || s.cover ? " media" : ""}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
           onTouchStart={e => { touch.current = e.touches[0].clientX; }} onTouchEnd={e => { const d = e.changedTouches[0].clientX - touch.current; if (n > 1 && Math.abs(d) > 50) go(d < 0 ? 1 : -1); }}>
           <div className="ad-bg" key={`b${s.id}`} aria-hidden="true">
-            {s.video ? <video src={s.video} poster={s.image || s.cover} autoPlay muted loop playsInline preload="auto" />
+            {s.video ? <AdVideo key={s.video} src={s.video} poster={s.image || s.cover} />
               : <img src={s.cover || s.image} alt="" decoding="async" {...({ fetchpriority: at === 0 ? "high" : "auto" } as Record<string, string>)} />}
           </div>
           <div className="ad-shade" aria-hidden="true" />
