@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Banknote, ChevronDown, ChevronUp, Landmark, Loader2, Mail, MapPin, MessageSquare, Minus, Package, Phone, Plus, Smartphone, Trash2, ShoppingBag, User, Wallet } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { supabase, withPhoto, type PublicProduct } from "../../lib/supabase";
 import { checkoutKey, clearCheckoutCart, fetchCheckoutOptions, loadCheckoutCart, saveIdentity, placeOrder, resetCheckoutKey, saveCheckoutCart, shareOrderLocation, claimOrderCode, saveOrderCode, fetchCities, shareOrderCity, quoteDeliveryFee, type DeliveryQuote, type CityOption, type CheckoutItem, type CheckoutOptions, type PayMethod } from "../../lib/checkout";
 import ShareLocation from "../../components/ShareLocation";
+import { cityIdAt } from "../../lib/cityGuess";
 import CityPicker, { type CityChoice } from "../../components/CityPicker";
 import type { Fix } from "../../lib/gps";
 import { CoShell, etb } from "./parts";
@@ -35,11 +36,20 @@ export default function Checkout() {
   const [where, setWhere] = useState<Fix | null>(null);
   const [cities, setCities] = useState<CityOption[]>([]);
   const [cityPick, setCityPick] = useState<CityChoice>({ city: "", zone: "" });
+  const cityTouched = useRef(false);
+  const [autoCity, setAutoCity] = useState(false);
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
   const [showSum, setShowSum] = useState(false);
   const [showItems, setShowItems] = useState(false);
   // Cities are optional: if none are set up (or the list cannot load), checkout works exactly as before.
   useEffect(() => { let live = true; fetchCities().then(c => { if (live) setCities(c); }).catch(() => undefined); return () => { live = false; }; }, []);
+  // One city only: nothing to choose. Otherwise the GPS reading fills in the city by itself; the area is always the customer's choice.
+  useEffect(() => { if (cities.length === 1 && !cityPick.city) setCityPick({ city: cities[0].id, zone: "" }); }, [cities]); // eslint-disable-line react-hooks/exhaustive-deps
+  const guessCity = (f: { lat: number; lng: number }) => {
+    if (cityTouched.current || !cities.length) return;
+    const id = cityIdAt(cities, f.lat, f.lng);
+    if (id && id !== cityPick.city) { setCityPick({ city: id, zone: "" }); setAutoCity(true); }
+  };
   const meta = (session?.user.user_metadata ?? {}) as { full_name?: string; phone?: string };
 
   useEffect(() => {
@@ -167,10 +177,11 @@ export default function Checkout() {
               <div className="co-f wide"><User size={20} aria-hidden="true" /><input name="name" aria-label="Full name" placeholder="Full name" required minLength={2} maxLength={120} autoComplete="name" defaultValue={meta.full_name ?? ""} /></div>
               <div className="co-f"><Phone size={20} aria-hidden="true" /><input name="phone" aria-label="Phone" placeholder="Phone" required type="tel" inputMode="tel" maxLength={20} autoComplete="tel" defaultValue={meta.phone ?? ""} /></div>
               <div className="co-f"><Mail size={20} aria-hidden="true" /><input name="email" aria-label="Email (optional)" placeholder="Email" type="email" maxLength={160} autoComplete="email" defaultValue={session?.user.email ?? ""} /></div>
-              <CityPicker bare cities={cities} value={cityPick} onChange={setCityPick} />
+              <CityPicker bare cities={cities} value={cityPick} onChange={v => { cityTouched.current = true; setAutoCity(false); setCityPick(v); }} />
+              {autoCity && cityPick.city && <p className="co-note wide">City set from your location. Now choose your area.</p>}
               <div className="wide co-addr">
                 <div className="co-f"><MapPin size={20} aria-hidden="true" /><input name="location" aria-label="Delivery address" placeholder="Address" required minLength={2} maxLength={160} autoComplete="street-address" /></div>
-                <ShareLocation iconOnly compact fix={where} onFix={setWhere} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={300} />
+                <ShareLocation iconOnly compact fix={where} onFix={f => { setWhere(f); guessCity(f); }} onDraft={guessCity} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={100} />
               </div>
               <div className="co-f wide"><MessageSquare size={20} aria-hidden="true" /><input name="notes" aria-label="Delivery note (optional)" placeholder="Note for the driver" maxLength={500} /></div>
               <div className="honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
