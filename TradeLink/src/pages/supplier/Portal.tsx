@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import NotifyWatcher from "../../components/NotifyWatcher";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { BadgeCheck, Bell, Boxes, Building2, CheckCircle2, CircleDashed, ClipboardList, Clock, Megaphone, Wallet, Home, LayoutDashboard, LogOut, Menu, Package, Palette, PauseCircle, X, XCircle } from "lucide-react";
+import { BadgeCheck, Bell, Building2, Headset, CheckCircle2, CircleDashed, ClipboardList, Clock, Megaphone, Wallet, Home, LayoutDashboard, LogOut, Menu, Package, Palette, PauseCircle, X, XCircle } from "lucide-react";
 import { Brand } from "../../components/Brand";
 import { useAuth } from "../../lib/auth";
 import { IconFor } from "../../lib/icons";
@@ -10,10 +10,10 @@ import { BUSINESS_TYPES } from "./Register";
 import { SupplierProvider, useSupplier } from "./context";
 import { logoUrl } from "./files";
 import Profile from "./Profile";
+import Support from "./Support";
 import Dashboard from "./Dashboard";
 import Payments from "./Payments";
 import Products from "./Products";
-import Inventory from "./Inventory";
 import Orders from "./Orders";
 import Promotions from "./Promotions";
 import "./supplier.css";
@@ -144,12 +144,12 @@ function Notifications() {
 const NAV = [
   { to: "/supplier", end: true, label: "Dashboard", Icon: LayoutDashboard },
   { to: "/supplier/products", end: false, label: "Products", Icon: Package, ops: true },
-  { to: "/supplier/inventory", end: false, label: "Inventory", Icon: Boxes, ops: true },
   { to: "/supplier/orders", end: false, label: "Purchase orders", Icon: ClipboardList, ops: true },
   { to: "/supplier/payments", end: false, label: "Payments", Icon: Wallet, ops: true },
   { to: "/supplier/promotions", end: false, label: "Promotions", Icon: Megaphone, ops: true },
-  { to: "/supplier/profile", end: false, label: "Business profile", Icon: Building2 },
   { to: "/supplier/notifications", end: false, label: "Notifications", Icon: Bell },
+  { to: "/supplier/support", end: false, label: "Customer service", Icon: Headset },
+  { to: "/supplier/profile", end: false, label: "Business profile", Icon: Building2 },
 ];
 
 function Shell() {
@@ -222,11 +222,12 @@ function Shell() {
             <Route index element={supplier.status === "approved" ? <Dashboard /> : <Overview />} />
             {supplier.status === "approved" && <>
               <Route path="products" element={<Products />} />
-              <Route path="inventory" element={<Inventory />} />
+              <Route path="inventory" element={<Navigate to="/supplier/products" replace />} />
               <Route path="orders" element={<Orders />} />
               <Route path="payments" element={<Payments />} />
               <Route path="promotions" element={<Promotions />} />
             </>}
+            <Route path="support" element={<Support />} />
             <Route path="profile" element={<Profile />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="*" element={<Navigate to="/supplier" replace />} />

@@ -26,7 +26,7 @@ function ProductForm({ row, cats, supplierId, rates, ownRate, onClose, onDone }:
   };
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setErr("");
-    const price = Number(f.price), moq = Number(f.min_order_qty), lvl = Number(f.reorder_level || 0);
+    const price = Number(f.price), moq = Number(f.min_order_qty);
     if (!(price >= 0) || f.price === "") return setErr("Enter the wholesale price in ETB.");
     if (!(moq > 0)) return setErr("The minimum order quantity must be above 0.");
     const tiers = f.tiers.filter(t => t.min_qty || t.price).map(t => ({ min_qty: Number(t.min_qty), price: Number(t.price) }));
@@ -34,7 +34,7 @@ function ProductForm({ row, cats, supplierId, rates, ownRate, onClose, onDone }:
     setBusy(true);
     const body = {
       name: f.name.trim(), brand: f.brand.trim() || null, sku: f.sku.trim() || null, category_id: f.category_id || null, subcategory: f.subcategory.trim() || null,
-      unit: f.unit.trim() || "piece", price, min_order_qty: moq, reorder_level: lvl, description: f.description.trim() || null, bulk_tiers: tiers, image_paths: f.images, active: f.active,
+      unit: f.unit.trim() || "piece", price, min_order_qty: moq, description: f.description.trim() || null, bulk_tiers: tiers, image_paths: f.images, active: f.active,
     };
     const db = requireSupabase();
     const { error } = row ? await db.from("supplier_products").update(body).eq("id", row.id) : await db.from("supplier_products").insert(body);
@@ -48,7 +48,7 @@ function ProductForm({ row, cats, supplierId, rates, ownRate, onClose, onDone }:
     <Modal title={row ? "Edit product" : "Add a product"} onClose={onClose} wide>
       <form className="sp-form pf" onSubmit={e => void submit(e)}>
         <section className="pf-sec">
-          <h4><span>1</span>Product</h4>
+          <h4><span>1</span>What are you selling?</h4>
           <label>Product name<input value={f.name} onChange={e => set("name", e.target.value)} required minLength={2} maxLength={120} placeholder="e.g. Sunflower oil 5L" /></label>
           <div className="cp-field"><span>Category</span><CategoryPicker options={cats} value={f.category_id} onChange={v => set("category_id", v)} required />
             {f.category_id && <small className="cp-rate">Commission for this category: <b>{rates.has(f.category_id) ? rates.get(f.category_id) : ownRate}%</b>{rates.has(f.category_id) ? "" : " (your standard rate)"}</small>}</div>
@@ -60,10 +60,10 @@ function ProductForm({ row, cats, supplierId, rates, ownRate, onClose, onDone }:
           </div>
         </section>
         <section className="pf-sec">
-          <h4><span>2</span>Price and quantity</h4>
+          <h4><span>2</span>Price</h4>
           <div className="pf-row3">
             <label>Price (ETB)<input type="number" inputMode="decimal" min="0" step="0.01" value={f.price} onChange={e => set("price", e.target.value)} required /></label>
-            <label>Unit<input value={f.unit} onChange={e => set("unit", e.target.value)} maxLength={20} placeholder="bag, carton, kg…" /></label>
+            <label>Unit<input value={f.unit} list="sp-units" onChange={e => set("unit", e.target.value)} maxLength={20} placeholder="bag, carton, kg…" /><datalist id="sp-units">{["bag", "carton", "box", "kg", "piece", "litre", "dozen"].map(u => <option key={u} value={u} />)}</datalist></label>
             <label>Minimum order<input type="number" inputMode="decimal" min="0.001" step="any" value={f.min_order_qty} onChange={e => set("min_order_qty", e.target.value)} required /></label>
           </div>
         </section>
@@ -73,7 +73,6 @@ function ProductForm({ row, cats, supplierId, rates, ownRate, onClose, onDone }:
             <label>Brand<input value={f.brand} onChange={e => set("brand", e.target.value)} maxLength={60} /></label>
             <label>SKU<input value={f.sku} onChange={e => set("sku", e.target.value)} maxLength={40} /></label>
             <label>Subcategory<input value={f.subcategory} onChange={e => set("subcategory", e.target.value)} maxLength={60} /></label>
-            <label>Low-stock alert at<input type="number" inputMode="decimal" min="0" step="any" value={f.reorder_level} onChange={e => set("reorder_level", e.target.value)} /><small>0 turns the alert off</small></label>
             <label className="span2">Description<textarea rows={3} value={f.description} onChange={e => set("description", e.target.value)} maxLength={1000} /></label>
           </div>
         </details>
