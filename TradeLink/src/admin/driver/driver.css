@@ -217,6 +217,6 @@
 /* Drive mode 3D: the map tilts and turns with the road. The map box is oversized so the tilted corners stay covered. */
 .dm-stage{position:absolute;inset:0;z-index:0;overflow:hidden;touch-action:none;background:#dfeaf6}
 .dm-stage .dm-map{position:absolute;inset:0}
-.dm-stage.d3 .dm-map{inset:auto;left:calc(50% - 850px);top:calc(46% - 850px);width:1700px;height:1700px;transform-origin:50% 50%;transition:transform .7s linear}
+.dm-stage.d3 .dm-map{background:#f2efe9;inset:auto;left:calc(50% - 850px);top:calc(46% - 850px);width:1700px;height:1700px;transform-origin:50% 50%;transition:transform .7s linear}
 .dm-sky{display:none}
 .dm-arrow{width:40px;height:40px;transition:transform .7s linear;filter:drop-shadow(0 2px 4px #0b1f3a66)}
