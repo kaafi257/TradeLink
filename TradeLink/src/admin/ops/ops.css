@@ -287,3 +287,12 @@
   .admin-layout .lmb-stage .leaflet-bottom.leaflet-right{margin-bottom:112px}
   .admin-layout .lmb-plegend s{display:block;width:10px;height:10px;border-radius:50%;text-decoration:none}
 }
+
+/* Clear map (desktop): one button hides every panel so only the map and its pins show */
+.admin-layout .lmb-clearbtn{display:none}
+@media (min-width:1101px){
+  .admin-layout .lmb-clearbtn{display:grid;right:64px}
+  .admin-layout .lmb-tiles{right:124px}
+  .admin-layout .lmb-stage.clear .lmb-tiles,.admin-layout .lmb-stage.clear .lmb-list,.admin-layout .lmb-stage.clear .lmb-detail,.admin-layout .lmb-stage.clear .lmb-pipe,.admin-layout .lmb-stage.clear .ops-key{display:none}
+  .admin-layout .lmb-stage.clear .leaflet-bottom.leaflet-right{margin-bottom:0}
+}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Ban, Clock, List, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck, X } from "lucide-react";
+import { Ban, Clock, Eye, EyeOff, List, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck, X } from "lucide-react";
 import { PageHeading } from "../../components/ui";
 import { usePlaces, useOpsData, effectiveStatus, isLate, isOpen, secondsSince, AGENT_LABEL, JOB_LABEL } from "../ops/ops";
 import OpsMap, { type Layers, type Selection } from "../ops/OpsMap";
@@ -27,6 +27,14 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const [tab, setTab] = useState<"active" | "late" | "nopin">("active");
   const [listOpen, setListOpen] = useState(false);
   const wide = useWide();
+  // Clear map: hide every panel so only the map and its pins show. Remembered on this computer.
+  const [clear, setClear] = useState(() => { try { return localStorage.getItem("tl-map-clear") === "1"; } catch { return false; } });
+  const setClearSaved = (v: boolean) => { setClear(v); try { localStorage.setItem("tl-map-clear", v ? "1" : "0"); } catch { /* optional */ } };
+  useEffect(() => {
+    if (!clear) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setClearSaved(false); };
+    window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
+  }, [clear]);
   const [cancelJob, setCancelJob] = useState<string | null>(null);
   const pl = usePlaces();
   const [editShop, setEditShop] = useState<SupplierPlace | null>(null);
@@ -88,7 +96,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
         <div className="ops-banner" role="status">No active deliveries or online drivers right now.{unpinned.length > 0 && <> {unpinned.length} delivery{unpinned.length > 1 ? " needs" : "ies need"} map pins (open Deliveries).</>}</div>
       )}
       <div className="lmb-wrap">
-        <div className={`ops-stage lmb-stage${full ? " full" : ""}`} ref={stage}>
+        <div className={`ops-stage lmb-stage${full ? " full" : ""}${clear ? " clear" : ""}`} ref={stage}>
           <OpsMap agents={agents} jobs={jobs} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} />
           <div className="lmb-tiles">
         <span className="lmb-title">Live map</span>
@@ -125,6 +133,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
             {((tab === "active" && !onlineAgents.length && !openJobs.length) || (tab === "late" && !lateJobs.length) || (tab === "nopin" && !unpinned.length)) && <p className="lmb-empty">{loading ? "Loading…" : "Nothing here"}</p>}
           </div>
         </aside>
+          <button type="button" className="ops-fs-btn lmb-clearbtn" onClick={() => setClearSaved(!clear)} aria-pressed={clear} aria-label={clear ? "Show panels" : "Clear map"} title={clear ? "Show panels (Esc)" : "Clear map: hide all panels"}>{clear ? <Eye size={20} /> : <EyeOff size={20} />}</button>
           <button type="button" className="ops-fs-btn" onClick={toggleFull} aria-label={full ? "Exit full screen" : "Full screen map"} title={full ? "Exit full screen" : "Full screen"}>{full ? <Minimize2 size={20} /> : <Maximize2 size={20} />}</button>
           {selection && <div className="ops-fs-detail lmb-detail">{selection.kind === "job" && (() => { const j = jobs.find(x => x.id === selection.id); return j && (j.status === "waiting" || j.status === "assigned") ? <button type="button" className="lmb-cancel" onClick={() => setCancelJob(j.id)}><Ban size={16} /> Cancel order</button> : null; })()}<DetailPanel selection={selection} agents={agents} jobs={jobs} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onChangeShop={setEditShop} /></div>}
           <div className="lmb-pipe" aria-label="Open deliveries by stage">
