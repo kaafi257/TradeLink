@@ -1,0 +1,56 @@
+/* Marketing & Promotions: its own look. A navy studio header, offer cards and coupon tickets. */
+.mx{--mx-navy:#0b2a4a;--mx-gold:#e8b04a}
+.mx-hero{border-radius:18px;padding:20px 22px 18px;background:radial-gradient(120% 140% at 100% 0,#1b5a9b 0,transparent 55%),linear-gradient(135deg,#0b2a4a,#0f3a66);color:#fff;display:grid;gap:18px}
+.mx-hero-t{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.mx-eyebrow{display:inline-flex;align-items:center;gap:6px;font:700 11.5px 'DM Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--mx-gold)}
+.mx-hero h1{margin:4px 0 0;font:700 26px 'DM Sans',sans-serif;letter-spacing:-.01em}
+.mx-hero p{margin:4px 0 0;font-size:13.5px;color:#b9cbe0;max-width:46ch}
+.mx-new{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border:0;border-radius:11px;background:var(--mx-gold);color:#2b1d00;font:700 13.5px 'DM Sans',sans-serif;cursor:pointer}
+.mx-new:hover{background:#f0bd5f}
+.mx-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mx-kpis span{display:grid;gap:2px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.mx-kpis b{font:700 24px 'DM Sans',sans-serif;line-height:1}.mx-kpis small{font-size:12px;color:#b9cbe0}
+
+.mx-tabs{display:flex;gap:4px;overflow-x:auto;margin:14px 0 4px;padding:4px;border-radius:12px;background:#eef2f6;scrollbar-width:none;width:fit-content;max-width:100%}
+.mx-tabs::-webkit-scrollbar{display:none}
+.mx-tabs button{flex:none;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:0;border-radius:9px;background:none;color:#51647a;font:600 13.5px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.mx-tabs button span{font-size:11.5px;min-width:19px;padding:1px 6px;border-radius:99px;background:#dde5ee;color:#44566b;text-align:center}
+.mx-tabs button.on{background:#fff;color:var(--mx-navy);box-shadow:0 2px 8px -3px rgba(11,42,74,.3)}
+.mx-tabs button.on span{background:var(--mx-navy);color:#fff}
+
+.mx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
+.mx-card{position:relative;display:grid;gap:7px;align-content:start;padding:16px 16px 14px 20px;border:1px solid var(--o-line,#e1e7ee);border-radius:16px;background:#fff;overflow:hidden}
+.mx-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#9aa7b7}
+.mx-card.s-active::before{background:#2f9e6b}.mx-card.s-scheduled::before{background:#3b78c4}.mx-card.s-pending::before,.mx-card.s-paused::before{background:#d99a2b}.mx-card.s-expired::before,.mx-card.s-draft::before{background:#c3ccd7}
+.mx-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mx-kind{display:inline-flex;align-items:center;gap:6px;font:700 11.5px 'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6a7b8f}
+.mx-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#3d4e63;white-space:nowrap}
+.mx-chip i{width:8px;height:8px;border-radius:50%;background:#aab6c4}.mx-chip.green i{background:#2f9e6b}.mx-chip.blue i{background:#3b78c4}.mx-chip.amber i{background:#d99a2b}
+.mx-offer{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:2px}
+.mx-offer b{font:800 34px/1 'DM Sans',sans-serif;letter-spacing:-.02em;color:var(--mx-navy)}
+.mx-offer small{font-size:12.5px;color:#6a7b8f}
+.mx-card h3{margin:0;font:700 15px 'DM Sans',sans-serif;color:#1b2b3d;overflow-wrap:anywhere}
+.mx-sc,.mx-wn{margin:0;font-size:12.5px;color:#6a7b8f}
+.mx-bar{height:6px;border-radius:99px;background:#e9eef4;overflow:hidden;margin-top:2px}.mx-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1b5a9b,var(--mx-gold))}
+.mx-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;padding-top:10px;border-top:1px dashed #dbe3ec}
+.mx-stats span{display:grid;gap:1px;min-width:0}.mx-stats b{font-size:14px;color:#1b2b3d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx-stats small{font-size:11.5px;color:#7d8da0}
+.mx-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;padding-top:10px;border-top:1px solid #edf1f5}
+.mx-more{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:6px 0;color:#51647a;font:600 12.5px 'DM Sans',sans-serif;cursor:pointer}
+.mx-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mx-acts .ord-b{display:inline-flex;align-items:center;gap:5px;height:34px}.mx-acts .ord-b svg{margin:0}
+.mx-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 14px;margin:6px 0 0;padding-top:10px;border-top:1px solid #edf1f5}
+.mx-dl div{display:grid;gap:1px;min-width:0}.mx-dl .wide{grid-column:1/-1}
+.mx-dl dt{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7d8da0}.mx-dl dd{margin:0;font-size:13px;overflow-wrap:anywhere}
+
+/* coupon ticket */
+.mx-ticket{background:linear-gradient(#fff,#fff) padding-box}
+.mx-code{justify-self:start;padding:5px 12px;border:1.5px dashed #b4a06a;border-radius:8px;background:#fffaf0;color:#6b4e0a;font:700 15px ui-monospace,Menlo,monospace;letter-spacing:.08em}
+
+.mx .mk-views{margin-top:10px}
+@media(max-width:820px){
+  .mx-hero{padding:16px 16px 14px;border-radius:16px}.mx-hero h1{font-size:22px}
+  .mx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mx-grid{grid-template-columns:1fr}
+  .mx-acts .ord-b{height:38px}
+  .mx-tabs{width:100%}
+}
