@@ -64,3 +64,22 @@
 .pm-media-pick{display:grid;place-items:center;gap:6px;padding:20px;border:1.5px dashed #b9cbe6;border-radius:14px;background:#fff;color:var(--pm-blue);font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:background .2s,border-color .2s}.pm-media-pick:hover{background:#eef4fd;border-color:var(--pm-blue)}.pm-media-pick input{display:none}
 .pm-media-prev{position:relative;border-radius:14px;overflow:hidden;background:#0b1f3a;aspect-ratio:16/9}.pm-media-prev img,.pm-media-prev video{width:100%;height:100%;object-fit:cover;display:block}
 .pm-media-x{position:absolute;right:8px;top:8px;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:#0b1f3acc;color:#fff;cursor:pointer}
+
+/* Campaign form: live preview, numbered steps, big type cards */
+.pf{gap:16px}
+.pf-prev{--pm-g1:#0b2a4a;--pm-g2:#1b5a9b;display:grid;gap:3px;padding:16px 18px;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--pm-g1),var(--pm-g2));position:sticky;top:0;z-index:2}
+.pf-prev.k-flash{--pm-g1:#0b1f3a;--pm-g2:#2f6df6}.pf-prev.k-bogo{--pm-g1:#0d6b57;--pm-g2:#2bb593}
+.pf-pk{font:700 11px 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.pf-prev b{font:800 28px/1.1 'Inter',sans-serif;letter-spacing:-.01em}.pf-prev small{font-size:12.5px;opacity:.85;overflow-wrap:anywhere}
+.pf-sec{display:grid;gap:10px;margin:0}.pf-sec h4{margin:0;display:flex;align-items:center;gap:8px;font:700 14px 'Inter',sans-serif;color:var(--pm-ink,#0b2a4a)}
+.pf-sec h4 i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#0b2a4a;color:#fff;font:700 12px 'Inter',sans-serif;font-style:normal}
+.pf-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pf-kinds button{display:grid;justify-items:center;gap:2px;padding:12px 6px;border:1.5px solid #dbe4ef;border-radius:14px;background:#fff;color:#51647a;cursor:pointer;font:inherit}
+.pf-kinds button b{font-size:13.5px;color:#0b2a4a}.pf-kinds button small{font-size:11.5px;color:#7d8da0}
+.pf-kinds button.on{border-color:#0b2a4a;background:#f1f6fc;box-shadow:0 0 0 2px #0b2a4a22}
+.pf-chips{display:flex;gap:6px;flex-wrap:wrap}
+.pf-chips button{padding:8px 13px;border:1px solid #dbe4ef;border-radius:99px;background:#fff;color:#44566b;font:600 13px 'Inter',sans-serif;cursor:pointer}
+.pf-chips button.on{background:#0b2a4a;border-color:#0b2a4a;color:#fff}
+.pf-more{border:1px solid #e3eaf4;border-radius:14px;padding:4px 12px 12px}.pf-more summary{cursor:pointer;padding:10px 0;font-weight:700;font-size:13.5px}.pf-more summary small{font-weight:500;color:#7d8da0}.pf-more .pm-banner{margin-top:8px}
+.pf-foot{position:sticky;bottom:0;background:#fff;padding:10px 0 2px;border-top:1px solid #edf1f5}
+@media(max-width:420px){.pf-kinds button small{display:none}}

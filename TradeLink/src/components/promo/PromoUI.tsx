@@ -121,64 +121,99 @@ export function CampaignForm({ role, initial, products, categories = [], supplie
   const scopes: { id: Promo["scope"]; label: string }[] = admin
     ? [{ id: "category", label: "A category" }, { id: "product", label: "One product" }, { id: "store", label: "A supplier's store" }, { id: "all", label: "All retail products" }]
     : [{ id: "store", label: "My whole store" }, { id: "product", label: "One product" }];
+  const KINDS: { id: PromoKind; label: string; line: string; icon: ReactNode }[] = [
+    { id: "sale", label: "Sale", line: "Lower price", icon: <Percent size={20} /> },
+    { id: "flash", label: "Flash sale", line: "Up to 72 hours", icon: <Zap size={20} /> },
+    { id: "bogo", label: "Buy X Get Y", line: "Free units", icon: <Gift size={20} /> },
+  ];
+  const offer = f.kind === "bogo" ? `Buy ${f.buy || "?"} get ${f.get || "?"} free` : f.type === "percent" ? `${f.percent || "?"}% off` : `${f.amount || "?"} ETB off`;
+  const target = f.scope === "category" ? categories.find(c => c.id === f.category_id)?.name : f.scope === "product" ? products.find(p => p.id === f.product_id)?.name
+    : f.scope === "store" ? (admin ? suppliers.find(s => s.id === f.supplier_id)?.name : "My whole store") : "All retail products";
+  // Quick end times: start now, end after a set time.
+  const endIn = (hours: number | null) => { set("starts", ""); set("ends", hours === null ? "" : toLocalInput(new Date(Date.now() + hours * 36e5).toISOString())); };
+  const presets: { label: string; hours: number | null; hide?: boolean }[] = [{ label: "24 hours", hours: 24 }, { label: "3 days", hours: 72 }, { label: "7 days", hours: 168, hide: f.kind === "flash" }, { label: "No end", hours: null, hide: f.kind === "flash" }];
   return (
-    <form className="pm-form" onSubmit={e => void submit(e)}>
-      <label>Name<input required minLength={2} maxLength={80} value={f.name} onChange={e => set("name", e.target.value)} placeholder="e.g. Eid weekend" /></label>
-      <div className="pm-field"><span>Type</span>
-        <Seg value={f.kind} onChange={v => set("kind", v)} items={[{ id: "sale", label: "Sale", icon: <Percent size={15} /> }, { id: "flash", label: "Flash", icon: <Zap size={15} /> }, { id: "bogo", label: "Buy X Get Y", icon: <Gift size={15} /> }]} />
+    <form className="pm-form pf" onSubmit={e => void submit(e)}>
+      <div className={`pf-prev k-${f.kind}`} aria-live="polite">
+        <span className="pf-pk">{KINDS.find(k => k.id === f.kind)?.label}</span>
+        <b>{offer}</b>
+        <small>{f.name.trim() || "Name your campaign"} · {target || "Choose what it covers"}</small>
       </div>
-      <label>Covers
-        <select value={f.scope} onChange={e => set("scope", e.target.value as Promo["scope"])}>{scopes.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
-      </label>
-      {f.scope === "category" && <label>Category<select required value={f.category_id} onChange={e => set("category_id", e.target.value)}><option value="">Choose…</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}
-      {f.scope === "product" && <label>Product<select required value={f.product_id} onChange={e => set("product_id", e.target.value)}><option value="">Choose…</option>{pickable.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-        {!admin && f.kind !== "bogo" && <small>Sales need a retail price, so only products with one are listed.</small>}</label>}
-      {f.scope === "store" && admin && <label>Supplier<select required value={f.supplier_id} onChange={e => set("supplier_id", e.target.value)}><option value="">Choose…</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}
-      {f.kind === "bogo" ? (
-        <div className="pm-two">
-          <label>Customer buys<input type="number" min="1" max="20" step="1" required value={f.buy} onChange={e => set("buy", e.target.value)} /></label>
-          <label>And gets free<input type="number" min="1" max="20" step="1" required value={f.get} onChange={e => set("get", e.target.value)} /></label>
+
+      <label className="pf-name">Campaign name<input required minLength={2} maxLength={80} value={f.name} onChange={e => set("name", e.target.value)} placeholder="e.g. Eid weekend" /></label>
+
+      <section className="pf-sec"><h4><i>1</i> Type</h4>
+        <div className="pf-kinds" role="radiogroup" aria-label="Campaign type">
+          {KINDS.map(k => <button type="button" role="radio" aria-checked={f.kind === k.id} key={k.id} className={f.kind === k.id ? "on" : ""} onClick={() => set("kind", k.id)}>{k.icon}<b>{k.label}</b><small>{k.line}</small></button>)}
         </div>
-      ) : (
-        <>
-          <div className="pm-field"><span>Discount</span><Seg value={f.type} onChange={v => set("type", v)} items={[{ id: "percent", label: "Percentage" }, { id: "fixed", label: "Fixed amount" }]} /></div>
+      </section>
+
+      <section className="pf-sec"><h4><i>2</i> Applies to</h4>
+        <div className="pf-chips" role="radiogroup" aria-label="Covers">
+          {scopes.map(s => <button type="button" role="radio" aria-checked={f.scope === s.id} key={s.id} className={f.scope === s.id ? "on" : ""} onClick={() => set("scope", s.id)}>{s.label}</button>)}
+        </div>
+        {f.scope === "category" && <select aria-label="Category" required value={f.category_id} onChange={e => set("category_id", e.target.value)}><option value="">Choose a category…</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
+        {f.scope === "product" && <select aria-label="Product" required value={f.product_id} onChange={e => set("product_id", e.target.value)}><option value="">Choose a product…</option>{pickable.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}
+        {f.scope === "product" && !admin && f.kind !== "bogo" && <small className="pm-hint">Only products with a retail price are listed.</small>}
+        {f.scope === "store" && admin && <select aria-label="Supplier" required value={f.supplier_id} onChange={e => set("supplier_id", e.target.value)}><option value="">Choose a supplier…</option>{suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>}
+      </section>
+
+      <section className="pf-sec"><h4><i>3</i> Offer</h4>
+        {f.kind === "bogo" ? (
           <div className="pm-two">
-            {f.type === "percent"
-              ? <label>Percent off<input type="number" min="1" max="90" step="0.5" required value={f.percent} onChange={e => set("percent", e.target.value)} /></label>
-              : <label>ETB off each unit<input type="number" min="0.01" step="0.01" required value={f.amount} onChange={e => set("amount", e.target.value)} /></label>}
-            <label>Max discount per unit (ETB)<input type="number" min="0.01" step="0.01" value={f.cap} onChange={e => set("cap", e.target.value)} placeholder="No cap" /></label>
+            <label>Customer buys<input type="number" min="1" max="20" step="1" required value={f.buy} onChange={e => set("buy", e.target.value)} /></label>
+            <label>Gets free<input type="number" min="1" max="20" step="1" required value={f.get} onChange={e => set("get", e.target.value)} /></label>
           </div>
-        </>
-      )}
-      <div className="pm-two">
-        <label>Starts<input type="datetime-local" value={f.starts} onChange={e => set("starts", e.target.value)} /></label>
-        <label>Ends{f.kind === "flash" ? "" : " (optional)"}<input type="datetime-local" required={f.kind === "flash"} value={f.ends} onChange={e => set("ends", e.target.value)} /></label>
-      </div>
-      {admin && (
-        <div className="pm-banner">
-          <label className="pm-check"><input type="checkbox" checked={f.banner} onChange={e => set("banner", e.target.checked)} /> Feature on the homepage</label>
-          {f.banner && <input maxLength={80} value={f.btext} onChange={e => set("btext", e.target.value)} placeholder="One short line under the offer (optional)" aria-label="Banner text" />}
-        </div>
-      )}
-      {admin && (
-        <div className="pm-banner pm-media">
-          <span className="pm-media-h"><Film size={16} /> Homepage picture or video <small>(optional)</small></span>
-          {shownMedia ? (
-            <div className="pm-media-prev">
-              {shownIsVideo ? <video src={shownMedia} muted loop playsInline autoPlay /> : <img src={shownMedia} alt="" />}
-              <button type="button" className="pm-media-x" aria-label="Remove" onClick={() => { setFile(null); setDropMedia(true); }}><X size={16} /></button>
+        ) : (
+          <>
+            <Seg value={f.type} onChange={v => set("type", v)} items={[{ id: "percent", label: "Percent off" }, { id: "fixed", label: "ETB off" }]} />
+            <div className="pm-two">
+              {f.type === "percent"
+                ? <label>Percent<input type="number" min="1" max="90" step="0.5" required value={f.percent} onChange={e => set("percent", e.target.value)} /></label>
+                : <label>ETB off each unit<input type="number" min="0.01" step="0.01" required value={f.amount} onChange={e => set("amount", e.target.value)} /></label>}
+              <label>Max off per unit<input type="number" min="0.01" step="0.01" value={f.cap} onChange={e => set("cap", e.target.value)} placeholder="No cap" /></label>
             </div>
-          ) : (
-            <label className="pm-media-pick"><Upload size={20} /><span>Add a sharp picture or an MP4 video</span>
-              <input type="file" accept={MEDIA_ACCEPT} onChange={e => { const fl = e.target.files?.[0]; if (!fl) return; const bad = checkMedia(fl); if (bad) { setErr(bad); return; } setErr(""); setFile(fl); setDropMedia(false); e.target.value = ""; }} />
-            </label>
-          )}
-          <small className="pm-hint">Shown in the big advertising area while the campaign is live. Without one, the product photo is used.</small>
+          </>
+        )}
+      </section>
+
+      <section className="pf-sec"><h4><i>4</i> When</h4>
+        <div className="pf-chips" aria-label="Quick duration">
+          {presets.filter(x => !x.hide).map(x => <button type="button" key={x.label} onClick={() => endIn(x.hours)}>{x.hours === null ? x.label : `Now for ${x.label}`}</button>)}
         </div>
+        <div className="pm-two">
+          <label>Starts<input type="datetime-local" value={f.starts} onChange={e => set("starts", e.target.value)} /></label>
+          <label>Ends{f.kind === "flash" ? "" : " (optional)"}<input type="datetime-local" required={f.kind === "flash"} value={f.ends} onChange={e => set("ends", e.target.value)} /></label>
+        </div>
+        {!f.starts && <small className="pm-hint">No start time: it begins when you press Start.</small>}
+      </section>
+
+      {admin && (
+        <details className="pf-more" open={f.banner || !!shownMedia}>
+          <summary>Homepage promotion <small>(optional)</small></summary>
+          <div className="pm-banner">
+            <label className="pm-check"><input type="checkbox" checked={f.banner} onChange={e => set("banner", e.target.checked)} /> Feature on the homepage</label>
+            {f.banner && <input maxLength={80} value={f.btext} onChange={e => set("btext", e.target.value)} placeholder="One short line under the offer (optional)" aria-label="Banner text" />}
+          </div>
+          <div className="pm-banner pm-media">
+            <span className="pm-media-h"><Film size={16} /> Picture or video</span>
+            {shownMedia ? (
+              <div className="pm-media-prev">
+                {shownIsVideo ? <video src={shownMedia} muted loop playsInline autoPlay /> : <img src={shownMedia} alt="" />}
+                <button type="button" className="pm-media-x" aria-label="Remove" onClick={() => { setFile(null); setDropMedia(true); }}><X size={16} /></button>
+              </div>
+            ) : (
+              <label className="pm-media-pick"><Upload size={20} /><span>Add a sharp picture or an MP4 video</span>
+                <input type="file" accept={MEDIA_ACCEPT} onChange={e => { const fl = e.target.files?.[0]; if (!fl) return; const bad = checkMedia(fl); if (bad) { setErr(bad); return; } setErr(""); setFile(fl); setDropMedia(false); e.target.value = ""; }} />
+              </label>
+            )}
+            <small className="pm-hint">Without one, the product photo is used.</small>
+          </div>
+        </details>
       )}
-      <p className="pm-hint">{f.kind === "flash" ? "Flash sales run up to 72 hours. " : ""}{admin ? "Saved as a draft. Start it, or give it a start time and it begins by itself." : "Saved as a draft. Submit it for TradeLink approval when you are ready."} A product can be in only one promotion at a time.</p>
+      <p className="pm-hint">{admin ? "Saved as a draft. Start it when you are ready." : "Saved as a draft. Submit it for approval when you are ready."} A product can be in one promotion at a time.</p>
       {err && <p className="pm-err" role="alert">{err}</p>}
-      <div className="pm-foot"><button type="button" className={BTN[role].line} onClick={onCancel}>Cancel</button><button className={BTN[role].primary} disabled={busy}>{busy ? "Saving…" : initial?.id ? "Save changes" : "Save draft"}</button></div>
+      <div className="pm-foot pf-foot"><button type="button" className={BTN[role].line} onClick={onCancel}>Cancel</button><button className={BTN[role].primary} disabled={busy}>{busy ? "Saving…" : initial?.id ? "Save changes" : "Save draft"}</button></div>
     </form>
   );
 }
