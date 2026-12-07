@@ -489,3 +489,5 @@ button.sd-flow-btn,.sd-flow>button{position:relative;display:grid;justify-items:
 .sp-card > .sp-hint{margin:4px 0 12px;font-size:13px;color:#5a6f8f}
 .sp-card .contact-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .sp-facts dt svg{vertical-align:-2px;margin-right:4px}
+.sp-side-foot .sp-foot-link{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:8px;color:#b9c7d3;font-size:14px;font-weight:500;text-decoration:none}
+.sp-side-foot .sp-foot-link:hover,.sp-side-foot .sp-foot-link.on{background:#ffffff1c;color:#fff}

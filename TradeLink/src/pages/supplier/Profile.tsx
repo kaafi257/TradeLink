@@ -5,6 +5,7 @@ import ShareLocation from "../../components/ShareLocation";
 import type { Fix } from "../../lib/gps";
 import { BUSINESS_TYPES } from "./Register";
 import { useSupplier } from "./context";
+import Support from "./Support";
 import { DOC_ACCEPT, LOGO_ACCEPT, MAX_DOCS, documentLink, logoUrl, removeStored, uploadDocument, uploadLogo } from "./files";
 
 /** Business details, logo and documents. Name changes are only possible until the first approval; industry and fees are TradeLink's. */
@@ -143,6 +144,7 @@ export default function Profile() {
           )}
         </section>
       </div>
+    <Support />
     </div>
   );
 }
