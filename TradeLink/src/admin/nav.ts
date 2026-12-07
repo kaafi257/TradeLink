@@ -1,6 +1,6 @@
 import {
   Activity as ActivityIcon, BadgeCheck, Boxes, Box, Building2, ChartNoAxesCombined, ClipboardList, FileText, Globe, HandCoins, Headset, Layers, MessageCircle, Home, Megaphone,
-  PackageCheck, Percent, Receipt, RotateCcw, Settings, ShieldCheck, Star, LayoutDashboard, Truck, Users, Wallet,
+  Percent, Receipt, RotateCcw, Settings, Star, LayoutDashboard, Truck, Users, Wallet,
 } from "lucide-react";
 import type { Role } from "../lib/supabase";
 
@@ -23,9 +23,7 @@ export const NAV: NavItem[] = [
 
   { path: "/admin/products", label: "Products", icon: Box, group: "Marketplace", roles: ["owner", "manager", "sales", "inventory"] },
   { path: "/admin/categories", label: "Categories", icon: Layers, group: "Marketplace", roles: ["owner", "manager", "inventory"] },
-  { path: "/admin/suppliers", label: "Suppliers", icon: Building2, group: "Marketplace", roles: ["owner", "manager", "inventory"] },
-  { path: "/admin/supplier-ops", label: "Supplier Operations", icon: PackageCheck, group: "Marketplace", roles: ["owner", "manager"] },
-  { path: "/admin/verification", label: "Supplier Verification", icon: ShieldCheck, group: "Marketplace", roles: [], perm: "verification.manage" },
+  { path: "/admin/suppliers", label: "Suppliers", icon: Building2, group: "Marketplace", roles: ["owner", "manager", "inventory"], perm: "verification.manage" },
   { path: "/admin/quotations", label: "Quotations", icon: FileText, group: "Marketplace", roles: ["owner", "manager", "sales"] },
   { path: "/admin/orders", label: "Orders", icon: ClipboardList, group: "Marketplace", roles: ["owner", "manager", "sales", "finance"] },
   { path: "/admin/deliveries", label: "Deliveries", icon: Truck, group: "Marketplace", roles: ["owner", "manager", "sales", "delivery", "dispatcher", "finance"] },
