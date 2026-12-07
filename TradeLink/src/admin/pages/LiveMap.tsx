@@ -9,12 +9,24 @@ import { Modal, callRpc, useAction } from "../suite";
 import type { SupplierPlace } from "../ops/ops";
 import "../ops/ops.css";
 
+/** True while the screen is wide enough for the desktop command-centre layout. */
+function useWide(q = "(min-width: 1101px)") {
+  const [on, setOn] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia?.(q); if (!m) return;
+    const f = () => setOn(m.matches); f(); m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, [q]);
+  return on;
+}
+
 export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const { snapshot, unpinned, loading, error, refreshedAt, now, reload } = useOpsData();
   const [layers, setLayers] = useState<Layers>({ drivers: true, suppliers: true, customers: true, lateOnly: false });
   const [selection, setSelection] = useState<Selection>(null);
   const [tab, setTab] = useState<"active" | "late" | "nopin">("active");
   const [listOpen, setListOpen] = useState(false);
+  const wide = useWide();
   const [cancelJob, setCancelJob] = useState<string | null>(null);
   const pl = usePlaces();
   const [editShop, setEditShop] = useState<SupplierPlace | null>(null);
@@ -53,6 +65,13 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const openJobs = jobs.filter(isOpen);
   const lateJobs = openJobs.filter(j => isLate(j, now));
   const onlineAgents = agents.filter(a => a.status !== "offline");
+  // Where the open deliveries are right now. Late ones are counted on their own so they stand out.
+  const pipe = [
+    { key: "wait", label: "Needs a driver", n: openJobs.filter(j => !isLate(j, now) && j.status === "waiting").length },
+    { key: "come", label: "Driver coming", n: openJobs.filter(j => !isLate(j, now) && j.status === "assigned").length },
+    { key: "way", label: "On the way", n: openJobs.filter(j => !isLate(j, now) && j.status === "picked_up").length },
+    { key: "late", label: "Late", n: lateJobs.length },
+  ];
   const agentName = (id: string | null) => agents.find(a => a.id === id)?.name ?? "";
   const isSel = (kind: "agent" | "job", id: string) => selection?.kind === kind && selection.id === id;
   const age = secondsSince(new Date(refreshedAt).toISOString(), now) ?? 0;
@@ -72,13 +91,15 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
         <div className={`ops-stage lmb-stage${full ? " full" : ""}`} ref={stage}>
           <OpsMap agents={agents} jobs={jobs} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} />
           <div className="lmb-tiles">
+        <span className="lmb-title">Live map</span>
+        <span className="lmb-live" role="status"><i />{`Updated ${age} s ago`}{counts.paused > 0 && <b> · {counts.paused} paused</b>}</span>
         {tile("drivers", "Drivers", counts.drivers, <Truck size={20} />)}
         {tile("suppliers", "Suppliers", counts.suppliers, <ShoppingBag size={20} />)}
         {tile("customers", "Customers", counts.customers, <MapPin size={20} />)}
         {tile("lateOnly", "Late", counts.late, <Clock size={20} />, "late")}
       </div>
           <button type="button" className="lmb-listbtn" aria-label="Show the list" aria-expanded={listOpen} onClick={() => setListOpen(v => !v)}><List size={20} />{lateJobs.length + unpinned.length > 0 && <em>{lateJobs.length + unpinned.length}</em>}</button>
-        <aside className={`lmb-list${listOpen ? " open" : ""}`} aria-label="Deliveries list" hidden={!listOpen}>
+        <aside className={`lmb-list${listOpen ? " open" : ""}`} aria-label="Deliveries list" hidden={!listOpen && !wide}>
           <button type="button" className="lmb-close" aria-label="Close list" onClick={() => setListOpen(false)}><X size={18} /></button>
           <div className="lmb-seg" role="tablist">
             <button type="button" role="tab" aria-selected={tab === "active"} className={tab === "active" ? "on" : ""} onClick={() => setTab("active")}>Active</button>
@@ -106,6 +127,11 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
         </aside>
           <button type="button" className="ops-fs-btn" onClick={toggleFull} aria-label={full ? "Exit full screen" : "Full screen map"} title={full ? "Exit full screen" : "Full screen"}>{full ? <Minimize2 size={20} /> : <Maximize2 size={20} />}</button>
           {selection && <div className="ops-fs-detail lmb-detail">{selection.kind === "job" && (() => { const j = jobs.find(x => x.id === selection.id); return j && (j.status === "waiting" || j.status === "assigned") ? <button type="button" className="lmb-cancel" onClick={() => setCancelJob(j.id)}><Ban size={16} /> Cancel order</button> : null; })()}<DetailPanel selection={selection} agents={agents} jobs={jobs} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onChangeShop={setEditShop} /></div>}
+          <div className="lmb-pipe" aria-label="Open deliveries by stage">
+            <h3>Deliveries now<small>{openJobs.length} open</small></h3>
+            <div className="lmb-pbar">{pipe.map(p => p.n > 0 && <i key={p.key} className={p.key} style={{ flexGrow: p.n }} title={`${p.label}: ${p.n}`} />)}{openJobs.length === 0 && <i className="none" style={{ flexGrow: 1 }} />}</div>
+            <div className="lmb-plegend">{pipe.map(p => <span key={p.key}><s className={p.key} /><b>{p.n}</b>{p.label}</span>)}</div>
+          </div>
           <div className="ops-fresh" role="status"><span className="live" />{`Updated ${age} s ago`}{counts.paused > 0 && <b> · {counts.paused} paused</b>}</div>
           <div className="ops-key">
             <span><s className="k-sup" />To supplier</span>
