@@ -27,15 +27,13 @@ const loadReports = () => import("./pages/Reports");
 const Reports = lazy(loadReports);
 import Customers from "./pages/Customers";
 import Categories from "./pages/Categories";
-import Suppliers from "./pages/Suppliers";
-import SupplierOps from "./pages/SupplierOps";
+import SupplierHub from "./pages/SupplierHub";
 import Communication from "./pages/Communication";
 import ActivityLog from "./pages/ActivityLog";
 import SettingsPage from "./pages/Settings";
 import Payments from "./pages/Payments";
 import CommissionRates from "./pages/CommissionRates";
 import Returns from "./pages/Returns";
-import Verification from "./pages/Verification";
 import Marketing from "./pages/Marketing";
 import ReviewsPage from "./pages/ReviewsPage";
 import Website from "./pages/Website";
@@ -191,8 +189,8 @@ function Shell() {
             <Route path="control" element={profile.super ? <ControlCenter /> : <Navigate to="/admin" replace />} />
             <Route path="products" element={g(["owner", "manager", "sales", "inventory"], <Products />)} />
             <Route path="categories" element={g(["owner", "manager", "inventory"], <Categories />)} />
-            <Route path="suppliers" element={g(["owner", "manager", "inventory"], <Suppliers />)} />
-            <Route path="supplier-ops" element={g(["owner", "manager"], <SupplierOps />)} />
+            <Route path="suppliers" element={<SupplierHub />} />
+            <Route path="supplier-ops" element={<Navigate to="/admin/suppliers?tab=operations" replace />} />
             <Route path="quotations" element={g(["owner", "manager", "sales"], <Quotations />)} />
             <Route path="orders" element={g(["owner", "manager", "sales", "finance"], <Orders />)} />
             <Route path="deliveries" element={g(["owner", "manager", "sales", "delivery", "dispatcher", "finance"], <Deliveries />)} />
@@ -209,7 +207,7 @@ function Shell() {
             <Route path="payments" element={<PermGuard perm="payments.view"><Payments /></PermGuard>} />
             <Route path="commissions" element={<PermGuard perm="commissions.manage"><CommissionRates /></PermGuard>} />
             <Route path="returns" element={<PermGuard perm="returns.manage"><Returns /></PermGuard>} />
-            <Route path="verification" element={<PermGuard perm="verification.manage"><Verification /></PermGuard>} />
+            <Route path="verification" element={<Navigate to="/admin/suppliers?tab=verification" replace />} />
             <Route path="marketing" element={<PermGuard perm="marketing.manage"><Marketing /></PermGuard>} />
             <Route path="reviews" element={<PermGuard perm="reviews.moderate"><ReviewsPage /></PermGuard>} />
             <Route path="website" element={<PermGuard perm="website.manage"><Website /></PermGuard>} />
