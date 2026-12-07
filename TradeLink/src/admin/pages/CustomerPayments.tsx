@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { AlertTriangle, Banknote, CheckCircle2, ChevronRight, FileText, Inbox, Landmark, Plug, RotateCcw, Search, Settings, ShieldCheck, Smartphone } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertTriangle, Banknote, CheckCircle2, ChevronRight, FileText, Inbox, Phone, Landmark, Plug, RotateCcw, Search, Settings, ShieldCheck, Smartphone } from "lucide-react";
 import { METHOD_LABEL, STATUS_LABEL, type PayMethod, type PayStatus } from "../../lib/checkout";
 import { errorText, requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
@@ -17,6 +17,29 @@ type Audit = { created_at: string; actor_kind: string; actor_name: string | null
 type Recon = { order_number: string; customer_name: string; order_total: number; amount_paid: number; payments_paid: number; difference: number };
 type Settings = { cod_enabled: boolean; bank_enabled: boolean; bank_name: string | null; account_name: string | null; account_number: string | null; bank_note: string | null; delivery_fee: number; free_delivery_over: number | null; bank_hold_hours: number;
   telebirr_enabled: boolean; telebirr_name: string | null; telebirr_number: string | null; ebirr_enabled: boolean; ebirr_name: string | null; ebirr_number: string | null };
+
+type Proof = { url: string; kind: "image" | "file" };
+const proofCache = new Map<string, { at: number; p: Promise<Proof | null> }>();
+/** Fetches a receipt once and keeps it for a few minutes, so opening a payment shows it at once. */
+function loadProof(row: Pick<Row, "id" | "proof_path">): Promise<Proof | null> {
+  if (!row.proof_path) return Promise.resolve(null);
+  const hit = proofCache.get(row.id);
+  if (hit && Date.now() - hit.at < 8 * 60_000) return hit.p;
+  const path = row.proof_path;
+  const p = (async (): Promise<Proof | null> => {
+    if (path.startsWith("db:")) {
+      const f = await callRpc<{ content_type: string; data: string } | null>("payment_receipt", { p_payment: row.id });
+      if (!f) return null;
+      const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
+      return { url: URL.createObjectURL(new Blob([bytes], { type: f.content_type })), kind: f.content_type.startsWith("image/") ? "image" : "file" };
+    }
+    const { data, error } = await requireSupabase().storage.from("payment-proofs").createSignedUrl(path, 900);
+    if (error || !data) return null;
+    return { url: data.signedUrl, kind: /\.(pdf)$/i.test(path) ? "file" : "image" };
+  })().catch(() => { proofCache.delete(row.id); return null; });
+  proofCache.set(row.id, { at: Date.now(), p });
+  return p;
+}
 
 const etb = (n: number) => `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(Number(n) || 0)} ETB`;
 const tone = (s: PayStatus) => (s === "paid" ? "good" : s === "failed" || s === "expired" || s === "cancelled" ? "bad" : s === "refunded" || s === "partially_refunded" ? "info" : "warn");
@@ -46,6 +69,8 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
   const [assignOn, setAssignOn] = useState(false);
   const refresh = () => { list.reload(); stats.reload(); recon.reload(); queue.reload(); onChanged?.(); };
   const rows = list.data ?? [];
+  // Warm up the receipts of the first few transfers waiting to be checked.
+  useEffect(() => { rows.filter(r => r.status === "submitted" && r.proof_path).slice(0, 4).forEach(r => void loadProof(r)); }, [list.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const by = stats.data?.by_status ?? {};
   const total = Object.values(by).reduce((a, c) => a + Number(c.count), 0);
   const countOf = (id: string) => (id === "" ? total : Number(by[id]?.count ?? 0));
@@ -83,7 +108,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
 
       <div className="pm-list">
         {rows.map(r => (
-          <button key={r.id} className={`pm-card ${r.status === "submitted" ? "attn" : ""}`} onClick={() => setOpen(r)}>
+          <button key={r.id} className={`pm-card ${r.status === "submitted" ? "attn" : ""}`} onClick={() => setOpen(r)} onPointerEnter={() => void loadProof(r)} onTouchStart={() => void loadProof(r)}>
             <span className={`pm-ic ${r.method}`}><MethodIcon m={r.method} /></span>
             <span className="pm-main">
               <b>{r.order_number} <em>{r.customer_name}</em></b>
@@ -123,7 +148,9 @@ function Detail({ row, onClose, onDone }: { row: Row; onClose: () => void; onDon
   const [note, setNote] = useState("");
   const [refund, setRefund] = useState("");
   const [cash, setCash] = useState(String(row.amount));
-  const [proofUrl, setProofUrl] = useState("");
+  const [proof, setProof] = useState<Proof | null | undefined>(row.proof_path ? undefined : null);
+  const [zoom, setZoom] = useState(false);
+  useEffect(() => { let live = true; if (row.proof_path) void loadProof(row).then(p => { if (live) setProof(p); }); return () => { live = false; }; }, [row.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const audit = useLoad(() => callRpc<Audit[]>("payment_audit", { p_payment: row.id }), [row.id]);
   const left = Number(row.amount) - Number(row.refunded);
   const wasSubmitted = row.method !== "cod" && row.status === "submitted";
@@ -139,24 +166,18 @@ function Detail({ row, onClose, onDone }: { row: Row; onClose: () => void; onDon
   };
   const act = (fn: () => Promise<unknown>, msg: string) => void run(fn, msg).then(async ok => { if (ok) { if (wasSubmitted) await finishOrder(); onDone(); } });
 
-  const viewProof = async () => {
-    if (row.proof_path!.startsWith("db:")) {
-      const f = await callRpc<{ content_type: string; data: string } | null>("payment_receipt", { p_payment: row.id });
-      if (!f) return;
-      const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
-      const url = URL.createObjectURL(new Blob([bytes], { type: f.content_type }));
-      setProofUrl(url); window.open(url, "_blank", "noopener"); return;
-    }
-    const { data, error } = await requireSupabase().storage.from("payment-proofs").createSignedUrl(row.proof_path!, 120);
-    if (error || !data) return;
-    setProofUrl(data.signedUrl); window.open(data.signedUrl, "_blank", "noopener");
-  };
-
   return (
     <Modal title={`${row.order_number} · ${etb(row.amount)}`} kicker={METHOD_LABEL[row.method].toUpperCase()} onClose={onClose}>
-      <p className="su-muted">{row.customer_name} · {row.phone} · <b>{STATUS_LABEL[row.status]}</b> · payment {row.reference}{row.customer_txn_ref ? ` · customer reference ${row.customer_txn_ref}` : ""}</p>
-      {row.review_note && <p className="su-muted">Note: {row.review_note}</p>}
-      {row.proof_path && <p><button className="btn outline" onClick={() => void viewProof()}><FileText size={15} /> Open receipt file</button>{proofUrl && <small> opened in a new tab</small>}<br /><small className="su-muted">A receipt file or screenshot is only a hint and can be faked. Mark it paid only after you see the money in the bank account or in the Telebirr / eBirr app.</small></p>}
+      <div className="pv-head">
+        <div className="who"><b>{row.customer_name}</b><a href={`tel:${row.phone.replace(/[^\d+]/g, "")}`}><Phone size={13} /> {row.phone}</a></div>
+        <small><span className={`pm-pill ${tone(row.status)}`}>{STATUS_LABEL[row.status]}</span> {row.reference}{row.customer_txn_ref ? ` · ref ${row.customer_txn_ref}` : ""}</small>
+        {row.review_note && <small>Note: {row.review_note}</small>}
+      </div>
+      {row.proof_path && proof === undefined && <div className="pv-rc load" role="status">Loading receipt…</div>}
+      {row.proof_path && proof && proof.kind === "image" && <button type="button" className="pv-rc" onClick={() => setZoom(true)} aria-label="Enlarge the receipt"><img src={proof.url} alt="Receipt the customer sent" decoding="async" /></button>}
+      {row.proof_path && proof && proof.kind === "file" && <a className="pv-file" href={proof.url} target="_blank" rel="noopener noreferrer"><FileText size={17} /> Open receipt</a>}
+      {row.proof_path && proof === null && <p className="pv-none">The receipt could not be loaded. Check the amount in your bank app.</p>}
+      {zoom && proof && <div className="pv-lb" role="dialog" aria-label="Receipt" onClick={() => setZoom(false)}><img src={proof.url} alt="Receipt the customer sent" /></div>}
 
       {row.method !== "cod" && row.status === "submitted" && can("payments.verify") && <PaymentVerify paymentId={row.id} amount={Number(row.amount)} busy={busy} act={act} />}
       {row.method !== "cod" && row.status === "submitted" && !can("payments.verify") && <div className="info-banner">You can view this transfer, but only people with permission to verify transfers can mark it paid.</div>}
@@ -182,12 +203,13 @@ function Detail({ row, onClose, onDone }: { row: Row; onClose: () => void; onDon
         <button className="btn outline" disabled={busy} onClick={() => act(() => callRpc("cancel_payment", { p_payment: row.id, p_note: note }), "Payment cancelled.")}><RotateCcw size={15} /> Cancel this payment</button>
       )}
 
-      <h4 style={{ margin: "18px 0 6px" }}>History</h4>
+      <details className="pv-hist"><summary>History</summary>
       <ErrorNote text={audit.error} />
-      <ul className="su-muted" style={{ paddingLeft: 18, margin: 0, display: "grid", gap: 6 }}>
-        {(audit.data ?? []).map((a, i) => <li key={i}><b>{a.event.replace(/_/g, " ")}</b> · {a.actor_name ?? a.actor_kind} · {new Date(a.created_at).toLocaleString()}{a.from_status ? ` · ${a.from_status} → ${a.to_status}` : ""}{a.note ? ` · ${a.note}` : ""}</li>)}
-        {!audit.loading && !(audit.data ?? []).length && <li>No history yet.</li>}
-      </ul>
+        <ul className="su-muted" style={{ paddingLeft: 18, margin: 0, display: "grid", gap: 6 }}>
+          {(audit.data ?? []).map((a, i) => <li key={i}><b>{a.event.replace(/_/g, " ")}</b> · {a.actor_name ?? a.actor_kind} · {new Date(a.created_at).toLocaleString()}{a.from_status ? ` · ${a.from_status} → ${a.to_status}` : ""}{a.note ? ` · ${a.note}` : ""}</li>)}
+          {!audit.loading && !(audit.data ?? []).length && <li>No history yet.</li>}
+        </ul>
+      </details>
     </Modal>
   );
 }
