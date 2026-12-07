@@ -20,7 +20,7 @@ const SalesChart = lazy(() => import("../SalesChart"));
 
 type Level = "out" | "low" | "ok";
 const levelOf = (p: Product): Level =>
-  Number(p.stock_quantity) <= 0 ? "out" : Number(p.reorder_level) > 0 && Number(p.stock_quantity) <= Number(p.reorder_level) ? "low" : "ok";
+  p.supplier_product_id ? "ok" : Number(p.stock_quantity) <= 0 ? "out" : Number(p.reorder_level) > 0 && Number(p.stock_quantity) <= Number(p.reorder_level) ? "low" : "ok";
 const RANK: Record<Level, number> = { out: 0, low: 1, ok: 2 };
 
 const greeting = () => {
@@ -127,7 +127,7 @@ export default function Dashboard() {
   const okCount = products.length - outCount - lowCount;
   const activeStaff = staff.filter(m => m.active).length;
   const stockRows = [...products].sort((a, b) => RANK[levelOf(a)] - RANK[levelOf(b)] || Number(a.stock_quantity) - Number(b.stock_quantity)).slice(0, 5);
-  const maxStock = Math.max(1, ...products.map(p => Number(p.stock_quantity)));
+  const maxStock = Math.max(1, ...products.filter(p => !p.supplier_product_id).map(p => Number(p.stock_quantity)));
   const barWidth = (p: Product) => {
     const qty = Number(p.stock_quantity), reorder = Number(p.reorder_level);
     const pct = reorder > 0 ? (qty / (reorder * 3)) * 100 : (qty / maxStock) * 100;
@@ -266,7 +266,7 @@ export default function Dashboard() {
               <div className="dx-item" key={p.id}>
                 <span className={`dx-dot ${levelOf(p) === "out" ? "red" : "amber"}`}><Boxes size={16} /></span>
                 <b>{p.name}</b>
-                <strong className={levelOf(p)}>{p.stock_quantity} {p.unit}</strong>
+                <strong className={levelOf(p)}>{p.supplier_product_id ? "In stock" : `${p.stock_quantity} ${p.unit}`}</strong>
               </div>
             ))}
           </div>
@@ -321,7 +321,7 @@ export default function Dashboard() {
             return (
               <div className={`stock-row ${lv}`} key={p.id}>
                 <b>{p.name}</b>
-                <strong>{p.stock_quantity} {p.unit}</strong>
+                <strong>{p.supplier_product_id ? "In stock" : `${p.stock_quantity} ${p.unit}`}</strong>
                 <div className="progress"><i style={{ width: `${barWidth(p)}%` }} /></div>
               </div>
             );
