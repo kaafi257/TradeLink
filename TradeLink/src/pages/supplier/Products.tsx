@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { Image as ImageIcon, Package, Pencil, Plus, Power, Search, Trash2, Upload } from "lucide-react";
+import { Image as ImageIcon, Package, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
 import { errorText, requireSupabase, type PublicCategory } from "../../lib/supabase";
 import { IMAGE_ACCEPT, productImageUrl, removeProductImage, uploadProductImage } from "./files";
 import CategoryPicker, { sortCategories, type PickerOption } from "../../components/CategoryPicker";
@@ -86,7 +86,7 @@ function ProductForm({ row, cats, supplierId, rates, ownRate, onClose, onDone }:
             </div>))}
           <button type="button" className="sp-btn line sm" onClick={() => set("tiers", [...f.tiers, { min_qty: "", price: "" }])}><Plus size={15} /> Add a discount</button>
         </details>
-        <label className="sp-check"><input type="checkbox" checked={f.active} onChange={e => set("active", e.target.checked)} /> Available to order</label>
+        <label className="sp-check"><input type="checkbox" checked={f.active} onChange={e => set("active", e.target.checked)} /> In stock (stores can order it)</label>
         {row && row.status !== "pending" && <p className="sp-note warn">Changing the name, description, brand, category or unit sends this product back to TradeLink for approval.</p>}
         {err && <p className="sp-note err" role="alert">{err}</p>}
         <div className="sp-actions"><button type="button" className="sp-btn line" onClick={onClose}>Cancel</button><button className="sp-btn primary" disabled={busy || up}>{busy ? "Saving…" : row ? "Save changes" : "Add product"}</button></div>
@@ -144,12 +144,12 @@ export default function Products() {
               <b>{p.name}</b>
               <small>{[p.brand, p.sku && `SKU ${p.sku}`, p.category_id && catName.get(p.category_id)].filter(Boolean).join(" · ") || "No details yet"}</small>
               <span className="price">{money(p.price)} <i>per {p.unit}</i> · min {qty(p.min_order_qty)}{p.bulk_tiers.length > 0 && ` · ${p.bulk_tiers.length} bulk discount${p.bulk_tiers.length > 1 ? "s" : ""}`}</span>
-              <span className="tags"><Pill s={p.status} label={p.status === "pending" ? "Awaiting approval" : p.status === "rejected" ? "Needs changes" : "Approved"} />{!p.active && <span className="sp-pill hold">Not available</span>}</span>
+              <span className="tags"><Pill s={p.status} label={p.status === "pending" ? "Awaiting approval" : p.status === "rejected" ? "Needs changes" : "Approved"} /><span className={`sp-pill ${p.active ? "good" : "hold"}`}>{p.active ? "In stock" : "Out of stock"}</span></span>
               {p.status === "rejected" && p.review_note && <p className="sp-note err">TradeLink: {p.review_note}</p>}
             </div>
             <div className="acts">
               <button className="sp-icon" aria-label={`Edit ${p.name}`} onClick={() => setEdit(p)}><Pencil size={17} /></button>
-              <button className="sp-icon" aria-label={p.active ? `Make ${p.name} unavailable` : `Make ${p.name} available`} title={p.active ? "Deactivate" : "Activate"} onClick={() => void toggle(p)}><Power size={17} /></button>
+              <button type="button" role="switch" aria-checked={p.active} className={`sp-stock${p.active ? " on" : ""}`} aria-label={`${p.name}: ${p.active ? "in stock" : "out of stock"}`} title={p.active ? "Tap when sold out" : "Tap when back in stock"} onClick={() => void toggle(p)}><i /><span>{p.active ? "In stock" : "Out"}</span></button>
             </div>
           </li>))}
         </ul>
