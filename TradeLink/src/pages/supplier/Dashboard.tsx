@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, Boxes, CheckCircle2, ChevronRight, Hourglass, Package, PackageCheck, Truck, Wallet } from "lucide-react";
+import { CheckCircle2, ChevronRight, Hourglass, Package, PackageCheck, Truck, Wallet } from "lucide-react";
 import { requireSupabase } from "../../lib/supabase";
 import { useSupplier } from "./context";
 import { Qr, usePickups } from "./Pickups";
@@ -51,7 +51,6 @@ export default function Dashboard() {
   const attn = [
     d.orders_new > 0 && { Icon: Hourglass, text: `${d.orders_new} new ${d.orders_new === 1 ? "order" : "orders"} waiting for you`, to: "/supplier/orders" },
     d.products_pending > 0 && { Icon: Package, text: `${d.products_pending} ${d.products_pending === 1 ? "product" : "products"} awaiting approval`, to: "/supplier/products" },
-    d.low_stock.length > 0 && { Icon: AlertTriangle, text: `${d.low_stock.length} low on stock`, to: "/supplier/inventory" },
   ].filter(Boolean) as { Icon: typeof Package; text: string; to: string }[];
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -86,7 +85,7 @@ export default function Dashboard() {
       <section className="sd-card">
         <div className="sd-card-head"><h3>Your orders</h3><button className="sp-link" onClick={() => nav("/supplier/orders")}>All orders</button></div>
         <div className="sd-flow">{flow.map((f, i) => <button type="button" key={f.label} className={f.n ? "on" : ""} onClick={() => nav("/supplier/orders")}><f.Icon size={20} /><b>{f.n}</b><small>{f.label}</small>{i < flow.length - 1 && <i aria-hidden="true" />}</button>)}</div>
-        {d.recent.length === 0 ? <p className="sd-none"><i><Boxes size={22} /></i>No orders yet<small>New purchase orders from stores appear here.</small></p> : (
+        {d.recent.length === 0 ? <p className="sd-none"><i><Package size={22} /></i>No orders yet<small>New purchase orders from stores appear here.</small></p> : (
           <ul className="sd-list">{d.recent.map(o => (
             <li key={o.id}><button onClick={() => nav("/supplier/orders")}><span><b>{o.po_number}</b><small>{o.store_name} · {dateOf(o.created_at)}</small></span><Pill s={o.status} /><em>{money(o.total_amount)}</em></button></li>))}
           </ul>)}
@@ -94,12 +93,6 @@ export default function Dashboard() {
       <div className="sd-two">
         <section className="sd-card"><div className="sd-card-head"><h3>Wholesale sales <small>30 days</small></h3></div>
           {pts.some(p => p.value > 0) ? <Bars data={pts} /> : <p className="sd-none"><i><Truck size={22} /></i>No delivered orders yet<small>Delivered orders build this chart.</small></p>}
-        </section>
-        <section className="sd-card"><div className="sd-card-head"><h3>Low stock</h3><button className="sp-link" onClick={() => nav("/supplier/inventory")}>Inventory</button></div>
-          {d.low_stock.length === 0 ? <p className="sd-none ok"><i><CheckCircle2 size={22} /></i>Stock levels are fine<small>Nothing is running low.</small></p> : (
-            <ul className="sd-list">{d.low_stock.map(p => (
-              <li key={p.id}><div><AlertTriangle size={16} className="warn" /><span><b>{p.name}</b><small>{qty(p.available)} left · alert at {qty(p.level)}</small></span></div></li>))}
-            </ul>)}
         </section>
       </div>
     </div>
