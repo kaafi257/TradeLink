@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { CheckCheck, Headset, Inbox, Lock, MessageSquare, Plus, Send } from "lucide-react";
-import { DataTable, PageHeading, SummaryStrip } from "../../components/ui";
+import { CheckCheck, Clock, Copy, Headset, Inbox, Lock, MessageSquare, Package, Phone, Plus, Search, UserCheck } from "lucide-react";
+import { PageHeading, SummaryStrip } from "../../components/ui";
 import { StatusChip, type Tone } from "../Records";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
@@ -10,11 +10,28 @@ type Ticket = { id: string; ref: string; customer_name: string; phone: string | 
 type Msg = { id: string; kind: string; body: string; author_id: string | null; created_at: string };
 const ST: Record<string, Tone> = { open: "warn", pending: "info", resolved: "good", closed: "muted" };
 const PR: Record<string, Tone> = { low: "muted", normal: "info", high: "warn", urgent: "bad" };
+const QUICK = ["Thanks, we are checking now.", "Please send your phone number.", "This is fixed. Anything else?"];
+const RANK: Record<string, number> = { urgent: 0, high: 1, normal: 2, low: 3 };
+const waitText = (iso: string) => {
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min`;
+  if (m < 1440) return `${Math.floor(m / 60)} h`;
+  return `${Math.floor(m / 1440)} d`;
+};
+function useWide() {
+  const q = "(min-width:1101px)";
+  const [w, setW] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => { const m = window.matchMedia(q); const f = () => setW(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  return w;
+}
 
 export default function Support() {
   const { can, search, profile } = useAdmin();
-  const [filter, setFilter] = useState("active");
-  const [open, setOpen] = useState<Ticket | null>(null);
+  const wide = useWide();
+  const [showDone, setShowDone] = useState(false);
+  const [sel, setSel] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
   const [modal, setModal] = useState(false);
   const list = useLoad(async () => {
     const { data, error } = await requireSupabase().from("support_tickets").select("*").order("updated_at", { ascending: false }).limit(300);
@@ -24,32 +41,52 @@ export default function Support() {
   const rows = list.data ?? [];
   const n = (st: string) => rows.filter(r => r.status === st).length;
   const s = search.toLowerCase();
-  const shown = rows.filter(r => (filter === "all" || (filter === "active" ? ["open", "pending"].includes(r.status) : r.status === filter)) && `${r.ref} ${r.customer_name} ${r.subject}`.toLowerCase().includes(s));
+  const match = (r: Ticket) => `${r.ref} ${r.customer_name} ${r.subject}`.toLowerCase().includes(s);
+  const waiting = rows.filter(r => r.status === "open" && match(r)).sort((a, b) => RANK[a.priority] - RANK[b.priority] || new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime());
+  const answered = rows.filter(r => r.status === "pending" && match(r));
+  const done = rows.filter(r => ["resolved", "closed"].includes(r.status) && match(r));
   const edit = can("support.manage");
+  const oldest = rows.filter(r => r.status === "open").map(r => r.updated_at).sort()[0];
+  const current = rows.find(r => r.id === sel) ?? null;
+  const pick = (t: Ticket) => { setSel(t.id); setModalOpen(true); };
+  const row = (t: Ticket) => (
+    <button key={t.id} type="button" className={`sq-row${sel === t.id ? " sel" : ""}`} onClick={() => pick(t)}>
+      <i className={`sq-bar ${t.priority}`} />
+      <span className="sq-t"><b>{t.ref} · {t.subject}</b><small>{t.customer_name} · {label(t.category)}</small></span>
+      <span className={`sq-tag ${t.status === "open" ? (t.priority === "urgent" ? "r" : "") : t.status === "pending" ? "" : "g"}`}>{t.status === "open" ? <><Clock size={12} /> {waitText(t.updated_at)}</> : t.status === "pending" ? "Answered" : label(t.status)}</span>
+    </button>
+  );
 
   return (
     <>
-      <PageHeading title="Customer Support" sub="Track customer problems and reply in one place." action={edit ? <button className="btn green" onClick={() => setModal(true)}><Plus size={16} /> New ticket</button> : undefined} />
+      <PageHeading title="Customer Support" sub="Reply to the longest-waiting customers first." action={edit ? <button className="btn green" onClick={() => setModal(true)}><Plus size={16} /> New ticket</button> : undefined} />
       <ErrorNote text={list.error} />
       <SummaryStrip items={[
-        { icon: <Inbox />, tone: "gold", value: n("open"), label: "Open" },
+        { icon: <Inbox />, tone: "red", value: n("open"), label: "Open" },
         { icon: <MessageSquare />, tone: "blue", value: n("pending"), label: "Answered" },
+        { icon: <Clock />, tone: "gold", value: oldest ? waitText(oldest) : "—", label: "Longest wait" },
         { icon: <CheckCheck />, tone: "mint", value: n("resolved") + n("closed"), label: "Resolved" },
       ]} />
-      <div className="su-bar">
-        <select aria-label="Filter tickets" value={filter} onChange={e => setFilter(e.target.value)}>
-          <option value="active">Open and answered</option><option value="all">All tickets</option>{["open", "pending", "resolved", "closed"].map(x => <option key={x} value={x}>{label(x)}</option>)}
-        </select>
+      <div className="sq-grid">
+        <div className="sq-card">
+          <h3><span>Reply first</span><span className={`sq-tag ${waiting.length ? "r" : "g"}`}>{waiting.length} waiting</span></h3>
+          {list.loading && <p className="su-muted">Loading…</p>}
+          {!list.loading && !waiting.length && <p className="su-muted"><CheckCheck size={15} /> Nobody is waiting for a reply.</p>}
+          {waiting.map(row)}
+          <h3 className="sq-sub"><span>Answered, waiting for customer</span><span className="sq-tag">{answered.length}</span></h3>
+          {!answered.length && !list.loading && <p className="su-muted">None right now.</p>}
+          {answered.map(row)}
+          <button type="button" className="sq-more" onClick={() => setShowDone(v => !v)}>{showDone ? "Hide resolved" : `Show resolved (${done.length})`}</button>
+          {showDone && done.map(row)}
+        </div>
+        {wide && (
+          <div className="sq-card sq-panel">
+            {current ? <TicketPanel key={current.id} t={current} uid={profile.id} canEdit={edit} onChanged={() => list.reload()} /> : <div className="sq-empty"><Search size={26} /><span>Pick a ticket to read and reply.</span></div>}
+          </div>
+        )}
       </div>
-      <DataTable headers={["Ticket", "Customer", "Subject", "Topic", "Priority", "Status", "Updated", "Actions"]} isEmpty={!shown.length} empty={list.loading ? "Loading…" : "No tickets here."}>
-        {shown.map(t => (
-          <tr key={t.id}><td><span className="docno">{t.ref}</span></td><td>{t.customer_name}</td><td>{t.subject}</td><td>{label(t.category)}</td>
-            <td><StatusChip tone={PR[t.priority]}>{label(t.priority)}</StatusChip></td><td><StatusChip tone={ST[t.status]}>{label(t.status)}</StatusChip></td><td>{dateOf(t.updated_at)}</td>
-            <td><button className="btn outline" onClick={() => setOpen(t)}>Open</button></td></tr>
-        ))}
-      </DataTable>
       {modal && <NewTicket uid={profile.id} onClose={() => setModal(false)} onDone={() => { setModal(false); list.reload(); }} />}
-      {open && <TicketModal t={open} uid={profile.id} canEdit={edit} onClose={() => { setOpen(null); list.reload(); }} />}
+      {!wide && modalOpen && current && <Modal title={current.subject} kicker={`${current.ref} · ${label(current.category)}`.toUpperCase()} onClose={() => { setModalOpen(false); list.reload(); }}><TicketPanel t={current} uid={profile.id} canEdit={edit} onChanged={() => list.reload()} bare /></Modal>}
     </>
   );
 }
@@ -84,8 +121,8 @@ function NewTicket({ uid, onClose, onDone }: { uid: string; onClose: () => void;
   );
 }
 
-function TicketModal({ t, uid, canEdit, onClose }: { t: Ticket; uid: string; canEdit: boolean; onClose: () => void }) {
-  const { staff } = useAdmin();
+function TicketPanel({ t, uid, canEdit, onChanged, bare }: { t: Ticket; uid: string; canEdit: boolean; onChanged: () => void; bare?: boolean }) {
+  const { staff, orders, notify } = useAdmin();
   const { busy, run } = useAction();
   const [status, setStatus] = useState(t.status);
   const [assignee, setAssignee] = useState(t.assigned_to ?? "");
@@ -97,31 +134,40 @@ function TicketModal({ t, uid, canEdit, onClose }: { t: Ticket; uid: string; can
     return (data ?? []) as Msg[];
   }, [t.id]);
   useEffect(() => { setStatus(t.status); }, [t.status]);
+  const order = t.order_id ? orders.find(o => o.id === t.order_id) : undefined;
   const who = (id: string | null) => staff.find(x => x.id === id)?.full_name || "Staff";
   const send = async () => {
     const ok = await run(async () => { const { error } = await requireSupabase().from("support_messages").insert({ ticket_id: t.id, kind: note ? "note" : "reply", body: body.trim(), author_id: uid }); if (error) throw error; }, note ? "Note saved." : "Reply saved.");
-    if (ok) { setBody(""); thread.reload(); if (!note && t.status === "open") setStatus("pending"); }
+    if (ok) { setBody(""); thread.reload(); if (!note && t.status === "open") setStatus("pending"); onChanged(); }
   };
-  const save = () => void run(async () => { const { error } = await requireSupabase().from("support_tickets").update({ status, assigned_to: assignee || null }).eq("id", t.id); if (error) throw error; }, "Ticket updated.");
+  const save = () => void run(async () => { const { error } = await requireSupabase().from("support_tickets").update({ status, assigned_to: assignee || null }).eq("id", t.id); if (error) throw error; onChanged(); }, "Ticket updated.");
+  const copy = () => { try { void navigator.clipboard.writeText(t.phone ?? ""); notify("Phone copied."); } catch { notify("Could not copy."); } };
   return (
-    <Modal title={t.subject} kicker={`${t.ref} · ${label(t.category)}`.toUpperCase()} onClose={onClose}>
-      <p className="su-muted">{t.customer_name}{t.phone ? ` · ${t.phone}` : ""}{t.email ? ` · ${t.email}` : ""} · opened {dateOf(t.created_at)}</p>
+    <div className="sq-pane">
+      {!bare && <h3><span>{t.ref} · {t.subject}</span><span className={`sq-tag ${t.priority === "urgent" ? "r" : ""}`}>{label(t.priority)}</span></h3>}
+      <div className="sq-who">
+        <span className="sq-t"><b>{t.customer_name}</b><small>{t.email ?? "No email"} · opened {dateOf(t.created_at)}</small></span>
+        {t.phone && <><a className="btn outline" href={`tel:${t.phone}`} aria-label="Call customer"><Phone size={15} /> {t.phone}</a><button type="button" className="btn outline" onClick={copy} aria-label="Copy phone"><Copy size={15} /></button></>}
+      </div>
+      {order && <div className="sq-order"><Package size={16} /><span className="sq-t"><b>{order.order_number}</b><small>{label(order.status)}</small></span></div>}
       <ErrorNote text={thread.error} />
-      <div className="su-thread">
-        {(thread.data ?? []).map(m => <div key={m.id} className={`su-msg${m.kind === "note" ? " note" : ""}`}><small>{m.kind === "customer" ? t.customer_name : who(m.author_id)}{m.kind === "note" ? " · internal note" : m.kind === "reply" ? " · reply" : ""} · {dateOf(m.created_at)}</small>{m.body}</div>)}
+      <div className="su-thread sq-thread">
+        {(thread.data ?? []).map(m => <div key={m.id} className={`su-msg${m.kind === "note" ? " note" : ""}${m.kind === "reply" ? " mine" : ""}`}><small>{m.kind === "customer" ? t.customer_name : who(m.author_id)}{m.kind === "note" ? " · internal note" : ""} · {dateOf(m.created_at)}</small>{m.body}</div>)}
         {!thread.loading && !(thread.data ?? []).length && <p className="su-muted">No messages yet.</p>}
       </div>
       {canEdit && <>
+        <div className="sq-chips">{QUICK.map(q => <button key={q} type="button" className="sq-chip" onClick={() => setBody(b => (b ? `${b} ${q}` : q))}>{q}</button>)}</div>
         <Form onSubmit={() => void send()} busy={busy} submit={note ? "Add note" : "Send reply"}>
-          <label>{note ? "Internal note (the customer does not see it)" : "Reply"}<textarea required maxLength={2000} value={body} onChange={e => setBody(e.target.value)} /></label>
+          <textarea aria-label={note ? "Internal note" : "Reply"} placeholder={note ? "Internal note (the customer does not see it)" : "Write a reply…"} required maxLength={2000} value={body} onChange={e => setBody(e.target.value)} />
           <label className="su-check" style={{ fontWeight: 500 }}><input type="checkbox" checked={note} onChange={e => setNote(e.target.checked)} /><Lock size={15} />Save as internal note</label>
         </Form>
-        <div className="su-row" style={{ marginTop: 14 }}>
+        <div className="su-row" style={{ marginTop: 12 }}>
           <select aria-label="Ticket status" value={status} onChange={e => setStatus(e.target.value)} className="status-select info">{["open", "pending", "resolved", "closed"].map(x => <option key={x} value={x}>{label(x)}</option>)}</select>
           <select aria-label="Assigned to" value={assignee} onChange={e => setAssignee(e.target.value)} className="status-select info"><option value="">Unassigned</option>{staff.filter(x => x.active && x.role !== "supplier").map(x => <option key={x.id} value={x.id}>{x.full_name || x.email}</option>)}</select>
-          <button className="btn outline" disabled={busy} onClick={save}><Headset size={15} /> Save ticket</button>
+          <button type="button" className="btn outline" onClick={() => setAssignee(uid)} aria-label="Assign to me"><UserCheck size={15} /> Me</button>
+          <button className="btn outline" disabled={busy} onClick={save}><Headset size={15} /> Save</button>
         </div>
       </>}
-    </Modal>
+    </div>
   );
 }
