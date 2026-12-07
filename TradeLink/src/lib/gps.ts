@@ -20,28 +20,41 @@ export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: numbe
 }
 
 /**
- * Waits for the most accurate GPS position instead of taking the first guess.
- * Phones first report a rough network position (often hundreds of metres off) and refine it over a few seconds.
- * Resolves as soon as the accuracy is good enough, or with the best position found when the time is up.
+ * Waits for an accurate GPS position without making the person wait for the last metre.
+ * Phones first report a rough position and refine it over a few seconds, so every improvement is reported through
+ * onFix straight away (the map can show it at once), and the wait ends as soon as the reading is good enough:
+ * within targetM, or within 50 m once it has stopped improving, or the best found when the time is up.
  */
-export function getBestFix(opts: { targetM?: number; maxMs?: number; onProgress?: (accuracyM: number) => void } = {}): Promise<Fix> {
-  const { targetM = 30, maxMs = 25000, onProgress } = opts;
+export function getBestFix(opts: { targetM?: number; maxMs?: number; onProgress?: (accuracyM: number) => void; onFix?: (f: Fix) => void; handle?: { stop?: () => void } } = {}): Promise<Fix> {
+  const { targetM = 25, maxMs = 15000, onProgress, onFix, handle } = opts;
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) { reject(new Error("This device cannot share its location.")); return; }
-    let best: Fix | null = null, done = false;
+    let best: Fix | null = null, done = false, lastGain = Date.now();
+    const t0 = Date.now();
     const finish = (f: Fix | null, err?: Error) => {
-      if (done) return; done = true; navigator.geolocation.clearWatch(id); window.clearTimeout(timer);
+      if (done) return; done = true; navigator.geolocation.clearWatch(id); window.clearTimeout(timer); window.clearInterval(tick);
       if (f) resolve(f); else reject(err ?? new Error("Could not get your location. Please try again."));
     };
+    const take = (p: GeolocationPosition) => {
+      if (done) return;
+      const f = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy) };
+      if (!best || f.accuracy < best.accuracy - 1) { best = f; lastGain = Date.now(); onFix?.(f); }
+      onProgress?.(best.accuracy);
+      if (best.accuracy <= targetM) finish(best);
+    };
+    // A quick first reading (network or the phone's last position) so the map can open straight away.
+    navigator.geolocation.getCurrentPosition(take, () => undefined, { enableHighAccuracy: false, maximumAge: 120000, timeout: 3000 });
     const id = navigator.geolocation.watchPosition(
-      p => {
-        const f = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy) };
-        if (!best || f.accuracy < best.accuracy) best = f;
-        onProgress?.(best.accuracy);
-        if (best.accuracy <= targetM) finish(best);
-      },
+      take,
       e => finish(best, new Error(e.code === 1 ? "Location is off. Turn on GPS and allow location for this site, then try again." : "Could not get your location. Please try again.")),
       { enableHighAccuracy: true, timeout: maxMs, maximumAge: 0 });
+    // Good enough and no longer improving: stop waiting.
+    const tick = window.setInterval(() => {
+      if (!best) return;
+      const idle = Date.now() - lastGain, age = Date.now() - t0;
+      if ((best.accuracy <= 50 && idle > 2500) || (best.accuracy <= 100 && idle > 5000 && age > 6000)) finish(best);
+    }, 500);
     const timer = window.setTimeout(() => finish(best, new Error("Finding your location took too long. Go outside or near a window and try again.")), maxMs);
+    if (handle) handle.stop = () => finish(best);
   });
 }

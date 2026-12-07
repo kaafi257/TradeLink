@@ -25,5 +25,13 @@ export default function PinAdjust({ lat, lng, radius = 0, onMove }: { lat: numbe
     return () => { m.remove(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // While the GPS is still refining, follow it: move the pin and the accuracy ring to the newest reading.
+  useEffect(() => {
+    const m = map.current, k = mk.current; if (!m || !k) return;
+    k.setLatLng([lat, lng]);
+    if (ring.current) { ring.current.setLatLng([lat, lng]); ring.current.setRadius(radius); }
+    else if (radius > 0) ring.current = L.circle([lat, lng], { radius, color: "#2f6fd6", weight: 1, fillOpacity: 0.1 }).addTo(m);
+    if (!m.getBounds().contains([lat, lng]) || radius > 0) m.setView([lat, lng], radius > 150 ? 17 : radius > 40 ? 18 : 19);
+  }, [lat, lng, radius]);
   return <div ref={host} style={{ height: 240, width: "100%", borderRadius: 14, overflow: "hidden", border: "1px solid #dbe5f3" }} aria-label="Drag the pin onto your exact location" />;
 }
