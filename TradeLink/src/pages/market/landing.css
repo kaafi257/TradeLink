@@ -273,3 +273,4 @@
 .public-site .ad-stage{contain:paint;transform:translateZ(0)}
 .public-site .ad-bg{overflow:hidden}
 
+.mk-soon-tag{position:absolute;left:10px;bottom:10px;z-index:2;padding:4px 9px;border-radius:999px;background:#fff;color:#a73a2f;border:1px solid #f0c9c4;font:700 11px 'Inter',sans-serif;box-shadow:0 6px 14px -8px rgba(0,0,0,.35)}

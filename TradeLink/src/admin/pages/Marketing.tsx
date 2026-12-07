@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AlertTriangle, BarChart3, CalendarClock, CheckCircle2, ChevronDown, Gift, Megaphone, Pause, Copy, Pencil, Play, Plus, Power, Square, Star, Ticket, Trash2, Undo2, XCircle, Zap } from "lucide-react";
 import { SummaryStrip } from "../../components/ui";
 import { CampaignForm, CouponForm, KIND_ICON } from "../../components/promo/PromoUI";
-import { KIND_LABEL, STATUS_LABEL, STATUS_ORDER, couponOffer, couponStatus, etb, offerSub, offerText, rpc, windowText, type Coupon, type CouponResult, type Promo, type PromoResult, type PromoStatus } from "../../lib/promo";
+import { KIND_LABEL, STATUS_LABEL, STATUS_ORDER, couponOffer, couponStatus, etb, offerSub, offerText, rpc, windowText, type Coupon, type CouponResult, type Promo, type PromoLift, type PromoResult, type PromoStatus } from "../../lib/promo";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import CampaignScenes from "./CampaignScenes";
@@ -38,6 +38,7 @@ export default function Marketing() {
     return (data ?? []) as Coupon[];
   }, []);
   const pres = useLoad(() => callRpc<PromoResult[]>("promotion_results"), []);
+  const lifts = useLoad(() => callRpc<PromoLift[]>("promotion_lift").catch(() => [] as PromoLift[]), []);
   const cres = useLoad(() => callRpc<CouponResult[]>("coupon_results"), []);
   const sups = useLoad(async () => {
     const { data, error } = await requireSupabase().from("suppliers").select("id,name").eq("status", "approved").eq("active", true).order("name");
@@ -267,6 +268,19 @@ export default function Marketing() {
           {topResults.length === 0 ? <p className="su-muted">Results appear here once a campaign has run and its products have paid sales.</p> : topResults.map(({ r, res }) => (
             <div className="pm-bar" key={r.id}><span className="n">{r.name}<small>{Number(res.units)} units · {Number(res.orders)} orders</small></span><span className="t"><i style={{ width: `${Math.max(3, (Number(res.revenue) / maxRev) * 100)}%` }} /></span><b>{etb(res.revenue)}</b></div>
           ))}
+        </section>
+        <section className="pm-panel">
+          <h3>Before and during <small>same length of time</small></h3>
+          {(lifts.data ?? []).length === 0 ? <p className="su-muted">Appears after a campaign has run. If this stays empty after a campaign, run the latest database update.</p> : (lifts.data ?? []).map(l => {
+            const r = rows.find(x => x.id === l.promotion_id); if (!r) return null;
+            const b = Number(l.before_revenue), d = Number(l.during_revenue), pct = b > 0 ? Math.round(((d - b) / b) * 100) : null;
+            return (
+              <div className="mk-lift" key={l.promotion_id}>
+                <span className="n">{r.name}<small>{Number(l.run_days)} days · {Number(l.before_units)} → {Number(l.during_units)} units</small></span>
+                <span className="v"><small>{etb(b)} →</small><b>{etb(d)}</b></span>
+                <em className={pct === null ? "" : pct >= 0 ? "up" : "down"}>{pct === null ? (d > 0 ? "New" : "—") : `${pct > 0 ? "+" : ""}${pct}%`}</em>
+              </div>); })}
+          <p className="su-muted" style={{ marginTop: 8 }}>Compares paid sales of the campaign's products while it was live with the same number of days just before it started. Seasons and holidays also move sales, so read it as a guide.</p>
         </section>
         <section className="pm-panel">
           <h3>Coupons</h3>

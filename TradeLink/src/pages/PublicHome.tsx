@@ -403,6 +403,16 @@ export default function PublicHome() {
     for (const pp of promoProds) { const c = promos.find(x => x.id === pp.promotion_id); if (c?.kind === "bogo") m.set(pp.product_id, `Buy ${c.buy_qty} Get ${c.get_qty}`); }
     return m;
   }, [promos, promoProds]);
+  // Products in a live campaign that finishes within 48 hours get an "Ends soon" tag.
+  const soonSet = useMemo(() => {
+    const s = new Set<string>(), lim = Date.now() + 48 * 3600e3;
+    for (const c of promos) {
+      if (!c.ends_at || new Date(c.ends_at).getTime() > lim) continue;
+      if (c.scope === "product" && c.product_id) s.add(c.product_id);
+      for (const pp of promoProds) if (pp.promotion_id === c.id) s.add(pp.product_id);
+    }
+    return s;
+  }, [promos, promoProds]);
   const supplierName = (id: string | null) => suppliers.find(s => s.id === id)?.name;
   const promoScope = (c: PublicPromo) => c.scope === "store" ? `All of ${supplierName(c.supplier_id) ?? "the store"}` : c.scope === "product" ? (products.find(x => x.id === c.product_id)?.name ?? "Selected product")
     : c.scope === "category" ? (cats.find(x => x.id === c.category_id)?.name ?? "Selected category") : "All retail products";
@@ -428,6 +438,7 @@ export default function PublicHome() {
     indOf: indOfP, catName: p => catById.get(catKey(p))?.name ?? p.category, isFashion: () => false,
     inRequest: inCart, addToRequest, wished: wish.has, toggleWish: wish.toggle, open: setQuick,
     tagOf: id => tagOf.get(id),
+    soon: id => soonSet.has(id),
     supplierOf: p => (p.supplier_id ? suppliers.find(s => s.id === p.supplier_id) : undefined), openSupplier: setSupplier,
   };
 

@@ -35,6 +35,7 @@ export type Shelf = {
   open: (p: PublicProduct) => void;
   /** A short label for a product that is in a Buy X Get Y campaign. */
   tagOf?: (id: string) => string | undefined;
+  soon?: (id: string) => boolean;
   /** The publicly listed supplier a product comes from, and a way to open its page. */
   supplierOf?: (p: PublicProduct) => PublicSupplier | undefined;
   openSupplier?: (s: PublicSupplier) => void;
@@ -358,6 +359,7 @@ export function CleanCard({ p, shelf, mode }: { p: PublicProduct; shelf: Shelf; 
       <div className="media">
         {p.image_url ? <img src={p.image_url} alt="" loading="lazy" /> : <span className="ph"><IconFor name={shelf.indOf(p)?.icon} size={34} /></span>}
         {off > 0 && <span className="off">-{off}%</span>}
+        {shelf.soon?.(p.id) && <span className="mk-soon-tag">Ends soon</span>}
         {off === 0 && shelf.tagOf?.(p.id) && <span className="mk-tag">{shelf.tagOf(p.id)}</span>}
         {off === 0 && !shelf.tagOf?.(p.id) && isNew && <span className="new">New</span>}
         {p.stock_status === "out" && <span className="out">Sold out</span>}
