@@ -19,6 +19,7 @@ const waitText = (iso: string) => {
   if (m < 1440) return `${Math.floor(m / 60)} h`;
   return `${Math.floor(m / 1440)} d`;
 };
+const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase() || "?";
 function useWide() {
   const q = "(min-width:1101px)";
   const [w, setW] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
@@ -51,8 +52,8 @@ export default function Support() {
   const pick = (t: Ticket) => { setSel(t.id); setModalOpen(true); };
   const row = (t: Ticket) => (
     <button key={t.id} type="button" className={`sq-row${sel === t.id ? " sel" : ""}`} onClick={() => pick(t)}>
-      <i className={`sq-bar ${t.priority}`} />
-      <span className="sq-t"><b>{t.ref} · {t.subject}</b><small>{t.customer_name} · {label(t.category)}</small></span>
+      <span className={`sq-av ${t.priority}`}>{initials(t.customer_name)}</span>
+      <span className="sq-t"><b>{t.subject} · {t.ref}</b><small>{t.customer_name} · {label(t.priority)}</small></span>
       <span className={`sq-tag ${t.status === "open" ? (t.priority === "urgent" ? "r" : "") : t.status === "pending" ? "" : "g"}`}>{t.status === "open" ? <><Clock size={12} /> {waitText(t.updated_at)}</> : t.status === "pending" ? "Answered" : label(t.status)}</span>
     </button>
   );
@@ -79,11 +80,7 @@ export default function Support() {
           <button type="button" className="sq-more" onClick={() => setShowDone(v => !v)}>{showDone ? "Hide resolved" : `Show resolved (${done.length})`}</button>
           {showDone && done.map(row)}
         </div>
-        {wide && (
-          <div className="sq-card sq-panel">
-            {current ? <TicketPanel key={current.id} t={current} uid={profile.id} canEdit={edit} onChanged={() => list.reload()} /> : <div className="sq-empty"><Search size={26} /><span>Pick a ticket to read and reply.</span></div>}
-          </div>
-        )}
+        {wide && (current ? <TicketPanel key={current.id} t={current} uid={profile.id} canEdit={edit} onChanged={() => list.reload()} split /> : <div className="sq-card sq-empty" style={{ gridColumn: "span 2" }}><Search size={26} /><span>Pick a ticket to read and reply.</span></div>)}
       </div>
       {modal && <NewTicket uid={profile.id} onClose={() => setModal(false)} onDone={() => { setModal(false); list.reload(); }} />}
       {!wide && modalOpen && current && <Modal title={current.subject} kicker={`${current.ref} · ${label(current.category)}`.toUpperCase()} onClose={() => { setModalOpen(false); list.reload(); }}><TicketPanel t={current} uid={profile.id} canEdit={edit} onChanged={() => list.reload()} bare /></Modal>}
@@ -121,7 +118,7 @@ function NewTicket({ uid, onClose, onDone }: { uid: string; onClose: () => void;
   );
 }
 
-function TicketPanel({ t, uid, canEdit, onChanged, bare }: { t: Ticket; uid: string; canEdit: boolean; onChanged: () => void; bare?: boolean }) {
+function TicketPanel({ t, uid, canEdit, onChanged, bare, split }: { t: Ticket; uid: string; canEdit: boolean; onChanged: () => void; bare?: boolean; split?: boolean }) {
   const { staff, orders, notify } = useAdmin();
   const { busy, run } = useAction();
   const [status, setStatus] = useState(t.status);
@@ -142,14 +139,25 @@ function TicketPanel({ t, uid, canEdit, onChanged, bare }: { t: Ticket; uid: str
   };
   const save = () => void run(async () => { const { error } = await requireSupabase().from("support_tickets").update({ status, assigned_to: assignee || null }).eq("id", t.id); if (error) throw error; onChanged(); }, "Ticket updated.");
   const copy = () => { try { void navigator.clipboard.writeText(t.phone ?? ""); notify("Phone copied."); } catch { notify("Could not copy."); } };
-  return (
-    <div className="sq-pane">
-      {!bare && <h3><span>{t.ref} · {t.subject}</span><span className={`sq-tag ${t.priority === "urgent" ? "r" : ""}`}>{label(t.priority)}</span></h3>}
+  const details = (
+    <>
+      <div className="sq-lbl">Customer</div>
       <div className="sq-who">
+        <span className="sq-av big">{initials(t.customer_name)}</span>
         <span className="sq-t"><b>{t.customer_name}</b><small>{t.email ?? "No email"} · opened {dateOf(t.created_at)}</small></span>
-        {t.phone && <><a className="btn outline" href={`tel:${t.phone}`} aria-label="Call customer"><Phone size={15} /> {t.phone}</a><button type="button" className="btn outline" onClick={copy} aria-label="Copy phone"><Copy size={15} /></button></>}
       </div>
-      {order && <div className="sq-order"><Package size={16} /><span className="sq-t"><b>{order.order_number}</b><small>{label(order.status)}</small></span></div>}
+      {t.phone && <div className="su-row"><a className="btn outline" href={`tel:${t.phone}`} aria-label="Call customer"><Phone size={15} /> {t.phone}</a><button type="button" className="btn outline" onClick={copy} aria-label="Copy phone"><Copy size={15} /></button></div>}
+      {order && <><div className="sq-lbl">Order</div><div className="sq-order"><Package size={16} /><span className="sq-t"><b>{order.order_number}</b><small>{label(order.status)}</small></span></div></>}
+      {canEdit && <>
+        <div className="sq-lbl">Ticket</div>
+        <select aria-label="Ticket status" value={status} onChange={e => setStatus(e.target.value)} className="status-select info">{["open", "pending", "resolved", "closed"].map(x => <option key={x} value={x}>{label(x)}</option>)}</select>
+        <select aria-label="Assigned to" value={assignee} onChange={e => setAssignee(e.target.value)} className="status-select info"><option value="">Unassigned</option>{staff.filter(x => x.active && x.role !== "supplier").map(x => <option key={x.id} value={x.id}>{x.full_name || x.email}</option>)}</select>
+        <div className="su-row"><button type="button" className="btn outline" onClick={() => setAssignee(uid)} aria-label="Assign to me"><UserCheck size={15} /> Assign to me</button><button className="btn green" disabled={busy} onClick={save}><Headset size={15} /> Save</button></div>
+      </>}
+    </>
+  );
+  const convo = (
+    <>
       <ErrorNote text={thread.error} />
       <div className="su-thread sq-thread">
         {(thread.data ?? []).map(m => <div key={m.id} className={`su-msg${m.kind === "note" ? " note" : ""}${m.kind === "reply" ? " mine" : ""}`}><small>{m.kind === "customer" ? t.customer_name : who(m.author_id)}{m.kind === "note" ? " · internal note" : ""} · {dateOf(m.created_at)}</small>{m.body}</div>)}
@@ -161,13 +169,10 @@ function TicketPanel({ t, uid, canEdit, onChanged, bare }: { t: Ticket; uid: str
           <textarea aria-label={note ? "Internal note" : "Reply"} placeholder={note ? "Internal note (the customer does not see it)" : "Write a reply…"} required maxLength={2000} value={body} onChange={e => setBody(e.target.value)} />
           <label className="su-check" style={{ fontWeight: 500 }}><input type="checkbox" checked={note} onChange={e => setNote(e.target.checked)} /><Lock size={15} />Save as internal note</label>
         </Form>
-        <div className="su-row" style={{ marginTop: 12 }}>
-          <select aria-label="Ticket status" value={status} onChange={e => setStatus(e.target.value)} className="status-select info">{["open", "pending", "resolved", "closed"].map(x => <option key={x} value={x}>{label(x)}</option>)}</select>
-          <select aria-label="Assigned to" value={assignee} onChange={e => setAssignee(e.target.value)} className="status-select info"><option value="">Unassigned</option>{staff.filter(x => x.active && x.role !== "supplier").map(x => <option key={x.id} value={x.id}>{x.full_name || x.email}</option>)}</select>
-          <button type="button" className="btn outline" onClick={() => setAssignee(uid)} aria-label="Assign to me"><UserCheck size={15} /> Me</button>
-          <button className="btn outline" disabled={busy} onClick={save}><Headset size={15} /> Save</button>
-        </div>
       </>}
-    </div>
+    </>
   );
+  const head = <h3><span>{t.subject} · {t.ref}</span><span className={`sq-tag ${t.priority === "urgent" ? "r" : ""}`}>{label(t.priority)}</span></h3>;
+  if (split) return <><div className="sq-card sq-convo">{head}{convo}</div><div className="sq-card sq-side">{details}</div></>;
+  return <div className="sq-pane">{!bare && head}{details}{convo}</div>;
 }
