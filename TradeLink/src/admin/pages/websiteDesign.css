@@ -64,3 +64,10 @@
 .wd-rows{display:flex;flex-direction:column}
 .wd-rows>div{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid #eef3fa;font-size:13.5px;min-height:20px}
 .wd-rows span{overflow-wrap:anywhere;font-weight:600}.wd-rows small{color:#4a5a7d;white-space:nowrap}.wd-rows b{flex:none}
+.wd-it{display:flex;align-items:center;gap:12px;border:1px solid #dce5f5;border-radius:14px;padding:10px 14px;min-height:44px}
+.wd-it .t{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px}.wd-it small{color:#4a5a7d;font-size:12.5px;font-weight:500}
+.wd-dot{width:12px;height:12px;border-radius:50%;flex:none;background:#0c7a4d}.wd-dot.warn{background:#e0a400}.wd-dot.bad{background:#d33}
+.wd-fold{align-self:flex-start;min-height:44px;border:0;background:transparent;font:700 13.5px inherit;color:#1d4fd7;cursor:pointer;padding:0 4px}
+.wd-sum{display:flex;align-items:center;gap:16px}
+.wd-ring{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.wd-ring b{width:72px;height:72px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
