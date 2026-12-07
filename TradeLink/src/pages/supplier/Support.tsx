@@ -10,7 +10,7 @@ export default function Support() {
   const msg = `Hello TradeLink, this is ${supplier?.name ?? "a supplier"}. I need help with my supplier account.`;
   const list = useChannels(msg);
   return (
-    <div className="sp-grid">
+    <>
       <section className="sp-card">
         <h3>Customer service</h3>
         <p className="sp-hint">Message TradeLink about orders, payments, product approvals or your account.</p>
@@ -24,6 +24,6 @@ export default function Support() {
           {c.address && <div><dt><MapPin size={13} /> Office</dt><dd>{c.address}</dd></div>}
         </dl>
       </section>
-    </div>
+    </>
   );
 }
