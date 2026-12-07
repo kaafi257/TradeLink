@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, BarChart3, CalendarClock, CheckCircle2, ChevronDown, Gift, Megaphone, Pause, Copy, Pencil, Play, Plus, Power, Square, Star, Ticket, Trash2, Undo2, XCircle, Zap } from "lucide-react";
+import { BarChart3, CalendarClock, CheckCircle2, ChevronDown, Gift, Megaphone, Pause, Copy, Pencil, Play, Plus, Power, Square, Star, Ticket, Trash2, Undo2, XCircle, Zap } from "lucide-react";
 import { SummaryStrip } from "../../components/ui";
 import { CampaignForm, CouponForm, KIND_ICON } from "../../components/promo/PromoUI";
-import { KIND_LABEL, STATUS_LABEL, STATUS_ORDER, couponOffer, couponStatus, etb, offerSub, offerText, rpc, windowText, type Coupon, type CouponResult, type Promo, type PromoLift, type PromoResult, type PromoStatus } from "../../lib/promo";
+import { KIND_LABEL, STATUS_LABEL, couponOffer, couponStatus, etb, offerSub, offerText, rpc, windowText, type Coupon, type CouponResult, type Promo, type PromoLift, type PromoResult, type PromoStatus } from "../../lib/promo";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import CampaignScenes from "./CampaignScenes";
@@ -18,7 +18,6 @@ export default function Marketing() {
   const { can, categories, products, search } = useAdmin();
   const edit = can("marketing.manage");
   const [tab, setTab] = useState<Tab>("campaigns");
-  const [filter, setFilter] = useState<PromoStatus | "all">("all");
   const [promoForm, setPromoForm] = useState<Promo | null | "new">(null);
   const [couponForm, setCouponForm] = useState<Coupon | null | "new">(null);
   const [reject, setReject] = useState<{ kind: "promo" | "coupon"; id: string; name: string } | null>(null);
@@ -67,8 +66,6 @@ export default function Marketing() {
   const act = (id: string, action: string, done: string, note?: string) => run(async () => { await rpc("promotion_action", { p_id: id, p_action: action, p_note: note ?? null }); reloadAll(); }, done);
   const cact = (id: string, action: string, done: string, note?: string) => run(async () => { await rpc("coupon_action", { p_id: id, p_action: action, p_note: note ?? null }); reloadAll(); }, done);
 
-  const counts = useMemo(() => { const m = new Map<string, number>(); rows.forEach(r => m.set(r.status, (m.get(r.status) ?? 0) + 1)); return m; }, [rows]);
-  const shown = rows.filter(r => (filter === "all" || r.status === filter) && `${r.name} ${supName(r.supplier_id) ?? ""}`.toLowerCase().includes(s));
 
   const promoActions = (r: Promo) => {
     if (!edit) return null;
@@ -115,14 +112,12 @@ export default function Marketing() {
     );
   };
 
-  const running = rows.filter(r => r.status === "active");
   const revenue = (pres.data ?? []).reduce((a, r) => a + Number(r.revenue), 0);
   const topResults = rows.filter(r => pr.get(r.id)).map(r => ({ r, res: pr.get(r.id)! })).sort((a, b) => Number(b.res.revenue) - Number(a.res.revenue)).slice(0, 8);
   const maxRev = Math.max(1, ...topResults.map(x => Number(x.res.revenue)));
   const err = promos.error || coupons.error;
 
   const DOT: Record<PromoStatus, string> = { draft: "grey", pending: "amber", scheduled: "blue", active: "green", paused: "amber", expired: "grey" };
-  const Stat = ({ s: st }: { s: PromoStatus }) => <span className={`mx-chip ${DOT[st]}`}><i />{STATUS_LABEL[st]}</span>;
   const pct = (from: string | null, to: string | null) => {
     if (!from || !to) return null;
     const a = new Date(from).getTime(), z = new Date(to).getTime(), n = Date.now();
@@ -134,37 +129,57 @@ export default function Marketing() {
     if (ms <= 0 || ms > 48 * 3600e3) return "";
     return ms < 3600e3 ? "Ends in under an hour" : ms < 24 * 3600e3 ? `Ends in ${Math.round(ms / 3600e3)} h` : "Ends tomorrow";
   };
-  const endingSoon = rows.filter(r => soon(r));
-
+  const day = (v: string) => new Date(v).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  /** The short time note on the right of a campaign: what is next for it. */
+  const tag = (r: Promo): { text: string; tone: string } => {
+    if (r.status === "active") {
+      if (soon(r)) return { text: soon(r), tone: "hot" };
+      if (!r.ends_at) return { text: "No end date", tone: "" };
+      const d = Math.ceil((new Date(r.ends_at).getTime() - Date.now()) / 86400e3);
+      return { text: `${d} day${d === 1 ? "" : "s"} left`, tone: "" };
+    }
+    if (r.status === "scheduled") return { text: r.starts_at ? `Starts ${day(r.starts_at)}` : "Scheduled", tone: "blue" };
+    if (r.status === "paused") return { text: "Paused", tone: "warn" };
+    if (r.status === "pending") return { text: "Waiting", tone: "warn" };
+    if (r.status === "expired") return { text: r.ends_at ? `Ended ${shortDate(r.ends_at)}` : "Ended", tone: "" };
+    return { text: "Draft", tone: "" };
+  };
+  const badgeOf = (kind: string, type: string | null | undefined, percent: number | null | undefined, amount: number | null | undefined, buy?: number | null, get?: number | null): [string, string] =>
+    kind === "bogo" ? [`${buy ?? "?"}+${get ?? "?"}`, "FREE"] : type === "percent" ? [`${Number(percent ?? 0)}%`, "OFF"] : [`${Number(amount ?? 0)}`, "ETB OFF"];
+  const toneOf = (st: PromoStatus, kind?: string) => (st === "scheduled" ? "blue" : st === "pending" || st === "paused" ? "amber" : st === "draft" || st === "expired" ? "grey" : kind === "bogo" ? "green" : "navy");
 
   const campaignRow = (r: Promo) => {
-    const res = pr.get(r.id), isOpen = open === r.id, Icon = KIND_ICON[r.kind];
+    const res = pr.get(r.id), isOpen = open === r.id;
     const live = r.status === "active" || r.status === "expired" || r.status === "paused";
     const owner = r.owner === "supplier" && r.scope !== "store" ? supName(r.supplier_id) ?? "Supplier" : "TradeLink";
     const count = r.promotion_items?.length ?? 0;
     const prog = r.status === "active" ? pct(r.started_at ?? r.starts_at, r.ends_at) : null;
+    const [big, small] = badgeOf(r.kind, r.discount_type, r.percent, r.amount, r.buy_qty, r.get_qty);
+    const tg = tag(r);
     return (
-      <article key={r.id} className={`mx-card k-${r.kind} s-${r.status}`}>
-        <div className="mx-top"><span className="mx-kind"><Icon size={14} />{KIND_LABEL[r.kind]}</span><Stat s={r.status} /></div>
-        <div className="mx-offer"><b>{offerText(r)}</b>{offerSub(r) && <small>{offerSub(r)}</small>}</div>
-        <h3>{r.name}</h3>
-        <p className="mx-sc">{scopeText(r)}{r.show_banner ? " · on homepage" : ""}</p>
-        <p className="mx-wn">{windowText(r)}{soon(r) && <b className="mk-soon">{soon(r)}</b>}</p>
-        {prog !== null && <div className="mx-bar" role="img" aria-label={`${Math.round(prog)}% of the campaign time has passed`}><i style={{ width: `${prog}%` }} /></div>}
-        {live && res && <div className="mx-stats"><span><b>{Number(res.units)}</b><small>units</small></span><span><b>{Number(res.orders)}</b><small>orders</small></span><span><b>{etb(res.revenue)}</b><small>revenue</small></span></div>}
-        <div className="mx-foot">
-          <button className="mx-more" onClick={() => setOpen(isOpen ? null : r.id)} aria-expanded={isOpen}>{isOpen ? "Less" : "Details"}<ChevronDown size={14} /></button>
-          <div className="mx-acts">{promoActions(r)}</div>
+      <article key={r.id} className={`ob-card s-${r.status}`}>
+        <div className={`ob-badge ${toneOf(r.status, r.kind)}`}><b>{big}</b><span>{small}</span></div>
+        <div className="ob-main">
+          <div className="ob-t"><h3>{r.name}</h3><span className={`ob-tag ${tg.tone}`}>{tg.text}</span></div>
+          <p className="ob-sc">{scopeText(r)} · {KIND_LABEL[r.kind]}{r.show_banner ? " · on homepage" : ""}</p>
+          {prog !== null && <div className="ob-bar" role="img" aria-label={`${Math.round(prog)}% of the campaign time has passed`}><i style={{ width: `${prog}%` }} /></div>}
+          {live && res && <p className="ob-stats"><span><b>{Number(res.units)}</b> units</span><span><b>{etb(res.revenue)}</b></span></p>}
+          <div className="ob-foot">
+            <button className="ob-more" onClick={() => setOpen(isOpen ? null : r.id)} aria-expanded={isOpen}>{isOpen ? "Less" : "Details"}<ChevronDown size={14} /></button>
+            <div className="ob-acts">{promoActions(r)}</div>
+          </div>
+          {isOpen && (
+            <dl className="ob-dl">
+              <div><dt>Offer</dt><dd>{offerText(r)}{offerSub(r) ? ` · ${offerSub(r)}` : ""}</dd></div>
+              <div><dt>When</dt><dd>{windowText(r)}</dd></div>
+              <div><dt>Created by</dt><dd>{owner}</dd></div>
+              <div><dt>Products</dt><dd>{count || "—"}</dd></div>
+              <div><dt>Created</dt><dd>{shortDate(r.created_at)}</dd></div>
+              {live && res && r.kind === "bogo" && <div><dt>Free units</dt><dd>{Number(res.free_units)}</dd></div>}
+              {r.review_note && <div className="wide"><dt>{r.status === "draft" ? "Changes requested" : "Review note"}</dt><dd>{r.review_note}</dd></div>}
+              {r.note && <div className="wide"><dt>Note</dt><dd>{r.note}</dd></div>}
+            </dl>)}
         </div>
-        {isOpen && (
-          <dl className="mx-dl">
-            <div><dt>Created by</dt><dd>{owner}</dd></div>
-            <div><dt>Products</dt><dd>{count || "—"}</dd></div>
-            <div><dt>Created</dt><dd>{shortDate(r.created_at)}</dd></div>
-            {live && res && r.kind === "bogo" && <div><dt>Free units</dt><dd>{Number(res.free_units)}</dd></div>}
-            {r.review_note && <div className="wide"><dt>{r.status === "draft" ? "Changes requested" : "Review note"}</dt><dd>{r.review_note}</dd></div>}
-            {r.note && <div className="wide"><dt>Note</dt><dd>{r.note}</dd></div>}
-          </dl>)}
       </article>
     );
   };
@@ -173,90 +188,79 @@ export default function Marketing() {
     const x = cr.get(c.id), used = Number(x?.uses ?? 0), st = couponStatus(c, used), isOpen = open === c.id;
     const rules = [c.min_order ? `Min order ${etb(c.min_order)}` : "", c.max_discount ? `Max ${etb(c.max_discount)} off` : "", c.audience === "new" ? "New customers" : c.audience === "returning" ? "Returning customers" : "", (c.per_customer ?? 1) > 1 ? `${c.per_customer} uses each` : ""].filter(Boolean).join(" · ");
     const owner = c.owner === "supplier" ? supName(c.supplier_id) ?? "Supplier" : "TradeLink";
+    const [big, small] = badgeOf("coupon", c.discount_type, c.percent, c.amount);
     return (
-      <article key={c.id} className={`mx-card mx-ticket s-${st}`}>
-        <div className="mx-top"><span className="mx-kind"><Ticket size={14} />Coupon</span><Stat s={st} /></div>
-        <div className="mx-code">{c.code}</div>
-        <div className="mx-offer"><b>{couponOffer(c)}</b><small>{c.discount_type === "fixed" ? "off the order" : "off eligible items"}</small></div>
-        {c.name && <h3>{c.name}</h3>}
-        <p className="mx-sc">{rules || "No limits"}</p>
-        <p className="mx-wn">{windowText(c)}</p>
-        {c.max_uses ? <div className="mx-bar" role="img" aria-label={`${used} of ${c.max_uses} uses`}><i style={{ width: `${Math.min(100, (used / c.max_uses) * 100)}%` }} /></div> : null}
-        {c.max_uses ? <p className="mx-sc">{used} of {c.max_uses} used</p> : null}
-        {x && used > 0 && <div className="mx-stats"><span><b>{used}</b><small>requests</small></span><span><b>{Number(x.orders)}</b><small>orders</small></span><span><b>{etb(x.discount)}</b><small>given</small></span></div>}
-        <div className="mx-foot">
-          <button className="mx-more" onClick={() => setOpen(isOpen ? null : c.id)} aria-expanded={isOpen}>{isOpen ? "Less" : "Details"}<ChevronDown size={14} /></button>
-          <div className="mx-acts">{couponActions(c)}</div>
+      <article key={c.id} className={`ob-card s-${st}`}>
+        <div className={`ob-badge ${toneOf(st)}`}><b>{big}</b><span>{small}</span></div>
+        <div className="ob-main">
+          <div className="ob-t"><h3 className="ob-code">{c.code}</h3><span className={`ob-tag ${st === "active" ? "" : st === "scheduled" ? "blue" : st === "pending" || st === "paused" ? "warn" : ""}`}>{STATUS_LABEL[st]}</span></div>
+          <p className="ob-sc">{[c.name, rules].filter(Boolean).join(" · ") || "No limits"}</p>
+          {c.max_uses ? <div className="ob-bar" role="img" aria-label={`${used} of ${c.max_uses} uses`}><i style={{ width: `${Math.min(100, (used / c.max_uses) * 100)}%` }} /></div> : null}
+          <p className="ob-stats"><span><b>{used}</b>{c.max_uses ? ` of ${c.max_uses}` : ""} used</span>{x && used > 0 && <span><b>{etb(x.discount)}</b> given</span>}</p>
+          <div className="ob-foot">
+            <button className="ob-more" onClick={() => setOpen(isOpen ? null : c.id)} aria-expanded={isOpen}>{isOpen ? "Less" : "Details"}<ChevronDown size={14} /></button>
+            <div className="ob-acts">{couponActions(c)}</div>
+          </div>
+          {isOpen && (
+            <dl className="ob-dl">
+              <div><dt>When</dt><dd>{windowText(c)}</dd></div>
+              <div><dt>Created by</dt><dd>{owner}</dd></div>
+              <div><dt>Created</dt><dd>{shortDate(c.created_at)}</dd></div>
+              <div><dt>Uses per customer</dt><dd>{c.per_customer ?? 1}</dd></div>
+              <div><dt>Uses left</dt><dd>{c.max_uses ? Math.max(0, c.max_uses - used) : "Unlimited"}</dd></div>
+              <div><dt>Became orders</dt><dd>{Number(x?.orders ?? 0)}{used > 0 ? ` (${Math.round((Number(x?.orders ?? 0) / used) * 100)}%)` : ""}</dd></div>
+              <div><dt>Revenue</dt><dd>{etb(x?.revenue ?? 0)}</dd></div>
+              {c.review_note && <div className="wide"><dt>{c.approval === "draft" ? "Changes requested" : "Review note"}</dt><dd>{c.review_note}</dd></div>}
+            </dl>)}
         </div>
-        {isOpen && (
-          <dl className="mx-dl">
-            <div><dt>Created by</dt><dd>{owner}</dd></div>
-            <div><dt>Created</dt><dd>{shortDate(c.created_at)}</dd></div>
-            <div><dt>Uses per customer</dt><dd>{c.per_customer ?? 1}</dd></div>
-            <div><dt>Uses left</dt><dd>{c.max_uses ? Math.max(0, c.max_uses - used) : "Unlimited"}</dd></div>
-            <div><dt>Became orders</dt><dd>{Number(x?.orders ?? 0)}{used > 0 ? ` (${Math.round((Number(x?.orders ?? 0) / used) * 100)}%)` : ""}</dd></div>
-            <div><dt>Revenue</dt><dd>{etb(x?.revenue ?? 0)}</dd></div>
-            {c.review_note && <div className="wide"><dt>{c.approval === "draft" ? "Changes requested" : "Review note"}</dt><dd>{c.review_note}</dd></div>}
-          </dl>)}
       </article>
     );
   };
 
+  const GROUPS: [string, PromoStatus[]][] = [["Live now", ["active", "paused"]], ["Starting soon", ["scheduled"]], ["Waiting for approval", ["pending"]], ["Drafts", ["draft"]], ["Ended", ["expired"]]];
   const TABS: [Tab, string, number?][] = [["campaigns", "Campaigns", rows.length], ["approvals", "Approvals", pendingPromos.length + pendingCoupons.length], ["coupons", "Coupons", crow.length], ["featured", "Featured"], ["analytics", "Analytics"], ["banner", "Homepage banner"]];
+  const found = rows.filter(r => `${r.name} ${supName(r.supplier_id) ?? ""}`.toLowerCase().includes(s));
   const couponShown = crow.filter(c => `${c.code} ${c.name ?? ""}`.toLowerCase().includes(s));
 
   return (
-    <div className="ord mkt mx">
-      <header className="mx-hero">
-        <div className="mx-hero-t">
-          <div><span className="mx-eyebrow"><Megaphone size={14} /> Marketing</span><h1>Promotions studio</h1><p>Sales, coupons and featured picks for TradeLink and its suppliers.</p></div>
-          {edit && (tab === "campaigns" || tab === "coupons") && <button className="mx-new" onClick={() => (tab === "campaigns" ? setPromoForm("new") : setCouponForm("new"))}><Plus size={16} /> {tab === "campaigns" ? "New campaign" : "New coupon"}</button>}
-        </div>
-        <div className="mx-kpis">
-          <span><b>{running.length}</b><small>Running now</small></span>
-          <span><b>{counts.get("scheduled") ?? 0}</b><small>Scheduled</small></span>
-          <span><b>{pendingPromos.length + pendingCoupons.length}</b><small>Need approval</small></span>
-          <span><b>{crow.filter(c => couponStatus(c, cr.get(c.id)?.uses) === "active").length}</b><small>Live coupons</small></span>
-        </div>
+    <div className="ord mkt ob">
+      <header className="ob-head">
+        <div><span className="ob-eyebrow">Marketing</span><h1>Promotions</h1></div>
+        {edit && (tab === "campaigns" || tab === "coupons") && <button className="ob-new" onClick={() => (tab === "campaigns" ? setPromoForm("new") : setCouponForm("new"))}><Plus size={16} /> New</button>}
       </header>
       <ErrorNote text={err} />
-      <nav className="mx-tabs" aria-label="Marketing views">
+      <nav className="ob-tabs" aria-label="Marketing views">
         {TABS.map(([k, label, n]) => <button key={k} className={tab === k ? "on" : ""} aria-pressed={tab === k} onClick={() => setTab(k)}>{label}{n !== undefined && <span>{n}</span>}</button>)}
       </nav>
 
       {tab === "banner" && <CampaignScenes canEdit={edit} />}
 
-      {(endingSoon.length > 0 || pendingPromos.length + pendingCoupons.length > 0) && (tab === "campaigns" || tab === "coupons") && (
-        <div className="mk-alert" role="status"><AlertTriangle size={16} />
-          <span>{endingSoon.length > 0 && <>{endingSoon.length} campaign{endingSoon.length === 1 ? "" : "s"} ending within 48 hours. </>}{pendingPromos.length + pendingCoupons.length > 0 && <>{pendingPromos.length + pendingCoupons.length} waiting for your approval.</>}</span>
-          {pendingPromos.length + pendingCoupons.length > 0 && <button className="ord-b" onClick={() => setTab("approvals")}>Review</button>}
+      {pendingPromos.length + pendingCoupons.length > 0 && (tab === "campaigns" || tab === "coupons") && (
+        <div className="ob-wait" role="status"><b>{pendingPromos.length + pendingCoupons.length}</b>
+          <span><strong>Waiting for you</strong><small>{pendingPromos.length > 0 && `${pendingPromos.length} campaign${pendingPromos.length === 1 ? "" : "s"}`}{pendingPromos.length > 0 && pendingCoupons.length > 0 && " and "}{pendingCoupons.length > 0 && `${pendingCoupons.length} coupon${pendingCoupons.length === 1 ? "" : "s"}`}</small></span>
+          <button className="ord-b main" onClick={() => setTab("approvals")}>Review</button>
         </div>)}
 
       {tab === "campaigns" && <>
         <div className="mk-views" role="group" aria-label="View"><button className={view === "list" ? "on" : ""} onClick={() => setView("list")}>List</button><button className={view === "timeline" ? "on" : ""} onClick={() => setView("timeline")}>Timeline</button></div>
-        {view === "timeline" ? <Timeline rows={shown.length ? shown : rows} /> : <>
-        <div className="pm-chips" role="group" aria-label="Filter by status">
-          <button className={filter === "all" ? "on" : ""} onClick={() => setFilter("all")}>All <i>{rows.length}</i></button>
-          {STATUS_ORDER.filter(st => counts.get(st)).map(st => <button key={st} className={filter === st ? "on" : ""} onClick={() => setFilter(st)}>{STATUS_LABEL[st]} <i>{counts.get(st)}</i></button>)}
-        </div>
-        {shown.length === 0 ? <div className="ord-empty"><Megaphone size={26} /><b>{promos.loading ? "Loading…" : rows.length ? "No campaign matches" : "No campaigns yet"}</b>{!rows.length && !promos.loading && <small>Create your first sale, flash sale or Buy X Get Y.</small>}</div> : (
-          <div className="mx-grid">{shown.map(campaignRow)}</div>
-        )}
-        </>}
+        {view === "timeline" ? <Timeline rows={found.length ? found : rows} /> : found.length === 0 ? <div className="ord-empty"><Megaphone size={26} /><b>{promos.loading ? "Loading…" : rows.length ? "No campaign matches" : "No campaigns yet"}</b>{!rows.length && !promos.loading && <small>Create your first sale, flash sale or Buy X Get Y.</small>}</div> : GROUPS.map(([title, sts]) => {
+          const list = found.filter(r => sts.includes(r.status)); if (!list.length) return null;
+          return <section key={title} className="ob-group"><h2>{title} <span>{list.length}</span></h2><div className="ob-list">{list.map(campaignRow)}</div></section>;
+        })}
         <p className="su-muted" style={{ marginTop: 14 }}>Sales put the discounted price on each product, so the storefront shows it and quotes use it. Buy X Get Y adds free units when a request is priced. A product can be in only one promotion at a time. Wholesale prices are never changed.</p>
       </>}
 
       {tab === "approvals" && <>
         {pendingPromos.length + pendingCoupons.length === 0 ? <div className="ord-empty"><CheckCircle2 size={26} /><b>Nothing is waiting for approval</b></div> : <>
-          {pendingPromos.length > 0 && <div className="mx-grid">{pendingPromos.map(campaignRow)}</div>}
-          {pendingCoupons.length > 0 && <div className="mx-grid" style={{ marginTop: pendingPromos.length ? 14 : 0 }}>{pendingCoupons.map(couponRow)}</div>}
+          {pendingPromos.length > 0 && <div className="ob-list">{pendingPromos.map(campaignRow)}</div>}
+          {pendingCoupons.length > 0 && <div className="ob-list" style={{ marginTop: pendingPromos.length ? 14 : 0 }}>{pendingCoupons.map(couponRow)}</div>}
         </>}
         <p className="su-muted" style={{ marginTop: 14 }}>Approving checks again that the campaign does not overlap another one. A campaign with a future start time becomes Scheduled; otherwise it goes live now.</p>
       </>}
 
       {tab === "coupons" && <>
         {couponShown.length === 0 ? <div className="ord-empty"><Ticket size={26} /><b>{coupons.loading ? "Loading…" : crow.length ? "No coupon matches" : "No coupons yet"}</b></div> : (
-          <div className="mx-grid">{couponShown.map(couponRow)}</div>
+          <div className="ob-list">{couponShown.map(couponRow)}</div>
         )}
         <p className="su-muted" style={{ marginTop: 14 }}>Customers type a code on the request form. The discount comes off when the request is priced and shows on the quote, order and sale. Orders, discount and revenue count only paid sales.</p>
       </>}
