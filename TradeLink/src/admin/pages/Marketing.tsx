@@ -9,6 +9,7 @@ import CampaignScenes from "./CampaignScenes";
 import { ErrorNote, Modal, callRpc, useAction, useLoad } from "../suite";
 import { shortDate } from "../../lib/format";
 import "./orders.css";
+import "./marketing.css";
 
 type Supplier = { id: string; name: string };
 type Tab = "campaigns" | "approvals" | "coupons" | "featured" | "analytics" | "banner";
@@ -121,9 +122,12 @@ export default function Marketing() {
   const err = promos.error || coupons.error;
 
   const DOT: Record<PromoStatus, string> = { draft: "grey", pending: "amber", scheduled: "blue", active: "green", paused: "amber", expired: "grey" };
-  const Stat = ({ s: st }: { s: PromoStatus }) => <span className={`ord-st ${DOT[st]}`}><i />{STATUS_LABEL[st]}</span>;
-  const head = (a: string, b: string) => <div className="ord-row head" role="row"><span>{a}</span><span>{b}</span><span>When</span><span className="r">Result</span><span>Status</span><span /></div>;
-
+  const Stat = ({ s: st }: { s: PromoStatus }) => <span className={`mx-chip ${DOT[st]}`}><i />{STATUS_LABEL[st]}</span>;
+  const pct = (from: string | null, to: string | null) => {
+    if (!from || !to) return null;
+    const a = new Date(from).getTime(), z = new Date(to).getTime(), n = Date.now();
+    return z <= a ? null : Math.max(0, Math.min(100, ((n - a) / (z - a)) * 100));
+  };
   const soon = (r: Promo) => {
     if (r.status !== "active" || !r.ends_at) return "";
     const ms = new Date(r.ends_at).getTime() - Date.now();
@@ -132,74 +136,69 @@ export default function Marketing() {
   };
   const endingSoon = rows.filter(r => soon(r));
 
+
   const campaignRow = (r: Promo) => {
     const res = pr.get(r.id), isOpen = open === r.id, Icon = KIND_ICON[r.kind];
     const live = r.status === "active" || r.status === "expired" || r.status === "paused";
     const owner = r.owner === "supplier" && r.scope !== "store" ? supName(r.supplier_id) ?? "Supplier" : "TradeLink";
     const count = r.promotion_items?.length ?? 0;
+    const prog = r.status === "active" ? pct(r.started_at ?? r.starts_at, r.ends_at) : null;
     return (
-      <div key={r.id} className={`ord-item${isOpen ? " open" : ""}`} role="rowgroup">
-        <div className="ord-row" role="row">
-          <button className="prd-pb" onClick={() => setOpen(isOpen ? null : r.id)} aria-expanded={isOpen} aria-label={`Details of ${r.name}`}>
-            <span className="mk-ico"><Icon size={18} /></span>
-            <span className="ord-cu"><b>{r.name}</b><small>{offerText(r)} · {KIND_LABEL[r.kind]}</small></span>
-            <ChevronDown size={15} />
-          </button>
-          <span className="ord-dt mk-sc">{scopeText(r)}</span>
-          <span className="ord-dt mk-wn">{windowText(r)}{soon(r) && <b className="mk-soon">{soon(r)}</b>}</span>
-          <span className="ord-am r mk-rs"><b>{live && res ? etb(res.revenue) : "—"}</b>{live && res && <small>{Number(res.units)} units · {Number(res.orders)} orders</small>}</span>
-          <Stat s={r.status} />
-          <span className="ord-ac">{promoActions(r)}</span>
+      <article key={r.id} className={`mx-card k-${r.kind} s-${r.status}`}>
+        <div className="mx-top"><span className="mx-kind"><Icon size={14} />{KIND_LABEL[r.kind]}</span><Stat s={r.status} /></div>
+        <div className="mx-offer"><b>{offerText(r)}</b>{offerSub(r) && <small>{offerSub(r)}</small>}</div>
+        <h3>{r.name}</h3>
+        <p className="mx-sc">{scopeText(r)}{r.show_banner ? " · on homepage" : ""}</p>
+        <p className="mx-wn">{windowText(r)}{soon(r) && <b className="mk-soon">{soon(r)}</b>}</p>
+        {prog !== null && <div className="mx-bar" role="img" aria-label={`${Math.round(prog)}% of the campaign time has passed`}><i style={{ width: `${prog}%` }} /></div>}
+        {live && res && <div className="mx-stats"><span><b>{Number(res.units)}</b><small>units</small></span><span><b>{Number(res.orders)}</b><small>orders</small></span><span><b>{etb(res.revenue)}</b><small>revenue</small></span></div>}
+        <div className="mx-foot">
+          <button className="mx-more" onClick={() => setOpen(isOpen ? null : r.id)} aria-expanded={isOpen}>{isOpen ? "Less" : "Details"}<ChevronDown size={14} /></button>
+          <div className="mx-acts">{promoActions(r)}</div>
         </div>
         {isOpen && (
-          <dl className="ord-more">
-            <div><dt>Offer</dt><dd>{offerText(r)}{offerSub(r) ? ` · ${offerSub(r)}` : ""}</dd></div>
-            <div><dt>Applies to</dt><dd>{scopeText(r)}</dd></div>
+          <dl className="mx-dl">
             <div><dt>Created by</dt><dd>{owner}</dd></div>
             <div><dt>Products</dt><dd>{count || "—"}</dd></div>
-            <div><dt>Homepage banner</dt><dd>{r.show_banner ? "Yes" : "No"}</dd></div>
             <div><dt>Created</dt><dd>{shortDate(r.created_at)}</dd></div>
-            {live && res && <div><dt>Sold on promotion</dt><dd>{Number(res.units)} units{r.kind === "bogo" ? ` + ${Number(res.free_units)} free` : ""}</dd></div>}
+            {live && res && r.kind === "bogo" && <div><dt>Free units</dt><dd>{Number(res.free_units)}</dd></div>}
             {r.review_note && <div className="wide"><dt>{r.status === "draft" ? "Changes requested" : "Review note"}</dt><dd>{r.review_note}</dd></div>}
             {r.note && <div className="wide"><dt>Note</dt><dd>{r.note}</dd></div>}
           </dl>)}
-      </div>
+      </article>
     );
   };
 
   const couponRow = (c: Coupon) => {
     const x = cr.get(c.id), used = Number(x?.uses ?? 0), st = couponStatus(c, used), isOpen = open === c.id;
-    const rules = [c.min_order ? `Min order ${etb(c.min_order)}` : "", c.max_discount ? `Max ${etb(c.max_discount)} off` : "", c.max_uses ? `${used}/${c.max_uses} used` : "", c.audience === "new" ? "New customers" : c.audience === "returning" ? "Returning customers" : ""].filter(Boolean).join(" · ");
+    const rules = [c.min_order ? `Min order ${etb(c.min_order)}` : "", c.max_discount ? `Max ${etb(c.max_discount)} off` : "", c.audience === "new" ? "New customers" : c.audience === "returning" ? "Returning customers" : "", (c.per_customer ?? 1) > 1 ? `${c.per_customer} uses each` : ""].filter(Boolean).join(" · ");
     const owner = c.owner === "supplier" ? supName(c.supplier_id) ?? "Supplier" : "TradeLink";
     return (
-      <div key={c.id} className={`ord-item${isOpen ? " open" : ""}`} role="rowgroup">
-        <div className="ord-row" role="row">
-          <button className="prd-pb" onClick={() => setOpen(isOpen ? null : c.id)} aria-expanded={isOpen} aria-label={`Details of ${c.code}`}>
-            <span className="mk-ico"><Ticket size={18} /></span>
-            <span className="ord-cu"><b>{c.code}</b><small>{couponOffer(c)}{c.name ? ` · ${c.name}` : ""}</small></span>
-            <ChevronDown size={15} />
-          </button>
-          <span className="ord-dt mk-sc">{rules || "No limits"}</span>
-          <span className="ord-dt mk-wn">{windowText(c)}</span>
-          <span className="ord-am r mk-rs"><b>{x && used > 0 ? etb(x.discount) : "—"}</b>{x && used > 0 && <small>given · {Number(x.orders)} orders</small>}</span>
-          <Stat s={st} />
-          <span className="ord-ac">{couponActions(c)}</span>
+      <article key={c.id} className={`mx-card mx-ticket s-${st}`}>
+        <div className="mx-top"><span className="mx-kind"><Ticket size={14} />Coupon</span><Stat s={st} /></div>
+        <div className="mx-code">{c.code}</div>
+        <div className="mx-offer"><b>{couponOffer(c)}</b><small>{c.discount_type === "fixed" ? "off the order" : "off eligible items"}</small></div>
+        {c.name && <h3>{c.name}</h3>}
+        <p className="mx-sc">{rules || "No limits"}</p>
+        <p className="mx-wn">{windowText(c)}</p>
+        {c.max_uses ? <div className="mx-bar" role="img" aria-label={`${used} of ${c.max_uses} uses`}><i style={{ width: `${Math.min(100, (used / c.max_uses) * 100)}%` }} /></div> : null}
+        {c.max_uses ? <p className="mx-sc">{used} of {c.max_uses} used</p> : null}
+        {x && used > 0 && <div className="mx-stats"><span><b>{used}</b><small>requests</small></span><span><b>{Number(x.orders)}</b><small>orders</small></span><span><b>{etb(x.discount)}</b><small>given</small></span></div>}
+        <div className="mx-foot">
+          <button className="mx-more" onClick={() => setOpen(isOpen ? null : c.id)} aria-expanded={isOpen}>{isOpen ? "Less" : "Details"}<ChevronDown size={14} /></button>
+          <div className="mx-acts">{couponActions(c)}</div>
         </div>
         {isOpen && (
-          <dl className="ord-more">
-            <div><dt>Discount</dt><dd>{couponOffer(c)}{c.discount_type === "percent" ? " off eligible items" : " off the order"}</dd></div>
+          <dl className="mx-dl">
             <div><dt>Created by</dt><dd>{owner}</dd></div>
             <div><dt>Created</dt><dd>{shortDate(c.created_at)}</dd></div>
-            <div><dt>Who can use it</dt><dd>{c.audience === "new" ? "New customers" : c.audience === "returning" ? "Returning customers" : "Everyone"}</dd></div>
             <div><dt>Uses per customer</dt><dd>{c.per_customer ?? 1}</dd></div>
             <div><dt>Uses left</dt><dd>{c.max_uses ? Math.max(0, c.max_uses - used) : "Unlimited"}</dd></div>
-            <div><dt>Requests</dt><dd>{used}</dd></div>
             <div><dt>Became orders</dt><dd>{Number(x?.orders ?? 0)}{used > 0 ? ` (${Math.round((Number(x?.orders ?? 0) / used) * 100)}%)` : ""}</dd></div>
             <div><dt>Revenue</dt><dd>{etb(x?.revenue ?? 0)}</dd></div>
-            <div><dt>Discount given</dt><dd>{etb(x?.discount ?? 0)}</dd></div>
             {c.review_note && <div className="wide"><dt>{c.approval === "draft" ? "Changes requested" : "Review note"}</dt><dd>{c.review_note}</dd></div>}
           </dl>)}
-      </div>
+      </article>
     );
   };
 
@@ -207,13 +206,21 @@ export default function Marketing() {
   const couponShown = crow.filter(c => `${c.code} ${c.name ?? ""}`.toLowerCase().includes(s));
 
   return (
-    <div className="ord mkt">
-      <header className="ord-h act">
-        <div><h1>Marketing & Promotions</h1><p>Campaigns, coupons and featured picks for TradeLink and its suppliers.</p></div>
-        {edit && (tab === "campaigns" || tab === "coupons") && <button className="ord-b main" onClick={() => (tab === "campaigns" ? setPromoForm("new") : setCouponForm("new"))}><Plus size={15} /> {tab === "campaigns" ? "New campaign" : "New coupon"}</button>}
+    <div className="ord mkt mx">
+      <header className="mx-hero">
+        <div className="mx-hero-t">
+          <div><span className="mx-eyebrow"><Megaphone size={14} /> Marketing</span><h1>Promotions studio</h1><p>Sales, coupons and featured picks for TradeLink and its suppliers.</p></div>
+          {edit && (tab === "campaigns" || tab === "coupons") && <button className="mx-new" onClick={() => (tab === "campaigns" ? setPromoForm("new") : setCouponForm("new"))}><Plus size={16} /> {tab === "campaigns" ? "New campaign" : "New coupon"}</button>}
+        </div>
+        <div className="mx-kpis">
+          <span><b>{running.length}</b><small>Running now</small></span>
+          <span><b>{counts.get("scheduled") ?? 0}</b><small>Scheduled</small></span>
+          <span><b>{pendingPromos.length + pendingCoupons.length}</b><small>Need approval</small></span>
+          <span><b>{crow.filter(c => couponStatus(c, cr.get(c.id)?.uses) === "active").length}</b><small>Live coupons</small></span>
+        </div>
       </header>
       <ErrorNote text={err} />
-      <nav className="ord-tabs" aria-label="Marketing views">
+      <nav className="mx-tabs" aria-label="Marketing views">
         {TABS.map(([k, label, n]) => <button key={k} className={tab === k ? "on" : ""} aria-pressed={tab === k} onClick={() => setTab(k)}>{label}{n !== undefined && <span>{n}</span>}</button>)}
       </nav>
 
@@ -233,7 +240,7 @@ export default function Marketing() {
           {STATUS_ORDER.filter(st => counts.get(st)).map(st => <button key={st} className={filter === st ? "on" : ""} onClick={() => setFilter(st)}>{STATUS_LABEL[st]} <i>{counts.get(st)}</i></button>)}
         </div>
         {shown.length === 0 ? <div className="ord-empty"><Megaphone size={26} /><b>{promos.loading ? "Loading…" : rows.length ? "No campaign matches" : "No campaigns yet"}</b>{!rows.length && !promos.loading && <small>Create your first sale, flash sale or Buy X Get Y.</small>}</div> : (
-          <div className="ord-table" role="table" aria-label="Campaigns">{head("Campaign", "Applies to")}{shown.map(campaignRow)}</div>
+          <div className="mx-grid">{shown.map(campaignRow)}</div>
         )}
         </>}
         <p className="su-muted" style={{ marginTop: 14 }}>Sales put the discounted price on each product, so the storefront shows it and quotes use it. Buy X Get Y adds free units when a request is priced. A product can be in only one promotion at a time. Wholesale prices are never changed.</p>
@@ -241,15 +248,15 @@ export default function Marketing() {
 
       {tab === "approvals" && <>
         {pendingPromos.length + pendingCoupons.length === 0 ? <div className="ord-empty"><CheckCircle2 size={26} /><b>Nothing is waiting for approval</b></div> : <>
-          {pendingPromos.length > 0 && <div className="ord-table" role="table" aria-label="Campaigns waiting">{head("Campaign", "Applies to")}{pendingPromos.map(campaignRow)}</div>}
-          {pendingCoupons.length > 0 && <div className="ord-table" role="table" aria-label="Coupons waiting" style={{ marginTop: pendingPromos.length ? 14 : 0 }}>{head("Coupon", "Rules")}{pendingCoupons.map(couponRow)}</div>}
+          {pendingPromos.length > 0 && <div className="mx-grid">{pendingPromos.map(campaignRow)}</div>}
+          {pendingCoupons.length > 0 && <div className="mx-grid" style={{ marginTop: pendingPromos.length ? 14 : 0 }}>{pendingCoupons.map(couponRow)}</div>}
         </>}
         <p className="su-muted" style={{ marginTop: 14 }}>Approving checks again that the campaign does not overlap another one. A campaign with a future start time becomes Scheduled; otherwise it goes live now.</p>
       </>}
 
       {tab === "coupons" && <>
         {couponShown.length === 0 ? <div className="ord-empty"><Ticket size={26} /><b>{coupons.loading ? "Loading…" : crow.length ? "No coupon matches" : "No coupons yet"}</b></div> : (
-          <div className="ord-table" role="table" aria-label="Coupons">{head("Coupon", "Rules")}{couponShown.map(couponRow)}</div>
+          <div className="mx-grid">{couponShown.map(couponRow)}</div>
         )}
         <p className="su-muted" style={{ marginTop: 14 }}>Customers type a code on the request form. The discount comes off when the request is priced and shows on the quote, order and sale. Orders, discount and revenue count only paid sales.</p>
       </>}
