@@ -30,8 +30,10 @@ function loadProof(row: Pick<Row, "id" | "proof_path">): Promise<Proof | null> {
     if (path.startsWith("db:")) {
       const f = await callRpc<{ content_type: string; data: string } | null>("payment_receipt", { p_payment: row.id });
       if (!f) return null;
+      // Pictures go in as a data address (the site's security policy blocks blob addresses in images, and this skips decoding).
+      if (f.content_type.startsWith("image/")) return { url: `data:${f.content_type};base64,${f.data}`, kind: "image" };
       const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
-      return { url: URL.createObjectURL(new Blob([bytes], { type: f.content_type })), kind: f.content_type.startsWith("image/") ? "image" : "file" };
+      return { url: URL.createObjectURL(new Blob([bytes], { type: f.content_type })), kind: "file" };
     }
     const { data, error } = await requireSupabase().storage.from("payment-proofs").createSignedUrl(path, 900);
     if (error || !data) return null;
