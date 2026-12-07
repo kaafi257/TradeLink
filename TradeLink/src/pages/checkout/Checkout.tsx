@@ -103,16 +103,18 @@ export default function Checkout() {
     if (busy) return;
     if (!method) { setError("Choose how you want to pay."); return; }
     if (!lines.length) { setError("Your cart is empty."); return; }
-    if (!where) { setError("Tap the location icon so the driver can find you."); return; }
+    if (!where) { setError("Tap “Share my delivery location” so the driver can find you."); return; }
     if (cities.length && !cityPick.city) { setError("Please choose your city."); return; }
     if (cities.length && (cities.find(c => c.id === cityPick.city)?.zones.length ?? 0) > 0 && !cityPick.zone) { setError("Please choose your area."); return; }
+    const cityRow = cities.find(c => c.id === cityPick.city);
+    const addressText = [cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") || "GPS pin";
     const f = new FormData(e.currentTarget);
     const phone = String(f.get("phone") ?? "");
     setBusy(true); setError("");
     try {
       const r = await placeOrder({
         items: lines.map(l => ({ product_id: l.product_id, quantity: l.quantity })), name: String(f.get("name") ?? ""), phone, email: String(f.get("email") ?? ""),
-        location: String(f.get("location") ?? ""), notes: String(f.get("notes") ?? ""), method, key: checkoutKey(), website: String(f.get("website") ?? ""),
+        location: addressText, notes: String(f.get("notes") ?? ""), method, key: checkoutKey(), website: String(f.get("website") ?? ""),
         city: cityPick.city || null, zone: cityPick.zone || null, fix: where,
       });
       // Best effort: the order is already placed, so a failed location save must not block the customer.
@@ -179,11 +181,10 @@ export default function Checkout() {
               <div className="co-f"><Mail size={20} aria-hidden="true" /><input name="email" aria-label="Email (optional)" placeholder="Email" type="email" maxLength={160} autoComplete="email" defaultValue={session?.user.email ?? ""} /></div>
               <CityPicker bare cities={cities} value={cityPick} onChange={v => { cityTouched.current = true; setAutoCity(false); setCityPick(v); }} />
               {autoCity && cityPick.city && <p className="co-note wide">City set from your location. Now choose your area.</p>}
-              <div className="wide co-addr">
-                <div className="co-f"><MapPin size={20} aria-hidden="true" /><input name="location" aria-label="Delivery address" placeholder="Address" required minLength={2} maxLength={160} autoComplete="street-address" /></div>
-                <ShareLocation iconOnly compact fix={where} onFix={f => { setWhere(f); guessCity(f); }} onDraft={guessCity} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={100} />
+              <div className="wide co-pin">
+                <ShareLocation compact fix={where} onFix={f => { setWhere(f); guessCity(f); }} onDraft={guessCity} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={100} />
               </div>
-              <div className="co-f wide"><MessageSquare size={20} aria-hidden="true" /><input name="notes" aria-label="Delivery note (optional)" placeholder="Note for the driver" maxLength={500} /></div>
+              <div className="co-f wide"><MessageSquare size={20} aria-hidden="true" /><input name="notes" aria-label="Delivery note (optional)" placeholder="Note for the driver (landmark, gate, floor)" maxLength={500} /></div>
               <div className="honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
             </div>
           </section>
