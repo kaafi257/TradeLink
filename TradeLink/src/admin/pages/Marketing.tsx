@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { BarChart3, CalendarClock, CheckCircle2, ChevronDown, Gift, Megaphone, Pause, Copy, Pencil, Play, Plus, Power, Square, Star, Ticket, Trash2, Undo2, XCircle, Zap } from "lucide-react";
-import { SummaryStrip } from "../../components/ui";
 import { CampaignForm, CouponForm, KIND_ICON } from "../../components/promo/PromoUI";
 import { KIND_LABEL, STATUS_LABEL, couponOffer, couponStatus, etb, offerSub, offerText, rpc, windowText, type Coupon, type CouponResult, type Promo, type PromoLift, type PromoResult, type PromoStatus } from "../../lib/promo";
 import { requireSupabase } from "../../lib/supabase";
@@ -268,38 +267,44 @@ export default function Marketing() {
       {tab === "featured" && <Featured edit={edit} products={products.filter(p => p.active).map(p => ({ id: p.id, name: p.name }))} suppliers={sups.data ?? []} on={feat.data ?? []} search={s} onChange={feat.reload} />}
 
       {tab === "analytics" && <>
-        <SummaryStrip items={[
-          { icon: <Megaphone />, tone: "blue", value: rows.filter(r => r.started_at).length, label: "Campaigns run" },
-          { icon: <BarChart3 />, tone: "mint", value: etb(revenue), label: "Revenue from promoted products" },
-          { icon: <Zap />, tone: "gold", value: (pres.data ?? []).reduce((a, r) => a + Number(r.units), 0), label: "Units sold on promotion" },
-          { icon: <Gift />, tone: "red", value: (pres.data ?? []).reduce((a, r) => a + Number(r.free_units), 0), label: "Free units given" },
-        ]} />
-        <section className="pm-panel">
-          <h3>Revenue by campaign</h3>
-          {topResults.length === 0 ? <p className="su-muted">Results appear here once a campaign has run and its products have paid sales.</p> : topResults.map(({ r, res }) => (
-            <div className="pm-bar" key={r.id}><span className="n">{r.name}<small>{Number(res.units)} units · {Number(res.orders)} orders</small></span><span className="t"><i style={{ width: `${Math.max(3, (Number(res.revenue) / maxRev) * 100)}%` }} /></span><b>{etb(res.revenue)}</b></div>
-          ))}
+        <div className="an-kpis">
+          <div><span className="an-ic blue"><Megaphone size={16} /></span><b>{rows.filter(r => r.started_at).length}</b><small>Campaigns run</small></div>
+          <div><span className="an-ic green"><BarChart3 size={16} /></span><b>{etb(revenue)}</b><small>Revenue from promoted products</small></div>
+          <div><span className="an-ic gold"><Zap size={16} /></span><b>{(pres.data ?? []).reduce((a, r) => a + Number(r.units), 0)}</b><small>Units sold on promotion</small></div>
+          <div><span className="an-ic red"><Gift size={16} /></span><b>{(pres.data ?? []).reduce((a, r) => a + Number(r.free_units), 0)}</b><small>Free units given</small></div>
+        </div>
+
+        <section className="an-sec"><h2>Revenue by campaign</h2>
+          {topResults.length === 0 ? <p className="an-empty">Results appear here once a campaign has run and its products have paid sales.</p> : <div className="an-card">{topResults.map(({ r, res }) => (
+            <div className="an-row" key={r.id}>
+              <div className="an-l"><b>{r.name}</b><small>{Number(res.units)} units · {Number(res.orders)} orders</small></div>
+              <b className="an-v">{etb(res.revenue)}</b>
+              <div className="an-bar"><i style={{ width: `${Math.max(3, (Number(res.revenue) / maxRev) * 100)}%` }} /></div>
+            </div>))}</div>}
         </section>
-        <section className="pm-panel">
-          <h3>Before and during <small>same length of time</small></h3>
-          {(lifts.data ?? []).length === 0 ? <p className="su-muted">Appears after a campaign has run. If this stays empty after a campaign, run the latest database update.</p> : (lifts.data ?? []).map(l => {
+
+        <section className="an-sec"><h2>Before and during</h2>
+          {(lifts.data ?? []).length === 0 ? <p className="an-empty">Appears after a campaign has run.</p> : <div className="an-card">{(lifts.data ?? []).map(l => {
             const r = rows.find(x => x.id === l.promotion_id); if (!r) return null;
             const b = Number(l.before_revenue), d = Number(l.during_revenue), pct = b > 0 ? Math.round(((d - b) / b) * 100) : null;
             return (
-              <div className="mk-lift" key={l.promotion_id}>
-                <span className="n">{r.name}<small>{Number(l.run_days)} days · {Number(l.before_units)} → {Number(l.during_units)} units</small></span>
-                <span className="v"><small>{etb(b)} →</small><b>{etb(d)}</b></span>
-                <em className={pct === null ? "" : pct >= 0 ? "up" : "down"}>{pct === null ? (d > 0 ? "New" : "—") : `${pct > 0 ? "+" : ""}${pct}%`}</em>
-              </div>); })}
-          <p className="su-muted" style={{ marginTop: 8 }}>Compares paid sales of the campaign's products while it was live with the same number of days just before it started. Seasons and holidays also move sales, so read it as a guide.</p>
+              <div className="an-row lift" key={l.promotion_id}>
+                <div className="an-l"><b>{r.name}</b><small>{Number(l.run_days)} days · {Number(l.before_units)} to {Number(l.during_units)} units</small></div>
+                <div className="an-cmp"><small>{etb(b)}</small><b>{etb(d)}</b></div>
+                <em className={`an-pill ${pct === null ? "" : pct >= 0 ? "up" : "down"}`}>{pct === null ? (d > 0 ? "New" : "—") : `${pct > 0 ? "+" : ""}${pct}%`}</em>
+              </div>); })}</div>}
+          <p className="an-note">Paid sales of the campaign's products while it was live, against the same number of days just before it started. Seasons and holidays also move sales.</p>
         </section>
-        <section className="pm-panel">
-          <h3>Coupons</h3>
-          {crow.length === 0 ? <p className="su-muted">No coupons yet.</p> : crow.map(c => { const x = cr.get(c.id); return (
-            <div className="pm-bar" key={c.id}><span className="n"><span className="pm-code sm">{c.code}</span><small>{Number(x?.uses ?? 0)} requests · {Number(x?.orders ?? 0)} orders</small></span><span className="t"><i style={{ width: `${Math.min(100, (Number(x?.orders ?? 0) / Math.max(1, Number(x?.uses ?? 0))) * 100)}%` }} /></span><b>{etb(x?.discount ?? 0)} given</b></div>
-          ); })}
+
+        <section className="an-sec"><h2>Coupons</h2>
+          {crow.length === 0 ? <p className="an-empty">No coupons yet.</p> : <div className="an-card">{crow.map(c => { const x = cr.get(c.id), req = Number(x?.uses ?? 0), ord = Number(x?.orders ?? 0); return (
+            <div className="an-row" key={c.id}>
+              <div className="an-l"><b className="an-code">{c.code}</b><small>{req} requests · {ord} orders</small></div>
+              <b className="an-v">{etb(x?.discount ?? 0)} <small>given</small></b>
+              <div className="an-bar"><i style={{ width: `${req > 0 ? Math.max(3, Math.min(100, (ord / req) * 100)) : 0}%` }} /></div>
+            </div>); })}</div>}
+          <p className="an-note">The bar shows how many requests with the code became orders.</p>
         </section>
-        <p className="su-muted" style={{ marginTop: 10 }}>Counted from paid sales of the promoted products while the campaign was live. A pause is not counted. Coupon bars show how many requests became orders.</p>
       </>}
 
       {promoForm && <Modal title={promoForm === "new" || !promoForm.id ? "New campaign" : "Edit campaign"} kicker="MARKETING" onClose={() => setPromoForm(null)}>
