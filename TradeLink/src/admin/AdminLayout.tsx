@@ -162,7 +162,7 @@ function Shell() {
           <div className="avatar">{displayName.slice(0, 1).toUpperCase()}</div>
           <div><b>{displayName}</b><small>{profile?.super ? "Super admin" : role}</small></div>
         </div>
-        <a className="logout-button" href="/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}><Globe size={18} /><span>View website</span></a>
+        {role !== "supplier" && role !== "delivery" && <a className="logout-button" href="/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}><Globe size={18} /><span>View website</span></a>}
         <button className="logout-button" onClick={() => void signOut().then(() => navigate("/"))}><LogOut size={18} /><span>Log out</span></button>
       </aside>
 
