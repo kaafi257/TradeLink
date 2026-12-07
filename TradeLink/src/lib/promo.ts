@@ -16,6 +16,7 @@ export type Coupon = {
   supplier_id: string | null; review_note: string | null; created_at: string;
 };
 export type PromoResult = { promotion_id: string; units: number; revenue: number; orders: number; free_units: number };
+export type PromoLift = { promotion_id: string; run_days: number; before_units: number; before_revenue: number; during_units: number; during_revenue: number };
 export type CouponResult = { coupon_id: string; uses: number; orders: number; discount: number; revenue: number };
 /** What the public site may see of a live campaign. */
 export type PublicPromo = Pick<Promo, "id" | "name" | "kind" | "scope" | "supplier_id" | "category_id" | "product_id" | "discount_type" | "percent" | "amount" | "max_discount" | "buy_qty" | "get_qty" | "starts_at" | "ends_at" | "started_at" | "show_banner" | "banner_text" | "media_url">;
