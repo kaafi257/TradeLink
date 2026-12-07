@@ -491,3 +491,8 @@ button.sd-flow-btn,.sd-flow>button{position:relative;display:grid;justify-items:
 .sp-facts dt svg{vertical-align:-2px;margin-right:4px}
 .sp-side-foot .sp-foot-link{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:8px;color:#b9c7d3;font-size:14px;font-weight:500;text-decoration:none}
 .sp-side-foot .sp-foot-link:hover,.sp-side-foot .sp-foot-link.on{background:#ffffff1c;color:#fff}
+
+.sp-stock{display:flex;align-items:center;gap:7px;height:34px;padding:0 10px 0 6px;border:1px solid #d5dde8;border-radius:999px;background:#fff;color:#5a6f8f;font:700 12px inherit;cursor:pointer}
+.sp-stock i{width:26px;height:16px;border-radius:99px;background:#c3cddb;position:relative;transition:background .15s}
+.sp-stock i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+.sp-stock.on{color:#0f7a4a;border-color:#bfe3d0}.sp-stock.on i{background:#1f9d63}.sp-stock.on i::after{transform:translateX(10px)}
