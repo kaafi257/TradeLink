@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { BarChart3, CheckCircle2, ChevronDown, Gift, Megaphone, Pause, Copy, Pencil, Play, Plus, Power, Square, Star, Ticket, Trash2, Undo2, XCircle, Zap } from "lucide-react";
+import { AlertTriangle, BarChart3, CalendarClock, CheckCircle2, ChevronDown, Gift, Megaphone, Pause, Copy, Pencil, Play, Plus, Power, Square, Star, Ticket, Trash2, Undo2, XCircle, Zap } from "lucide-react";
 import { SummaryStrip } from "../../components/ui";
 import { CampaignForm, CouponForm, KIND_ICON } from "../../components/promo/PromoUI";
 import { KIND_LABEL, STATUS_LABEL, STATUS_ORDER, couponOffer, couponStatus, etb, offerSub, offerText, rpc, windowText, type Coupon, type CouponResult, type Promo, type PromoResult, type PromoStatus } from "../../lib/promo";
@@ -23,6 +23,7 @@ export default function Marketing() {
   const [reject, setReject] = useState<{ kind: "promo" | "coupon"; id: string; name: string } | null>(null);
   const [reason, setReason] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const [view, setView] = useState<"list" | "timeline">("list");
   const { busy, run } = useAction();
 
   const promos = useLoad(async () => {
@@ -77,6 +78,7 @@ export default function Marketing() {
           <button className="ord-b main" disabled={busy} onClick={() => void act(r.id, "start", r.starts_at && new Date(r.starts_at) > new Date() ? "Scheduled. It will start by itself." : "Promotion started.")}><Play size={14} /> {r.starts_at && new Date(r.starts_at) > new Date() ? "Schedule" : "Start"}</button>
           <button className="ord-b" disabled={busy} aria-label="Delete draft" onClick={() => void act(r.id, "delete", "Draft deleted.")}><Trash2 size={14} /></button>
         </>}
+        {mine && <button className="ord-b" aria-label={`Duplicate ${r.name}`} title="Duplicate" onClick={() => setPromoForm({ ...r, id: "", name: `${r.name} (copy)`, starts_at: null, ends_at: null, started_at: null, media_url: null, status: "draft" })}><Copy size={14} /></button>}
         {r.status === "draft" && !mine && <small className="su-muted">Supplier is still editing.</small>}
         {r.status === "pending" && <>
           <button className="ord-b main" disabled={busy} onClick={() => void act(r.id, "approve", "Approved.")}><CheckCircle2 size={14} /> Approve</button>
@@ -121,6 +123,14 @@ export default function Marketing() {
   const Stat = ({ s: st }: { s: PromoStatus }) => <span className={`ord-st ${DOT[st]}`}><i />{STATUS_LABEL[st]}</span>;
   const head = (a: string, b: string) => <div className="ord-row head" role="row"><span>{a}</span><span>{b}</span><span>When</span><span className="r">Result</span><span>Status</span><span /></div>;
 
+  const soon = (r: Promo) => {
+    if (r.status !== "active" || !r.ends_at) return "";
+    const ms = new Date(r.ends_at).getTime() - Date.now();
+    if (ms <= 0 || ms > 48 * 3600e3) return "";
+    return ms < 3600e3 ? "Ends in under an hour" : ms < 24 * 3600e3 ? `Ends in ${Math.round(ms / 3600e3)} h` : "Ends tomorrow";
+  };
+  const endingSoon = rows.filter(r => soon(r));
+
   const campaignRow = (r: Promo) => {
     const res = pr.get(r.id), isOpen = open === r.id, Icon = KIND_ICON[r.kind];
     const live = r.status === "active" || r.status === "expired" || r.status === "paused";
@@ -135,7 +145,7 @@ export default function Marketing() {
             <ChevronDown size={15} />
           </button>
           <span className="ord-dt mk-sc">{scopeText(r)}</span>
-          <span className="ord-dt mk-wn">{windowText(r)}</span>
+          <span className="ord-dt mk-wn">{windowText(r)}{soon(r) && <b className="mk-soon">{soon(r)}</b>}</span>
           <span className="ord-am r mk-rs"><b>{live && res ? etb(res.revenue) : "—"}</b>{live && res && <small>{Number(res.units)} units · {Number(res.orders)} orders</small>}</span>
           <Stat s={r.status} />
           <span className="ord-ac">{promoActions(r)}</span>
@@ -208,7 +218,15 @@ export default function Marketing() {
 
       {tab === "banner" && <CampaignScenes canEdit={edit} />}
 
+      {(endingSoon.length > 0 || pendingPromos.length + pendingCoupons.length > 0) && (tab === "campaigns" || tab === "coupons") && (
+        <div className="mk-alert" role="status"><AlertTriangle size={16} />
+          <span>{endingSoon.length > 0 && <>{endingSoon.length} campaign{endingSoon.length === 1 ? "" : "s"} ending within 48 hours. </>}{pendingPromos.length + pendingCoupons.length > 0 && <>{pendingPromos.length + pendingCoupons.length} waiting for your approval.</>}</span>
+          {pendingPromos.length + pendingCoupons.length > 0 && <button className="ord-b" onClick={() => setTab("approvals")}>Review</button>}
+        </div>)}
+
       {tab === "campaigns" && <>
+        <div className="mk-views" role="group" aria-label="View"><button className={view === "list" ? "on" : ""} onClick={() => setView("list")}>List</button><button className={view === "timeline" ? "on" : ""} onClick={() => setView("timeline")}>Timeline</button></div>
+        {view === "timeline" ? <Timeline rows={shown.length ? shown : rows} /> : <>
         <div className="pm-chips" role="group" aria-label="Filter by status">
           <button className={filter === "all" ? "on" : ""} onClick={() => setFilter("all")}>All <i>{rows.length}</i></button>
           {STATUS_ORDER.filter(st => counts.get(st)).map(st => <button key={st} className={filter === st ? "on" : ""} onClick={() => setFilter(st)}>{STATUS_LABEL[st]} <i>{counts.get(st)}</i></button>)}
@@ -216,6 +234,7 @@ export default function Marketing() {
         {shown.length === 0 ? <div className="ord-empty"><Megaphone size={26} /><b>{promos.loading ? "Loading…" : rows.length ? "No campaign matches" : "No campaigns yet"}</b>{!rows.length && !promos.loading && <small>Create your first sale, flash sale or Buy X Get Y.</small>}</div> : (
           <div className="ord-table" role="table" aria-label="Campaigns">{head("Campaign", "Applies to")}{shown.map(campaignRow)}</div>
         )}
+        </>}
         <p className="su-muted" style={{ marginTop: 14 }}>Sales put the discounted price on each product, so the storefront shows it and quotes use it. Buy X Get Y adds free units when a request is priced. A product can be in only one promotion at a time. Wholesale prices are never changed.</p>
       </>}
 
@@ -258,7 +277,7 @@ export default function Marketing() {
         <p className="su-muted" style={{ marginTop: 10 }}>Counted from paid sales of the promoted products while the campaign was live. A pause is not counted. Coupon bars show how many requests became orders.</p>
       </>}
 
-      {promoForm && <Modal title={promoForm === "new" ? "New campaign" : "Edit campaign"} kicker="MARKETING" onClose={() => setPromoForm(null)}>
+      {promoForm && <Modal title={promoForm === "new" || !promoForm.id ? "New campaign" : "Edit campaign"} kicker="MARKETING" onClose={() => setPromoForm(null)}>
         <CampaignForm role="admin" initial={promoForm === "new" ? null : promoForm} products={productOpts} categories={categories.map(c => ({ id: c.id, name: c.name }))} suppliers={sups.data ?? []}
           onCancel={() => setPromoForm(null)} onDone={() => { setPromoForm(null); reloadAll(); }} />
       </Modal>}
@@ -294,6 +313,30 @@ function Featured({ edit, products, suppliers, on, search, onChange }: { edit: b
         <input className="pm-find" value={q} onChange={e => setQ(e.target.value)} placeholder="Find a product" aria-label="Find a product" />
         <ul>{prods.map(p => row("product", p.id, p.name))}</ul>
         {prods.length === 0 && <p className="su-muted">No product matches.</p>}</section>
+    </div>
+  );
+}
+
+/** Campaigns as bars on a calendar: three days back to forty days ahead. */
+function Timeline({ rows }: { rows: Promo[] }) {
+  const day = 86400e3, from = new Date(); from.setHours(0, 0, 0, 0); const t0 = from.getTime() - 3 * day, span = 43 * day;
+  const items = rows.map(r => {
+    const a = r.starts_at ?? r.started_at, b = r.ends_at;
+    if (!a && !b) return null;
+    const s = a ? new Date(a).getTime() : t0, e = b ? new Date(b).getTime() : t0 + span;
+    if (e < t0 || s > t0 + span || r.status === "draft") return null;
+    const l = Math.max(0, ((s - t0) / span) * 100), w = Math.max(1.5, ((Math.min(e, t0 + span) - Math.max(s, t0)) / span) * 100);
+    return { r, l, w };
+  }).filter(Boolean) as { r: Promo; l: number; w: number }[];
+  const ticks = Array.from({ length: 7 }, (_, i) => new Date(t0 + i * 7 * day));
+  const now = ((Date.now() - t0) / span) * 100;
+  if (items.length === 0) return <div className="ord-empty"><CalendarClock size={26} /><b>Nothing scheduled in this window</b><small>Campaigns with dates show here, from 3 days back to 40 days ahead.</small></div>;
+  return (
+    <div className="mk-tl" aria-label="Campaign timeline">
+      <div className="mk-tl-h">{ticks.map((d, i) => <span key={i} style={{ left: `${((d.getTime() - t0) / span) * 100}%` }}>{d.toLocaleDateString([], { month: "short", day: "numeric" })}</span>)}</div>
+      <div className="mk-tl-b"><i className="now" style={{ left: `${now}%` }} />
+        {items.map(({ r, l, w }) => <div className="mk-tl-r" key={r.id}><span className={`mk-tl-bar ${r.status}`} style={{ left: `${l}%`, width: `${w}%` }} title={`${r.name}: ${windowText(r)}`}><b>{r.name}</b></span></div>)}
+      </div>
     </div>
   );
 }

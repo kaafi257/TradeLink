@@ -178,7 +178,7 @@ export function CampaignForm({ role, initial, products, categories = [], supplie
       )}
       <p className="pm-hint">{f.kind === "flash" ? "Flash sales run up to 72 hours. " : ""}{admin ? "Saved as a draft. Start it, or give it a start time and it begins by itself." : "Saved as a draft. Submit it for TradeLink approval when you are ready."} A product can be in only one promotion at a time.</p>
       {err && <p className="pm-err" role="alert">{err}</p>}
-      <div className="pm-foot"><button type="button" className={BTN[role].line} onClick={onCancel}>Cancel</button><button className={BTN[role].primary} disabled={busy}>{busy ? "Saving…" : initial ? "Save changes" : "Save draft"}</button></div>
+      <div className="pm-foot"><button type="button" className={BTN[role].line} onClick={onCancel}>Cancel</button><button className={BTN[role].primary} disabled={busy}>{busy ? "Saving…" : initial?.id ? "Save changes" : "Save draft"}</button></div>
     </form>
   );
 }
