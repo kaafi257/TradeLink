@@ -19,13 +19,17 @@ export default function ShareLocation({ fix, onFix, onDraft, confirm, label, don
   const [byHand, setByHand] = useState(false);
   const rough = !!draft && !busy && draft.accuracy > maxAccuracy && !byHand;
   const handle = useRef<{ stop?: () => void }>({});
+  // Chats and social apps open links in a built-in browser that blocks GPS.
+  const inApp = typeof navigator !== "undefined" && /FBAN|FBAV|Instagram|Telegram|Line\/|MicroMessenger|TikTok|; wv\)/i.test(navigator.userAgent);
+  // When the phone cannot find the person, the map still opens so the pin can be placed by hand.
+  const byMap = () => { const f: Fix = { lat: 9.0108, lng: 38.7613, accuracy: 9999 }; setErr(""); setDraft(f); setByHand(false); onDraft?.(f); };
   // Load the map code in the background so it opens the moment the first reading arrives.
   useEffect(() => { const id = window.setTimeout(() => void import("./PinAdjust"), 800); return () => window.clearTimeout(id); }, []);
 
   const go = async () => {
     setBusy(true); setErr(""); setSeen(null); setByHand(false);
     try {
-      const f = await getBestFix({ targetM: 25, maxMs: 15000, onProgress: setSeen, handle: handle.current, onFix: x => { setDraft(x); onDraft?.(x); } });
+      const f = await getBestFix({ targetM: 25, maxMs: 20000, onProgress: setSeen, handle: handle.current, onFix: x => { setDraft(x); onDraft?.(x); } });
       setDraft(f);
       // A reading that is accurate enough is used straight away. A rough one is only a starting point: the person must place the pin by hand.
       if (f.accuracy <= maxAccuracy && !confirm) onFix(f);
@@ -48,10 +52,16 @@ export default function ShareLocation({ fix, onFix, onDraft, confirm, label, don
       {iconOnly && busy && <small>{seen != null ? `About ${seen} m…` : "Finding you…"}</small>}
       {!draft && !busy && !compact && <small>For the best result choose <b>Precise</b> location when your phone asks, turn on GPS, and stand outside or by a window.</small>}
       {err && <small className="gps-err" role="alert">{err}</small>}
+      {!draft && !busy && (err || inApp) && (
+        <>
+          {inApp && <small className="gps-err">This page is open inside another app, which can block your location. Open it in Chrome or Safari for GPS.</small>}
+          <button type="button" className="gps-map-btn" onClick={byMap}>Choose on the map instead</button>
+        </>
+      )}
       {draft && (
         <>
           {rough
-            ? <small className="gps-err">Your phone could only find you within about {draft.accuracy} m, so this is not exact. Zoom in and drag the pin onto the exact spot (your shop door or where you want the delivery).</small>
+            ? <small className="gps-err">{draft.accuracy >= 5000 ? "Move the map to your area." : `Your phone could only find you within about ${draft.accuracy} m, so this is not exact.`} Zoom in and drag the pin onto the exact spot (your shop door or where you want the delivery).</small>
             : <small>{byHand ? "Pin placed by hand." : `GPS accuracy about ${draft.accuracy} m.`} Drag the pin if it is not on the exact spot{confirm ? ", then press Save" : ""}.</small>}
           <Suspense fallback={<small>Loading map…</small>}><PinAdjust lat={draft.lat} lng={draft.lng} radius={byHand ? 0 : draft.accuracy} onMove={moved} /></Suspense>
           {confirm && <button type="button" onClick={() => void save()} disabled={busy || rough}><Check size={16} /> {rough ? "Place the pin first" : "Save this location"}</button>}
