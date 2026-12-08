@@ -9,7 +9,7 @@ export type Selection = { kind: "agent" | "job" | "shop"; id: string } | null;
 
 const CITY: [number, number] = [9.5931, 41.8661];
 
-const COLORS = { driver: "#5b9bf0", driverPaused: "#8a968f", driverOffline: "#b8c2bc", supplier: "#0b1f3a", customer: "#2f6fd6", late: "#c0392b", warn: "#6b86ad", toSupplier: "#2f6bff", toCustomer: "#12a06b" };
+const COLORS = { driver: "#5b9bf0", driverPaused: "#8a968f", driverOffline: "#b8c2bc", supplier: "#0b1f3a", customer: "#2f6fd6", late: "#c0392b", warn: "#6b86ad", toSupplier: "#f28c00", toCustomer: "#8e3fd0" };
 
 function customerIcon(late: boolean, selected: boolean) {
   const fill = late ? COLORS.late : COLORS.customer;
@@ -80,15 +80,15 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
       const stale = a ? effectiveStatus(a, now) === "paused" : false;
       const hot = picked(j.id, j.agentId);
       // First leg (to the supplier) is blue, second leg (to the customer) is green; red when the delivery is late.
-      const toSupplier = { color: COLORS.toSupplier, weight: hot ? 6 : 4, opacity: hot ? 1 : 0.85 };
-      const toCustomer = { color: late ? COLORS.late : COLORS.toCustomer, weight: hot ? 6 : 4, opacity: hot ? 1 : 0.85 };
+      const toSupplier = { color: COLORS.toSupplier, weight: hot ? 3 : 2, opacity: hot ? 1 : 0.9 };
+      const toCustomer = { color: late ? COLORS.late : COLORS.toCustomer, weight: hot ? 3 : 2, opacity: hot ? 1 : 0.9 };
       if (j.status === "picked_up" && a?.lat != null && a.lng != null) {
         L.polyline([[a.lat, a.lng], [j.customer.lat, j.customer.lng]], { ...toCustomer, ...(stale ? { color: COLORS.driverPaused } : {}) }).addTo(g);
       } else if (j.status === "assigned" && a?.lat != null && a.lng != null) {
         L.polyline([[a.lat, a.lng], [j.supplier.lat, j.supplier.lng]], toSupplier).addTo(g);
-        L.polyline([[j.supplier.lat, j.supplier.lng], [j.customer.lat, j.customer.lng]], { ...toCustomer, dashArray: "8 8", weight: hot ? 5 : 3, opacity: 0.8 }).addTo(g);
+        L.polyline([[j.supplier.lat, j.supplier.lng], [j.customer.lat, j.customer.lng]], { ...toCustomer, dashArray: "4 5", weight: hot ? 2.5 : 1.5, opacity: 0.8 }).addTo(g);
       } else if (j.status === "waiting") {
-        L.polyline([[j.supplier.lat, j.supplier.lng], [j.customer.lat, j.customer.lng]], { ...toCustomer, dashArray: "10 8", weight: hot ? 5 : 3, opacity: 0.9 }).addTo(g);
+        L.polyline([[j.supplier.lat, j.supplier.lng], [j.customer.lat, j.customer.lng]], { ...toCustomer, dashArray: "4 5", weight: hot ? 2.5 : 1.5, opacity: 0.9 }).addTo(g);
       }
     }
 

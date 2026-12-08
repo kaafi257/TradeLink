@@ -237,7 +237,7 @@
 .admin-layout .lmb-list[hidden]{display:none}
 .admin-layout .lmb-close{align-self:flex-end;width:36px;height:36px;border:0;border-radius:10px;background:#eaf1ff;color:#0b1f4b;display:grid;place-items:center;cursor:pointer;margin-bottom:-4px}
 .admin-layout .lmb-stage .ops-key{top:auto;bottom:34px;left:12px;flex-direction:row;flex-wrap:wrap;gap:12px;padding:8px 12px}
-.admin-layout .k-sup{border-top:4px solid #2f6bff}.admin-layout .k-cus{border-top:4px solid #12a06b}
+.admin-layout .k-sup{border-top:3px solid #f28c00}.admin-layout .k-cus{border-top:3px solid #8e3fd0}
 .admin-layout .lmb-detail{left:auto;right:12px;bottom:84px;max-width:400px}
 .admin-layout .lmb-cancel{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 24px);margin:12px 12px 0;min-height:44px;border-radius:12px;border:1.5px solid #c0392b;background:#fff;color:#a8281c;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
 @media (max-width:1100px){
