@@ -30,7 +30,7 @@ export default function Communication() {
     requireSupabase().from("contact_settings").select("*").maybeSingle().then(({ data, error }) => {
       if (error) { notify(errorText(error, "Could not load contact settings. Run migration 0004 in Supabase.")); return; }
       if (data) setForm({ phone: data.phone, whatsapp: data.whatsapp, telegram: data.telegram, email: data.email, address: data.address, hours: data.working_hours, socials: (data.socials && typeof data.socials === "object" ? data.socials : {}) as Contact["socials"] });
-      setHasSocials("socials" in data);
+      setHasSocials(!!data && "socials" in data);
       setLoaded(true);
     });
   }, [notify]);
