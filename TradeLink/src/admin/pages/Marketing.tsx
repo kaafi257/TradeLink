@@ -3,6 +3,7 @@ import { BarChart3, CalendarClock, CheckCircle2, ChevronDown, Gift, Megaphone, P
 import { CampaignForm, CouponForm, KIND_ICON } from "../../components/promo/PromoUI";
 import { KIND_LABEL, STATUS_LABEL, couponOffer, couponStatus, etb, offerSub, offerText, rpc, windowText, type Coupon, type CouponResult, type Promo, type PromoLift, type PromoResult, type PromoStatus } from "../../lib/promo";
 import { requireSupabase } from "../../lib/supabase";
+import { isVideoUrl } from "../../lib/promoMedia";
 import { useAdmin } from "../AdminData";
 import CampaignScenes from "./CampaignScenes";
 import { ErrorNote, Modal, callRpc, useAction, useLoad } from "../suite";
@@ -160,7 +161,7 @@ export default function Marketing() {
         <div className={`ob-badge ${toneOf(r.status, r.kind)}`}><b>{big}</b><span>{small}</span></div>
         <div className="ob-main">
           <div className="ob-t"><h3>{r.name}</h3><span className={`ob-tag ${tg.tone}`}>{tg.text}</span></div>
-          <p className="ob-sc">{scopeText(r)} · {KIND_LABEL[r.kind]}{r.show_banner ? " · on homepage" : ""}</p>
+          <p className="ob-sc">{scopeText(r)} · {KIND_LABEL[r.kind]}{r.status !== "draft" || r.media_url || r.show_banner ? ` · ${isVideoUrl(r.media_url) || !r.media_url ? "Top slide" : "Picture banner"}${r.show_banner ? " · Featured" : ""}` : ""}</p>
           {prog !== null && <div className="ob-bar" role="img" aria-label={`${Math.round(prog)}% of the campaign time has passed`}><i style={{ width: `${prog}%` }} /></div>}
           {live && res && <p className="ob-stats"><span><b>{Number(res.units)}</b> units</span><span><b>{etb(res.revenue)}</b></span></p>}
           <div className="ob-foot">
