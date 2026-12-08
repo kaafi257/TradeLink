@@ -298,12 +298,17 @@
 }
 
 /* 3D option: the street map tilts back in perspective; pins are stretched back upright. */
-.admin-layout .ops-map-wrap{position:absolute;inset:0;overflow:hidden;perspective:1100px;perspective-origin:50% 30%}
-.admin-layout .ops-map-wrap .ops-map{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.admin-layout .ops-map-wrap.tilt .ops-map{transform:rotateX(52deg) scale(1.9);transform-origin:50% 62%}
-.admin-layout .ops-map-wrap .ops-marker>*{transition:transform .6s}
-.admin-layout .ops-map-wrap.tilt .ops-marker>*{transform:scale(.55,.88);transform-origin:50% 100%}
+.admin-layout .ops-map-wrap{position:absolute;inset:0;overflow:hidden;perspective:1000px;perspective-origin:50% 38%;background:#dfe8f3}
+.admin-layout .ops-map-wrap .ops-map{width:100%;height:100%}
+/* 3D: the map is drawn 2x larger than the screen and tilted (never zoomed in), so the tiles stay sharp; pins stand upright like signs. */
+.admin-layout .ops-map-wrap.tilt .ops-map{position:absolute;left:-50%;top:-62%;width:200%;height:240%;transform:rotateX(58deg);transform-origin:50% 50%;transform-style:preserve-3d;overflow:visible;isolation:auto;z-index:auto}
+.admin-layout .ops-map-wrap.tilt .leaflet-map-pane,.admin-layout .ops-map-wrap.tilt .leaflet-marker-pane,.admin-layout .ops-map-wrap.tilt .leaflet-marker-icon{transform-style:preserve-3d}
+.admin-layout .ops-map-wrap.tilt .ops-marker>*{transform:rotateX(-58deg);transform-origin:50% 100%;filter:drop-shadow(0 6px 5px rgba(11,31,75,.35))}
+.admin-layout .ops-map-wrap.tilt .ops-pin.sel{transform:rotateX(-58deg) scale(1.25)}
+.admin-layout .ops-map-wrap.tilt .leaflet-tile{image-rendering:-webkit-optimize-contrast}
 .admin-layout .ops-map-wrap.tilt .leaflet-control-container{display:none}
+.admin-layout .ops-sky{position:absolute;left:0;right:0;top:0;height:30%;pointer-events:none;background:linear-gradient(#dfe8f3 0%,#dfe8f3 18%,rgba(223,232,243,.65) 55%,rgba(223,232,243,0) 100%)}
+.admin-layout .ops-map-wrap .ops-marker>*{transition:transform .4s}
 .admin-layout .ops-fs-btn.lmb-3d{top:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 10px 'DM Sans',sans-serif;line-height:1}
 .admin-layout .ops-fs-btn.lmb-3d.on{background:var(--deep);color:#fff}
 .admin-layout .ops-stage.full .ops-fs-btn.lmb-3d{top:calc(62px + env(safe-area-inset-top))}
