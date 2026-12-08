@@ -296,3 +296,14 @@
   .admin-layout .lmb-stage.clear .lmb-tiles,.admin-layout .lmb-stage.clear .lmb-list,.admin-layout .lmb-stage.clear .lmb-detail,.admin-layout .lmb-stage.clear .lmb-pipe,.admin-layout .lmb-stage.clear .ops-key{display:none}
   .admin-layout .lmb-stage.clear .leaflet-bottom.leaflet-right{margin-bottom:0}
 }
+
+/* 3D option: the street map tilts back in perspective; pins are stretched back upright. */
+.admin-layout .ops-map-wrap{position:absolute;inset:0;overflow:hidden;perspective:1100px;perspective-origin:50% 30%}
+.admin-layout .ops-map-wrap .ops-map{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.admin-layout .ops-map-wrap.tilt .ops-map{transform:rotateX(52deg) scale(1.9);transform-origin:50% 62%}
+.admin-layout .ops-map-wrap .ops-marker>*{transition:transform .6s}
+.admin-layout .ops-map-wrap.tilt .ops-marker>*{transform:scale(.55,.88);transform-origin:50% 100%}
+.admin-layout .ops-map-wrap.tilt .leaflet-control-container{display:none}
+.admin-layout .ops-fs-btn.lmb-3d{top:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 10px 'DM Sans',sans-serif;line-height:1}
+.admin-layout .ops-fs-btn.lmb-3d.on{background:var(--deep);color:#fff}
+.admin-layout .ops-stage.full .ops-fs-btn.lmb-3d{top:calc(62px + env(safe-area-inset-top))}
