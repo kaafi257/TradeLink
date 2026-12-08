@@ -30,7 +30,7 @@ export default function PinPicker({ delivery, title, onClose, onDone }: { delive
   const useGps = () => {
     setGpsMsg("");
     setGpsMsg("Finding an accurate position…");
-    getBestFix({ targetM: 30, maxMs: 20000 }).then(f => { const p: Pt = [f.lat, f.lng]; place(p); mapRef.current?.setView(p, 18); setGpsMsg(`GPS accuracy about ${f.accuracy} m. Drag or tap the map to adjust.`); })
+    getBestFix({ targetM: 15, maxMs: 30000 }).then(f => { const p: Pt = [f.lat, f.lng]; place(p); mapRef.current?.setView(p, 18); setGpsMsg(`GPS accuracy about ${f.accuracy} m. Drag or tap the map to adjust.`); })
       .catch(e => setGpsMsg(e instanceof Error ? e.message : "Could not get your location. Tap the map instead."));
   };
 
