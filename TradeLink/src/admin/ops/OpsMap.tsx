@@ -46,15 +46,16 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
   const map = useRef<any>(null);
   const group = useRef<any>(null);
   const fitted = useRef(false);
+  const points = useRef<[number, number][]>([]);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
   useEffect(() => {
     if (!host.current || map.current) return;
-    const m = L.map(host.current, { center: CITY, zoom: 12, zoomControl: false, attributionControl: true });
+    const m = L.map(host.current, { center: CITY, zoom: 12, zoomControl: false, attributionControl: true, zoomSnap: 0.5 });
     L.control.zoom({ position: "bottomright" }).addTo(m);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
+      maxZoom: 19, keepBuffer: 6, updateWhenIdle: false,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
     }).addTo(m);
     group.current = L.layerGroup().addTo(m);
@@ -143,6 +144,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
       }
     }
 
+    points.current = pts;
     if (!fitted.current && pts.length) { m.fitBounds(pts, { padding: [60, 60], maxZoom: 14 }); fitted.current = true; }
   }, [agents, jobs, layers, selection, now, places, driverInfo, photos]);
 
@@ -158,11 +160,21 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
   }, [selection?.kind, selection?.id]);
 
   // Re-measure after the tilt changes so tiles fill the tilted plane.
-  useEffect(() => { const m = map.current; if (m) setTimeout(() => m.invalidateSize(), 50); }, [tilt]);
+  // In 3D the map is drawn larger than the screen (so tiles stay sharp when tilted), so it is fitted to the markers again.
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const t = setTimeout(() => {
+      m.invalidateSize();
+      if (points.current.length) { m.fitBounds(points.current, { padding: [60, 60], maxZoom: 14, animate: false }); if (tilt) m.setZoom(Math.min(16, m.getZoom() + 0.5), { animate: false }); }
+    }, 80);
+    return () => clearTimeout(t);
+  }, [tilt]);
 
   return (
     <div className={`ops-map-wrap${tilt ? " tilt" : ""}`}>
       <div ref={host} className="ops-map" role="application" aria-label="Live map of drivers, suppliers and customers" />
+      {tilt && <div className="ops-sky" aria-hidden="true" />}
     </div>
   );
 }
