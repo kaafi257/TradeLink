@@ -502,3 +502,40 @@ button.sd-flow-btn,.sd-flow>button{position:relative;display:grid;justify-items:
 .price-both small{font:700 10.5px/1 inherit;text-transform:uppercase;letter-spacing:.04em;color:#6b7c97}
 .price-both b{font:800 15px/1.2 inherit;color:#10264d}
 .price-both i{font-style:normal;font-size:12px;color:#6b7c97;padding-bottom:2px}
+
+/* Supplier dashboard: calm light */
+.sa{display:grid;gap:16px;max-width:560px;margin:0 auto;width:100%}
+.sa-top{display:flex;align-items:center;gap:12px}
+.sa-logo{width:44px;height:44px;border-radius:50%;background:#0f2a4a;color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.sa-top small{display:block;font-size:12px;font-weight:600;color:#5f7391}
+.sa-top h2{margin:0;font:800 18px/1.2 'Manrope','DM Sans',sans-serif;color:#0f2a4a}
+.sa-hero{padding:22px 22px 16px;border-radius:26px;background:linear-gradient(150deg,#0f2a4a 0%,#1b4f9c 100%);color:#fff;overflow:hidden}
+.sa-hero>small{font-size:12.5px;font-weight:600;opacity:.75}
+.sa-hero p{margin:6px 0 0;display:flex;align-items:baseline;gap:8px}
+.sa-hero p b{font:800 clamp(34px,9vw,44px)/1 'Manrope','DM Sans',sans-serif;letter-spacing:-.5px}
+.sa-hero p span{font-size:15px;font-weight:700;opacity:.8}
+.sa-spark{display:block;width:100%;height:64px;margin-top:12px}
+.sa-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sa-chips span{padding:6px 12px;border-radius:99px;background:#ffffff22;font-size:12.5px;font-weight:700}
+.sa-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sa-acts button{border:0;background:none;display:grid;justify-items:center;gap:7px;padding:0;color:#0f2a4a;font:700 12px/1 inherit;cursor:pointer}
+.sa-acts button span{width:56px;height:56px;border-radius:18px;background:#fff;color:#0f2a4a;display:grid;place-items:center;box-shadow:0 2px 10px #0f2a4a14;transition:transform .15s}
+.sa-acts button:active span{transform:scale(.94)}
+.sa-acts button.main span{background:#1f6feb;color:#fff;box-shadow:0 8px 16px #1f6feb40}
+.sa-card{padding:16px;border-radius:22px;background:#fff;box-shadow:0 2px 12px #0f2a4a10}
+.sa-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sa-head h3{margin:0;font:800 15px/1 'Manrope','DM Sans',sans-serif;color:#0f2a4a}
+.sa-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sa-flow button{border:0;padding:12px 4px 10px;border-radius:16px;background:#f3f6fb;text-align:center;cursor:pointer;font-family:inherit}
+.sa-flow b{display:block;font-size:22px;font-weight:800;color:#9aabc2}
+.sa-flow small{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:#5f7391}
+.sa-flow button.on{background:#e8f0fe;box-shadow:inset 0 0 0 1.5px #1f6feb}
+.sa-flow button.on b,.sa-flow button.on small{color:#1f6feb}
+.sa-list{list-style:none;margin:14px 0 0;padding:0}
+.sa-list li+li{border-top:1px solid #edf1f7}
+.sa-list button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 0;border:0;background:none;cursor:pointer;font-family:inherit;text-align:left;color:#0f2a4a}
+.sa-list .ic{width:40px;height:40px;border-radius:13px;background:#e8f0fe;color:#1f6feb;display:grid;place-items:center;flex:none}
+.sa-list .tx{flex:1;min-width:0}.sa-list .tx b{display:block;font-size:14px;font-weight:800}.sa-list .tx small{font-size:12px;font-weight:600;color:#5f7391}
+.sa-list .am{text-align:right}.sa-list .am b{display:block;font-size:14px;font-weight:800}
+.sa-list .am em{display:inline-block;margin-top:3px;padding:3px 9px;border-radius:99px;background:#e8f0fe;color:#1f6feb;font:800 11px/1.2 inherit;font-style:normal}
+.sa-none{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 0;color:#8a9bb3;font-weight:700;font-size:13px}
