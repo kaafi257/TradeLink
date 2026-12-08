@@ -102,10 +102,10 @@ export default function Products() {
   const [msg, setMsg] = useState("");
   const { data, error, loading, reload } = useLoad(async () => {
     const db = requireSupabase();
-    const [p, c, i, r] = await Promise.all([db.from("supplier_products").select("*").order("created_at", { ascending: false }), db.from("public_categories").select("*").order("name"), db.from("public_industries").select("id, name"), db.from("category_commission_public").select("category_id, rate")]);
+    const [p, c, i, r, lp] = await Promise.all([db.from("supplier_products").select("*").order("created_at", { ascending: false }), db.from("public_categories").select("*").order("name"), db.from("public_industries").select("id, name"), db.from("category_commission_public").select("category_id, rate"), db.rpc("supplier_listing_prices")]);
     if (p.error) throw p.error;
     if (c.error) throw c.error;
-    return { rows: (p.data ?? []) as SProduct[], cats: (c.data ?? []) as PublicCategory[], inds: new Map(((i.data ?? []) as { id: string; name: string }[]).map(x => [x.id, x.name])), rates: new Map(((r.data ?? []) as { category_id: string; rate: number }[]).map(x => [x.category_id, Number(x.rate)])) };
+    return { rows: (p.data ?? []) as SProduct[], cats: (c.data ?? []) as PublicCategory[], inds: new Map(((i.data ?? []) as { id: string; name: string }[]).map(x => [x.id, x.name])), rates: new Map(((r.data ?? []) as { category_id: string; rate: number }[]).map(x => [x.category_id, Number(x.rate)])), shop: new Map(((lp.error ? [] : lp.data ?? []) as { supplier_product_id: string; retail_price: number; sale_price: number | null }[]).map(x => [x.supplier_product_id, x])) };
   });
   // Every category is offered, grouped by industry: the supplier's own industry first (with "Other ..." last), then all other industries.
   // The industry name shows next to each category and can be typed in the search box.
@@ -143,7 +143,12 @@ export default function Products() {
             <div className="meta">
               <b>{p.name}</b>
               <small>{[p.brand, p.sku && `SKU ${p.sku}`, p.category_id && catName.get(p.category_id)].filter(Boolean).join(" · ") || "No details yet"}</small>
-              <span className="price">{money(p.price)} <i>per {p.unit}</i> · min {qty(p.min_order_qty)}{p.bulk_tiers.length > 0 && ` · ${p.bulk_tiers.length} bulk discount${p.bulk_tiers.length > 1 ? "s" : ""}`}</span>
+              <span className="price-both">
+                <span><small>Wholesale</small><b>{money(p.price)}</b></span>
+                <span><small>Retail</small><b>{(() => { const l = data?.shop.get(p.id); const r = l && Number(l.sale_price) > 0 && Number(l.sale_price) < Number(l.retail_price) ? Number(l.sale_price) : Number(l?.retail_price ?? 0); return r > 0 ? money(r) : "Not set"; })()}</b></span>
+                <i>per {p.unit}</i>
+              </span>
+              <span className="price">min {qty(p.min_order_qty)}{p.bulk_tiers.length > 0 && ` · ${p.bulk_tiers.length} bulk discount${p.bulk_tiers.length > 1 ? "s" : ""}`}</span>
               <span className="tags"><Pill s={p.status} label={p.status === "pending" ? "Awaiting approval" : p.status === "rejected" ? "Needs changes" : "Approved"} /><span className={`sp-pill ${p.active ? "good" : "hold"}`}>{p.active ? "In stock" : "Out of stock"}</span></span>
               {p.status === "rejected" && p.review_note && <p className="sp-note err">TradeLink: {p.review_note}</p>}
             </div>
