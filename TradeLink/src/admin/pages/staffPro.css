@@ -1,0 +1,60 @@
+/* Staff management: member cards, role pickers, roles & access. Scoped to .sps. */
+.admin-layout .sps .sps-bar{display:flex;gap:10px;margin:2px 0 10px}
+.admin-layout .sps .sps-search{flex:1;display:flex;align-items:center;gap:9px;height:46px;padding:0 14px;border-radius:14px;border:1.5px solid #d4deec;background:#fff;color:#5a6b82}
+.admin-layout .sps .sps-search input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 14.5px 'DM Sans',sans-serif;color:#0b1f3a}
+.admin-layout .sps .sps-search:focus-within{border-color:#1b7fc4;box-shadow:0 0 0 3px #1b7fc426}
+.admin-layout .sps .sps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:12px}
+.admin-layout .sps .sps-card{--rc:#6b7a90;display:grid;gap:10px;padding:16px;border-radius:18px;background:#fff;border:1px solid #e1e9f4;border-top:4px solid var(--rc);box-shadow:0 6px 18px -14px #0b1f3a66}
+.admin-layout .sps .sps-card.off{opacity:.72;border-top-color:#b8c2bc}
+.admin-layout .sps .sps-card header{display:flex;gap:12px;align-items:center;min-width:0}
+.admin-layout .sps .sps-av{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--rc);color:#fff;font:800 17px Manrope,sans-serif}
+.admin-layout .sps .sps-av i{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#aab5c3;border:2.5px solid #fff}
+.admin-layout .sps .sps-av i.on{background:#12a06b}
+.admin-layout .sps .sps-who{display:grid;min-width:0}
+.admin-layout .sps .sps-who b{font:800 15.5px Manrope,sans-serif;color:#0b1f3a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-layout .sps .sps-who b em{font-style:normal;font-size:10.5px;font-weight:800;margin-left:7px;padding:2px 7px;border-radius:99px;background:#eaf1ff;color:#2f6bff;vertical-align:2px}
+.admin-layout .sps .sps-who small{color:#5a6b82;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-layout .sps .sps-meta{display:flex;gap:8px;flex-wrap:wrap}
+.admin-layout .sps .sps-role{padding:4px 11px;border-radius:99px;background:color-mix(in srgb,var(--rc) 14%,#fff);color:var(--rc);font:800 12px 'DM Sans',sans-serif}
+.admin-layout .sps .sps-state{padding:4px 11px;border-radius:99px;font:700 12px 'DM Sans',sans-serif}
+.admin-layout .sps .sps-state.good{background:#e3f6ee;color:#087a55}.admin-layout .sps .sps-state.bad{background:#f1f3f6;color:#5a6b82}
+.admin-layout .sps .sps-card>p{margin:0;font-size:12.8px;line-height:1.45;color:#5a6b82;min-height:36px}
+.admin-layout .sps .sps-card footer{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.admin-layout .sps .sps-manage{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:42px;border-radius:12px;border:0;background:#0b1f3a;color:#fff;font:700 13.5px 'DM Sans',sans-serif;cursor:pointer}
+.admin-layout .sps .sps-lock{flex:1;display:inline-flex;align-items:center;gap:6px;min-height:42px;color:#5a6b82;font:600 12.5px 'DM Sans',sans-serif}
+.admin-layout .sps .sps-mail{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#eef4fd;color:#1b6fc4;flex:none}
+.admin-layout .sps .sps-lead{margin:2px 0 4px;color:#5a6b82;font-size:13.5px}
+.admin-layout .sps .sps-roles{display:grid;gap:10px;margin-top:12px}
+.admin-layout .sps .sps-rolecard{--rc:#6b7a90;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid #e1e9f4;border-left:5px solid var(--rc)}
+.admin-layout .sps .sps-rolecard header{display:flex;align-items:center;gap:12px}
+.admin-layout .sps .sps-rolecard header>div{flex:1;display:grid;min-width:0}
+.admin-layout .sps .sps-rolecard b{font:800 15px Manrope,sans-serif;color:#0b1f3a}
+.admin-layout .sps .sps-rolecard small{color:#5a6b82;font-size:12.5px}
+.admin-layout .sps .sps-rolecard header em{font-style:normal;font:700 12px 'DM Sans',sans-serif;color:var(--rc)}
+.admin-layout .sps .sps-dot{width:12px;height:12px;border-radius:50%;background:var(--rc);flex:none}
+.admin-layout .sps .sps-pages{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.admin-layout .sps .sps-pages span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;background:#f2f6fb;color:#27415f;font:600 12px 'DM Sans',sans-serif}
+/* modals */
+.sps-form{display:grid;gap:14px;min-width:0}
+.sps-form fieldset{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+.sps-form legend{padding:0;margin-bottom:6px;font:800 13px 'DM Sans',sans-serif;color:#0b1f3a}
+.sps-form label{display:grid;gap:6px;font:700 13px 'DM Sans',sans-serif;color:#0b1f3a}
+.sps-form input:not([type=hidden]){height:46px;border-radius:12px;border:1.5px solid #d4deec;padding:0 12px;font:500 15px 'DM Sans',sans-serif;min-width:0}
+.sps-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.sps-two{grid-template-columns:1fr}}
+.sps-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.sps-picks button{--rc:#6b7a90;text-align:left;display:grid;gap:2px;padding:10px 12px;border-radius:12px;border:1.5px solid #d4deec;background:#fff;cursor:pointer;font-family:'DM Sans',sans-serif}
+.sps-picks button b{font-size:13.5px;color:var(--rc)}.sps-picks button small{font-size:12px;color:#5a6b82;line-height:1.35}
+.sps-picks button.on{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 9%,#fff);box-shadow:0 0 0 2px color-mix(in srgb,var(--rc) 30%,transparent)}
+.sps-how{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sps-how button{display:grid;gap:2px;justify-items:start;padding:11px 12px;border-radius:12px;border:1.5px solid #d4deec;background:#fff;color:#1b6fc4;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:left}
+.sps-how button b{font-size:13.5px;color:#0b1f3a}.sps-how button small{font-size:12px;color:#5a6b82}
+.sps-how button.on{border-color:#1b7fc4;background:#eef6ff}
+.sps-pw{display:flex;gap:6px;flex-wrap:wrap}
+.sps-pw input{flex:1 1 160px}
+.sps-pw button{display:inline-flex;align-items:center;gap:5px;height:46px;padding:0 12px;border-radius:12px;border:1.5px solid #d4deec;background:#fff;color:#0b1f3a;font:700 13px 'DM Sans',sans-serif;cursor:pointer}
+.sps-done{display:flex;gap:8px;align-items:center;margin:0;padding:10px 12px;border-radius:12px;background:#e3f6ee;color:#087a55;font-size:13px}
+.sps-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.sps-ghost{height:44px;padding:0 16px;border-radius:12px;border:1.5px solid #d4deec;background:#fff;color:#0b1f3a;font:700 13.5px 'DM Sans',sans-serif;cursor:pointer}
+.sps-danger{padding-top:12px!important;border-top:1px solid #e1e9f4!important}
+.sps-sure p{margin:0 0 10px;font-size:13.5px;color:#7a1c13}
