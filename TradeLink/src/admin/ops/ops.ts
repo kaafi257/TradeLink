@@ -15,6 +15,9 @@ export type Job = {
   customer: { name: string; area: string; lat: number; lng: number };
 };
 export type Snapshot = { agents: Agent[]; jobs: Job[] };
+/** One stop of a delivery: a supplier pickup (numbered in driving order) or the customer drop. */
+export type Stop = { seq: number; kind: "pickup" | "dropoff"; label: string; lat: number | null; lng: number | null; status: "pending" | "done" | "skipped" };
+export type StopMap = Record<string, Stop[]>;
 
 /** A phone that has not reported for this long is shown as paused, never as live. */
 export const STALE_AFTER_MS = 90_000;
@@ -54,12 +57,13 @@ export function km(aLat: number, aLng: number, bLat: number, bLng: number) {
 /* ---------- Data hook ---------- */
 
 export type Unpinned = { id: string; ref: string; customer: string; area: string; status: string };
-export type OpsState = { snapshot: Snapshot; unpinned: Unpinned[]; loading: boolean; error: string | null; refreshedAt: number; now: number; reload: () => void };
+export type OpsState = { snapshot: Snapshot; unpinned: Unpinned[]; stops: StopMap; loading: boolean; error: string | null; refreshedAt: number; now: number; reload: () => void };
 
 /** Reads the whole picture from one database function (ops_live_snapshot), which only owner and manager may call. No placeholder data. */
 export function useOpsData(pollMs = 10_000): OpsState {
   const [snapshot, setSnapshot] = useState<Snapshot>({ agents: [], jobs: [] });
   const [unpinned, setUnpinned] = useState<Unpinned[]>([]);
+  const [stops, setStops] = useState<StopMap>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshedAt, setRefreshedAt] = useState(Date.now());
@@ -76,6 +80,13 @@ export function useOpsData(pollMs = 10_000): OpsState {
       setUnpinned((data.unpinned ?? []) as Unpinned[]);
       setError(null); setRefreshedAt(Date.now());
     }
+    // Multi-stop routes (migration 0072). Optional: without it every delivery is drawn as one pickup and one drop, as before.
+    const st = await supabase.rpc("ops_live_stops");
+    if (!st.error && Array.isArray(st.data)) {
+      const m: StopMap = {};
+      for (const g of st.data as { deliveryId: string; stops: Stop[] | null }[]) m[g.deliveryId] = g.stops ?? [];
+      setStops(m);
+    }
     setNow(Date.now()); setLoading(false);
   }, []);
 
@@ -88,7 +99,7 @@ export function useOpsData(pollMs = 10_000): OpsState {
   // Keep "seen 8 s ago" honest between refreshes.
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(t); }, []);
 
-  return useMemo(() => ({ snapshot, unpinned, loading, error, refreshedAt, now, reload: () => void load() }), [snapshot, unpinned, loading, error, refreshedAt, now, load]);
+  return useMemo(() => ({ snapshot, unpinned, stops, loading, error, refreshedAt, now, reload: () => void load() }), [snapshot, unpinned, stops, loading, error, refreshedAt, now, load]);
 }
 
 export type SupplierPlace = {

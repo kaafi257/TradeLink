@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { logoUrl } from "../../pages/supplier/files";
-import { AGENT_LABEL, effectiveStatus, isLate, isOpen, type Agent, type DriverInfo, type Job, type SupplierPlace } from "./ops";
+import { AGENT_LABEL, effectiveStatus, isLate, isOpen, type Agent, type DriverInfo, type Job, type StopMap, type SupplierPlace } from "./ops";
 
 export type Layers = { drivers: boolean; suppliers: boolean; customers: boolean; lateOnly: boolean };
 export type Selection = { kind: "agent" | "job" | "shop"; id: string } | null;
@@ -32,16 +32,26 @@ function badgeIcon(o: { img: string | null; text: string; label: string; ring: s
   });
 }
 
+/** A numbered pickup badge for trips that collect from several suppliers. */
+function stopIcon(n: number, label: string, done: boolean, selected: boolean) {
+  return L.divIcon({
+    className: "ops-marker", iconSize: [26, 26], iconAnchor: [13, 13],
+    html: `<div class="ops-stop${done ? " done" : ""}${selected ? " sel" : ""}"><b>${n}</b><em>${esc(label)}</em></div>`,
+  });
+}
+
 type Props = {
   agents: Agent[]; jobs: Job[]; layers: Layers; selection: Selection; now: number;
   places: SupplierPlace[]; driverInfo: DriverInfo[]; photos: Record<string, string>;
   onSelect: (s: Selection) => void;
   /** Tilted 3D-style view. */
   tilt?: boolean;
+  /** Stops of every open delivery (several suppliers on one trip are drawn as numbered pickups). */
+  stops?: StopMap;
 };
 
 /** A real street map (OpenStreetMap tiles) with every driver, supplier pickup and waiting customer on it. */
-export default function OpsMap({ agents, jobs, layers, selection, now, places, driverInfo, photos, onSelect, tilt = false }: Props) {
+export default function OpsMap({ agents, jobs, layers, selection, now, places, driverInfo, photos, onSelect, tilt = false, stops = {} }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const group = useRef<any>(null);
@@ -83,6 +93,22 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
       // First leg (to the supplier) is blue, second leg (to the customer) is green; red when the delivery is late.
       const toSupplier = { color: COLORS.toSupplier, weight: hot ? 3 : 2, opacity: hot ? 1 : 0.9 };
       const toCustomer = { color: late ? COLORS.late : COLORS.toCustomer, weight: hot ? 3 : 2, opacity: hot ? 1 : 0.9 };
+      // A trip with several pickups is drawn through its stops in driving order: driver, pickup 1, pickup 2, then the customer.
+      const trip = (stops[j.id] ?? []).filter(x => x.status !== "skipped");
+      const pickups = trip.filter(x => x.kind === "pickup");
+      if (pickups.length > 1) {
+        const dropPt: [number, number] = [j.customer.lat, j.customer.lng];
+        const todo = pickups.filter(x => x.status === "pending" && x.lat != null && x.lng != null);
+        const path: [number, number][] = [];
+        if (a?.lat != null && a.lng != null) path.push([a.lat, a.lng]);
+        for (const x of todo) path.push([x.lat as number, x.lng as number]);
+        for (let i = 1; i < path.length; i++) {
+          L.polyline([path[i - 1], path[i]], { ...toSupplier, ...(i === 1 && path.length > 1 && a?.lat != null ? {} : { dashArray: "4 5", weight: hot ? 2.5 : 1.5 }) }).addTo(g);
+        }
+        const last = path[path.length - 1] ?? (a?.lat != null && a.lng != null ? [a.lat, a.lng] as [number, number] : null);
+        if (last) L.polyline([last, dropPt], { ...toCustomer, dashArray: "4 5", ...(stale ? { color: COLORS.driverPaused } : {}) }).addTo(g);
+        continue;
+      }
       if (j.status === "picked_up" && a?.lat != null && a.lng != null) {
         L.polyline([[a.lat, a.lng], [j.customer.lat, j.customer.lng]], { ...toCustomer, ...(stale ? { color: COLORS.driverPaused } : {}) }).addTo(g);
       } else if (j.status === "assigned" && a?.lat != null && a.lng != null) {
@@ -129,6 +155,20 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
         pts.push([j.customer.lat, j.customer.lng]);
       }
     }
+    if (layers.suppliers) {
+      for (const j of open) {
+        if (layers.lateOnly && !isLate(j, now)) continue;
+        const pickups = (stops[j.id] ?? []).filter(x => x.kind === "pickup" && x.status !== "skipped");
+        if (pickups.length < 2) continue;
+        const sel = (selection?.kind === "job" && selection.id === j.id);
+        pickups.forEach((x, i) => {
+          if (x.lat == null || x.lng == null) return;
+          const mk = L.marker([x.lat, x.lng], { icon: stopIcon(i + 1, x.label, x.status === "done", sel), title: `Pickup ${i + 1}: ${x.label}`, keyboard: true, zIndexOffset: 500 }).addTo(g);
+          mk.on("click", () => onSelectRef.current({ kind: "job", id: j.id }));
+          pts.push([x.lat, x.lng]);
+        });
+      }
+    }
     if (layers.drivers) {
       for (const a of agents) {
         if (a.lat == null || a.lng == null || a.status === "offline") continue;
@@ -146,7 +186,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
 
     points.current = pts;
     if (!fitted.current && pts.length) { m.fitBounds(pts, { padding: [60, 60], maxZoom: 14 }); fitted.current = true; }
-  }, [agents, jobs, layers, selection, now, places, driverInfo, photos]);
+  }, [agents, jobs, layers, selection, now, places, driverInfo, photos, stops]);
 
   // Selecting something from the list brings it into view.
   useEffect(() => {

@@ -3,7 +3,7 @@ import { BadgeCheck, MapPin, Phone, Store } from "lucide-react";
 import { logoUrl } from "../../pages/supplier/files";
 import {
   AGENT_LABEL, JOB_LABEL, effectiveStatus, isLate, isOpen, km, lastSeenText, waitingMinutes,
-  type Agent, type AgentStatus, type DriverInfo, type Job, type SupplierPlace,
+  type Agent, type AgentStatus, type DriverInfo, type Job, type StopMap, type SupplierPlace,
 } from "./ops";
 import type { Selection } from "./OpsMap";
 
@@ -25,8 +25,10 @@ export function JobTag({ j, now }: { j: Job; now: number }) {
 export const money = (n: number) => `ETB ${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** One chain: supplier, driver, customer, for the order the admin clicked. */
-export function DetailPanel({ selection, agents, jobs, now, places = [], driverInfo = [], photos = {}, onChangeShop }: {
-  selection: Selection; agents: Agent[]; jobs: Job[]; now: number; places?: SupplierPlace[]; driverInfo?: DriverInfo[]; photos?: Record<string, string>; onChangeShop?: (s: SupplierPlace) => void;
+const pickupsOf = (stops: StopMap, id: string) => (stops[id] ?? []).filter(x => x.kind === "pickup" && x.status !== "skipped");
+
+export function DetailPanel({ selection, agents, jobs, now, places = [], driverInfo = [], photos = {}, onChangeShop, stops = {} }: {
+  selection: Selection; agents: Agent[]; jobs: Job[]; now: number; places?: SupplierPlace[]; driverInfo?: DriverInfo[]; photos?: Record<string, string>; onChangeShop?: (s: SupplierPlace) => void; stops?: StopMap;
 }) {
   if (selection?.kind === "shop") {
     const sp = places.find(x => x.id === selection.id);
@@ -72,7 +74,10 @@ export function DetailPanel({ selection, agents, jobs, now, places = [], driverI
       </div>
 
       <ol className="ops-chain">
-        {job && (
+        {job && pickupsOf(stops, job.id).length > 1 && pickupsOf(stops, job.id).map((x, i) => (
+          <li key={x.seq}><i className="sq" /><div><small>Pickup {i + 1} of {pickupsOf(stops, job.id).length}</small><b>{x.label}</b><span>{x.status === "done" ? "Handed over" : x.lat == null ? "No map pin yet" : "Waiting for the driver"}</span></div></li>
+        ))}
+        {job && pickupsOf(stops, job.id).length <= 1 && (
           <li><i className="sq" /><div><small>Supplier</small><b>{job.supplier.name}</b><span>{job.status === "waiting" || job.status === "assigned" ? `Ready for ${waitingMinutes(job, now)} min` : "Handed over"}</span></div></li>
         )}
         <li><i className="dr" /><div><small>Driver</small>
