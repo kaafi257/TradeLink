@@ -1,6 +1,7 @@
 import { Truck, UserRound, ScanLine, Package, Wallet, ChevronDown } from "lucide-react";
 import { qrPath } from "../../lib/qr";
-import { requireSupabase } from "../../lib/supabase";
+import { useState } from "react";
+import { photoUrl, requireSupabase } from "../../lib/supabase";
 import { useLoad } from "./ops";
 
 export type Pickup = { id: string; ref: string; status: string; createdAt: string; driver: string | null; readyAt: string | null; readyNote: string | null; items: string; code: string | null; shop: string | null; total: number; lines: Line[] };
@@ -26,6 +27,7 @@ export function usePickups() {
 
 export default function Pickups() {
   const { data, error } = usePickups();
+  const [zoom, setZoom] = useState<{ src: string; name: string } | null>(null);
   // Before the database update is run, or for a supplier with nothing to hand over, this card stays hidden.
   if (error || !data?.length) return null;
   return (
@@ -51,7 +53,9 @@ export default function Pickups() {
                 <summary><span>Items · {p.lines?.length || 1}</span><ChevronDown size={18} /></summary>
                 {p.lines?.length ? p.lines.map((l, i) => (
                   <div key={i} className="sp-pc-line">
-                    <span className="sp-pc-img">{l.image ? <img src={l.image} alt="" loading="lazy" /> : <Package size={22} />}</span>
+                    {photoUrl(l.image) ? (
+                      <button type="button" className="sp-pc-img big" aria-label={`View ${l.name} picture`} onClick={() => setZoom({ src: photoUrl(l.image) ?? "", name: l.name })}><img src={photoUrl(l.image) ?? ""} alt={l.name} loading="lazy" /></button>
+                    ) : <span className="sp-pc-img big"><Package size={28} /></span>}
                     <div>
                       <b>{l.name}</b>
                       <span className="sp-pc-tags">{l.size ? <em>{l.size}</em> : null}{l.brand ? <em>{l.brand}</em> : null}</span>
@@ -66,6 +70,11 @@ export default function Pickups() {
           </li>
         ))}
       </ul>
+      {zoom && (
+        <div className="sp-zoom" role="dialog" aria-modal="true" aria-label={zoom.name} onClick={() => setZoom(null)}>
+          <img src={zoom.src} alt={zoom.name} />
+          <span>{zoom.name} · tap to close</span>
+        </div>)}
     </section>
   );
 }
