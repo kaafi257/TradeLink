@@ -77,6 +77,31 @@ export function Seg<T extends string>({ value, onChange, items }: { value: T; on
 
 type Opt = { id: string; name: string };
 type Btn = { primary: string; line: string };
+
+/** Where a promotion shows on the homepage, worked out from its picture or video (the same rules the homepage uses). */
+export function placementsOf(media: string | null | undefined, featured = false) {
+  const video = isVideoUrl(media); const picture = !!media && !video;
+  return { top: !picture, banner: picture, cards: true, featured, video, picture };
+}
+export function PlacementPanel({ media, featured }: { media: string | null | undefined; featured: boolean }) {
+  const p = placementsOf(media, featured);
+  const rows = [
+    { id: "top", on: p.top, name: "Top slide", where: "Big slide at the very top of the homepage", how: p.picture ? "Not used while a picture is added" : p.video ? "Plays your video" : "Uses the product photo and a live countdown" },
+    { id: "banner", on: p.banner, name: "Picture banner", where: "Sliding banner below the categories", how: p.banner ? "Shows your picture in a fixed frame" : "Add a picture to use this spot" },
+    { id: "cards", on: true, name: "Deal card", where: "\"Explore more deals\" cards", how: featured ? "Featured: shown first" : "Always shown while the offer is live" },
+  ];
+  return (
+    <div className="pp" aria-label="Where this promotion will appear">
+      <div className="pp-phone" aria-hidden="true">
+        <i className={`top${p.top ? " on" : ""}`}>1</i><em /><i className={`banner${p.banner ? " on" : ""}`}>2</i><i className="cards on">3</i>
+      </div>
+      <ol className="pp-list">
+        {rows.map((r, k) => <li key={r.id} className={r.on ? "on" : ""}><span>{k + 1}</span><div><b>{r.name}<em>{r.on ? "Shows here" : "Not used"}</em></b><small>{r.where}. {r.how}.</small></div></li>)}
+      </ol>
+    </div>
+  );
+}
+
 const BTN: Record<"admin" | "supplier", Btn> = { admin: { primary: "btn green", line: "btn outline" }, supplier: { primary: "sp-btn primary", line: "sp-btn line" } };
 
 /** The campaign form, shared by TradeLink staff and suppliers. A supplier can only cover its own store or one of its own products. */
@@ -189,27 +214,26 @@ export function CampaignForm({ role, initial, products, categories = [], supplie
       </section>
 
       {admin && (
-        <details className="pf-more" open={f.banner || !!shownMedia}>
-          <summary>Homepage promotion <small>(optional)</small></summary>
-          <div className="pm-banner">
-            <label className="pm-check"><input type="checkbox" checked={f.banner} onChange={e => set("banner", e.target.checked)} /> Feature on the homepage</label>
-            {f.banner && <input maxLength={80} value={f.btext} onChange={e => set("btext", e.target.value)} placeholder="One short line under the offer (optional)" aria-label="Banner text" />}
-          </div>
+        <section className="pf-sec"><h4><i>5</i> Where it shows</h4>
+          <PlacementPanel media={file ? (file.type.startsWith("video/") ? "x.mp4" : "x.jpg") : dropMedia ? null : initial?.media_url ?? null} featured={f.banner} />
           <div className="pm-banner pm-media">
             <span className="pm-media-h"><Film size={16} /> Picture or video</span>
             {shownMedia ? (
               <div className="pm-media-prev">
                 {shownIsVideo ? <video src={shownMedia} muted loop playsInline autoPlay /> : <img src={shownMedia} alt="" />}
                 <button type="button" className="pm-media-x" aria-label="Remove" onClick={() => { setFile(null); setDropMedia(true); }}><X size={16} /></button>
+                <span className="pm-media-pos">{shownIsVideo ? "Top slide" : "Picture banner"}</span>
               </div>
             ) : (
-              <label className="pm-media-pick"><Upload size={20} /><span>Add a sharp picture or an MP4 video</span>
+              <label className="pm-media-pick"><Upload size={20} /><span>Add a picture (banner) or an MP4 video (top slide)</span>
                 <input type="file" accept={MEDIA_ACCEPT} onChange={e => { const fl = e.target.files?.[0]; if (!fl) return; const bad = checkMedia(fl); if (bad) { setErr(bad); return; } setErr(""); setFile(fl); setDropMedia(false); e.target.value = ""; }} />
               </label>
             )}
-            <small className="pm-hint">Without one, the product photo is used.</small>
+            <small className="pm-hint">Without one, the product photo is used in the top slide.</small>
           </div>
-        </details>
+          <label className="pm-check"><input type="checkbox" checked={f.banner} onChange={e => set("banner", e.target.checked)} /> Feature it: show it first</label>
+          {f.banner && <input maxLength={80} value={f.btext} onChange={e => set("btext", e.target.value)} placeholder="One short line under the offer (optional)" aria-label="Banner text" />}
+        </section>
       )}
       <p className="pm-hint">{admin ? "Saved as a draft. Start it when you are ready." : "Saved as a draft. Submit it for approval when you are ready."} A product can be in one promotion at a time.</p>
       {err && <p className="pm-err" role="alert">{err}</p>}
