@@ -21,6 +21,7 @@ import Deliveries from "./pages/Deliveries";
 import Staff from "./pages/Staff";
 import HR from "./pages/HR";
 import MyProfile from "./pages/MyProfile";
+import StaffReports from "./pages/StaffReports";
 import ControlCenter from "./pages/ControlCenter";
 import Inventory from "./pages/Inventory";
 const loadReports = () => import("./pages/Reports");
@@ -198,6 +199,7 @@ function Shell() {
             <Route path="staff" element={g(["owner", "manager"], <Staff />)} />
             <Route path="hr" element={g(["owner"], <HR />)} />
             <Route path="me" element={<MyProfile />} />
+            <Route path="my-reports" element={<StaffReports />} />
             <Route path="inventory" element={g(["owner", "manager", "inventory"], <Inventory />)} />
             <Route path="reports" element={g(["owner", "manager"], <Reports />)} />
             <Route path="communication" element={g(["owner", "manager", "sales"], <Communication />)} />

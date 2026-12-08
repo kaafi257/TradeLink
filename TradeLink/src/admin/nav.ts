@@ -1,4 +1,4 @@
-import {
+import { MessageSquareText,
   Activity as ActivityIcon, BadgeCheck, Boxes, Box, Building2, ChartNoAxesCombined, ClipboardList, FileText, Globe, HandCoins, Headset, Layers, MessageCircle, Home, Megaphone,
   Percent, Receipt, RotateCcw, Settings, Star, LayoutDashboard, Truck, Users, Wallet,
 } from "lucide-react";
@@ -17,6 +17,7 @@ export type NavItem = { path: string; label: string; icon: typeof Home; group: N
 export const NAV: NavItem[] = [
   { path: "/admin", label: "Dashboard", icon: Home, group: "Overview", roles: ["owner", "manager", "sales", "inventory", "staff"], end: true },
   { path: "/admin/me", label: "My profile", icon: BadgeCheck, group: "Overview", roles: "all" },
+  { path: "/admin/my-reports", label: "Staff reports", icon: MessageSquareText, group: "Overview", roles: "all" },
   { path: "/admin/control", label: "Control Center", icon: LayoutDashboard, group: "Overview", roles: [], superOnly: true },
   { path: "/admin/reports", label: "Reports & Analytics", icon: ChartNoAxesCombined, group: "Overview", roles: ["owner", "manager"] },
   { path: "/admin/activity", label: "Activity Log", icon: ActivityIcon, group: "Overview", roles: ["owner", "manager"] },
