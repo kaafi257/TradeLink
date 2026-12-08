@@ -26,6 +26,7 @@ function Spark({ data }: { data: number[] }) {
     </svg>
   );
 }
+const short = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${Math.round(n / 1e3)}k` : Math.round(n).toLocaleString());
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; } })();
 
 export default function Dashboard() {
@@ -35,13 +36,25 @@ export default function Dashboard() {
     const { data, error } = await requireSupabase().rpc("supplier_dashboard", { p_tz: TZ });
     if (error) throw error; return data as Dash;
   });
-  // Marketplace sales of this supplier's products, with TradeLink's commission taken off (rows are visible to this supplier only).
+  // Marketplace sales of this supplier's products with TradeLink's commission taken off, and what TradeLink has paid out (rows are visible to this supplier only).
   const { data: earn } = useLoad(async () => {
-    const since = new Date(Date.now() - 30 * 864e5).toISOString();
-    const { data, error } = await requireSupabase().from("sale_commissions").select("quantity, commission, supplier_earning").gte("created_at", since).limit(5000);
-    if (error) return null;   // before the commissions update the card is simply not shown
-    const rows = (data ?? []) as { quantity: number; commission: number; supplier_earning: number }[];
-    return { earning: rows.reduce((a, r) => a + Number(r.supplier_earning), 0), commission: rows.reduce((a, r) => a + Number(r.commission), 0), units: rows.reduce((a, r) => a + Number(r.quantity), 0) };
+    const db = requireSupabase();
+    const [c, p] = await Promise.all([
+      db.from("sale_commissions").select("quantity, commission, supplier_earning, created_at").limit(20000),
+      db.from("supplier_payouts").select("amount, paid_at").limit(2000),
+    ]);
+    if (c.error) return null;   // before the commissions update the card is simply not shown
+    const rows = (c.data ?? []) as { quantity: number; commission: number; supplier_earning: number; created_at: string }[];
+    const pays = p.error ? [] : ((p.data ?? []) as { amount: number; paid_at: string }[]);
+    const since = Date.now() - 30 * 864e5;
+    const last = rows.filter(r => new Date(r.created_at).getTime() >= since);
+    const totalEarned = rows.reduce((a, r) => a + Number(r.supplier_earning), 0), totalPaid = pays.reduce((a, r) => a + Number(r.amount), 0);
+    // The last 7 days (today included), earned vs paid out per day.
+    const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); return { k: key(d), label: d.toLocaleDateString([], { weekday: "short" }).slice(0, 3), earned: 0, paid: 0 }; });
+    for (const r of rows) { const x = days.find(d => d.k === key(new Date(r.created_at))); if (x) x.earned += Number(r.supplier_earning); }
+    for (const r of pays) { const x = days.find(d => d.k === key(new Date(r.paid_at))); if (x) x.paid += Number(r.amount); }
+    return { earning: last.reduce((a, r) => a + Number(r.supplier_earning), 0), commission: last.reduce((a, r) => a + Number(r.commission), 0), units: last.reduce((a, r) => a + Number(r.quantity), 0), totalEarned, totalPaid, toPay: Math.max(0, totalEarned - totalPaid), days };
   });
   const { data: pk } = usePickups();
   const pts = useMemo(() => (d?.series ?? []).map(x => ({ label: new Date(x.day + "T00:00").toLocaleDateString([], { month: "short", day: "numeric" }), value: Number(x.value) })), [d]);
@@ -51,6 +64,7 @@ export default function Dashboard() {
     d.orders_new > 0 && { Icon: Hourglass, text: `${d.orders_new} new ${d.orders_new === 1 ? "order" : "orders"} waiting for you`, to: "/supplier/orders" },
     d.products_pending > 0 && { Icon: Package, text: `${d.products_pending} ${d.products_pending === 1 ? "product" : "products"} awaiting approval`, to: "/supplier/products" },
   ].filter(Boolean) as { Icon: typeof Package; text: string; to: string }[];
+  const maxDay = Math.max(1, ...(earn?.days ?? []).flatMap(x => [x.earned, x.paid]));
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const flow = [
@@ -74,6 +88,25 @@ export default function Dashboard() {
         <Spark data={pts.map(p => p.value)} />
         <div className="sa-chips">{hero.chips.map(c => <span key={c}>{c}</span>)}</div>
       </section>
+      {earn && (
+        <>
+          <div className="sa-tiles" aria-label="Payment summary">
+            <div><b>{short(earn.totalPaid)}</b><small>Paid out</small></div>
+            <div><b>{short(earn.toPay)}</b><small>To be paid</small></div>
+            <div><b>{d.orders_new + d.orders_accepted + d.orders_awaiting_delivery}</b><small>Open orders</small></div>
+          </div>
+          <section className="sa-card sa-pay" aria-label="Payments, last 7 days">
+            <div className="sa-head"><h3>Payments</h3><button className="sp-link" onClick={() => nav("/supplier/payments")}>Last 7 days</button></div>
+            <div className="sa-bars" role="img" aria-label="Earned and paid out per day for the last 7 days">
+              {earn.days.map(x => (
+                <div key={x.label + x.k}>
+                  <span className="cols"><i style={{ height: `${Math.max(x.earned ? 6 : 2, (x.earned / maxDay) * 100)}%` }} title={`Earned ${money(x.earned)}`} /><i className="w" style={{ height: `${Math.max(x.paid ? 6 : 2, (x.paid / maxDay) * 100)}%` }} title={`Paid out ${money(x.paid)}`} /></span>
+                  <small>{x.label}</small>
+                </div>))}
+            </div>
+            <div className="sa-leg"><span><b />Earned</span><span><b className="w" />Paid out</span></div>
+          </section>
+        </>)}
       <nav className="sa-acts" aria-label="Shortcuts">
         {acts.map(a => <button key={a.label} type="button" className={a.main ? "main" : ""} onClick={() => nav(a.to)}><span><a.Icon size={24} /></span>{a.label}</button>)}
       </nav>

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import NotifyWatcher from "../../components/NotifyWatcher";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { BadgeCheck, Bell, Building2, UserRound, CheckCircle2, CircleDashed, ClipboardList, Clock, Megaphone, Wallet, LayoutDashboard, LogOut, Menu, Package, Palette, PauseCircle, X, XCircle } from "lucide-react";
+import { BadgeCheck, Bell, Building2, UserRound, CheckCircle2, CircleDashed, ClipboardList, Clock, Megaphone, Wallet, Home, LayoutDashboard, LogOut, Menu, Package, Plus, Palette, PauseCircle, X, XCircle } from "lucide-react";
 import { Brand } from "../../components/Brand";
 import { useAuth } from "../../lib/auth";
 import { IconFor } from "../../lib/icons";
@@ -229,6 +229,15 @@ function Shell() {
             <Route path="*" element={<Navigate to="/supplier" replace />} />
           </Routes>
         </main>
+        {supplier.status === "approved" && (
+          <nav className="sp-dock" aria-label="Quick navigation">
+            <NavLink to="/supplier" end className={({ isActive }) => (isActive ? "on" : "")}><Home size={22} />Home</NavLink>
+            <NavLink to="/supplier/orders" className={({ isActive }) => (isActive ? "on" : "")}><ClipboardList size={22} />Orders</NavLink>
+            <NavLink to="/supplier/products" className="add" aria-label="Add a product"><Plus size={26} /></NavLink>
+            <NavLink to="/supplier/payments" className={({ isActive }) => (isActive ? "on" : "")}><Wallet size={22} />Pay</NavLink>
+            <NavLink to="/supplier/profile" className={({ isActive }) => (isActive ? "on" : "")}><UserRound size={22} />Me</NavLink>
+          </nav>
+        )}
       </div>
     </div>
   );
