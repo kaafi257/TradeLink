@@ -30,7 +30,7 @@ export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: numbe
  * within targetM, or within 50 m once it has stopped improving, or the best found when the time is up.
  */
 export function getBestFix(opts: { targetM?: number; maxMs?: number; onProgress?: (accuracyM: number) => void; onFix?: (f: Fix) => void; handle?: { stop?: () => void } } = {}): Promise<Fix> {
-  const { targetM = 15, maxMs = 30000, onProgress, onFix, handle } = opts;
+  const { targetM = 15, maxMs = 45000, onProgress, onFix, handle } = opts;
   const denied = new Error("Location is blocked for this site. Tap the lock icon next to the address, allow Location, then try again.");
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) { reject(new Error("This device cannot share its location.")); return; }
