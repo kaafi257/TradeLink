@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import { Building2, PackageCheck, ShieldCheck } from "lucide-react";
 import { useAdmin } from "../AdminData";
 import Suppliers from "./Suppliers";
@@ -19,6 +19,7 @@ export default function SupplierHub() {
     { id: "operations" as Tab, label: "Operations", hint: "Products and purchase orders", Icon: PackageCheck, show: staff },
   ].filter(t => t.show);
   const want = params.get("tab") as Tab | null;
+  if (!tabs.length) return <Navigate to="/admin" replace />;   // no section of this page is open to this role
   const tab = tabs.find(t => t.id === want)?.id ?? tabs[0].id;
   return (
     <div className="sh">
