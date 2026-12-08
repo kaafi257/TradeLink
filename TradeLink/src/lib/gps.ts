@@ -26,7 +26,8 @@ export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: numbe
  * within targetM, or within 50 m once it has stopped improving, or the best found when the time is up.
  */
 export function getBestFix(opts: { targetM?: number; maxMs?: number; onProgress?: (accuracyM: number) => void; onFix?: (f: Fix) => void; handle?: { stop?: () => void } } = {}): Promise<Fix> {
-  const { targetM = 25, maxMs = 15000, onProgress, onFix, handle } = opts;
+  const { targetM = 25, maxMs = 20000, onProgress, onFix, handle } = opts;
+  const denied = new Error("Location is blocked for this site. Tap the lock icon next to the address, allow Location, then try again.");
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) { reject(new Error("This device cannot share its location.")); return; }
     let best: Fix | null = null, done = false, lastGain = Date.now();
@@ -43,10 +44,11 @@ export function getBestFix(opts: { targetM?: number; maxMs?: number; onProgress?
       if (best.accuracy <= targetM) finish(best);
     };
     // A quick first reading (network or the phone's last position) so the map can open straight away.
-    navigator.geolocation.getCurrentPosition(take, () => undefined, { enableHighAccuracy: false, maximumAge: 120000, timeout: 3000 });
+    navigator.geolocation.getCurrentPosition(take, e => { if (e.code === 1) finish(best, denied); }, { enableHighAccuracy: false, maximumAge: 600000, timeout: 8000 });
     const id = navigator.geolocation.watchPosition(
       take,
-      e => finish(best, new Error(e.code === 1 ? "Location is off. Turn on GPS and allow location for this site, then try again." : "Could not get your location. Please try again.")),
+      // Only a refusal ends the wait. A passing "no signal yet" is normal indoors: keep listening until the time is up.
+      e => { if (e.code === 1) finish(best, denied); },
       { enableHighAccuracy: true, timeout: maxMs, maximumAge: 0 });
     // Good enough and no longer improving: stop waiting.
     const tick = window.setInterval(() => {
