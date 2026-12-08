@@ -498,7 +498,9 @@ export default function PublicHome() {
         ?? (c.scope === "category" ? products.find(p => p.category_id === c.category_id && p.image_url) : c.scope === "all" ? (sale.find(p => p.image_url) ?? products.find(p => p.image_url)) : undefined);
       const video = isVideoUrl(c.media_url) ? (c.media_url as string) : undefined;
       const cover = c.media_url && !video ? c.media_url : undefined;
-      if (!pr && !video && !cover) continue;
+      // A promotion that is only a picture banner is shown in the promotions section below, not in this stage.
+      if (cover && !video) continue;
+      if (!pr && !video) continue;
       const single = c.scope === "product" || ids.length === 1;
       out.push({
         id: `live-${c.id}`, tag: KIND_LABEL[c.kind], title: offerText(c), name: single && pr ? pr.name : c.name, body: c.banner_text || (single ? c.name : ""),
@@ -513,9 +515,8 @@ export default function PublicHome() {
       const pct = Math.round((1 - Number(p.sale_price) / Number(p.retail_price)) * 100);
       out.push({ id: `deal-${p.id}`, tag: "Deal", title: `${pct}% off`, name: p.name, image: p.image_url as string, price: Number(p.sale_price), was: Number(p.retail_price), cta: "View", run: () => setQuick(p) });
     }
-    for (const h of heroPromos) if (h.src) out.push({ id: `ban-${h.id}`, tag: h.tag, title: h.title, name: "", body: h.body, image: "", cover: h.src, cta: h.cta, run: h.run });
     return out.slice(0, 8);
-  }, [promos, promoProds, products, sale, heroPromos]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [promos, promoProds, products, sale]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A picture for each live campaign: what an admin uploaded, else the photo of a product it covers.
   const promoImage = (c: PublicPromo) => {
