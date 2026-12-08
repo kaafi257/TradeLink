@@ -155,13 +155,26 @@ export function CategoryDeals({ items, onOpen, imageOf }: { items: PublicPromo[]
   );
 }
 
-/** Wide picture banners from the admin's Homepage banner scenes. */
+/** Promotion pictures: one fixed-size banner at a time, sliding on its own (and by swipe) when there is more than one. */
 export function WideBanners({ items }: { items: { id: string; src: string; title: string; run: () => void }[] }) {
-  if (items.length === 0) return null;
+  const track = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const [hold, setHold] = useState(false);
+  const n = items.length;
+  const go = (k: number) => { const el = track.current; if (!el) return; const i = (k + n) % n; el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" }); setAt(i); };
+  useEffect(() => {
+    if (n < 2 || hold || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const t = window.setInterval(() => go(at + 1), 5000);
+    return () => window.clearInterval(t);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+  if (n === 0) return null;
   return (
     <Reveal className="lp-sec" as="section">
-      <div className="lp-wrap lp-wides">
-        {items.map(b => <button key={b.id} className="lp-wide" onClick={b.run} aria-label={b.title}><img src={b.src} alt="" loading="lazy" decoding="async" /><span>{b.title}</span></button>)}
+      <div className="lp-wrap lp-slider" onPointerDown={() => setHold(true)} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onPointerUp={() => window.setTimeout(() => setHold(false), 4000)}>
+        <div className="lp-track" ref={track} onScroll={e => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); if (i !== at) setAt(i); }}>
+          {items.map(b => <button key={b.id} className="lp-slide" onClick={b.run} aria-label={b.title}><img src={b.src} alt="" loading="lazy" decoding="async" /><span>{b.title}</span></button>)}
+        </div>
+        {n > 1 && <div className="lp-dots" role="tablist" aria-label="Promotions">{items.map((b, k) => <button key={b.id} role="tab" aria-selected={k === at} aria-label={`Promotion ${k + 1}`} className={k === at ? "on" : ""} onClick={() => go(k)} />)}</div>}
       </div>
     </Reveal>
   );

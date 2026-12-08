@@ -306,3 +306,15 @@ button.ci{border:0;padding:0;cursor:pointer;font:inherit}
   .mk-dmedia,.mk-dmedia.gal{height:clamp(110px,22vh,170px);height:clamp(110px,22dvh,170px)}
   .mk-dbody{gap:6px}
 }
+
+/* Promotion slider: every picture gets the same frame, so nothing stretches */
+.lp-slider{position:relative}
+.lp-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px;-webkit-overflow-scrolling:touch}
+.lp-track::-webkit-scrollbar{display:none}
+.lp-slide{position:relative;flex:0 0 100%;scroll-snap-align:start;aspect-ratio:21/8;border:0;padding:0;background:#0b3a63;cursor:pointer;overflow:hidden}
+.lp-slide img{width:100%;height:100%;object-fit:cover;display:block}
+.lp-slide span{position:absolute;left:14px;bottom:12px;padding:5px 12px;border-radius:99px;background:#0b1f3acc;color:#fff;font:700 13px 'Inter',sans-serif}
+.lp-dots{display:flex;justify-content:center;gap:7px;margin-top:10px}
+.lp-dots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:#b7c4d6;cursor:pointer;transition:width .2s,background .2s}
+.lp-dots button.on{width:22px;background:#0f3b73}
+@media(max-width:640px){.lp-slide{aspect-ratio:16/8}}

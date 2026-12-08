@@ -526,7 +526,12 @@ export default function PublicHome() {
       ?? (c.scope === "category" ? products.find(p => p.category_id === c.category_id && p.image_url) : c.scope === "store" ? products.find(p => p.supplier_id === c.supplier_id && p.image_url) : undefined);
     return hit?.image_url ?? undefined;
   };
-  const wideBanners = heroPromos.filter(h => h.src).slice(0, 1).map(h => ({ id: h.id, src: h.src, title: h.title, run: h.run }));
+  // Every picture promotion slides here: the admin's banner scenes, then live promotions that carry a picture.
+  const wideBanners = useMemo(() => {
+    const out = heroPromos.filter(h => h.src).map(h => ({ id: h.id, src: h.src, title: h.title, run: h.run }));
+    for (const c of promos) if (c.media_url && !isVideoUrl(c.media_url) && !out.some(o => o.src === c.media_url)) out.push({ id: `pic-${c.id}`, src: c.media_url, title: c.banner_text || offerText(c), run: () => openPromo(c) });
+    return out.slice(0, 10);
+  }, [heroPromos, promos]); // eslint-disable-line react-hooks/exhaustive-deps
   const emptyMessage =
     status === "loading" ? "Loading our products…"
     : status === "offline" ? "The product catalogue is not connected yet."
