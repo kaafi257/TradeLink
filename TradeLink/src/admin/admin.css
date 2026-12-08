@@ -1150,3 +1150,13 @@
 .sq-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#6b7a99;font-weight:700;margin-top:4px}
 .sq-side{gap:10px}.sq-side .who{border:0}.sq-side .sq-who{border:0;padding:0}
 .sq-card{box-shadow:0 1px 2px rgba(11,31,75,.04)}.sq-row{border-color:transparent}.sq-row.sel{border-color:#bfd2fa}
+
+/* Staff reports */
+.sr-grid{display:grid;gap:14px;grid-template-columns:1fr;align-items:start;margin-top:12px}
+@media(min-width:1101px){.sr-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sr-grid.inbox{grid-template-columns:420px minmax(0,1fr)}.sr-detail{position:sticky;top:12px;max-height:calc(100vh - 40px);overflow:auto}}
+.sr-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sr-tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:84px;border:1px solid #dce5f5;border-radius:16px;padding:14px;background:#fff;color:#0b1f4b;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.sr-tile i{width:40px;height:40px;border-radius:12px;background:#eaf1ff;color:#2f6bff;display:flex;align-items:center;justify-content:center}
+.sr-tile.on{border-color:#2f6bff;background:#f5f9ff}
+.sr-to{margin:0;font-size:13px;color:#4a5a7d;background:#f4f7fc;border-radius:12px;padding:10px 12px}.sr-to b{color:#0b1f4b}
+.sq-chip.on{background:#0b1f4b;color:#fff;border-color:#0b1f4b}
