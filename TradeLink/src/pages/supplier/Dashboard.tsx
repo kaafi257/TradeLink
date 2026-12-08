@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, ChevronRight, Hourglass, Package, PackageCheck, Truck, Wallet } from "lucide-react";
+import { ChevronRight, ClipboardList, Hourglass, Package, PackageCheck, Plus, Truck, UserRound, Wallet } from "lucide-react";
 import { requireSupabase } from "../../lib/supabase";
 import { useSupplier } from "./context";
 import { Qr, usePickups } from "./Pickups";
-import { Pill, Spinner, dateOf, money, qty, useLoad } from "./ops";
+import { Spinner, dateOf, money, useLoad } from "./ops";
 
 type Dash = {
   products_total: number; products_active: number; products_pending: number; orders_new: number; orders_accepted: number; orders_awaiting_delivery: number;
@@ -12,19 +12,18 @@ type Dash = {
   low_stock: { id: string; name: string; available: number; level: number }[];
   recent: { id: string; po_number: string; store_name: string; status: string; total_amount: number; created_at: string }[];
 };
-/** 30 daily bars; hover or tap a bar to read the day and amount. */
-function Bars({ data }: { data: { label: string; value: number }[] }) {
-  const [hi, setHi] = useState<number | null>(null);
-  const max = Math.max(1, ...data.map(d => d.value));
-  const cur = hi != null ? data[hi] : null;
+/** The last 30 days as one soft line. */
+function Spark({ data }: { data: number[] }) {
+  const w = 300, h = 64, max = Math.max(1, ...data);
+  const pts = data.length > 1 ? data : [0, 0];
+  const xy = pts.map((v, i) => [(i / (pts.length - 1)) * w, h - 6 - (v / max) * (h - 14)] as const);
+  const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
   return (
-    <div className="sp-bars">
-      <p className="sp-bars-read">{cur ? <><b>{money(cur.value)}</b> on {cur.label}</> : <span className="sp-muted">Tap a bar for the day&apos;s total</span>}</p>
-      <div className="sp-bars-row" onMouseLeave={() => setHi(null)}>
-        {data.map((d, i) => <button key={d.label} type="button" aria-label={`${d.label}: ${money(d.value)}`} className={i === hi ? "on" : ""} onMouseEnter={() => setHi(i)} onClick={() => setHi(i)} style={{ height: `${Math.max(d.value ? 6 : 2, (d.value / max) * 100)}%` }} />)}
-      </div>
-      <div className="sp-bars-axis"><span>{data[0]?.label}</span><span>{data[data.length - 1]?.label}</span></div>
-    </div>
+    <svg className="sa-spark" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="sa-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8fc0ff" stopOpacity=".5" /><stop offset="1" stopColor="#8fc0ff" stopOpacity="0" /></linearGradient></defs>
+      <path d={`${line} L${w} ${h} L0 ${h}Z`} fill="url(#sa-g)" />
+      <path d={line} fill="none" stroke="#bfe0ff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </svg>
   );
 }
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; } })();
@@ -57,20 +56,27 @@ export default function Dashboard() {
   const flow = [
     { label: "New", n: d.orders_new, Icon: Hourglass }, { label: "Packing", n: d.orders_accepted, Icon: PackageCheck }, { label: "With driver", n: d.orders_awaiting_delivery, Icon: Truck }, { label: "Paid", n: d.orders_completed, Icon: Wallet },
   ];
-  const headline = earn ? { label: "Earned in the last 30 days", value: money(earn.earning), note: `${Math.round(earn.units)} sold · after TradeLink commission` } : { label: "Wholesale sales · 30 days", value: money(d.sales_total), note: `${money(d.sales_open)} in open orders` };
+  const hero = earn ? { label: "Earned · 30 days", value: earn.earning, chips: [`${Math.round(earn.units)} sold`, "After commission"] } : { label: "Sales · 30 days", value: d.sales_total, chips: [`${money(d.sales_open)} open`] };
+  const acts = [
+    { label: "Add", Icon: Plus, to: "/supplier/products", main: true }, { label: "Orders", Icon: ClipboardList, to: "/supplier/orders" },
+    { label: "Payments", Icon: Wallet, to: "/supplier/payments" }, { label: "Profile", Icon: UserRound, to: "/supplier/profile" },
+  ];
+  const eta = (st: string) => (st === "dispatched" ? "On the way" : st === "delivered" ? "Delivered" : st === "cancelled" || st === "rejected" ? "Closed" : st === "accepted" || st === "preparing" ? "Packing" : st === "ready_for_pickup" ? "Ready" : "New");
   return (
-    <div className="sd">
-      <header className="sd-hero">
-        <div className="sd-hero-top">
-          <span className="sd-logo" aria-hidden="true">{(supplier?.name ?? "S").trim()[0]?.toUpperCase()}</span>
-          <div><small>{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</small><h2>{hello}, {supplier?.name ?? "welcome"}</h2></div>
-        </div>
-        <div className="sd-hero-fig"><small>{headline.label}</small><b>{headline.value}</b><em>{headline.note}</em></div>
-        <div className="sd-hero-acts">
-          <button className="sd-hbtn solid" onClick={() => nav("/supplier/products")}><Package size={16} /> Add product</button>
-          <button className="sd-hbtn" onClick={() => nav("/supplier/payments")}><Wallet size={16} /> Payments</button>
-        </div>
+    <div className="sd sa">
+      <header className="sa-top">
+        <span className="sa-logo" aria-hidden="true">{(supplier?.name ?? "S").trim()[0]?.toUpperCase()}</span>
+        <div><small>{hello}</small><h2>{supplier?.name ?? "Welcome"}</h2></div>
       </header>
+      <section className="sa-hero" aria-label="Earnings">
+        <small>{hero.label}</small>
+        <p><b>{Number(hero.value).toLocaleString(undefined, { maximumFractionDigits: 0 })}</b><span>ETB</span></p>
+        <Spark data={pts.map(p => p.value)} />
+        <div className="sa-chips">{hero.chips.map(c => <span key={c}>{c}</span>)}</div>
+      </section>
+      <nav className="sa-acts" aria-label="Shortcuts">
+        {acts.map(a => <button key={a.label} type="button" className={a.main ? "main" : ""} onClick={() => nav(a.to)}><span><a.Icon size={24} /></span>{a.label}</button>)}
+      </nav>
       {attn.length > 0 && <div className="sd-attn" role="status">{attn.map(a => <button key={a.text} onClick={() => nav(a.to)}><a.Icon size={16} />{a.text}</button>)}</div>}
       {pk && pk.length > 0 && (
         <section className="sd-ready" aria-label="Ready for the driver">
@@ -82,19 +88,18 @@ export default function Dashboard() {
               <ChevronRight size={20} />
             </button>))}
         </section>)}
-      <section className="sd-card">
-        <div className="sd-card-head"><h3>Your orders</h3><button className="sp-link" onClick={() => nav("/supplier/orders")}>All orders</button></div>
-        <div className="sd-flow">{flow.map((f, i) => <button type="button" key={f.label} className={f.n ? "on" : ""} onClick={() => nav("/supplier/orders")}><f.Icon size={20} /><b>{f.n}</b><small>{f.label}</small>{i < flow.length - 1 && <i aria-hidden="true" />}</button>)}</div>
-        {d.recent.length === 0 ? <p className="sd-none"><i><Package size={22} /></i>No orders yet<small>New purchase orders from stores appear here.</small></p> : (
-          <ul className="sd-list">{d.recent.map(o => (
-            <li key={o.id}><button onClick={() => nav("/supplier/orders")}><span><b>{o.po_number}</b><small>{o.store_name} · {dateOf(o.created_at)}</small></span><Pill s={o.status} /><em>{money(o.total_amount)}</em></button></li>))}
+      <section className="sa-card">
+        <div className="sa-head"><h3>Orders</h3><button className="sp-link" onClick={() => nav("/supplier/orders")}>All</button></div>
+        <div className="sa-flow">{flow.map(f => <button type="button" key={f.label} className={f.n ? "on" : ""} onClick={() => nav("/supplier/orders")}><b>{f.n}</b><small>{f.label === "With driver" ? "Driver" : f.label}</small></button>)}</div>
+        {d.recent.length === 0 ? <p className="sa-none"><Package size={22} />No orders yet</p> : (
+          <ul className="sa-list">{d.recent.slice(0, 3).map(o => (
+            <li key={o.id}><button onClick={() => nav("/supplier/orders")}>
+              <span className="ic"><Truck size={20} /></span>
+              <span className="tx"><b>{o.po_number}</b><small>{dateOf(o.created_at)}</small></span>
+              <span className="am"><b>{money(o.total_amount)}</b><em>{eta(o.status)}</em></span>
+            </button></li>))}
           </ul>)}
       </section>
-      <div className="sd-two">
-        <section className="sd-card"><div className="sd-card-head"><h3>Wholesale sales <small>30 days</small></h3></div>
-          {pts.some(p => p.value > 0) ? <Bars data={pts} /> : <p className="sd-none"><i><Truck size={22} /></i>No delivered orders yet<small>Delivered orders build this chart.</small></p>}
-        </section>
-      </div>
     </div>
   );
 }
