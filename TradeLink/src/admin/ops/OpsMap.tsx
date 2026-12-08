@@ -36,10 +36,12 @@ type Props = {
   agents: Agent[]; jobs: Job[]; layers: Layers; selection: Selection; now: number;
   places: SupplierPlace[]; driverInfo: DriverInfo[]; photos: Record<string, string>;
   onSelect: (s: Selection) => void;
+  /** Tilted 3D-style view. */
+  tilt?: boolean;
 };
 
 /** A real street map (OpenStreetMap tiles) with every driver, supplier pickup and waiting customer on it. */
-export default function OpsMap({ agents, jobs, layers, selection, now, places, driverInfo, photos, onSelect }: Props) {
+export default function OpsMap({ agents, jobs, layers, selection, now, places, driverInfo, photos, onSelect, tilt = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const group = useRef<any>(null);
@@ -155,5 +157,12 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selection?.kind, selection?.id]);
 
-  return <div ref={host} className="ops-map" role="application" aria-label="Live map of drivers, suppliers and customers" />;
+  // Re-measure after the tilt changes so tiles fill the tilted plane.
+  useEffect(() => { const m = map.current; if (m) setTimeout(() => m.invalidateSize(), 50); }, [tilt]);
+
+  return (
+    <div className={`ops-map-wrap${tilt ? " tilt" : ""}`}>
+      <div ref={host} className="ops-map" role="application" aria-label="Live map of drivers, suppliers and customers" />
+    </div>
+  );
 }
