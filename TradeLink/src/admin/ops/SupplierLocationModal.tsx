@@ -14,7 +14,7 @@ export default function SupplierLocationModal({ place, onClose, onDone }: { plac
   const [msg, setMsg] = useState("");
   const [moved, setMoved] = useState(place.lat != null);
   const { busy, run } = useAction();
-  const gps = async () => { setMsg("Finding an accurate position…"); try { const f = await getBestFix({ targetM: 30, maxMs: 20000 }); setPt({ lat: f.lat, lng: f.lng }); setMoved(true); setKey(k => k + 1); setMsg(`GPS accuracy about ${f.accuracy} m. Drag the pin onto the exact spot.`); } catch (e) { setMsg(e instanceof Error ? e.message : "Could not get GPS."); } };
+  const gps = async () => { setMsg("Finding an accurate position…"); try { const f = await getBestFix({ targetM: 15, maxMs: 30000 }); setPt({ lat: f.lat, lng: f.lng }); setMoved(true); setKey(k => k + 1); setMsg(`GPS accuracy about ${f.accuracy} m. Drag the pin onto the exact spot.`); } catch (e) { setMsg(e instanceof Error ? e.message : "Could not get GPS."); } };
   return (
     <Modal title={place.name} kicker={place.lat != null ? "CHANGE SHOP LOCATION" : "SET SHOP LOCATION"} onClose={onClose}>
       <button type="button" className="btn outline" onClick={() => void gps()} style={{ marginBottom: 10 }}><Crosshair size={15} /> Use my GPS (stand at the shop)</button>

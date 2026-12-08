@@ -29,7 +29,7 @@ export default function ShareLocation({ fix, onFix, onDraft, confirm, label, don
   const go = async () => {
     setBusy(true); setErr(""); setSeen(null); setByHand(false);
     try {
-      const f = await getBestFix({ targetM: 25, maxMs: 20000, onProgress: setSeen, handle: handle.current, onFix: x => { setDraft(x); onDraft?.(x); } });
+      const f = await getBestFix({ targetM: 15, maxMs: 30000, onProgress: setSeen, handle: handle.current, onFix: x => { setDraft(x); onDraft?.(x); } });
       setDraft(f);
       // A reading that is accurate enough is used straight away. A rough one is only a starting point: the person must place the pin by hand.
       if (f.accuracy <= maxAccuracy && !confirm) onFix(f);
