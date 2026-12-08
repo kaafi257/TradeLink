@@ -29,7 +29,7 @@ export default function ShareLocation({ fix, onFix, onDraft, confirm, label, don
   const go = async () => {
     setBusy(true); setErr(""); setSeen(null); setByHand(false);
     try {
-      const f = await getBestFix({ targetM: 15, maxMs: 30000, onProgress: setSeen, handle: handle.current, onFix: x => { setDraft(x); onDraft?.(x); } });
+      const f = await getBestFix({ targetM: 15, maxMs: 45000, onProgress: setSeen, handle: handle.current, onFix: x => { setDraft(x); onDraft?.(x); } });
       setDraft(f);
       // A reading that is accurate enough is used straight away. A rough one is only a starting point: the person must place the pin by hand.
       if (f.accuracy <= maxAccuracy && !confirm) onFix(f);
@@ -47,7 +47,7 @@ export default function ShareLocation({ fix, onFix, onDraft, confirm, label, don
     <div className={`gps-share ${ready ? "ok" : ""} ${className}`}>
       <button type="button" className={iconOnly ? "gps-icon" : undefined} aria-label={iconOnly ? (ready && !confirm ? doneLabel : label) : undefined} onClick={() => void go()} disabled={busy}>
         {busy ? <Loader2 size={iconOnly ? 20 : 16} className="gps-spin" /> : ready && !confirm ? <Check size={iconOnly ? 20 : 16} /> : <Crosshair size={iconOnly ? 20 : 16} />}
-        {!iconOnly && (busy ? (seen != null ? `Improving accuracy… about ${seen} m` : "Finding your location…") : ready && !confirm ? doneLabel : label)}
+        {!iconOnly && (busy ? (seen != null ? `Improving accuracy… about ${seen} m` : "Finding your location…") : ready && !confirm ? doneLabel : rough ? "Try again for exact GPS" : label)}
       </button>
       {iconOnly && busy && <small>{seen != null ? `About ${seen} m…` : "Finding you…"}</small>}
       {!draft && !busy && !compact && <small>For the best result choose <b>Precise</b> location when your phone asks, turn on GPS, and stand outside or by a window.</small>}
@@ -61,7 +61,7 @@ export default function ShareLocation({ fix, onFix, onDraft, confirm, label, don
       {draft && (
         <>
           {rough
-            ? <small className="gps-err">{draft.accuracy >= 5000 ? "Move the map to your area." : `Your phone could only find you within about ${draft.accuracy} m, so this is not exact.`} Zoom in and drag the pin onto the exact spot (your shop door or where you want the delivery).</small>
+            ? <small className="gps-err">{draft.accuracy >= 5000 ? "Move the map to your area." : `Your phone could only find you within about ${draft.accuracy} m, so this is not exact.`} Zoom in and drag the pin onto the exact spot (your shop door or where you want the delivery). For automatic exact GPS: turn Location on, set Precise location to ON for this site (Chrome: lock icon, Permissions), go outside, then tap the button again.</small>
             : <small>{byHand ? "Pin placed by hand." : `GPS accuracy about ${draft.accuracy} m.`} Drag the pin if it is not on the exact spot{confirm ? ", then press Save" : ""}.</small>}
           <Suspense fallback={<small>Loading map…</small>}><PinAdjust lat={draft.lat} lng={draft.lng} radius={byHand ? 0 : draft.accuracy} onMove={moved} /></Suspense>
           {confirm && <button type="button" onClick={() => void save()} disabled={busy || rough}><Check size={16} /> {rough ? "Place the pin first" : "Save this location"}</button>}
