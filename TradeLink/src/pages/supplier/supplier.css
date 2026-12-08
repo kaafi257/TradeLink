@@ -563,3 +563,10 @@ button.sd-flow-btn,.sd-flow>button{position:relative;display:grid;justify-items:
   .sp-dock a.on{color:#2f6bff}
   .sp-dock a.add{width:54px;height:54px;border-radius:18px;background:#2f6bff;color:#fff;justify-content:center;margin-top:-18px;box-shadow:0 8px 18px -6px #2f6bff99}
 }
+
+/* Pickup card: clear product pictures */
+.sp-pc-img.big{width:92px;height:92px;border-radius:16px;padding:0;cursor:zoom-in}
+button.sp-pc-img.big{font:inherit}
+.sp-zoom{position:fixed;inset:0;z-index:60;background:rgba(7,18,40,.88);display:grid;place-items:center;align-content:center;gap:12px;padding:20px;cursor:zoom-out}
+.sp-zoom img{max-width:100%;max-height:78dvh;object-fit:contain;border-radius:16px;background:#fff}
+.sp-zoom span{color:#fff;font-weight:600;font-size:14px;text-align:center}
