@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { baseLayer } from "../../lib/mapConfig";
 
 const dot = (c: string) => L.divIcon({ className: "", iconSize: [24, 24], iconAnchor: [12, 12], html: `<div style="width:24px;height:24px;border-radius:50%;background:${c};border:3px solid #fff;box-shadow:0 2px 8px #0b1f3a55"></div>` });
 
@@ -12,7 +13,7 @@ export default function TrackMap({ driver, drop }: { driver: [number, number]; d
   useEffect(() => {
     if (!host.current) return;
     const m = L.map(host.current, { center: driver, zoom: 15, zoomControl: true });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(m);
+    baseLayer(L).addTo(m);
     layer.current = L.layerGroup().addTo(m); map.current = m;
     setTimeout(() => m.invalidateSize(), 50);
     return () => { m.remove(); map.current = null; fitted.current = false; };

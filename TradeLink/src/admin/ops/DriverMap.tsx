@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "./ops.css";
+import { baseLayer } from "../../lib/mapConfig";
 
 type Pt = { lat: number; lng: number };
 type Job = { id: string; ref: string; status: string; supplier: (Pt & { name: string }) | null; dropoff: Pt | null };
@@ -21,7 +22,7 @@ export default function DriverMap({ here, jobs }: { here: [number, number] | nul
   useEffect(() => {
     if (!host.current) return;
     const m = L.map(host.current, { center: [9.5931, 41.8661], zoom: 13 });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(m);
+    baseLayer(L).addTo(m);
     group.current = L.layerGroup().addTo(m); map.current = m;
     setTimeout(() => m.invalidateSize(), 50);
     return () => { m.remove(); map.current = null; fitted.current = false; };

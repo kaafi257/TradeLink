@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import { getBestFix } from "../../lib/gps";
 import { Form, Modal, callRpc, useAction } from "../suite";
 import "./ops.css";
+import { baseLayer } from "../../lib/mapConfig";
 
 type Pt = [number, number];
 const CITY: Pt = [9.5931, 41.8661];
@@ -37,7 +38,7 @@ export default function PinPicker({ delivery, title, onClose, onDone }: { delive
   useEffect(() => {
     if (!host.current) return;
     const m = L.map(host.current, { center: CITY, zoom: 13 });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(m);
+    baseLayer(L).addTo(m);
     mapRef.current = m;
     m.on("click", (e: any) => place([e.latlng.lat, e.latlng.lng]));
     setTimeout(() => m.invalidateSize(), 50);
