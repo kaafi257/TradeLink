@@ -1,0 +1,5320 @@
+{
+  "version": 1,
+  "targets": [
+    "src/pages",
+    "src/components",
+    "src/lib"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "src/pages/ContentPage.tsx",
+      "file": "src/pages/ContentPage.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 28,
+      "file": "src/pages/ContentPage.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 28,
+      "file": "src/pages/ContentPage.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/Login.tsx",
+      "file": "src/pages/Login.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 98,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/register",
+      "line": 116,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 137,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/register",
+      "line": 136,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 36,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setLang",
+      "line": 40,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit login",
+      "line": 121,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEmail",
+      "line": 123,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setPassword",
+      "line": 125,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShow",
+      "line": 126,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setRemember",
+      "line": 131,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick forgot",
+      "line": 132,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick navigate",
+      "line": 136,
+      "file": "src/pages/Login.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/LoginHero.tsx",
+      "file": "src/pages/LoginHero.tsx",
+      "line": 1
+    },
+    {
+      "kind": "id",
+      "value": "lh-phone",
+      "line": 7,
+      "file": "src/pages/LoginHero.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "lh-floor",
+      "line": 8,
+      "file": "src/pages/LoginHero.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/PublicHome.tsx",
+      "file": "src/pages/PublicHome.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/checkout",
+      "line": 90,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/register",
+      "line": 487,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/register",
+      "line": 566,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "name",
+      "line": 202,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "phone",
+      "line": 203,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "email",
+      "line": 204,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "location",
+      "line": 205,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "notes",
+      "line": 206,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "coupon",
+      "line": 207,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "website",
+      "line": 208,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "name",
+      "line": 220,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "phone",
+      "line": 221,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "email",
+      "line": 222,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "location",
+      "line": 223,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "notes",
+      "line": 224,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "coupon",
+      "line": 225,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "website",
+      "line": 226,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onToken useCallback",
+      "line": 58,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown if",
+      "line": 132,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 134,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 141,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick switchType",
+      "line": 150,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick switchType",
+      "line": 151,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 153,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setLine",
+      "line": 165,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setLine",
+      "line": 166,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setLine",
+      "line": 167,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setLines",
+      "line": 170,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange pickProduct",
+      "line": 176,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setLines",
+      "line": 181,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setLines",
+      "line": 185,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick payNow",
+      "line": 197,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onToken onToken",
+      "line": 209,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onToken onToken",
+      "line": 227,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 234,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSale products.filter",
+      "line": 459,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onWishlist setWishOpen",
+      "line": 551,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onTrack setTrackOpen",
+      "line": 551,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onWishlist setWishOpen",
+      "line": 553,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRequest setQuoteOpen",
+      "line": 553,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAccount navigate",
+      "line": 553,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSearch const",
+      "line": 554,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPickIndustry openIndustry",
+      "line": 559,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPickCategory openCategory",
+      "line": 559,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSupplier setSupplier",
+      "line": 559,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMode changeMode",
+      "line": 561,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPickIndustry openIndustry",
+      "line": 561,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPickCategory openCategory",
+      "line": 561,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRfq setRfqOpen",
+      "line": 561,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAccount navigate",
+      "line": 561,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAll go",
+      "line": 561,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMode changeMode",
+      "line": 562,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onShop go",
+      "line": 563,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onQuote setRfqOpen",
+      "line": 563,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPick openIndustry",
+      "line": 564,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMore setMenuOpen",
+      "line": 564,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpen openPromo",
+      "line": 565,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOffers go",
+      "line": 566,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onQuote setRfqOpen",
+      "line": 566,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSupplier navigate",
+      "line": 566,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAll go",
+      "line": 567,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAll go",
+      "line": 568,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAll go",
+      "line": 569,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpen openPromo",
+      "line": 570,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMode changeMode",
+      "line": 571,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAll changeMode",
+      "line": 574,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpen setRfqOpen",
+      "line": 575,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onIndustry openIndustry",
+      "line": 579,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRequest setQuoteOpen",
+      "line": 579,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAccount navigate",
+      "line": 579,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQuoteOpen",
+      "line": 584,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setTrackOpen",
+      "line": 587,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setRfqOpen",
+      "line": 588,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onHome go",
+      "line": 589,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onCategories setMenuOpen",
+      "line": 589,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSearch go",
+      "line": 589,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onWishlist setWishOpen",
+      "line": 589,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRequest setQuoteOpen",
+      "line": 589,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setSupplier",
+      "line": 591,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setQuick",
+      "line": 592,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onStore setQuick",
+      "line": 592,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setWishOpen",
+      "line": 593,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMode changeMode",
+      "line": 594,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onLines setCart",
+      "line": 594,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setQuoteOpen",
+      "line": 594,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSent setCart",
+      "line": 594,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "offers",
+      "line": 567,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "featured",
+      "line": 568,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "new-arrivals",
+      "line": 569,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "wholesale",
+      "line": 574,
+      "file": "src/pages/PublicHome.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/SetPassword.tsx",
+      "file": "src/pages/SetPassword.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/admin",
+      "line": 25,
+      "file": "src/pages/SetPassword.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 39,
+      "file": "src/pages/SetPassword.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick navigate",
+      "line": 39,
+      "file": "src/pages/SetPassword.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 43,
+      "file": "src/pages/SetPassword.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setPassword",
+      "line": 44,
+      "file": "src/pages/SetPassword.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAgain",
+      "line": 45,
+      "file": "src/pages/SetPassword.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/checkout/Account.tsx",
+      "file": "src/pages/checkout/Account.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 115,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/account",
+      "line": 103,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "name",
+      "line": 67,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "phone",
+      "line": 68,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "name",
+      "line": 70,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "phone",
+      "line": 70,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "email",
+      "line": 72,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "password",
+      "line": 73,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "website",
+      "line": 74,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOut signOut",
+      "line": 13,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOut clearIdentity",
+      "line": 14,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onContact saveIdentity",
+      "line": 15,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 61,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 62,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 63,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 65,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOut",
+      "line": 103,
+      "file": "src/pages/checkout/Account.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/checkout/Checkout.tsx",
+      "file": "src/pages/checkout/Checkout.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 138,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 143,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "name",
+      "line": 179,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "phone",
+      "line": 180,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "email",
+      "line": 181,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "notes",
+      "line": 187,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "website",
+      "line": 188,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "method",
+      "line": 197,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "method",
+      "line": 202,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "method",
+      "line": 207,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "method",
+      "line": 212,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 150,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowItems",
+      "line": 154,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQty",
+      "line": 165,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQty",
+      "line": 167,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick remove",
+      "line": 170,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange cityTouched.current",
+      "line": 182,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onFix setWhere",
+      "line": 185,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onDraft guessCity",
+      "line": 185,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMethod",
+      "line": 197,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMethod",
+      "line": 202,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMethod",
+      "line": 207,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMethod",
+      "line": 212,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowSum",
+      "line": 222,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "co-sum",
+      "line": 153,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "co-who",
+      "line": 177,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "co-pay",
+      "line": 193,
+      "file": "src/pages/checkout/Checkout.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/checkout/DriverTracker.tsx",
+      "file": "src/pages/checkout/DriverTracker.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/checkout/Order.tsx",
+      "file": "src/pages/checkout/Order.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 122,
+      "file": "src/pages/checkout/Order.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "phone",
+      "line": 68,
+      "file": "src/pages/checkout/Order.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "txn",
+      "line": 187,
+      "file": "src/pages/checkout/Order.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick navigator.clipboard.writeText",
+      "line": 16,
+      "file": "src/pages/checkout/Order.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit ask",
+      "line": 67,
+      "file": "src/pages/checkout/Order.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onDone setOrder",
+      "line": 90,
+      "file": "src/pages/checkout/Order.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick window.print",
+      "line": 120,
+      "file": "src/pages/checkout/Order.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 180,
+      "file": "src/pages/checkout/Order.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFile",
+      "line": 185,
+      "file": "src/pages/checkout/Order.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/checkout/OrderCode.tsx",
+      "file": "src/pages/checkout/OrderCode.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onTheWay deliveryStatus",
+      "line": 11,
+      "file": "src/pages/checkout/OrderCode.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick navigator.clipboard.writeText",
+      "line": 31,
+      "file": "src/pages/checkout/OrderCode.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/checkout/SplitTracker.tsx",
+      "file": "src/pages/checkout/SplitTracker.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onWay d.stage",
+      "line": 57,
+      "file": "src/pages/checkout/SplitTracker.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick navigator.clipboard.writeText",
+      "line": 71,
+      "file": "src/pages/checkout/SplitTracker.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/checkout/TrackMap.tsx",
+      "file": "src/pages/checkout/TrackMap.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/checkout/checkout.css",
+      "file": "src/pages/checkout/checkout.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/checkout/parts.tsx",
+      "file": "src/pages/checkout/parts.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 15,
+      "file": "src/pages/checkout/parts.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/account",
+      "line": 18,
+      "file": "src/pages/checkout/parts.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/clothing/Clothing.tsx",
+      "file": "src/pages/clothing/Clothing.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "#fx-content",
+      "line": 78,
+      "file": "src/pages/clothing/Clothing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMode undefined",
+      "line": 61,
+      "file": "src/pages/clothing/Clothing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onLines f.syncCart",
+      "line": 63,
+      "file": "src/pages/clothing/Clothing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose f.setRequestOpen",
+      "line": 65,
+      "file": "src/pages/clothing/Clothing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSent f.clearCart",
+      "line": 66,
+      "file": "src/pages/clothing/Clothing.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "fx-content",
+      "line": 80,
+      "file": "src/pages/clothing/Clothing.tsx"
+    },
+    {
+      "kind": "route",
+      "value": ":id",
+      "line": 83,
+      "file": "src/pages/clothing/Clothing.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/clothing/Product.tsx",
+      "file": "src/pages/clothing/Product.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/clothing#catalogue",
+      "line": 30,
+      "file": "src/pages/clothing/Product.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/clothing",
+      "line": 40,
+      "file": "src/pages/clothing/Product.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "rel",
+      "line": 61,
+      "file": "src/pages/clothing/Product.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/clothing/clothing.css",
+      "file": "src/pages/clothing/clothing.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/clothing/parts.tsx",
+      "file": "src/pages/clothing/parts.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/clothing",
+      "line": 42,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/clothing#new",
+      "line": 52,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/clothing#new",
+      "line": 90,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 93,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick f.openPanel",
+      "line": 41,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 42,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setDd",
+      "line": 44,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setDd",
+      "line": 44,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onBlur if",
+      "line": 45,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setDd",
+      "line": 46,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 48,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 49,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 52,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 53,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick f.openPanel",
+      "line": 56,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick f.openPanel",
+      "line": 57,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick f.openPanel",
+      "line": 60,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 73,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 75,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose close",
+      "line": 87,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 89,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 90,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 91,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 93,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onChange",
+      "line": 116,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onChange",
+      "line": 118,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick f.toggleWish",
+      "line": 127,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick f.setQuick",
+      "line": 149,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setI",
+      "line": 177,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPointerDown start.current",
+      "line": 180,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPointerUp if",
+      "line": 181,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPointerCancel start.current",
+      "line": 182,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 185,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 186,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSize",
+      "line": 227,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setColor",
+      "line": 235,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setQty",
+      "line": 240,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick add",
+      "line": 244,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown if",
+      "line": 262,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 264,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAdded close",
+      "line": 271,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 272,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose close",
+      "line": 287,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 289,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 298,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 300,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange f.setQty",
+      "line": 302,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick f.removeFromCart",
+      "line": 306,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 314,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose close",
+      "line": 328,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 330,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 337,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 340,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick f.toggleWish",
+      "line": 344,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 345,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 371,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setQ",
+      "line": 373,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 374,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 382,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 393,
+      "file": "src/pages/clothing/parts.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/clothing/sections.tsx",
+      "file": "src/pages/clothing/sections.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/clothing#catalogue",
+      "line": 42,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/clothing#new",
+      "line": 43,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/clothing?sort=new#catalogue",
+      "line": 80,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/clothing?sale=1#catalogue",
+      "line": 110,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/clothing",
+      "line": 200,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/clothing#new",
+      "line": 202,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 204,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onError setPhoto",
+      "line": 30,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSale f.products.filter",
+      "line": 102,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick set",
+      "line": 170,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick set",
+      "line": 171,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick set",
+      "line": 172,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 176,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick set",
+      "line": 177,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 180,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick set",
+      "line": 184,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setLimit",
+      "line": 188,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "top",
+      "line": 29,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "new",
+      "line": 80,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "best",
+      "line": 92,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "catalogue",
+      "line": 167,
+      "file": "src/pages/clothing/sections.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/clothing/store.tsx",
+      "file": "src/pages/clothing/store.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/home.css",
+      "file": "src/pages/home.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/industry/IndustryStore.tsx",
+      "file": "src/pages/industry/IndustryStore.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 64,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 120,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 121,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 222,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit e.preventDefault",
+      "line": 124,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setQuery",
+      "line": 125,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQuery",
+      "line": 126,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSearchOpen",
+      "line": 128,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setMode",
+      "line": 131,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setMode",
+      "line": 132,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOnlySaved",
+      "line": 134,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 135,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setCat",
+      "line": 175,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setCat",
+      "line": 181,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQuery",
+      "line": 197,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSave wish.toggle",
+      "line": 209,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAdd if",
+      "line": 210,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 230,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMode setMode",
+      "line": 233,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onLines setCart",
+      "line": 233,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setOpen",
+      "line": 233,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSent setCart",
+      "line": 233,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPointerMove const",
+      "line": 250,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onSave",
+      "line": 254,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQty",
+      "line": 266,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQty",
+      "line": 268,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onAdd",
+      "line": 270,
+      "file": "src/pages/industry/IndustryStore.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/industry/build.css",
+      "file": "src/pages/industry/build.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/industry/decor.css",
+      "file": "src/pages/industry/decor.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/industry/farm.css",
+      "file": "src/pages/industry/farm.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/industry/food.css",
+      "file": "src/pages/industry/food.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/industry/fresh.css",
+      "file": "src/pages/industry/fresh.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/industry/tech.css",
+      "file": "src/pages/industry/tech.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/login.css",
+      "file": "src/pages/login.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/loginText.ts",
+      "file": "src/pages/loginText.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/Campaign.tsx",
+      "file": "src/pages/market/Campaign.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick s.go",
+      "line": 50,
+      "file": "src/pages/market/Campaign.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setI",
+      "line": 86,
+      "file": "src/pages/market/Campaign.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setPaused",
+      "line": 91,
+      "file": "src/pages/market/Campaign.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/Landing.tsx",
+      "file": "src/pages/market/Landing.tsx",
+      "line": 1
+    },
+    {
+      "kind": "field",
+      "value": "website",
+      "line": 227,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onShop",
+      "line": 30,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onQuote",
+      "line": 31,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick promo.run",
+      "line": 42,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setPi",
+      "line": 44,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onMore",
+      "line": 66,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPick",
+      "line": 69,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onQuote",
+      "line": 89,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick offerCount",
+      "line": 95,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onSupplier",
+      "line": 100,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOpen",
+      "line": 123,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOpen",
+      "line": 146,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPointerDown setHold",
+      "line": 173,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setHold",
+      "line": 173,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setHold",
+      "line": 173,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPointerUp window.setTimeout",
+      "line": 173,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onScroll const",
+      "line": 174,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick b.run",
+      "line": 175,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 177,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 224,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEmail",
+      "line": 226,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setBot",
+      "line": 227,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onError setFailed",
+      "line": 287,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setPaused",
+      "line": 307,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setPaused",
+      "line": 307,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onFocus setPaused",
+      "line": 307,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onBlur setPaused",
+      "line": 307,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onTouchStart touch.current",
+      "line": 308,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onTouchEnd const",
+      "line": 308,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick s.run",
+      "line": 324,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 328,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 329,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setI",
+      "line": 332,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "top",
+      "line": 25,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "categories",
+      "line": 65,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "campaigns",
+      "line": 116,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "lp-news",
+      "line": 226,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "top",
+      "line": 305,
+      "file": "src/pages/market/Landing.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/Market.tsx",
+      "file": "src/pages/market/Market.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "#top",
+      "line": 123,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#industries",
+      "line": 125,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#public-products",
+      "line": 126,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#contact",
+      "line": 127,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#industries",
+      "line": 139,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#public-products",
+      "line": 140,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#contact",
+      "line": 141,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/register",
+      "line": 761,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 762,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.preventDefault",
+      "line": 123,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.preventDefault",
+      "line": 125,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.preventDefault",
+      "line": 126,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.preventDefault",
+      "line": 127,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onSearch",
+      "line": 130,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onWishlist",
+      "line": 131,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onRequest",
+      "line": 132,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onAccount",
+      "line": 133,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setMenuOpen",
+      "line": 134,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.preventDefault",
+      "line": 139,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.preventDefault",
+      "line": 140,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.preventDefault",
+      "line": 141,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onAccount",
+      "line": 142,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onInstall",
+      "line": 143,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPick",
+      "line": 204,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit e.preventDefault",
+      "line": 243,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setQuery",
+      "line": 245,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onFocus setFocus",
+      "line": 245,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onBlur window.setTimeout",
+      "line": 245,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQuery",
+      "line": 247,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown e.preventDefault",
+      "line": 254,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick pick",
+      "line": 254,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onMode",
+      "line": 264,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onMode",
+      "line": 265,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPick onPickIndustry",
+      "line": 270,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPick",
+      "line": 284,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPointerMove glow",
+      "line": 318,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick shelf.open",
+      "line": 321,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick shelf.toggleWish",
+      "line": 328,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick shelf.open",
+      "line": 329,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick shelf.open",
+      "line": 333,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick shelf.open",
+      "line": 337,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick if",
+      "line": 339,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick if",
+      "line": 374,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick shelf.open",
+      "line": 376,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick shelf.toggleWish",
+      "line": 377,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setDeptOpen",
+      "line": 413,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick choose",
+      "line": 417,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick choose",
+      "line": 425,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick choose",
+      "line": 430,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSearch",
+      "line": 441,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSort",
+      "line": 443,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onMode",
+      "line": 450,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onMode",
+      "line": 451,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick choose",
+      "line": 456,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick choose",
+      "line": 457,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSearch",
+      "line": 458,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setLimit",
+      "line": 463,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onScroll upd",
+      "line": 486,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 487,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 488,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onViewAll",
+      "line": 509,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOpen",
+      "line": 539,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 554,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 556,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setChip",
+      "line": 594,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setChip",
+      "line": 595,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setMore",
+      "line": 599,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 635,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 637,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQty",
+      "line": 643,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setQty",
+      "line": 644,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQty",
+      "line": 645,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick shelf.toggleWish",
+      "line": 649,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 655,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick shelf.open",
+      "line": 661,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onStore",
+      "line": 666,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick shelf.addToRequest",
+      "line": 667,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 680,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 682,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 684,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 691,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick shelf.addToRequest",
+      "line": 694,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick shelf.toggleWish",
+      "line": 695,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onIndustry",
+      "line": 753,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 759,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onRequest",
+      "line": 760,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.preventDefault",
+      "line": 762,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 791,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "top",
+      "line": 236,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "industries",
+      "line": 281,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "public-products",
+      "line": 410,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "suppliers",
+      "line": 525,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "best-sellers",
+      "line": 590,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "contact",
+      "line": 746,
+      "file": "src/pages/market/Market.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/Trade.tsx",
+      "file": "src/pages/market/Trade.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "#contact",
+      "line": 62,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#top",
+      "line": 141,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/account",
+      "line": 328,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setTheme",
+      "line": 30,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick supabase.rpc",
+      "line": 56,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onWishlist",
+      "line": 60,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onTrack",
+      "line": 61,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.preventDefault",
+      "line": 62,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 93,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onChange",
+      "line": 99,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick openMenu",
+      "line": 140,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick e.preventDefault",
+      "line": 141,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 143,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setScope",
+      "line": 144,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setQ",
+      "line": 145,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onFocus setFocus",
+      "line": 145,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onBlur window.setTimeout",
+      "line": 145,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setQ",
+      "line": 147,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown e.preventDefault",
+      "line": 154,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick pick",
+      "line": 154,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onWishlist",
+      "line": 163,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onRequest",
+      "line": 164,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onAccount",
+      "line": 165,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onMode",
+      "line": 178,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onMode",
+      "line": 179,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 205,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 207,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 208,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick if",
+      "line": 209,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onRfq",
+      "line": 210,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMode onMode",
+      "line": 212,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setOpen",
+      "line": 214,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAccount setOpen",
+      "line": 215,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAll setOpen",
+      "line": 215,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPickIndustry setOpen",
+      "line": 216,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPickCategory setOpen",
+      "line": 216,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 224,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 225,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 253,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 255,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onAccount",
+      "line": 256,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onAll",
+      "line": 257,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPickIndustry",
+      "line": 265,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpenId",
+      "line": 266,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPickCategory",
+      "line": 268,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown if",
+      "line": 315,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 317,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick open",
+      "line": 323,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 328,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 330,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setNum",
+      "line": 331,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setPhone",
+      "line": 332,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setHover",
+      "line": 367,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setHover",
+      "line": 371,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPickIndustry",
+      "line": 372,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onFocus setHover",
+      "line": 372,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPickCategory",
+      "line": 382,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setHold",
+      "line": 387,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setHold",
+      "line": 387,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPickIndustry",
+      "line": 394,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setN",
+      "line": 400,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setN",
+      "line": 403,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setN",
+      "line": 403,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onAll",
+      "line": 420,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOpen",
+      "line": 438,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOpen",
+      "line": 457,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown if",
+      "line": 502,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 504,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setDone",
+      "line": 513,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 515,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setInd",
+      "line": 517,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setPid",
+      "line": 518,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setQty",
+      "line": 521,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 522,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 524,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setCoupon",
+      "line": 525,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 527,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 528,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 529,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 531,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClick",
+      "line": 550,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "top",
+      "line": 365,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "suppliers",
+      "line": 434,
+      "file": "src/pages/market/Trade.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/banner.css",
+      "file": "src/pages/market/banner.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/campaign.css",
+      "file": "src/pages/market/campaign.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/footerA2.css",
+      "file": "src/pages/market/footerA2.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/header.css",
+      "file": "src/pages/market/header.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/landing.css",
+      "file": "src/pages/market/landing.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/market.css",
+      "file": "src/pages/market/market.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/navfooter.css",
+      "file": "src/pages/market/navfooter.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/product-grid.css",
+      "file": "src/pages/market/product-grid.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/storefront.css",
+      "file": "src/pages/market/storefront.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/market/trade.css",
+      "file": "src/pages/market/trade.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/requestCard.css",
+      "file": "src/pages/requestCard.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/Dashboard.tsx",
+      "file": "src/pages/supplier/Dashboard.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick nav",
+      "line": 99,
+      "file": "src/pages/supplier/Dashboard.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick nav",
+      "line": 111,
+      "file": "src/pages/supplier/Dashboard.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick nav",
+      "line": 113,
+      "file": "src/pages/supplier/Dashboard.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick nav",
+      "line": 118,
+      "file": "src/pages/supplier/Dashboard.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick nav",
+      "line": 125,
+      "file": "src/pages/supplier/Dashboard.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick nav",
+      "line": 126,
+      "file": "src/pages/supplier/Dashboard.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick nav",
+      "line": 129,
+      "file": "src/pages/supplier/Dashboard.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "sa-g",
+      "line": 23,
+      "file": "src/pages/supplier/Dashboard.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/Orders.tsx",
+      "file": "src/pages/supplier/Orders.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClose onClose",
+      "line": 43,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setPlan",
+      "line": 54,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setPlan",
+      "line": 55,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setNote",
+      "line": 66,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick download",
+      "line": 69,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick accept",
+      "line": 70,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick act",
+      "line": 71,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick act",
+      "line": 72,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick act",
+      "line": 73,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setF",
+      "line": 91,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 96,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setOpen",
+      "line": 97,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onDone setOpen",
+      "line": 97,
+      "file": "src/pages/supplier/Orders.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/Payments.tsx",
+      "file": "src/pages/supplier/Payments.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setRc",
+      "line": 46,
+      "file": "src/pages/supplier/Payments.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setRc",
+      "line": 50,
+      "file": "src/pages/supplier/Payments.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/Pickups.tsx",
+      "file": "src/pages/supplier/Pickups.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setN",
+      "line": 54,
+      "file": "src/pages/supplier/Pickups.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setN",
+      "line": 54,
+      "file": "src/pages/supplier/Pickups.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick save",
+      "line": 56,
+      "file": "src/pages/supplier/Pickups.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick save",
+      "line": 57,
+      "file": "src/pages/supplier/Pickups.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setZoom",
+      "line": 102,
+      "file": "src/pages/supplier/Pickups.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setZoom",
+      "line": 119,
+      "file": "src/pages/supplier/Pickups.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/Portal.tsx",
+      "file": "src/pages/supplier/Portal.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/profile",
+      "line": 190,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/products",
+      "line": 221,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/profile",
+      "line": 226,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier",
+      "line": 229,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier",
+      "line": 234,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/orders",
+      "line": 235,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/products",
+      "line": 236,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/payments",
+      "line": 237,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/profile",
+      "line": 238,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 250,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/admin",
+      "line": 251,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/profile",
+      "line": 83,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/profile",
+      "line": 109,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier/notifications",
+      "line": 207,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick navigate",
+      "line": 83,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick resubmit",
+      "line": 84,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick navigate",
+      "line": 109,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick markRead",
+      "line": 125,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick markRead",
+      "line": 130,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick signOut",
+      "line": 170,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setDrawer",
+      "line": 178,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setDrawer",
+      "line": 180,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick signOut",
+      "line": 191,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setDrawer",
+      "line": 196,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setBell",
+      "line": 201,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick markRead",
+      "line": 204,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick markRead",
+      "line": 207,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick signOut",
+      "line": 256,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "route",
+      "value": "products",
+      "line": 220,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "route",
+      "value": "inventory",
+      "line": 221,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "route",
+      "value": "orders",
+      "line": 222,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "route",
+      "value": "payments",
+      "line": 223,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "route",
+      "value": "promotions",
+      "line": 224,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "route",
+      "value": "support",
+      "line": 226,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "route",
+      "value": "profile",
+      "line": 227,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "route",
+      "value": "notifications",
+      "line": 228,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "route",
+      "value": "*",
+      "line": 229,
+      "file": "src/pages/supplier/Portal.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/Products.tsx",
+      "file": "src/pages/supplier/Products.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClose onClose",
+      "line": 48,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 49,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 52,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 53,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick set",
+      "line": 57,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange addImages",
+      "line": 59,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 65,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 66,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 67,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 73,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 74,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 75,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 76,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 83,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 84,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick set",
+      "line": 85,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick set",
+      "line": 87,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 89,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 92,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setQ",
+      "line": 131,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSt",
+      "line": 132,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setCf",
+      "line": 133,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setEdit",
+      "line": 134,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setEdit",
+      "line": 156,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick toggle",
+      "line": 157,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setEdit",
+      "line": 162,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onDone setEdit",
+      "line": 162,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "sp-units",
+      "line": 66,
+      "file": "src/pages/supplier/Products.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/Profile.tsx",
+      "file": "src/pages/supplier/Profile.tsx",
+      "line": 1
+    },
+    {
+      "kind": "field",
+      "value": "name",
+      "line": 88,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "business_type",
+      "line": 92,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "location",
+      "line": 97,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "address",
+      "line": 99,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "about",
+      "line": 100,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "owner_name",
+      "line": 102,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "phone",
+      "line": 104,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "email",
+      "line": 105,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit save",
+      "line": 86,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick logoInput.current.click",
+      "line": 127,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange changeLogo",
+      "line": 130,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick docInput.current.click",
+      "line": 135,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange addDocs",
+      "line": 136,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick openDoc",
+      "line": 141,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick removeDoc",
+      "line": 142,
+      "file": "src/pages/supplier/Profile.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/Promotions.tsx",
+      "file": "src/pages/supplier/Promotions.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setPromoForm",
+      "line": 64,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick act",
+      "line": 65,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick act",
+      "line": 66,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick act",
+      "line": 68,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick act",
+      "line": 69,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick act",
+      "line": 71,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick act",
+      "line": 72,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick act",
+      "line": 76,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick act",
+      "line": 77,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setCouponForm",
+      "line": 84,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick cact",
+      "line": 85,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick cact",
+      "line": 87,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick cact",
+      "line": 88,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick cact",
+      "line": 89,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTab",
+      "line": 99,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setFilter",
+      "line": 108,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setFilter",
+      "line": 109,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setPromoForm",
+      "line": 121,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onCancel setPromoForm",
+      "line": 123,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onDone setPromoForm",
+      "line": 123,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setCouponForm",
+      "line": 125,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onCancel setCouponForm",
+      "line": 126,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onDone setCouponForm",
+      "line": 127,
+      "file": "src/pages/supplier/Promotions.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/Register.tsx",
+      "file": "src/pages/supplier/Register.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 251,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 251,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/supplier",
+      "line": 150,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "business_name",
+      "line": 176,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "industry_id",
+      "line": 179,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "business_type",
+      "line": 185,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "location",
+      "line": 192,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "address",
+      "line": 193,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "about",
+      "line": 195,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "owner_name",
+      "line": 209,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "phone",
+      "line": 211,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "email",
+      "line": 212,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "password",
+      "line": 215,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "password2",
+      "line": 216,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "website",
+      "line": 242,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick navigate",
+      "line": 150,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 165,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setStep",
+      "line": 168,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick if",
+      "line": 169,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setIndustryId",
+      "line": 179,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setBizType",
+      "line": 185,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onFix setShop",
+      "line": 200,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick logoInput.current.click",
+      "line": 224,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onError setPreviewBad",
+      "line": 225,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setLogo",
+      "line": 228,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange pickLogo",
+      "line": 229,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick docInput.current.click",
+      "line": 232,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange addDocs",
+      "line": 234,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setDocs",
+      "line": 235,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onToken setToken",
+      "line": 243,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setStep",
+      "line": 246,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick goNext",
+      "line": 248,
+      "file": "src/pages/supplier/Register.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/Support.tsx",
+      "file": "src/pages/supplier/Support.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/context.tsx",
+      "file": "src/pages/supplier/context.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/files.ts",
+      "file": "src/pages/supplier/files.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/ops.tsx",
+      "file": "src/pages/supplier/ops.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown if",
+      "line": 51,
+      "file": "src/pages/supplier/ops.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 53,
+      "file": "src/pages/supplier/ops.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/pages/supplier/supplier.css",
+      "file": "src/pages/supplier/supplier.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/BannerPopup.tsx",
+      "file": "src/components/BannerPopup.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown if",
+      "line": 37,
+      "file": "src/components/BannerPopup.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 39,
+      "file": "src/components/BannerPopup.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick copy",
+      "line": 42,
+      "file": "src/components/BannerPopup.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick use",
+      "line": 46,
+      "file": "src/components/BannerPopup.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 47,
+      "file": "src/components/BannerPopup.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/Brand.tsx",
+      "file": "src/components/Brand.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/CategoryPicker.tsx",
+      "file": "src/components/CategoryPicker.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 45,
+      "file": "src/components/CategoryPicker.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setQ",
+      "line": 52,
+      "file": "src/components/CategoryPicker.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onKeyDown key",
+      "line": 52,
+      "file": "src/components/CategoryPicker.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setHi",
+      "line": 55,
+      "file": "src/components/CategoryPicker.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseDown e.preventDefault",
+      "line": 55,
+      "file": "src/components/CategoryPicker.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick choose",
+      "line": 55,
+      "file": "src/components/CategoryPicker.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/CityPicker.tsx",
+      "file": "src/components/CityPicker.tsx",
+      "line": 1
+    },
+    {
+      "kind": "field",
+      "value": "city",
+      "line": 14,
+      "file": "src/components/CityPicker.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "zone",
+      "line": 21,
+      "file": "src/components/CityPicker.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "city",
+      "line": 33,
+      "file": "src/components/CityPicker.tsx"
+    },
+    {
+      "kind": "field",
+      "value": "zone",
+      "line": 41,
+      "file": "src/components/CityPicker.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange onChange",
+      "line": 14,
+      "file": "src/components/CityPicker.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange onChange",
+      "line": 21,
+      "file": "src/components/CityPicker.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange onChange",
+      "line": 33,
+      "file": "src/components/CityPicker.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange onChange",
+      "line": 41,
+      "file": "src/components/CityPicker.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/ContactActions.tsx",
+      "file": "src/components/ContactActions.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 62,
+      "file": "src/components/ContactActions.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/InstallPrompt.tsx",
+      "file": "src/components/InstallPrompt.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 30,
+      "file": "src/components/InstallPrompt.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick close",
+      "line": 33,
+      "file": "src/components/InstallPrompt.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick app.install",
+      "line": 33,
+      "file": "src/components/InstallPrompt.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/NotifyWatcher.tsx",
+      "file": "src/components/NotifyWatcher.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/PayoutReceipt.tsx",
+      "file": "src/components/PayoutReceipt.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick if",
+      "line": 41,
+      "file": "src/components/PayoutReceipt.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 43,
+      "file": "src/components/PayoutReceipt.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick print",
+      "line": 48,
+      "file": "src/components/PayoutReceipt.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick share",
+      "line": 49,
+      "file": "src/components/PayoutReceipt.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick copy",
+      "line": 50,
+      "file": "src/components/PayoutReceipt.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/PinAdjust.tsx",
+      "file": "src/components/PinAdjust.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/ProductContact.tsx",
+      "file": "src/components/ProductContact.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick send",
+      "line": 51,
+      "file": "src/components/ProductContact.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/ProductGallery.tsx",
+      "file": "src/components/ProductGallery.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onPick",
+      "line": 28,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setOpen",
+      "line": 47,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 52,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 53,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPick setAt",
+      "line": 57,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onIndex setAt",
+      "line": 59,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setOpen",
+      "line": 59,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setZoom",
+      "line": 133,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setZ",
+      "line": 134,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 135,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPointerDown down",
+      "line": 138,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPointerMove move",
+      "line": 138,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPointerUp up",
+      "line": 138,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPointerCancel up",
+      "line": 138,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onWheel wheel",
+      "line": 138,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 143,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 144,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPick setAt",
+      "line": 145,
+      "file": "src/components/ProductGallery.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/ProductShowcase.tsx",
+      "file": "src/components/ProductShowcase.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setPaused",
+      "line": 39,
+      "file": "src/components/ProductShowcase.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setPaused",
+      "line": 39,
+      "file": "src/components/ProductShowcase.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onQuote",
+      "line": 52,
+      "file": "src/components/ProductShowcase.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setIndex",
+      "line": 59,
+      "file": "src/components/ProductShowcase.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/ShareLocation.css",
+      "file": "src/components/ShareLocation.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/ShareLocation.tsx",
+      "file": "src/components/ShareLocation.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick go",
+      "line": 48,
+      "file": "src/components/ShareLocation.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick byMap",
+      "line": 58,
+      "file": "src/components/ShareLocation.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMove moved",
+      "line": 66,
+      "file": "src/components/ShareLocation.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick save",
+      "line": 67,
+      "file": "src/components/ShareLocation.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/ThemePicker.tsx",
+      "file": "src/components/ThemePicker.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setTheme",
+      "line": 10,
+      "file": "src/components/ThemePicker.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/Turnstile.tsx",
+      "file": "src/components/Turnstile.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/category-picker.css",
+      "file": "src/components/category-picker.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/install-prompt.css",
+      "file": "src/components/install-prompt.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/payoutReceipt.css",
+      "file": "src/components/payoutReceipt.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/promo/PromoUI.tsx",
+      "file": "src/components/promo/PromoUI.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onChange",
+      "line": 75,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 161,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 168,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick set",
+      "line": 172,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick set",
+      "line": 178,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 180,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 181,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 183,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 189,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 190,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 194,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 197,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 198,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 199,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick endIn",
+      "line": 207,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 210,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 211,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setFile",
+      "line": 224,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange const",
+      "line": 229,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 234,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 235,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onCancel",
+      "line": 240,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit submit",
+      "line": 266,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 268,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick set",
+      "line": 269,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 271,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 272,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 275,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 276,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 277,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 280,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 281,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 284,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 285,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 288,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange set",
+      "line": 289,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onCancel",
+      "line": 293,
+      "file": "src/components/promo/PromoUI.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/promo/promo.css",
+      "file": "src/components/promo/promo.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/ui.tsx",
+      "file": "src/components/ui.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/SiteChrome.tsx",
+      "file": "src/lib/SiteChrome.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/login",
+      "line": 56,
+      "file": "src/lib/SiteChrome.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick stopPreview",
+      "line": 34,
+      "file": "src/lib/SiteChrome.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/assets.ts",
+      "file": "src/lib/assets.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/auth.tsx",
+      "file": "src/lib/auth.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/checkout.ts",
+      "file": "src/lib/checkout.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/cityGuess.ts",
+      "file": "src/lib/cityGuess.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/contact.ts",
+      "file": "src/lib/contact.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/coupon.ts",
+      "file": "src/lib/coupon.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/customers.ts",
+      "file": "src/lib/customers.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/format.ts",
+      "file": "src/lib/format.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/gallery.ts",
+      "file": "src/lib/gallery.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/gps.ts",
+      "file": "src/lib/gps.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/icons.tsx",
+      "file": "src/lib/icons.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/install.tsx",
+      "file": "src/lib/install.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/messageTemplate.ts",
+      "file": "src/lib/messageTemplate.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/photo.ts",
+      "file": "src/lib/photo.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/promo.ts",
+      "file": "src/lib/promo.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/promoMedia.ts",
+      "file": "src/lib/promoMedia.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/qr.ts",
+      "file": "src/lib/qr.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/siteControls.tsx",
+      "file": "src/lib/siteControls.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 37,
+      "file": "src/lib/siteControls.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/siteSettings.ts",
+      "file": "src/lib/siteSettings.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/siteTheme.ts",
+      "file": "src/lib/siteTheme.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/socials.css",
+      "file": "src/lib/socials.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/socials.tsx",
+      "file": "src/lib/socials.tsx",
+      "line": 1
+    },
+    {
+      "kind": "id",
+      "value": "tl-ig",
+      "line": 8,
+      "file": "src/lib/socials.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/storefront.ts",
+      "file": "src/lib/storefront.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/supabase.ts",
+      "file": "src/lib/supabase.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/theme.ts",
+      "file": "src/lib/theme.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/track.ts",
+      "file": "src/lib/track.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/upload.ts",
+      "file": "src/lib/upload.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/vibrate.ts",
+      "file": "src/lib/vibrate.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/viewAs.css",
+      "file": "src/lib/viewAs.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/viewAs.tsx",
+      "file": "src/lib/viewAs.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setBusy",
+      "line": 61,
+      "file": "src/lib/viewAs.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/lib/wishlist.ts",
+      "file": "src/lib/wishlist.ts",
+      "line": 1
+    }
+  ]
+}
