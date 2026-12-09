@@ -146,7 +146,7 @@
 /* Product cards */
 .hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:24px}
 .hm-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px #09385e0d,0 8px 24px -12px #09385e26;transition:transform .25s ease,box-shadow .25s ease}
-.hm-card:hover{transform:translateY(-4px);box-shadow:0 2px 4px #09385e10,0 22px 40px -16px #09385e40}
+.hm-card:hover{box-shadow:0 2px 4px #09385e10,0 22px 40px -16px #09385e40}
 .hm-card .media{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--bg)}
 .hm-card .media::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(to top,#09385e59,transparent);pointer-events:none}
 .hm-card .media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
@@ -183,7 +183,7 @@
 .hm-industries button{display:inline-flex;align-items:center;gap:7px}
 .hm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:30px}
 .hm-tile{position:relative;isolation:isolate;overflow:hidden;border:2px solid transparent;border-radius:16px;min-height:150px;padding:0;color:#fff;background:var(--deep);display:flex;align-items:flex-end;text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s}
-.hm-tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -14px #09385e80}
+.hm-tile:hover{box-shadow:0 14px 30px -14px #09385e80}
 .hm-tile.on{border-color:var(--gold);box-shadow:0 0 0 3px #e9a71b40}
 .hm-tile img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .hm-tile:hover img{transform:scale(1.05)}
@@ -565,8 +565,8 @@ body:has(.hm-mobile){overflow:hidden}
 .hm-shop-env[data-mode="individual"] .hm-card{border-radius:28px;border:2px solid color-mix(in srgb,var(--cb) 55%,#fff);box-shadow:0 22px 40px -22px var(--ca)}
 .hm-shop-env[data-mode="individual"] .hm-card .cta{border-radius:99px}
 .hm-shop-env[data-mode="individual"] .hm-card .price b{font-size:1.75rem}
-.hm-shop-env[data-mode="individual"] .hm-card:hover{transform:translateY(-6px) rotate(-.6deg)}
-.hm-shop-env[data-mode="business"] .hm-card:hover{transform:translateY(-4px)}
+.hm-shop-env[data-mode="individual"] .hm-card:hover{}
+.hm-shop-env[data-mode="business"] .hm-card:hover{}
 
 @media(prefers-reduced-motion:reduce){
   .env-pat,.hm-tile::before,.hm-banner,.hm-banner::before,.bn-ico,.bn-float svg{animation:none}
@@ -680,7 +680,7 @@ body:has(.hm-mobile){overflow:hidden}
 .hm-shop-env .hm-banner[data-style="build"] .bn-float{color:#16181b99}
 
 .hm-shop-env .hm-card[data-style="build"]{background:#2a2f35;color:#f3f4f6;border:0;border-left:6px solid var(--bb,#ffc21a);border-radius:0;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%);box-shadow:none}
-.hm-shop-env .hm-card[data-style="build"]:hover{transform:translateY(-4px)}
+.hm-shop-env .hm-card[data-style="build"]:hover{}
 .hm-shop-env .hm-card[data-style="build"] .media{border-radius:0;background:#1b1e22}
 .hm-shop-env .hm-card[data-style="build"] .media::after{background:linear-gradient(to top,#1b1e22cc,transparent)}
 .hm-shop-env .hm-card[data-style="build"] .badge{border-radius:4px;background:#ffc21a;color:#1b1e22;box-shadow:none}
@@ -715,7 +715,7 @@ body:has(.hm-mobile){overflow:hidden}
 .hm-shop-env .hm-banner[data-style="fresh"]::before{background-image:radial-gradient(circle at 14px 14px,#ffffff66 0 5px,transparent 6px),radial-gradient(circle at 48px 40px,#ffffff44 0 9px,transparent 10px);background-size:72px 72px}
 
 .hm-shop-env .hm-card[data-style="fresh"]{border-radius:36px;border:2px solid #b7ece6;background:#fff;box-shadow:0 24px 40px -24px #0f9d98}
-.hm-shop-env .hm-card[data-style="fresh"]:hover{transform:translateY(-6px)}
+.hm-shop-env .hm-card[data-style="fresh"]:hover{}
 .hm-shop-env .hm-card[data-style="fresh"] .media{margin:10px 10px 0;border-radius:28px}
 .hm-shop-env .hm-card[data-style="fresh"] .badge{border-radius:50%;background:linear-gradient(135deg,#0f9d98,#37c9bf)}
 .hm-shop-env .hm-card[data-style="fresh"] .cta,.hm-shop-env .hm-card[data-style="fresh"] .cta.green{border-radius:99px;background:linear-gradient(135deg,#0f9d98,#37c9bf);color:#fff}

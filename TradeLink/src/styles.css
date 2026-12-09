@@ -157,3 +157,11 @@ body:has(.modal-backdrop){overflow:hidden}
 .admin-layout.collapsed .sidebar-brand .brand .brand-full{display:none}
 .admin-layout.collapsed .sidebar-brand .brand .brand-mark-only{display:block;height:34px}
 @media(max-width:520px){.brand .brand-full{height:36px}}
+
+/* Public site: keyboard focus for search and form fields whose own outline is removed. Shows only for keyboard focus. */
+.mk-searchbox:has(input:focus-visible),.mk-shop-search:has(input:focus-visible),.hm-search:has(input:focus-visible),.fd-search:has(input:focus-visible),
+.fx-find:has(input:focus-visible),.fx-find:has(select:focus-visible),.fx-sort:has(select:focus-visible),.fx-search-in:has(input:focus-visible),
+.lp-t-right:has(input:focus-visible),.tl-scope:has(select:focus-visible),.mk-sort:has(select:focus-visible),.co-fields :is(input,textarea):focus-visible,.co-ref:focus-visible{
+  outline:2px solid #0b6bb0;outline-offset:2px}
+/* Decorative loops stop for people who ask for less motion. */
+@media (prefers-reduced-motion:reduce){.mk-orbit .pulse,.cmp-box,.fx-stock.low i,.fd-stock.in i::after{animation:none!important}}

@@ -8,11 +8,11 @@ html .public-site footer.mk-footer.mk-f2::before{display:none}
 html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec{border-top:1px solid #ffffff22;padding:0;display:block}
 html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mk-f2 details.mk-f2-sec>summary::-webkit-details-marker{display:none}
-html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec h4{margin:0;font:700 15px 'Inter',sans-serif;letter-spacing:0;text-transform:none;color:#fff}
+html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec h4{margin:0;font:700 15px 'Public Sans',system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#fff}
 .mk-f2 details.mk-f2-sec>summary svg{color:#9dbbff;transition:transform .2s}
 .mk-f2 details.mk-f2-sec[open]>summary svg{transform:rotate(180deg)}
 html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec ul{display:grid;gap:0;margin:0 0 8px;padding:0;list-style:none}
-html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec li a,html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec li button,html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec li>span{display:flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;color:#fff;font:500 14.5px 'Inter',sans-serif;text-align:left;text-decoration:none}
+html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec li a,html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec li button,html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec li>span{display:flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;color:#fff;font:500 14.5px 'Public Sans',system-ui,sans-serif;text-align:left;text-decoration:none}
 html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec li svg{color:#9dbbff;flex:none;margin:0}
 html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec li a:hover,html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec li button:hover{color:#bcd2ff}
 .mk-f2 details.mk-f2-sec .contact-icons{margin:0 0 12px}
@@ -23,7 +23,7 @@ html .public-site footer.mk-footer.mk-f2 .mk-copy small{color:#b7c6e6}
   html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec{border-top:0}
   html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec>summary{pointer-events:none;min-height:36px}
   .mk-f2 details.mk-f2-sec>summary svg{display:none}
-  html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec h4{font:700 11px 'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8fa6d6}
+  html .public-site footer.mk-footer.mk-f2 details.mk-f2-sec h4{font:700 11px 'Public Sans',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8fa6d6}
 }
 @media(prefers-reduced-motion:reduce){.mk-f2 details.mk-f2-sec>summary svg{transition:none}}
 @media(min-width:761px){

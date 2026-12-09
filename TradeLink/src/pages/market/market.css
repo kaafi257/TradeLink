@@ -73,7 +73,7 @@
 .mk-inds{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .mk-ind{display:grid;justify-items:center;align-content:center;gap:2px;text-align:center;min-height:104px;padding:12px 8px;border:1px solid var(--mk-line);background:var(--surface,#fff);border-radius:14px;color:var(--mk-ink);transition:transform .2s,box-shadow .2s,border-color .2s;animation:mk-rise .5s ease both;animation-delay:calc(var(--k,0) * 35ms)}
 @keyframes mk-rise{from{opacity:0;transform:translateY(8px)}}
-.mk-ind:hover{transform:translateY(-3px);border-color:var(--ta);box-shadow:0 14px 26px -18px var(--ta)}
+.mk-ind:hover{border-color:var(--ta);box-shadow:0 14px 26px -18px var(--ta)}
 .mk-ind:active{transform:scale(.97)}
 .mk-ind .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tt);color:var(--ti);margin-bottom:6px;transition:transform .25s}
 .mk-ind:hover .ic{transform:rotate(-8deg) scale(1.08)}
@@ -87,7 +87,7 @@
 @media(max-width:980px){.mk-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.mk-grid{grid-template-columns:repeat(2,1fr);gap:10px}}
 .mk-card{position:relative;display:flex;flex-direction:column;background:var(--surface,#fff);border:1px solid var(--mk-line);border-radius:14px;overflow:hidden;transition:box-shadow .25s,transform .25s;animation:mk-rise .45s ease both}
-.mk-card:hover{transform:translateY(-3px);box-shadow:0 18px 30px -22px #0e2a40aa}
+.mk-card:hover{box-shadow:0 18px 30px -22px #0e2a40aa}
 .mk-media{display:block;width:100%;aspect-ratio:1/1;border:0;padding:0;background:var(--mk-soft);overflow:hidden}
 .mk-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
 .mk-card:hover .mk-media img{transform:scale(1.05)}
@@ -212,7 +212,7 @@
 /* suppliers directory */
 .mk-sups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .mk-sup{position:relative;display:grid;gap:10px;align-content:start;padding:16px;background:var(--surface,#fff);border:1px solid var(--mk-line);border-radius:14px;transition:box-shadow .2s,transform .2s,border-color .2s}
-.mk-sup:hover{box-shadow:0 12px 28px -16px #0e2a4066;transform:translateY(-2px)}
+.mk-sup:hover{box-shadow:0 12px 28px -16px #0e2a4066}
 .mk-sup .ic,.mk-sdlg .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--mk-soft);color:var(--mk-ink)}
 .mk-sdlg .ic.big{width:46px;height:46px}
 .public-site .mk-sup h3{font:700 15px/1.25 'Archivo',Arial,sans-serif;font-stretch:100%;margin:0;color:var(--mk-ink)}
@@ -285,7 +285,7 @@
 .mk-marq:hover .track,.mk-marq:focus-within .track{animation-play-state:paused}
 @keyframes mk-marq{to{transform:translateX(-50%)}}
 .mk-marq button{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px 0 8px;border-radius:99px;background:var(--surface,#fff);border:1px solid var(--mk-line);font:700 14px 'Public Sans',sans-serif;color:var(--mk-ink);white-space:nowrap;transition:transform .2s,border-color .2s,box-shadow .2s}
-.mk-marq button:hover{transform:translateY(-3px);border-color:var(--ta);box-shadow:0 12px 20px -14px var(--ta)}
+.mk-marq button:hover{border-color:var(--ta);box-shadow:0 12px 20px -14px var(--ta)}
 .mk-marq .ic{width:30px;height:30px;border-radius:50%;background:var(--tt);color:var(--ti);display:grid;place-items:center}
 @media(max-width:900px){
   .mk-hero .mk-hero-grid{grid-template-columns:minmax(0,1fr)}
@@ -340,7 +340,7 @@
 .mk-card{--mx:50%;--my:30%;position:relative;isolation:isolate;border-radius:22px;border:1px solid color-mix(in srgb,var(--ta,#1479c2) 16%,var(--mk-line));background:var(--surface,#fff);overflow:hidden;
   box-shadow:0 1px 0 #fff inset,0 10px 24px -20px #0e2a40aa;
   transition:transform .45s cubic-bezier(.2,.8,.3,1),box-shadow .45s,border-color .3s}
-.mk-card:hover{transform:translateY(-7px);border-color:color-mix(in srgb,var(--ta) 45%,#fff);box-shadow:0 30px 44px -26px var(--ta),0 10px 22px -18px #0e2a40}
+.mk-card:hover{border-color:color-mix(in srgb,var(--ta) 45%,#fff);box-shadow:0 30px 44px -26px var(--ta),0 10px 22px -18px #0e2a40}
 .mk-card:active{transform:translateY(-3px) scale(.99)}
 .mk-glow{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(260px circle at var(--mx) var(--my),color-mix(in srgb,var(--ta) 18%,transparent),transparent 70%);transition:opacity .3s}
 .mk-card:hover .mk-glow{opacity:1}

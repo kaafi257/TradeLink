@@ -30,7 +30,7 @@ function SignIn({ onContact }: { onContact: (i: Identity) => void }) {
         const rows = await ordersByContact(name, phone);
         if (!rows.length) throw new Error("No orders found with that name and phone number. Use exactly the name and phone you gave when you ordered.");
         onContact({ name, phone });
-      } catch (err) { setError(err instanceof Error ? err.message : "Something went wrong."); setBusy(false); }
+      } catch (err) { setError(err instanceof Error ? err.message : "We could not complete that. Check your connection and try again."); setBusy(false); }
       return;
     }
     if (!supabase) return;
@@ -48,7 +48,7 @@ function SignIn({ onContact }: { onContact: (i: Identity) => void }) {
       }
       const { error: e2 } = await supabase.auth.signInWithPassword({ email, password });
       if (e2) throw new Error("Wrong email or password.");
-    } catch (err) { setError(err instanceof Error ? err.message : "Something went wrong."); setBusy(false); }
+    } catch (err) { setError(err instanceof Error ? err.message : "We could not complete that. Check your connection and try again."); setBusy(false); }
   };
   const go = (m: typeof mode) => { setMode(m); setError(""); };
   return (

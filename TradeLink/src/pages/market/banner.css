@@ -19,7 +19,7 @@ html .public-site .ad-strip{display:block;padding:12px 0 6px}
 html .public-site .ad-strip .lp-assure{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0 12px;list-style:none;max-width:var(--lp-max,1240px);margin-inline:auto}
 html .public-site .ad-strip .lp-assure li{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 12px;border:1px solid #e3e8f0;border-radius:12px;background:#f6f9fd;border-left:1px solid #e3e8f0}
 html .public-site .ad-strip .lp-assure li svg{flex:none;width:22px;height:22px;color:#0b3a63}
-html .public-site .ad-strip .lp-assure b{font:700 14px/1.2 'Inter',sans-serif;color:#0b1f3a;white-space:nowrap}
+html .public-site .ad-strip .lp-assure b{font:700 14px/1.2 'Public Sans',system-ui,sans-serif;color:#0b1f3a;white-space:nowrap}
 html .public-site .ad-strip .lp-assure small{display:none}
 @media(max-width:640px){
   html .public-site .ad-strip .lp-assure{gap:6px}
