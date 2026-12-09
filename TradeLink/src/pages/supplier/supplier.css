@@ -570,3 +570,20 @@ button.sp-pc-img.big{font:inherit}
 .sp-zoom{position:fixed;inset:0;z-index:60;background:rgba(7,18,40,.88);display:grid;place-items:center;align-content:center;gap:12px;padding:20px;cursor:zoom-out}
 .sp-zoom img{max-width:100%;max-height:78dvh;object-fit:contain;border-radius:16px;background:#fff}
 .sp-zoom span{color:#fff;font-weight:600;font-size:14px;text-align:center}
+
+/* several packages: one QR label each */
+.sp-pkgs{display:grid;gap:14px;justify-items:center;width:100%}
+.sp-pkgs.many{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:start}
+.sp-pkg{display:grid;gap:8px;justify-items:center}
+.sp-pkg>small{font-size:12.5px;font-weight:700;opacity:.9}
+.sp-pkgs.many .sp-pc2-qr .sp-qr{width:min(150px,40vw)}
+.sp-pkgs.many code{font-size:22px}
+.sp-pkg.done{opacity:.55}
+.sp-pkgtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp-pkgn{display:flex;align-items:center;gap:10px;font:700 14px 'DM Sans',sans-serif;color:#0b1f4b}
+.sp-pkgn>div{display:flex;align-items:center;gap:2px;border:1.5px solid #d4deec;border-radius:12px;background:#fff}
+.sp-pkgn button{width:42px;height:42px;border:0;background:none;display:grid;place-items:center;color:#0b1f4b;cursor:pointer}
+.sp-pkgn b{min-width:28px;text-align:center;font-size:16px}
+.sp-pkgbtn{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #0b1f4b;background:#fff;color:#0b1f4b;font:800 13.5px 'DM Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.sp-pkgbtn.on{background:#e3f6ee;border-color:#12a06b;color:#087a55}
+.sp-pkgerr{flex-basis:100%;color:#b42318;font-size:12.5px}

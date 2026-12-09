@@ -312,3 +312,11 @@
 .admin-layout .ops-fs-btn.lmb-3d{top:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 10px 'DM Sans',sans-serif;line-height:1}
 .admin-layout .ops-fs-btn.lmb-3d.on{background:var(--deep);color:#fff}
 .admin-layout .ops-stage.full .ops-fs-btn.lmb-3d{top:calc(62px + env(safe-area-inset-top))}
+
+/* numbered pickup badges (a trip that collects from several suppliers) */
+.admin-layout .ops-stop{position:relative;width:26px;height:26px;border-radius:50%;background:#f28c00;color:#fff;border:2.5px solid #fff;box-shadow:0 2px 8px #0b1f3a55;display:grid;place-items:center;font:800 12px 'DM Sans',sans-serif}
+.admin-layout .ops-stop b{font-weight:800}
+.admin-layout .ops-stop.done{background:#8a968f}
+.admin-layout .ops-stop.sel{box-shadow:0 0 0 3px #5b9bf0,0 2px 8px #0b1f3a55}
+.admin-layout .ops-stop em{display:none;position:absolute;left:50%;top:30px;transform:translateX(-50%);white-space:nowrap;padding:2px 8px;border-radius:99px;background:#0b1f3a;color:#fff;font:600 11px 'DM Sans',sans-serif;font-style:normal}
+.admin-layout .ops-stop:hover em,.admin-layout .ops-stop.sel em{display:block}
