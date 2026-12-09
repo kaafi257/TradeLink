@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { BannerPopup } from "../components/BannerPopup";
+import { InstallPrompt } from "../components/InstallPrompt";
 import { brandVars, useSiteSettings } from "../lib/siteSettings";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Briefcase, Check, ChevronDown, Lock, ClipboardList, Package, Percent, Plus, Search, ShoppingBag, Sparkles, Tag, Trash2, User, X, Layers } from "lucide-react";
@@ -574,6 +575,7 @@ export default function PublicHome() {
       {on("rfq") && <RfqBanner onOpen={() => setRfqOpen(true)} />}
       {on("trust") && <TrustNewsletter products={products.length} suppliers={suppliers.length} industries={catCards.length} />}
       <BannerPopup />
+      <InstallPrompt />
       <MarketFooter industries={headerInds} onIndustry={openIndustry} onRequest={() => setQuoteOpen(true)} signedIn={!!session} onAccount={() => navigate(session ? "/admin" : "/login")} />
 
       {cart.length > 0 && !quoteOpen && (
