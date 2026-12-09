@@ -1,0 +1,45 @@
+import { useState } from "react";
+import { ImageOff } from "lucide-react";
+import { photoUrl, requireSupabase } from "../lib/supabase";
+import { useAdmin } from "./AdminData";
+import { useLoad } from "./suite";
+import "./order-items.css";
+
+type Line = { product_name: string; quantity: number; unit: string; unit_price: number; line_total: number; products: { image_url: string | null; package_size: string | null } | null };
+const etb = (n: number) => `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(Number(n) || 0)} ETB`;
+const num = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 }).format(Number(n) || 0);
+
+/** What was ordered: picture, name, size, quantity and price of every line. Shown first, so whoever checks a payment sees what the money is for. */
+export default function OrderItems({ orderNumber }: { orderNumber: string }) {
+  const { orders } = useAdmin();
+  const id = orders.find(o => o.order_number === orderNumber)?.id;
+  const [zoom, setZoom] = useState<{ src: string; name: string } | null>(null);
+  const q = useLoad(async () => {
+    if (!id) return [] as Line[];
+    const { data, error } = await requireSupabase().from("order_items").select("product_name, quantity, unit, unit_price, line_total, products(image_url, package_size)").eq("order_id", id).order("product_name");
+    if (error) throw error;
+    return (data ?? []) as unknown as Line[];
+  }, [id]);
+  const lines = q.data ?? [];
+  if (q.error || (!q.loading && !lines.length)) return null;
+  return (
+    <section className="oi" aria-label="Ordered products">
+      <h4>Ordered products <small>{lines.length}</small></h4>
+      {q.loading && <p className="oi-load" role="status">Loading products…</p>}
+      <ul>
+        {lines.map((l, i) => {
+          const src = photoUrl(l.products?.image_url);
+          return (
+            <li key={i}>
+              {src
+                ? <button type="button" className="oi-img" aria-label={`Enlarge ${l.product_name}`} onClick={() => setZoom({ src, name: l.product_name })}><img src={src} alt="" loading="lazy" decoding="async" /></button>
+                : <span className="oi-img none" aria-hidden="true"><ImageOff size={20} /></span>}
+              <span className="oi-t"><b>{l.product_name}</b><small>{[l.products?.package_size, `${num(l.quantity)} ${l.unit} × ${etb(l.unit_price)}`].filter(Boolean).join(" · ")}</small></span>
+              <em>{etb(l.line_total)}</em>
+            </li>);
+        })}
+      </ul>
+      {zoom && <div className="oi-lb" role="dialog" aria-label={zoom.name} onClick={() => setZoom(null)}><img src={zoom.src} alt={zoom.name} /></div>}
+    </section>
+  );
+}
