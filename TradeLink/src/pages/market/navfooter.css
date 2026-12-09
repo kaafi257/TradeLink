@@ -279,3 +279,16 @@ html .public-site .lp-cats>.lp-cat .pic,html .public-site .lp-cats>.lp-cat:hover
 html .public-site .lp-cats>.lp-cat .pic svg{width:20px;height:20px}
 html .public-site .lp-cats>.lp-cat b{font-size:.9rem;line-height:1.2;white-space:nowrap;text-align:left}
 @media(max-width:640px){html .public-site .lp-cats,html .public-site .lp-cats:has(>.lp-cat:nth-child(5)){flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding:2px 14px 6px;scroll-snap-type:x proximity}html .public-site .lp-cats>.lp-cat{scroll-snap-align:start}}
+
+/* Shop by category: icons only, one tight horizontal line (swipes sideways if there are many). */
+html .public-site #categories .lp-head{margin-bottom:6px}
+html .public-site #categories .lp-head h2{font-size:1.05rem}
+html .public-site .lp-sec:has(#categories){padding-block:14px}
+html .public-site .lp-cats,html .public-site .lp-cats:has(>.lp-cat:nth-child(5)){flex-wrap:nowrap;justify-content:safe flex-start;gap:10px;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding:2px 14px 4px;scroll-snap-type:x proximity}
+html .public-site .lp-cats::-webkit-scrollbar{display:none}
+html .public-site .lp-cats>.lp-cat,html .public-site .lp-cats:has(>.lp-cat:nth-child(5))>.lp-cat{flex:0 0 auto!important;min-height:0;padding:0;border:0;border-radius:50%;background:transparent!important;scroll-snap-align:start}
+html .public-site .lp-cats>.lp-cat .pic,html .public-site .lp-cats>.lp-cat:hover .pic{width:52px;height:52px;border:1px solid #dbe5f0;box-shadow:0 1px 4px #0b1f3a14}
+html .public-site .lp-cats>.lp-cat .pic svg{width:26px;height:26px}
+html .public-site .lp-cats>.lp-cat:hover{background:transparent!important}
+html .public-site .lp-cats>.lp-cat:hover .pic{border-color:var(--ta,#9fb7d0)}
+@media(min-width:900px){html .public-site .lp-cats,html .public-site .lp-cats:has(>.lp-cat:nth-child(5)){margin-inline:0;padding-inline:2px;gap:14px}html .public-site .lp-cats>.lp-cat .pic{width:60px;height:60px}}
