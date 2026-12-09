@@ -111,6 +111,19 @@ begin perform public._ensure_fulfilments(new.order_id); return new; end $$;
 drop trigger if exists order_items_fulfilment on public.order_items;
 create trigger order_items_fulfilment after insert on public.order_items for each row execute function public._order_items_fulfilment_trg();
 
+-- Every fulfilment on a delivery has at least one package (one QR label), so the supplier can show a QR as soon as a driver is assigned.
+create or replace function public._ensure_package(p_f uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_code text;
+begin
+  if exists (select 1 from public.fulfilment_packages where fulfilment_id = p_f) then return; end if;
+  loop
+    v_code := public._pickup_code();
+    exit when not exists (select 1 from public.fulfilment_packages where code = v_code) and not exists (select 1 from public.delivery_pickup_codes where code = v_code);
+  end loop;
+  insert into public.fulfilment_packages (fulfilment_id, idx, code) values (p_f, 1, v_code) on conflict do nothing;
+end $$;
+
 -- Builds the stop list of a delivery: pickups in nearest-first order (starting from the driver's last position when known), then the drop.
 create or replace function public._make_stops(p_delivery uuid) returns void
 language plpgsql security definer set search_path = public as $$
@@ -170,6 +183,7 @@ begin
   update public.order_fulfilments set delivery_id = new.id, updated_at = now()
    where order_id = new.order_id and status not in ('delivered', 'cancelled')
      and (delivery_id is null or delivery_id in (select id from public.deliveries where order_id = new.order_id and status = 'failed'));
+  perform public._ensure_package(f.id) from public.order_fulfilments f where f.delivery_id = new.id and f.status not in ('delivered', 'cancelled');
   perform public._make_stops(new.id);
   perform public._sync_delivery_ready(new.id);
   return new;
@@ -218,6 +232,9 @@ from public.order_fulfilments f join public.delivery_pickup_codes c on c.deliver
 where f.status <> 'cancelled' and not exists (select 1 from public.fulfilment_packages p where p.fulfilment_id = f.id)
   and (select count(*) from public.order_fulfilments f2 where f2.delivery_id = f.delivery_id) = 1
 on conflict do nothing;
+
+select public._ensure_package(f.id) from public.order_fulfilments f join public.deliveries d on d.id = f.delivery_id
+ where d.status in ('pending', 'assigned', 'in_transit') and f.status in ('preparing', 'ready');
 
 do $$
 declare r record;
@@ -291,6 +308,7 @@ begin
     insert into public.deliveries (order_id, assigned_to, status, scheduled_at, notes)
     values (p_order, v_driver, 'assigned', v_sched, null) returning id into v_id;
     update public.order_fulfilments set delivery_id = v_id, updated_at = now() where order_id = p_order and supplier_id = any(v_sup) and status <> 'cancelled';
+    perform public._ensure_package(f.id) from public.order_fulfilments f where f.delivery_id = v_id and f.status <> 'cancelled';
     perform public._make_stops(v_id);
     perform public._sync_delivery_ready(v_id);
     if v_multi then insert into public.delivery_codes (delivery_id, code) values (v_id, public._new_code()); end if;
@@ -628,7 +646,7 @@ end $$;
 do $$
 declare f text;
 begin
-  foreach f in array array['_ful_point(uuid)', '_ensure_fulfilments(uuid)', '_order_items_fulfilment_trg()', '_make_stops(uuid)', '_sync_delivery_ready(uuid)', '_deliveries_fulfilment_trg()', '_deliveries_failed_fulfilment_trg()', '_deliver(uuid, text)'] loop
+  foreach f in array array['_ful_point(uuid)', '_ensure_fulfilments(uuid)', '_order_items_fulfilment_trg()', '_make_stops(uuid)', '_ensure_package(uuid)', '_sync_delivery_ready(uuid)', '_deliveries_fulfilment_trg()', '_deliveries_failed_fulfilment_trg()', '_deliver(uuid, text)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated';
   end loop;
   foreach f in array array['ops_order_fulfilments(uuid)', 'ops_split_assign(uuid, jsonb)', 'ops_live_stops()', 'delivery_stop_list(uuid)', 'supplier_fulfilments()',
