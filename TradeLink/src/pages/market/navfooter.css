@@ -279,3 +279,11 @@ html .public-site .lp-cats>.lp-cat .pic,html .public-site .lp-cats>.lp-cat:hover
 html .public-site .lp-cats>.lp-cat .pic svg{width:20px;height:20px}
 html .public-site .lp-cats>.lp-cat b{font-size:.9rem;line-height:1.2;white-space:nowrap;text-align:left}
 @media(max-width:640px){html .public-site .lp-cats,html .public-site .lp-cats:has(>.lp-cat:nth-child(5)){flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding:2px 14px 6px;scroll-snap-type:x proximity}html .public-site .lp-cats>.lp-cat{scroll-snap-align:start}}
+
+/* Shop by category: icons only. The name stays for screen readers and shows as a tooltip. */
+html .public-site .lp-cats,html .public-site .lp-cats:has(>.lp-cat:nth-child(5)){gap:12px}
+html .public-site .lp-cats>.lp-cat,html .public-site .lp-cats:has(>.lp-cat:nth-child(5))>.lp-cat{width:48px;height:48px;min-height:48px;padding:0;gap:0;justify-content:center;border:0;border-radius:50%;background:var(--tt,#eaf3fb)!important}
+html .public-site .lp-cats>.lp-cat:hover{background:var(--tt,#eaf3fb)!important;box-shadow:0 0 0 2px var(--ta,#9fb7d0)}
+html .public-site .lp-cats>.lp-cat .pic,html .public-site .lp-cats>.lp-cat:hover .pic{width:100%;height:100%;background:transparent}
+html .public-site .lp-cats>.lp-cat .pic svg{width:24px;height:24px}
+html .public-site .lp-cats>.lp-cat b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

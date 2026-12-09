@@ -66,7 +66,7 @@ export function BrowseCategories({ items, onPick, onMore }: { items: { ind: Publ
         <div className="lp-head"><h2>Shop by category</h2><button className="lp-all" onClick={onMore}>View all <ArrowRight size={15} /></button></div>
         <div className="lp-cats">
           {items.slice(0, 7).map(({ ind, img, count }) => (
-            <button key={ind.id} className="lp-cat" style={tone(ind.name)} onClick={() => onPick(ind)}>
+            <button key={ind.id} className="lp-cat" style={tone(ind.name)} title={ind.name} onClick={() => onPick(ind)}>
               <span className="pic"><IconFor name={ind.icon} size={32} /></span>
               <b>{ind.name}</b>{count > 0 && <small>{count} {count === 1 ? "product" : "products"}</small>}
             </button>
