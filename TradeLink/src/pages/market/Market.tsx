@@ -319,7 +319,7 @@ export function MiniCard({ p, shelf }: { p: PublicProduct; shelf: Shelf }) {
       <i className="mk-glow" aria-hidden="true" />
       <div className="mk-mwrap">
         <button className="mk-media" onClick={() => shelf.open(p)} aria-label={`Details: ${p.name}`}>
-          {p.image_url ? <img src={p.image_url} alt="" loading="lazy" /> : <span className="ph"><IconFor name={ind?.icon} size={34} /></span>}
+          {p.image_url ? <img src={p.image_url} alt="" loading="lazy" decoding="async" width={400} height={400} /> : <span className="ph"><IconFor name={ind?.icon} size={34} /></span>}
         </button>
         <div className="mk-tags">
           <Stock p={p} />
