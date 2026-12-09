@@ -1,4 +1,5 @@
 import DriverTracker from "./DriverTracker";
+import { SplitDrops, SupplierProgress, useTrackOrder } from "./SplitTracker";
 import OrderCode from "./OrderCode";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -24,6 +25,9 @@ export default function Order() {
   const [error, setError] = useState("");
   const phoneRef = useRef(phone);
   phoneRef.current = phone;
+  // Orders with several suppliers or several drivers (migration 0072). Stays null on single-supplier orders and until the update is run.
+  const tracked = useTrackOrder(number, phone, state === "ready");
+  const split = (tracked?.drops.length ?? 0) > 1;
   // Only the signed-in person matters, not the session object: it is replaced on every silent token refresh (for example when the
   // phone returns from the file picker), and reloading then would blank the page and lose the chosen receipt.
   const sessionRef = useRef(session);
@@ -108,8 +112,10 @@ export default function Order() {
         <p className="co-note"><Truck size={15} /> {order.delivery_location} · <b>{order.delivery_status ? order.delivery_status.replace(/_/g, " ") : order.status === "cancelled" ? "cancelled" : "not dispatched yet"}</b></p>
       </details>
 
-      {order.status !== "cancelled" && <OrderCode number={order.order_number} phone={phone} deliveryStatus={order.delivery_status} />}
-      {order.delivery_status && phone && <DriverTracker number={order.order_number} phone={phone} />}
+      {tracked && <SupplierProgress t={tracked} />}
+      {split && tracked && <SplitDrops t={tracked} />}
+      {!split && order.status !== "cancelled" && <OrderCode number={order.order_number} phone={phone} deliveryStatus={order.delivery_status} />}
+      {!split && order.delivery_status && phone && <DriverTracker number={order.order_number} phone={phone} />}
 
       {p?.status === "paid" && <button type="button" className="btn outline co-print" onClick={() => window.print()}><Printer size={16} /> Download receipt</button>}
       {p?.status === "paid" && <Receipt order={order} />}
