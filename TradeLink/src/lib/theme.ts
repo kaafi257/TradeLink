@@ -48,7 +48,7 @@ export function lookFor(category: string, industry?: string): Look {
 /** Looks for when no category is picked: one for businesses, one for individuals. */
 export const MODE_LOOK: Record<"business" | "individual", Look> = {
   business: mk("m-business", "grid", "#1479c2", "#3aa0e6", "#eaf3fb", "#0a3b64", Package),
-  individual: mk("m-individual", "dots", "#e9a914", "#f6c453", "#fff7e0", "#5a4000", Package),
+  individual: mk("m-individual", "dots", "#0e7c86", "#4fb3bb", "#e6f4f5", "#0a4a50", Package),
 };
 
 /** Shop design family. Food keeps the category-colour look; the others restyle the whole shop. */

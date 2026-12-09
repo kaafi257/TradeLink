@@ -162,13 +162,13 @@
 
 /* ===== Shaped app bar (top) and footer (bottom) ===== */
 /* Top: announcement strip in a blue gradient, header and menu row on a soft blue panel with rounded lower corners */
-.public-site .tl-ann{background:linear-gradient(90deg,#0b1f3a,#0b4f86 55%,#0b1f3a)}
+.public-site .tl-ann{background:#0b1f3a}
 .public-site .tl-head{background:linear-gradient(180deg,#dcebfc,#e9f3ff);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;transition:box-shadow .3s,border-radius .3s}
 .public-site .tl-head.solid{border-radius:0 0 22px 22px;box-shadow:0 14px 30px -18px #0b3a6b73}
 .public-site .tl-nav{background:linear-gradient(180deg,#e9f3ff,#f3f8ff);border-bottom:0;border-radius:0 0 28px 28px;box-shadow:0 14px 28px -20px #0b3a6b66;position:relative}
 .public-site .tl-links button,.public-site .tl-links a{border-radius:999px}
 .public-site .tl-links button:not(.rfq):hover,.public-site .tl-links a:hover{background:var(--surface,#fff);color:#0b5d99}
-.public-site .tl-buy.mobile{margin:10px 16px 0;background:#e3eefb;box-shadow:inset 0 0 0 1px #cfe1f8}
+.public-site .tl-buy.mobile{margin:10px 16px 0}
 .public-site .tl-search form{background:var(--surface,#fff);box-shadow:0 8px 20px -14px #0b3a6b80}
 
 /* Bottom: deep-blue panel with a rounded top, light pills, white logo chip */
