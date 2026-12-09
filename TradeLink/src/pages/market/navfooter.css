@@ -359,3 +359,6 @@ html .public-site .tl-card.tl-card .shop svg{width:16px;height:16px}
 html .public-site .tl-card.tl-card :is(.new,.off,.mk-tag,.mk-soon-tag){bottom:auto;height:auto;width:auto;max-width:calc(100% - 52px);box-shadow:none}
 html .public-site .tl-card.tl-card .mk-soon-tag{background:#fdeceb;color:#a1261c;border:0}
 html .public-site .tl-card.tl-card .out{top:auto}
+/* Shop button: a soft navy tint instead of an empty outline. */
+html .public-site .tl-card.tl-card .shop{background:#e6ecf6;border-color:#0b1f3a;color:#0b1f3a}
+html .public-site .tl-card.tl-card .shop:hover,html .public-site .tl-card.tl-card .shop:active{background:#0b1f3a;color:#fff}
