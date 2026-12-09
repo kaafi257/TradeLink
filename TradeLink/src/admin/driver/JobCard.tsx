@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Camera, Check, ScanLine, PackageCheck, Clock, Home, MapPin, Car, Package, PhoneCall, Play, Store, X } from "lucide-react";
+import { Camera, Check, ScanLine, PackageCheck, Clock, Home, MapPin, Car, Package, PhoneCall, Play, Store, Warehouse, X } from "lucide-react";
 import { callRpc } from "../suite";
 import { distanceKm } from "../../lib/gps";
 import { useAdmin } from "../AdminData";
@@ -7,7 +7,7 @@ import DriveMode from "./DriveMode";
 import { FAIL_KINDS, ProofSheet, ReasonSheet, ScanSheet } from "./Sheets";
 import { etb, type Ctx, type Job } from "./types";
 
-type StopRow = { seq: number; kind: "pickup" | "dropoff"; label: string; lat: number | null; lng: number | null; status: string; packages: number | null; packagesPicked: number | null; ready: boolean | null };
+type StopRow = { seq: number; kind: "pickup" | "dropoff" | "hub"; label: string; lat: number | null; lng: number | null; status: string; packages: number | null; packagesPicked: number | null; ready: boolean | null };
 
 /** The ordered stops of this delivery (migration 0072). Without it the card shows one pickup and one drop, as before. */
 function useStops(id: string, version: string) {
@@ -37,7 +37,10 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
   const multi = pickups.length > 1;
   const nextStop = pickups.find(x => x.status === "pending");
   const nextPt = nextStop && nextStop.lat != null && nextStop.lng != null ? { lat: nextStop.lat, lng: nextStop.lng, name: nextStop.label } : null;
-  const target = toCustomer ? j.dropoff : (multi ? (nextPt ?? j.supplier) : j.supplier);
+  // A job that ends at a collection hub (migration 0073): the last stop is the hub, not the customer.
+  const hub = stops.find(x => x.kind === "hub");
+  const hubPt = hub && hub.lat != null && hub.lng != null ? { lat: hub.lat, lng: hub.lng, name: hub.label } : null;
+  const target = toCustomer ? (hub ? (hubPt ?? j.dropoff) : j.dropoff) : (multi ? (nextPt ?? j.supplier) : j.supplier);
   const km = c.here && target ? distanceKm(c.here[0], c.here[1], target.lat, target.lng) : null;
   const needGps = !c.online || !c.here;
   const run = (fn: () => Promise<unknown>, done: string) => c.act(() => fn().then(() => c.reload()), done);
@@ -53,6 +56,11 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
     if (message) return message;
     notify("Delivered. Well done!"); setSheet("");
     return null;
+  };
+
+  const dropAtHub = async () => {
+    const ok = await c.act(async () => { await callRpc("driver_hub_drop", { p_delivery: j.id, p_photo: null }); c.reload(); });
+    if (ok) notify("Dropped at the hub. Thank you!");
   };
 
   // The supplier's QR holds the pickup code. The server checks it belongs to this driver's accepted delivery, then marks it picked up.
@@ -74,7 +82,7 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
     return null;
   };
 
-  const main = step === 2 ? <button type="button" className="dv-big blue" disabled={c.busy} onClick={() => setSheet("scan")}><ScanLine size={18} /> {multi ? "Scan the next package" : "Scan the supplier's QR to pick up"}</button> : step === 3 ? <button type="button" className="dv-big" disabled={c.busy || needGps} onClick={() => void run(() => callRpc("driver_start", { p_delivery: j.id }), "Trip started.")}><Play size={18} /> {needGps ? "Go online with GPS to start" : "Start trip to customer"}</button> : step === 4 ? <button type="button" className="dv-big" disabled={c.busy} onClick={() => setSheet("proof")}><Camera size={18} /> Delivered · enter code</button> : null;
+  const main = step === 2 ? <button type="button" className="dv-big blue" disabled={c.busy} onClick={() => setSheet("scan")}><ScanLine size={18} /> {multi ? "Scan the next package" : "Scan the supplier's QR to pick up"}</button> : step === 3 ? <button type="button" className="dv-big" disabled={c.busy || needGps} onClick={() => void run(() => callRpc("driver_start", { p_delivery: j.id }), "Trip started.")}><Play size={18} /> {needGps ? "Go online with GPS to start" : (hub ? "Start trip to the hub" : "Start trip to customer")}</button> : step === 4 ? (hub ? <button type="button" className="dv-big" disabled={c.busy} onClick={() => void dropAtHub()}><Check size={18} /> I dropped it at the hub</button> : <button type="button" className="dv-big" disabled={c.busy} onClick={() => setSheet("proof")}><Camera size={18} /> Delivered · enter code</button>) : null;
 
   return (
     <article className={`dv-card dv-job s${step}`}>
@@ -89,7 +97,9 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
         )) : (
           <div className="dv-stop"><span className="ic"><Store size={17} /></span><div><b>{j.supplier?.name ?? "Pickup"}</b><small>{j.supplier ? "Pickup point" : "Pickup point not set yet"}</small></div></div>
         )}
-        <div className="dv-stop"><span className="ic c"><Home size={17} /></span><div><b>{j.customer}</b><small>{j.address}{j.notes ? ` · ${j.notes}` : ""}</small></div></div>
+        {hub
+          ? <div className="dv-stop"><span className="ic c"><Warehouse size={17} /></span><div><b>{hub.label}</b><small>TradeLink hub · drop all packages here</small></div></div>
+          : <div className="dv-stop"><span className="ic c"><Home size={17} /></span><div><b>{j.customer}</b><small>{j.address}{j.notes ? ` · ${j.notes}` : ""}</small></div></div>}
       </div>
       <p className="dv-muted"><Package size={14} style={{ verticalAlign: -2 }} /> {j.items}</p>
       {step <= 2 && c.ready && (c.ready[j.id]
@@ -120,7 +130,7 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
 
       {drive && target && (
         <DriveMode target={target} ref_={j.ref} fee={j.fee} phone={j.phone} here={c.here} hidden={sheet !== ""}
-          label={toCustomer ? j.customer : (multi ? (nextStop?.label ?? "Pickup") : (j.supplier?.name ?? "Pickup"))} sub={toCustomer ? j.address : "Pickup point"}
+          label={toCustomer ? (hub ? hub.label : j.customer) : (multi ? (nextStop?.label ?? "Pickup") : (j.supplier?.name ?? "Pickup"))} sub={toCustomer ? (hub ? "TradeLink hub" : j.address) : "Pickup point"}
           onClose={() => setDrive(false)} onCannot={() => setSheet("cancel")}>{main}</DriveMode>
       )}
       {sheet === "reject" && <ReasonSheet title="Decline this delivery" hint="Why can't you take it?" cta="Decline delivery" busy={c.busy} onClose={() => setSheet("")}

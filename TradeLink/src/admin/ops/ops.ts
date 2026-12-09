@@ -16,7 +16,7 @@ export type Job = {
 };
 export type Snapshot = { agents: Agent[]; jobs: Job[] };
 /** One stop of a delivery: a supplier pickup (numbered in driving order) or the customer drop. */
-export type Stop = { seq: number; kind: "pickup" | "dropoff"; label: string; lat: number | null; lng: number | null; status: "pending" | "done" | "skipped" };
+export type Stop = { seq: number; kind: "pickup" | "dropoff" | "hub"; label: string; lat: number | null; lng: number | null; status: "pending" | "done" | "skipped" };
 export type StopMap = Record<string, Stop[]>;
 
 /** A phone that has not reported for this long is shown as paused, never as live. */

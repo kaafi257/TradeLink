@@ -96,6 +96,17 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
       // A trip with several pickups is drawn through its stops in driving order: driver, pickup 1, pickup 2, then the customer.
       const trip = (stops[j.id] ?? []).filter(x => x.status !== "skipped");
       const pickups = trip.filter(x => x.kind === "pickup");
+      const hubStop = trip.find(x => x.kind === "hub" && x.lat != null && x.lng != null);
+      if (hubStop && pickups.length <= 1) {
+        const hp: [number, number] = [hubStop.lat as number, hubStop.lng as number];
+        const from: [number, number] | null = a?.lat != null && a.lng != null ? [a.lat, a.lng] : null;
+        const sp = pickups.find(x => x.status === "pending" && x.lat != null && x.lng != null);
+        let cur = from;
+        if (sp) { const q: [number, number] = [sp.lat as number, sp.lng as number]; if (cur) L.polyline([cur, q], toSupplier).addTo(g); cur = q; }
+        if (cur) L.polyline([cur, hp], { ...toCustomer, dashArray: "4 5" }).addTo(g);
+        L.circleMarker(hp, { radius: 7, color: "#0b1f3a", weight: 2, fillColor: "#fff", fillOpacity: 1 }).bindTooltip(hubStop.label).addTo(g);
+        continue;
+      }
       if (pickups.length > 1) {
         const dropPt: [number, number] = [j.customer.lat, j.customer.lng];
         const todo = pickups.filter(x => x.status === "pending" && x.lat != null && x.lng != null);
