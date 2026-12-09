@@ -292,3 +292,41 @@ html .public-site .lp-cats>.lp-cat .pic svg{width:26px;height:26px}
 html .public-site .lp-cats>.lp-cat:hover{background:transparent!important}
 html .public-site .lp-cats>.lp-cat:hover .pic{border-color:var(--ta,#9fb7d0)}
 @media(min-width:900px){html .public-site .lp-cats,html .public-site .lp-cats:has(>.lp-cat:nth-child(5)){margin-inline:0;padding-inline:2px;gap:14px}html .public-site .lp-cats>.lp-cat .pic{width:60px;height:60px}}
+
+/* =====================================================================
+   Top of the storefront, refined (final layer): quiet announcement bar,
+   one clean search field, and a segmented Retail / Wholesale control.
+   Same colours and the same controls; only weight, spacing and shape change.
+   ===================================================================== */
+html .public-site .tl-ann{font-size:12.5px;letter-spacing:0}
+html .public-site .tl-ann .tl-wrap{min-height:36px;height:auto;gap:6px}
+html .public-site .tl-ann .tl-wrap>span:first-child{font-weight:600;opacity:.95}
+/* quick links: plain icons, no bubbles */
+html .public-site .tl-util{gap:0;margin-left:auto}
+html .public-site .tl-util button,html .public-site .tl-util a{min-width:40px;min-height:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;transform:none}
+html .public-site .tl-util button:hover,html .public-site .tl-util a:hover{background:#ffffff14;transform:none}
+html .public-site .tl-util button:active,html .public-site .tl-util a:active{background:#ffffff22;transform:none}
+html .public-site .tl-util svg{width:18px;height:18px;color:#d6e4f7}
+@media(min-width:900px){html .public-site .tl-util button,html .public-site .tl-util a{padding:0 10px;gap:6px}}
+/* colour themes: three small dots in one quiet group, separated by a thin line */
+html .public-site .tl-theme{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding:0 0 0 10px;border-left:1px solid #ffffff26}
+html .public-site .tl-theme button{width:14px;height:14px;min-width:14px;min-height:14px;padding:0;border:1.5px solid #ffffff55;border-radius:50%;box-shadow:none;position:relative;overflow:visible;transition:transform .15s,border-color .15s}
+html .public-site .tl-theme button::after{content:"";position:absolute;inset:-12px}
+html .public-site .tl-theme button.on{border-color:#fff;transform:scale(1.15);box-shadow:0 0 0 2px #0b1f3a,0 0 0 3.5px #fff}
+html .public-site .tl-theme button:not(.on):hover{border-color:#ffffffb0}
+@media(max-width:760px),(pointer:coarse){html .public-site .tl-ann .tl-wrap{min-height:40px}html .public-site .tl-theme{gap:10px;margin-left:4px;padding:0 4px 0 12px}}
+
+/* search: one border, soft corners, divider after the scope menu, square navy button */
+html .public-site .tl-head .tl-search form{height:44px;border:1px solid #d3dcea;border-radius:12px;background:#fff;box-shadow:none;overflow:hidden}
+html .public-site .tl-head .tl-search form:hover{border-color:#b7c4d8}
+html .public-site .tl-head .tl-search form:focus-within{border-color:#0b1f3a;box-shadow:0 0 0 3px #0b1f3a1a}
+html .public-site .tl-head .tl-scope-btn{background:#f4f7fb;border-right:1px solid #e3e9f2;font-weight:600;color:#0b1f3a}
+html .public-site .tl-head .tl-search .go{border-radius:0;padding:0 18px}
+@media(max-width:760px){html .public-site .tl-head .tl-search form{height:44px}html .public-site .tl-head .tl-search .go{padding:0;width:52px;justify-content:center}}
+
+/* Retail / Wholesale: a segmented control with a white thumb on a soft track */
+html .public-site .tl-buy,html .public-site .tl-buy.mobile{height:40px;padding:3px;border:0;border-radius:12px;background:#e9eef6}
+html .public-site .tl-buy .thumb{top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:#fff;box-shadow:0 1px 3px #0b1f3a33,0 1px 1px #0b1f3a14}
+html .public-site .tl-buy button{font:600 14px 'Public Sans',system-ui,sans-serif;letter-spacing:0;color:#5b6b82}
+html .public-site .tl-buy button[aria-pressed="true"]{color:#0b1f3a;font-weight:700}
+html .public-site .tl-buy.mobile{margin:8px 14px 6px}
