@@ -27,7 +27,7 @@ export function useTrackOrder(number: string, phone: string, active: boolean) {
   return t;
 }
 
-const SUP: Record<string, string> = { preparing: "Preparing", ready: "Ready for the driver", picked_up: "Collected", delivered: "Delivered" };
+const SUP: Record<string, string> = { preparing: "Preparing", ready: "Ready for the driver", picked_up: "Collected", at_hub: "At the TradeLink hub", delivered: "Delivered" };
 const STAGE: Record<string, string> = { assigned: "Driver assigned", accepted: "Driver accepted", picked_up: "Collected, starting soon", on_the_way: "On the way", delivered: "Delivered" };
 
 /** Which supplier is where. Shown whenever an order has more than one supplier. */
@@ -38,8 +38,8 @@ export function SupplierProgress({ t }: { t: TrackedOrder }) {
       <h2><Store size={18} style={{ verticalAlign: -3 }} /> Your order comes from {t.suppliers.length} suppliers</h2>
       <ul className="co-sup">
         {t.suppliers.map(s => (
-          <li key={s.name} className={s.status === "delivered" ? "done" : s.status === "picked_up" ? "mid" : ""}>
-            <span className="dot">{s.status === "delivered" || s.status === "picked_up" ? <Check size={14} /> : null}</span>
+          <li key={s.name} className={s.status === "delivered" ? "done" : s.status === "picked_up" || s.status === "at_hub" ? "mid" : ""}>
+            <span className="dot">{s.status === "delivered" || s.status === "picked_up" || s.status === "at_hub" ? <Check size={14} /> : null}</span>
             <div><b>{s.name}</b><small>{SUP[s.status] ?? s.status}{s.packages > 1 ? ` · ${s.packagesPicked}/${s.packages} packages` : ""}</small></div>
           </li>))}
       </ul>

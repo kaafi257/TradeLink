@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { BadgeCheck, Banknote, BarChart3, Bike, Building2, Coins, HandCoins, Phone, ShieldCheck, ShieldOff, User } from "lucide-react";
+import { BadgeCheck, Banknote, BarChart3, Bike, Building2, Coins, HandCoins, Warehouse, Phone, ShieldCheck, ShieldOff, User } from "lucide-react";
 import { callRpc, ErrorNote, useAction, useLoad } from "../suite";
 import CitiesPanel from "./CitiesPanel";
 import CashPanel from "./CashPanel";
 import PayoutsPanel from "./PayoutsPanel";
 import PricingPanel from "./PricingPanel";
+import HubsPanel from "./HubsPanel";
 import ReportsPanel from "./ReportsPanel";
 import DriverCities from "./DriverCities";
 import type { City, DriverLoad } from "./cities";
@@ -17,7 +18,7 @@ export default function DriversTab() {
   const list = useLoad(() => callRpc<DriverRow[]>("ops_drivers"), []);
   const cities = useLoad(() => callRpc<City[]>("ops_cities").catch(() => [] as City[]), []);
   const load = useLoad(() => callRpc<DriverLoad[]>("ops_driver_load").catch(() => [] as DriverLoad[]), []);
-  const [panel, setPanel] = useState<"" | "cities" | "prices" | "payouts" | "cash" | "reports">("");
+  const [panel, setPanel] = useState<"" | "cities" | "prices" | "payouts" | "cash" | "reports" | "hubs">("");
   const toggle = (k: typeof panel) => setPanel(v => (v === k ? "" : k));
   const ld = (id: string) => load.data?.find(x => x.profileId === id);
   const { busy, run } = useAction();
@@ -30,12 +31,14 @@ export default function DriversTab() {
         <button type="button" className={`ops-pill ${panel === "prices" ? "on" : ""}`} aria-pressed={panel === "prices"} onClick={() => toggle("prices")}><Coins size={15} /> Prices</button>
         <button type="button" className={`ops-pill ${panel === "payouts" ? "on" : ""}`} aria-pressed={panel === "payouts"} onClick={() => toggle("payouts")}><Banknote size={15} /> Pay and payouts</button>
         <button type="button" className={`ops-pill ${panel === "cash" ? "on" : ""}`} aria-pressed={panel === "cash"} onClick={() => toggle("cash")}><HandCoins size={15} /> Cash</button>
+        <button type="button" className={`ops-pill ${panel === "hubs" ? "on" : ""}`} aria-pressed={panel === "hubs"} onClick={() => toggle("hubs")}><Warehouse size={15} /> Hubs</button>
         <button type="button" className={`ops-pill ${panel === "reports" ? "on" : ""}`} aria-pressed={panel === "reports"} onClick={() => toggle("reports")}><BarChart3 size={15} /> Reports</button>
       </div>
       {panel === "cities" && <CitiesPanel onChanged={() => { cities.reload(); load.reload(); }} />}
       {panel === "prices" && <PricingPanel cities={cities.data ?? []} />}
       {panel === "payouts" && <PayoutsPanel />}
       {panel === "cash" && <CashPanel />}
+      {panel === "hubs" && <HubsPanel />}
       {panel === "reports" && <ReportsPanel cities={cities.data ?? []} />}
       {list.data?.length === 0 && <p className="ops-empty">No delivery drivers yet. Add a staff member with the Delivery role in Staff Management.</p>}
       {list.data?.map(d => (

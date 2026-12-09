@@ -4,6 +4,7 @@ import { METHOD_LABEL, STATUS_LABEL, type PayMethod, type PayStatus } from "../.
 import { errorText, requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import PaymentVerify from "./PaymentVerify";
+import HubQueue from "../ops/HubQueue";
 import AssignQueue, { type ToAssign } from "./AssignQueue";
 import { ErrorNote, Form, Modal, callRpc, dateOf, dayRange, useAction, useLoad } from "../suite";
 
@@ -101,7 +102,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
         <button className={`${assignOn ? "on" : ""}${(queue.data ?? []).length > 0 ? " hot" : ""}`} onClick={() => setAssignOn(true)} aria-pressed={assignOn}>Assign driver<i>{(queue.data ?? []).length}</i></button>
       </div>
 
-      {assignOn ? <AssignQueue rows={queue.data ?? []} loading={queue.loading} reload={queue.reload} /> : <>
+      {assignOn ? <><HubQueue onChanged={queue.reload} /><AssignQueue rows={queue.data ?? []} loading={queue.loading} reload={queue.reload} /></> : <>
       <div className="pm-toolbar" role="search">
         <label className="pm-search"><Search size={17} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Order number, reference, name or phone" aria-label="Search payments" /></label>
         <select value={method} onChange={e => setMethod(e.target.value)} aria-label="Method"><option value="">All methods</option><option value="bank_transfer">Bank transfer</option><option value="telebirr">Telebirr</option><option value="ebirr">eBirr</option><option value="cod">Cash on Delivery</option></select>

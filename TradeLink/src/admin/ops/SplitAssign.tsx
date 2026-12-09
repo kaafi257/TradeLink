@@ -4,6 +4,7 @@ import { errorText, type OrderRow } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { Modal, callRpc, useLoad } from "../suite";
 import { byAvailability, type Candidates } from "./cities";
+import { useHubs } from "./HubsPanel";
 import "./splitAssign.css";
 
 export type OrderParts = {
@@ -26,6 +27,9 @@ export default function SplitAssign({ order, parts, onClose, onDone }: { order: 
   const open = parts.fulfilments.filter(f => f.status !== "cancelled");
   const [pick, setPick] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const { hubs } = useHubs();
+  const activeHubs = hubs.filter(h => h.active);
+  const [hub, setHub] = useState("");
   useEffect(() => { if (drivers[0]) setPick(p => { const n = { ...p }; for (const f of open) if (!n[f.supplierId]) n[f.supplierId] = drivers[0].profileId; return n; }); }, [drivers]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const groups = useMemo(() => {
@@ -41,8 +45,8 @@ export default function SplitAssign({ order, parts, onClose, onDone }: { order: 
     setBusy(true);
     try {
       const plan = [...groups.entries()].map(([driver, suppliers]) => ({ driver, suppliers }));
-      await callRpc("ops_split_assign", { p_order: order.id, p_plan: plan });
-      notify(plan.length > 1 ? `Assigned to ${plan.length} drivers.` : "Assigned. One driver will collect from every supplier.");
+      await callRpc("ops_split_assign", hub ? { p_order: order.id, p_plan: plan, p_hub: hub } : { p_order: order.id, p_plan: plan });
+      notify(hub ? "Assigned. The drivers will drop the goods at the hub." : plan.length > 1 ? `Assigned to ${plan.length} drivers.` : "Assigned. One driver will collect from every supplier.");
       onDone();
     } catch (e) { notify(errorText(e, "Could not assign the delivery.")); }
     finally { setBusy(false); }
@@ -64,12 +68,16 @@ export default function SplitAssign({ order, parts, onClose, onDone }: { order: 
               </select>
             </li>))}
         </ul>
+        {activeHubs.length > 0 && (
+          <div className="sa2-hub"><label htmlFor="sa2-hub">Where do the goods go?</label>
+            <select id="sa2-hub" value={hub} onChange={e => setHub(e.target.value)}><option value="">Straight to the customer</option>{activeHubs.map(h => <option key={h.id} value={h.id}>Via hub: {h.name}</option>)}</select>
+            {hub && <small>Drivers drop everything at the hub. You then choose one driver to take it to the customer.</small>}</div>)}
         {ready && (
           <div className="sa2-sum" aria-live="polite">
             <span><Users size={15} /> {groups.size} {groups.size === 1 ? "driver" : "drivers"}</span>
             <span><Route size={15} /> {open.length} pickup {open.length === 1 ? "stop" : "stops"}</span>
             {[...groups.entries()].map(([d, s]) => <small key={d}><Truck size={13} /> {nameOf(d)}: {s.length} {s.length === 1 ? "supplier" : "suppliers"}</small>)}
-            {groups.size > 1 && <small>The customer gets a separate delivery code for each driver.</small>}
+            {groups.size > 1 && !hub && <small>The customer gets a separate delivery code for each driver.</small>}
           </div>)}
         <div className="sa2-act"><button type="button" className="btn outline" onClick={onClose}>Cancel</button><button type="button" className="btn green" disabled={busy || !ready || !!cands.data?.needsCity} onClick={() => void go()}>{busy ? "Assigning…" : "Assign"}</button></div>
       </div>
