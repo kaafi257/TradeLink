@@ -268,3 +268,14 @@ html .public-site .lp-deals>.lp-deal:not(.nopic) .cap{right:auto;width:52%;left:
 html .public-site .lp-deals>.lp-deal:not(.nopic) .cap em{-webkit-line-clamp:2}
 html .public-site .lp-deals>.lp-deal:not(.nopic) .left{right:auto;top:auto;left:14px;bottom:14px}
 html .public-site .lp-deals>.lp-deal.nopic img{display:none}
+
+/* Shop by category: one compact row of chips (small icon and the name on one line) instead of large round pictures with names stacked underneath. */
+html .public-site #categories .lp-head{margin-bottom:10px}
+html .public-site #categories .lp-head h2{font-size:1.2rem}
+html .public-site .lp-cats,html .public-site .lp-cats:has(>.lp-cat:nth-child(5)){display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;overflow:visible;padding:0;margin-inline:0}
+html .public-site .lp-cats>.lp-cat,html .public-site .lp-cats:has(>.lp-cat:nth-child(5))>.lp-cat{flex:0 0 auto!important;flex-direction:row;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 4px;border:1px solid #dbe5f0;border-radius:999px;background:var(--surface,#fff)!important;box-shadow:none}
+html .public-site .lp-cats>.lp-cat:hover{border-color:var(--ta,#9fb7d0);background:var(--tt,#f4f8fc)!important;box-shadow:none}
+html .public-site .lp-cats>.lp-cat .pic,html .public-site .lp-cats>.lp-cat:hover .pic{width:36px;height:36px;aspect-ratio:auto;border:0;box-shadow:none;transform:none}
+html .public-site .lp-cats>.lp-cat .pic svg{width:20px;height:20px}
+html .public-site .lp-cats>.lp-cat b{font-size:.9rem;line-height:1.2;white-space:nowrap;text-align:left}
+@media(max-width:640px){html .public-site .lp-cats,html .public-site .lp-cats:has(>.lp-cat:nth-child(5)){flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding:2px 14px 6px;scroll-snap-type:x proximity}html .public-site .lp-cats>.lp-cat{scroll-snap-align:start}}
