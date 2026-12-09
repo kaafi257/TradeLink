@@ -330,3 +330,28 @@ html .public-site .tl-buy .thumb{top:3px;bottom:3px;left:3px;width:calc(50% - 3p
 html .public-site .tl-buy button{font:600 14px 'Public Sans',system-ui,sans-serif;letter-spacing:0;color:#5b6b82}
 html .public-site .tl-buy button[aria-pressed="true"]{color:#0b1f3a;font-weight:700}
 html .public-site .tl-buy.mobile{margin:8px 14px 6px}
+
+/* =====================================================================
+   Product card, framed: one border, grey picture area, price first, name,
+   unit line, and a slim outlined Shop button. Same data and actions as before.
+   ===================================================================== */
+html .public-site .tl-card.tl-card{padding:0;gap:0;border:1px solid #e3e9f2;border-radius:16px;background:#fff;box-shadow:none;overflow:hidden;display:flex;flex-direction:column}
+html .public-site .tl-card.tl-card .media{aspect-ratio:1/1;border:0;border-radius:0;background:#eef2f7}
+html .public-site .tl-card.tl-card .media img{padding:14px;object-fit:contain;mix-blend-mode:multiply}
+html .public-site .tl-card.tl-card .new,html .public-site .tl-card.tl-card .off,html .public-site .tl-card.tl-card .mk-tag,html .public-site .tl-card.tl-card .mk-soon-tag{left:0;top:12px;padding:5px 9px 5px 10px;border-radius:0 6px 6px 0;font:700 10.5px/1 'Public Sans',system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+html .public-site .tl-card.tl-card .new{background:#0b1f3a;color:#fff}
+html .public-site .tl-card.tl-card .off{background:#b42318;color:#fff}
+html .public-site .tl-card.tl-card .out{left:0;top:auto;bottom:12px;padding:5px 9px 5px 10px;border-radius:0 6px 6px 0;font:700 10.5px/1 'Public Sans',system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+html .public-site .tl-card.tl-card .info{display:flex;flex-direction:column;flex:1;padding:11px 12px 12px!important;gap:0!important}
+html .public-site .tl-card.tl-card .price{order:1;margin:0;flex-wrap:wrap;align-items:baseline;column-gap:6px}
+html .public-site .tl-card.tl-card .price b{font:800 17px/1.2 'Public Sans',system-ui,sans-serif;color:#0b1f3a}
+html .public-site .tl-card.tl-card .price small{display:inline;font-size:12px;color:#6b7a90}
+html .public-site .tl-card.tl-card .price.ask{font:600 14px/1.2 'Public Sans',system-ui,sans-serif;color:#5b6b82}
+html .public-site .tl-card.tl-card h3{order:2;margin:3px 0 0;min-height:2.6em;font:500 13.5px/1.3 'Public Sans',system-ui,sans-serif;color:#2a3b55}
+html .public-site .tl-card.tl-card .moq{order:3;margin:4px 0 10px;font-size:12px;color:#6b7a90}
+html .public-site .tl-card.tl-card .moq.biz{color:#0b6b3a;font-weight:600}
+html .public-site .tl-card.tl-card .shop{order:4;margin-top:auto;height:40px;min-height:40px;border-radius:10px;border:1.5px solid #0b1f3a;background:transparent;color:#0b1f3a;font:700 13.5px 'Public Sans',system-ui,sans-serif;gap:6px;box-shadow:none;transition:background .15s,color .15s}
+html .public-site .tl-card.tl-card .shop:hover{background:#0b1f3a;color:#fff}
+html .public-site .tl-card.tl-card .shop:active{background:#13305a;color:#fff}
+html .public-site .tl-card.tl-card .shop.done{border-color:#0c7a4d;background:#e8f6ef;color:#0c7a4d}
+html .public-site .tl-card.tl-card .shop svg{width:16px;height:16px}
