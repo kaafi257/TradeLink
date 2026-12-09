@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import { Box, ArrowUp, ArrowUpLeft, ArrowUpRight, Clock, Compass, CornerUpLeft, CornerUpRight, Flag, LocateFixed, MapPin, Minus, PhoneCall, Plus, RotateCw, Route as RouteIcon, X } from "lucide-react";
 import { distanceKm } from "../../lib/gps";
 import { etb, navUrl, type Pt } from "./types";
+import { baseLayer, routeUrl } from "../../lib/mapConfig";
 
 type Ll = [number, number];
 type Instr = { text: string; at: Ll; icon: "straight" | "left" | "right" | "slight-left" | "slight-right" | "uturn" | "round" | "arrive" };
@@ -26,7 +27,7 @@ function describe(type: string, modifier: string | undefined, name: string): Pic
 
 async function fetchRoute(a: Ll, b: Ll, signal: AbortSignal): Promise<Route | null> {
   try {
-    const url = `https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson&steps=true`;
+    const url = routeUrl(a, b);
     const r = await fetch(url, { signal });
     if (!r.ok) return null;
     const j = await r.json();
@@ -109,7 +110,7 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   useEffect(() => {
     if (!host.current) return;
     const m = L.map(host.current, { center: dest, zoom: 15, zoomControl: false, attributionControl: true });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap", keepBuffer: 4 }).addTo(m);
+    baseLayer(L, { keepBuffer: 4 }).addTo(m);
     layers.current.to = L.marker(dest, { icon: dot("#d4351c") }).addTo(m);
     m.on("dragstart", () => setFollow(false));
     map.current = m; setTimeout(() => m.invalidateSize(), 60);

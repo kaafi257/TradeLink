@@ -3,6 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { logoUrl } from "../../pages/supplier/files";
 import { AGENT_LABEL, effectiveStatus, isLate, isOpen, type Agent, type DriverInfo, type Job, type StopMap, type SupplierPlace } from "./ops";
+import { baseLayer } from "../../lib/mapConfig";
 
 export type Layers = { drivers: boolean; suppliers: boolean; customers: boolean; lateOnly: boolean };
 export type Selection = { kind: "agent" | "job" | "shop"; id: string } | null;
@@ -64,10 +65,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
     if (!host.current || map.current) return;
     const m = L.map(host.current, { center: CITY, zoom: 12, zoomControl: false, attributionControl: true, zoomSnap: 0.5 });
     L.control.zoom({ position: "bottomright" }).addTo(m);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19, keepBuffer: 6, updateWhenIdle: false,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
-    }).addTo(m);
+    baseLayer(L, { keepBuffer: 6, updateWhenIdle: false }).addTo(m);
     group.current = L.layerGroup().addTo(m);
     map.current = m;
     const resize = new ResizeObserver(() => m.invalidateSize());

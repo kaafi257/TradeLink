@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { baseLayer } from "../lib/mapConfig";
 
 /** A small map with one draggable pin, centred on the GPS position. */
 export default function PinAdjust({ lat, lng, radius = 0, onMove }: { lat: number; lng: number; radius?: number; onMove: (p: { lat: number; lng: number }) => void }) {
@@ -12,7 +13,7 @@ export default function PinAdjust({ lat, lng, radius = 0, onMove }: { lat: numbe
   useEffect(() => {
     if (!host.current) return;
     const m = L.map(host.current, { center: [lat, lng], zoom: radius > 150 ? 17 : 18, maxZoom: 19 });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(m);
+    baseLayer(L).addTo(m);
     const icon = L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 15], html: '<div style="width:30px;height:30px;border-radius:50%;background:#2f6fd6;border:4px solid #fff;box-shadow:0 2px 10px #0b1f3a66"></div>' });
     const k = L.marker([lat, lng], { icon, draggable: true }).addTo(m);
     k.on("dragend", () => { const p = k.getLatLng(); cb.current({ lat: p.lat, lng: p.lng }); });
