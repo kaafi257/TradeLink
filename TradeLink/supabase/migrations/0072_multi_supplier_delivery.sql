@@ -571,7 +571,7 @@ end $$;
 -- ---------------------------------------------------------------------------------------------------------------------
 -- 8. Customer: tracking by order number + phone (same check as the other tracking calls). Never exposes other customers' data.
 -- ---------------------------------------------------------------------------------------------------------------------
-create or replace function public.track_order(p_number text, p_phone text) returns jsonb
+create or replace function public.track_order_split(p_number text, p_phone text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare v_id uuid; v_phone text := regexp_replace(btrim(coalesce(p_phone, '')), '[^0-9+]', '', 'g');
 begin
@@ -655,6 +655,6 @@ begin
     execute 'revoke all on function public.' || f || ' from public, anon';
     execute 'grant execute on function public.' || f || ' to authenticated';
   end loop;
-  execute 'revoke all on function public.track_order(text, text) from public';
-  execute 'grant execute on function public.track_order(text, text) to anon, authenticated';
+  execute 'revoke all on function public.track_order_split(text, text) from public';
+  execute 'grant execute on function public.track_order_split(text, text) to anon, authenticated';
 end $$;

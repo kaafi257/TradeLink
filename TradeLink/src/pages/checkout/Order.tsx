@@ -40,7 +40,7 @@ export default function Order() {
       let o: OrderView | undefined;
       if (phoneRef.current) o = await trackOrder(number, phoneRef.current);
       else if (sessionRef.current) o = (await myOrders()).find(x => x.order_number === number);
-      if (o) { setOrder(o); setState("ready"); setError(""); } else if (!quiet) setState("ask");
+      if (o && Array.isArray(o.items)) { setOrder(o); setState("ready"); setError(""); } else if (!quiet) setState("ask");
     } catch (e) {
       if (!quiet) { setState("ask"); if (phoneRef.current) setError(e instanceof Error ? e.message : "We could not find that order."); }
     }

@@ -17,7 +17,7 @@ export function useTrackOrder(number: string, phone: string, active: boolean) {
     if (!supabase || !phone || !active) return;
     let stop = false;
     const load = async () => {
-      const { data, error } = await supabase!.rpc("track_order", { p_number: number, p_phone: phone });
+      const { data, error } = await supabase!.rpc("track_order_split", { p_number: number, p_phone: phone });
       if (!stop && !error && data) setT(data as TrackedOrder);
     };
     void load();
