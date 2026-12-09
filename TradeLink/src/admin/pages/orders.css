@@ -214,3 +214,5 @@
 .mk-lift .n{display:grid;min-width:0;font-weight:600;font-size:14px}.mk-lift .n small,.mk-lift .v small{color:var(--o-mute);font-weight:500;font-size:12px}
 .mk-lift .v{display:grid;justify-items:end}.mk-lift .v b{font-size:14px}
 .mk-lift em{font-style:normal;font-weight:700;font-size:13px;text-align:right;color:var(--o-mute)}.mk-lift em.up{color:#1c7648}.mk-lift em.down{color:#a73a2f}
+.ord-rep{font-style:normal;font-size:11px;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:999px;background:#eaf1ff;color:#1d4fd7;white-space:nowrap}
+.cst-orders{display:flex;flex-direction:column;gap:4px}.cst-orders span{font-size:13px}

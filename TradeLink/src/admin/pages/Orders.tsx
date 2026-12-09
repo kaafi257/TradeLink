@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { phoneKey } from "../../lib/customers";
 import { ChevronDown, Search, ShoppingCart } from "lucide-react";
 import { money, shortDate } from "../../lib/format";
 import { errorText, requireSupabase, type OrderRow } from "../../lib/supabase";
@@ -32,6 +33,7 @@ export default function Orders() {
   const match = (o: OrderRow, k: string) => (k === "all" ? true : k === "todo" ? todo(o) : o.status === k);
   const [open, setOpen] = useState<string | null>(null);
   const s = search.toLowerCase();
+  const perPerson = useMemo(() => { const m = new Map<string, number>(); for (const o of orders) m.set(phoneKey(o.phone), (m.get(phoneKey(o.phone)) ?? 0) + 1); return m; }, [orders]);
   const count = (k: string) => orders.filter(o => match(o, k)).length;
   const rows = orders.filter(o => match(o, tab) && `${o.order_number} ${o.customer_name} ${o.phone} ${o.delivery_location}`.toLowerCase().includes(s));
 
@@ -70,7 +72,7 @@ export default function Orders() {
               <div key={o.id} className={`ord-item${isOpen ? " open" : ""}`} role="rowgroup">
                 <div className="ord-row" role="row">
                   <button className="ord-no" onClick={() => setOpen(isOpen ? null : o.id)} aria-expanded={isOpen} aria-label={`Details of ${o.order_number}`}><ChevronDown size={15} />{o.order_number}</button>
-                  <span className="ord-cu who"><i className="ord-av">{initials(o.customer_name)}</i><span><b>{o.customer_name}</b><small>{[items.length ? `${items.length} ${items.length === 1 ? "item" : "items"}` : "", o.delivery_location].filter(Boolean).join(" · ")}</small></span></span>
+                  <span className="ord-cu who"><i className="ord-av">{initials(o.customer_name)}</i><span><b>{o.customer_name}{(perPerson.get(phoneKey(o.phone)) ?? 0) > 1 && <em className="ord-rep">{perPerson.get(phoneKey(o.phone))} orders</em>}</b><small>{[items.length ? `${items.length} ${items.length === 1 ? "item" : "items"}` : "", o.delivery_location].filter(Boolean).join(" · ")}</small></span></span>
                   <span className="ord-dt">{shortDate(o.created_at)}</span>
                   <span className="ord-am r"><b>{money(total)}</b>{total > 0 && o.status !== "cancelled" && <small className={due > 0 ? "due" : "ok"}>{due > 0 ? `${money(due)} unpaid` : "Paid"}</small>}</span>
                   <span className={`ord-st ${st.dot}`}><i />{st.label}</span>
