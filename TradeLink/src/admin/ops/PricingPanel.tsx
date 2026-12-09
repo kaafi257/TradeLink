@@ -8,6 +8,23 @@ type PayRule = { id: string; cityId: string; zoneId: string | null; base: number
 type Pricing = { canEdit: boolean; flat: { fee: number; freeOver: number | null }; fee: FeeRule[]; pay: PayRule[] };
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
 
+/** A flat extra for every additional supplier on one order (migration 0072). 0 = off. Free delivery stays free. */
+function ExtraPickup({ canEdit }: { canEdit: boolean }) {
+  const cur = useLoad(() => callRpc<number>("ops_extra_pickup_fee").catch(() => null), []);
+  const { busy, run } = useAction();
+  const [v, setV] = useState<string | null>(null);
+  if (cur.data == null) return null;
+  const val = v ?? String(cur.data);
+  return (
+    <article className="cty-card">
+      <header><b>Extra pickups</b></header>
+      <p className="ops-empty" style={{ margin: "0 0 8px" }}>When one order has items from several suppliers, add this to the delivery fee for each supplier after the first. Set 0 to turn it off.</p>
+      <div className="prc-fields"><label>Extra fee per added supplier (ETB)<input inputMode="decimal" disabled={!canEdit} value={val} onChange={e => setV(e.target.value)} placeholder="0" /></label></div>
+      {canEdit && <div className="prc-act"><button type="button" className="drs-btn" disabled={busy || val.trim() === "" || Number.isNaN(Number(val))} onClick={() => void run(() => callRpc("ops_set_extra_pickup_fee", { p_fee: Number(val) }).then(() => { setV(null); cur.reload(); }), "Saved.")}>Save</button></div>}
+    </article>
+  );
+}
+
 function Row({ kind, cityId, zoneId, title, rule, canEdit, onDone }: { kind: "fee" | "pay"; cityId: string; zoneId: string | null; title: string; rule: FeeRule | PayRule | undefined; canEdit: boolean; onDone: () => void }) {
   const { busy, run } = useAction();
   const f = rule as FeeRule | undefined;
@@ -57,6 +74,7 @@ export default function PricingPanel({ cities }: { cities: City[] }) {
       {d && kind === "fee" && <p className="ops-empty"><Coins size={15} /> Cities without a rate keep today's flat fee of {d.flat.fee} ETB{d.flat.freeOver !== null ? `, free over ${d.flat.freeOver} ETB` : ""}. Distance is measured in a straight line from the shop to the customer, times the road factor.</p>}
       {d && kind === "pay" && <p className="ops-empty">Pay is added when a delivery is completed, only if no pay was typed on that delivery. Without a rate, the job stays "pay not set".</p>}
       {d && !d.canEdit && <p className="ops-empty">Only the owner can change these rates.</p>}
+      {kind === "fee" && <ExtraPickup canEdit={!!d?.canEdit} />}
       {cities.length === 0 && <p className="ops-empty">Add a city first (Cities and areas).</p>}
       {cities.map(c => (
         <article key={c.id} className="cty-card">
