@@ -226,7 +226,7 @@
 @media(prefers-reduced-motion:reduce){.public-site .ad-stage.media .ad-bg img,.public-site .ad-stage.media .ad-bg video{animation:none;transform:scale(1.16)}}
 
 /* ===== Header redesign: slim top bar with icon buttons, soft icon buttons, pill search, chip links ===== */
-.public-site .tl-ann{font-size:12.5px;background:linear-gradient(90deg,#0b1f3a,#0b4f86 60%,#0b1f3a)}
+.public-site .tl-ann{font-size:12.5px;background:#0b1f3a}
 .public-site .tl-ann .tl-wrap{min-height:40px;gap:12px;justify-content:flex-start}
 .public-site .tl-ann .tl-wrap>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;opacity:.9}
 .tl-util{margin-left:auto;gap:6px}
