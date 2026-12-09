@@ -355,3 +355,7 @@ html .public-site .tl-card.tl-card .shop:hover{background:#0b1f3a;color:#fff}
 html .public-site .tl-card.tl-card .shop:active{background:#13305a;color:#fff}
 html .public-site .tl-card.tl-card .shop.done{border-color:#0c7a4d;background:#e8f6ef;color:#0c7a4d}
 html .public-site .tl-card.tl-card .shop svg{width:16px;height:16px}
+/* Corner flags must not stretch: the "Ends soon" tag was anchored to the bottom as well as the top, which painted a tall white panel over the picture. */
+html .public-site .tl-card.tl-card :is(.new,.off,.mk-tag,.mk-soon-tag){bottom:auto;height:auto;width:auto;max-width:calc(100% - 52px);box-shadow:none}
+html .public-site .tl-card.tl-card .mk-soon-tag{background:#fdeceb;color:#a1261c;border:0}
+html .public-site .tl-card.tl-card .out{top:auto}
