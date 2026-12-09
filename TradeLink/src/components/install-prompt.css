@@ -1,0 +1,11 @@
+.tl-inst{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:57;background:#fff;border:1px solid #dce5f5;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 34px rgba(11,31,75,.28);font-family:Inter,system-ui,sans-serif;color:#0b1f4b;animation:tl-inst-in .35s ease both}
+@keyframes tl-inst-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tl-inst{animation:none}}
+.tl-inst-top{display:flex;gap:12px;align-items:center}.tl-inst-top>div{flex:1;min-width:0}
+.tl-inst-top b{display:block;font-size:16px}.tl-inst-top small{display:block;font-size:12.5px;color:#4a5a7d;margin-top:2px;line-height:1.35}
+.tl-inst-ic{width:48px;height:48px;border-radius:14px;background:#f5f8fe;border:1px solid #dce5f5;display:flex;align-items:center;justify-content:center;flex:none}
+.tl-inst-x{width:40px;height:40px;border-radius:50%;border:0;background:#eef3fc;color:#0b1f4b;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.tl-inst-act{display:flex;gap:10px}.tl-inst-act button{height:46px;border-radius:14px;border:0;font:800 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.tl-inst-no{flex:1;background:#eef3fc;color:#0b1f4b}.tl-inst-go{flex:1.4;background:#0b1f4b;color:#fff}
+.tl-inst-ios{display:flex;gap:10px;align-items:center;justify-content:center;background:#f5f8fe;border-radius:14px;padding:12px;font-size:13px;font-weight:700;flex-wrap:wrap}.tl-inst-ios svg{color:#2f6bff}
+@media (min-width:821px){.tl-inst{display:none}}
