@@ -140,7 +140,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       )}
       <MapSearch agents={agents} jobs={jobs} filters={filters} onFilters={setFilters} now={now} onPick={h => setSelection({ kind: h.kind, id: h.id })} />
       {(() => {
-        const open = jobs.filter(isOpen); const ok = (j: Job) => j.status === "waiting" || j.status === "assigned";
+        const open = jobs.filter(isOpen); const ok = (_j: Job) => true;
         const lateN = open.filter(j => isLate(j, now) && ok(j)).length;
         const allN = open.filter(j => (j.status === "waiting" || isLate(j, now)) && ok(j)).length;
         return allN > 0 && <div style={{ display: "flex", justifyContent: "flex-start", gap: 8, flexWrap: "wrap", margin: "0 0 10px" }}>
@@ -209,7 +209,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
         </div>
       </div>
       <LogisticsBoard agents={shownAgents} jobs={shownJobs} dwell={dwell} soon={soon} stops={stops} unpinned={unpinned} now={now} selection={selection} onSelect={s => { setSelection(s); stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} onAssign={assign} onCancel={setCancelJob} />
-      {bulk && (() => { const bad = jobs.filter(j => isOpen(j) && (bulk === "late" ? isLate(j, now) : j.status === "waiting" || isLate(j, now))); const can = bad.filter(j => j.status === "waiting" || j.status === "assigned"); return <BulkCancelModal jobs={can} skipped={bad.length - can.length} onClose={() => setBulk(null)} onDone={() => { setBulk(null); setSelection(null); reload(); }} />; })()}
+      {bulk && (() => { const bad = jobs.filter(j => isOpen(j) && (bulk === "late" ? isLate(j, now) : j.status === "waiting" || isLate(j, now))); const can = bad; return <BulkCancelModal jobs={can} skipped={0} orderOf={(j: Job) => isOrderJob(j.id) ? j.id.slice(2) : (deliveries.find(d => d.id === j.id)?.order_id ?? null)} onClose={() => setBulk(null)} onDone={() => { setBulk(null); setSelection(null); reload(); }} />; })()}
       {assignOrder && <AssignOrderModal job={assignOrder} onClose={() => setAssignOrder(null)} onDone={() => { setAssignOrder(null); reload(); }} />}
       {assignRow && <ReassignModal d={assignRow} onClose={() => setAssignRow(null)} onDone={() => { setAssignRow(null); reload(); }} />}
       {cancelJob && <CancelModal job={jobs.find(x => x.id === cancelJob)} id={cancelJob} onClose={() => setCancelJob(null)} onDone={() => { setCancelJob(null); setSelection(null); reload(); }} />}

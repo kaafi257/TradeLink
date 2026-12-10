@@ -112,7 +112,7 @@ export function MapSearch({ agents, jobs, filters, onFilters, onPick, now }: { a
 }
 
 /** Cancels every late or driverless order that has not been picked up yet, after the manager reviews the list. The server still checks each one. */
-export function BulkCancelModal({ jobs, skipped, onClose, onDone }: { jobs: Job[]; skipped: number; onClose: () => void; onDone: () => void }) {
+export function BulkCancelModal({ jobs, skipped, orderOf, onClose, onDone }: { jobs: Job[]; skipped: number; orderOf: (j: Job) => string | null; onClose: () => void; onDone: () => void }) {
   const { busy, run } = useAction();
   const [picked, setPicked] = useState<Set<string>>(() => new Set(jobs.map(j => j.id)));
   const [why, setWhy] = useState("");
@@ -122,7 +122,13 @@ export function BulkCancelModal({ jobs, skipped, onClose, onDone }: { jobs: Job[
   const go = () => void run(async () => {
     const bad: string[] = [];
     for (const j of chosen) {
+      const order = orderOf(j);
       try {
+        // Newest path (migration 0078) cancels any open order, even one already picked up. Older databases fall back to the earlier rules.
+        if (order) {
+          try { await callRpc("ops_force_cancel", { p_order: order, p_reason: why.trim() }); continue; }
+          catch (e) { if (!/ops_force_cancel|schema cache|does not exist|could not find/i.test((e as { message?: string })?.message ?? "")) throw e; }
+        }
         if (isOrderJob(j.id)) await callRpc("cancel_order", { p_order: j.id.slice(ORDER_PREFIX.length) });
         else await callRpc("ops_cancel_delivery", { p_delivery: j.id, p_reason: why.trim() });
       } catch (e) { bad.push(`${j.ref}: ${(e as { message?: string })?.message ?? "could not cancel"}`); }
@@ -137,13 +143,14 @@ export function BulkCancelModal({ jobs, skipped, onClose, onDone }: { jobs: Job[
           {jobs.map(j => (
             <label key={j.id} className="asg-row" style={{ cursor: "pointer" }}>
               <input type="checkbox" checked={picked.has(j.id)} onChange={() => setPicked(p => { const n = new Set(p); if (n.has(j.id)) n.delete(j.id); else n.add(j.id); return n; })} />
-              <span className="grow"><b>{j.ref} · {j.customer.name}</b><small>{j.status === "waiting" ? "Needs a driver" : "Driver assigned, late"} · {j.supplier.name}</small></span>
+              <span className="grow"><b>{j.ref} · {j.customer.name}</b><small>{j.status === "waiting" ? "Needs a driver" : j.status === "picked_up" ? "Already picked up, late" : "Driver assigned, late"} · {j.supplier.name}</small></span>
             </label>
           ))}
         </div>
-        {skipped > 0 && <p className="co-note">{skipped} late order{skipped === 1 ? " is" : "s are"} already picked up and cannot be cancelled here.</p>}
+        {skipped > 0 && <p className="co-note">{skipped} order{skipped === 1 ? "" : "s"} not shown cannot be cancelled here.</p>}
         <label>Why are they cancelled?<textarea rows={2} maxLength={300} value={why} onChange={e => setWhy(e.target.value)} /></label>
         <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={sure} onChange={e => setSure(e.target.checked)} /> I understand this cannot be undone. Refunds and stock are handled separately.</label>
+        {(!sure || why.trim().length < 5) && <p className="co-note">To cancel: write a reason (5 or more characters) and tick the box above the button.</p>}
         {report && report.length > 0 && <div className="form-error" role="alert">{report.map(r => <div key={r}>{r}</div>)}</div>}
         <button type="button" className="btn red" disabled={busy || !sure || why.trim().length < 5 || chosen.length === 0} onClick={go}>{busy ? "Cancelling…" : `Cancel ${chosen.length} order${chosen.length === 1 ? "" : "s"}`}</button>
       </div>
