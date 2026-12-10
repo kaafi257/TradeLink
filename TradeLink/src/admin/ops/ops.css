@@ -392,8 +392,10 @@
 .lmb-tag.soon{background:#fff0d6;color:#8a5200}
 
 /* Night map, radius tool, zones, tile notice */
-.ops-map.night .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.88) contrast(.92) saturate(.45)}
-.ops-map.night{background:#1c2430}
+.admin-layout .ops-map.night .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.95) saturate(.5)}
+.admin-layout .ops-map.night.leaflet-container{background:#1c2430}
+.admin-layout .ops-map.night .leaflet-control-attribution{background:#1c2430cc;color:#9fb0c8}.admin-layout .ops-map.night .leaflet-control-attribution a{color:#9fb0c8}
+.admin-layout .ops-map.night .leaflet-control-zoom a{background:#1c2430;color:#e7eefb;border-color:#33425a}
 .ops-tilenote{position:absolute;z-index:700;left:50%;transform:translateX(-50%);bottom:64px;max-width:90%;background:#fff3d6;border:1px solid #f1d39a;color:#6b4300;border-radius:12px;padding:8px 14px;font:600 13px 'DM Sans',sans-serif;box-shadow:0 4px 14px #0b1f3a30;text-align:center}
 .ops-rad{position:absolute;z-index:700;left:12px;bottom:92px;background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 4px 14px #0b1f3a40;font:500 13px 'DM Sans',sans-serif;color:#0b1f3a;display:grid;gap:3px;max-width:min(320px,80%)}
 .ops-rad div{display:flex;gap:8px}.ops-rad b{min-width:42px}.ops-rad span{color:#4a5b78}
