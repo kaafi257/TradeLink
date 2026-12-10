@@ -5,6 +5,10 @@ import { usePlaces, useOpsData, effectiveStatus, isLate, isOpen, secondsSince, A
 import OpsMap, { type Layers, type Selection } from "../ops/OpsMap";
 import { DetailPanel } from "../ops/parts";
 import SupplierLocationModal from "../ops/SupplierLocationModal";
+import LogisticsBoard from "../ops/LogisticsBoard";
+import { ReassignModal } from "../ops/FailedTools";
+import { useAdmin } from "../AdminData";
+import type { DeliveryRow } from "../../lib/supabase";
 import { Modal, callRpc, useAction } from "../suite";
 import type { SupplierPlace } from "../ops/ops";
 import "../ops/ops.css";
@@ -38,6 +42,9 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const [tilt, setTilt] = useState(() => { try { return localStorage.getItem("tl-map-3d") === "1"; } catch { return false; } });
   const setTiltSaved = (v: boolean) => { setTilt(v); try { localStorage.setItem("tl-map-3d", v ? "1" : "0"); } catch { /* optional */ } };
   const [cancelJob, setCancelJob] = useState<string | null>(null);
+  const { deliveries, notify } = useAdmin();
+  const [assignRow, setAssignRow] = useState<DeliveryRow | null>(null);
+  const assign = (j: { id: string }) => { const d = deliveries.find(x => x.id === j.id); if (d) setAssignRow(d); else notify("Could not find that delivery. Refresh and try again."); };
   const pl = usePlaces();
   const [editShop, setEditShop] = useState<SupplierPlace | null>(null);
   const { agents, jobs } = snapshot;
@@ -138,7 +145,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
           <button type="button" className="ops-fs-btn lmb-clearbtn" onClick={() => setClearSaved(!clear)} aria-pressed={clear} aria-label={clear ? "Show panels" : "Clear map"} title={clear ? "Show panels (Esc)" : "Clear map: hide all panels"}>{clear ? <Eye size={20} /> : <EyeOff size={20} />}</button>
           <button type="button" className={`ops-fs-btn lmb-3d${tilt ? " on" : ""}`} onClick={() => setTiltSaved(!tilt)} aria-pressed={tilt} aria-label={tilt ? "Switch to flat 2D map" : "Switch to 3D map"} title={tilt ? "2D map" : "3D map"}><Box size={18} /><b>{tilt ? "2D" : "3D"}</b></button>
           <button type="button" className="ops-fs-btn" onClick={toggleFull} aria-label={full ? "Exit full screen" : "Full screen map"} title={full ? "Exit full screen" : "Full screen"}>{full ? <Minimize2 size={20} /> : <Maximize2 size={20} />}</button>
-          {selection && <div className="ops-fs-detail lmb-detail">{selection.kind === "job" && (() => { const j = jobs.find(x => x.id === selection.id); return j && (j.status === "waiting" || j.status === "assigned") ? <button type="button" className="lmb-cancel" onClick={() => setCancelJob(j.id)}><Ban size={16} /> Cancel order</button> : null; })()}<DetailPanel selection={selection} agents={agents} jobs={jobs} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onChangeShop={setEditShop} stops={stops} /></div>}
+          {selection && <div className="ops-fs-detail lmb-detail">{selection.kind === "job" && (() => { const j = jobs.find(x => x.id === selection.id); return j && (j.status === "waiting" || j.status === "assigned") ? <><button type="button" className="lmb-cancel" onClick={() => assign(j)}><Truck size={16} /> {j.agentId ? "Change driver" : "Assign driver"}</button><button type="button" className="lmb-cancel" onClick={() => setCancelJob(j.id)}><Ban size={16} /> Cancel order</button></> : null; })()}<DetailPanel selection={selection} agents={agents} jobs={jobs} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onChangeShop={setEditShop} stops={stops} /></div>}
           <div className="lmb-pipe" aria-label="Open deliveries by stage">
             <h3>Deliveries now<small>{openJobs.length} open</small></h3>
             <div className="lmb-pbar">{pipe.map(p => p.n > 0 && <i key={p.key} className={p.key} style={{ flexGrow: p.n }} title={`${p.label}: ${p.n}`} />)}{openJobs.length === 0 && <i className="none" style={{ flexGrow: 1 }} />}</div>
@@ -153,6 +160,8 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
           </div>
         </div>
       </div>
+      <LogisticsBoard agents={agents} jobs={jobs} stops={stops} unpinned={unpinned} now={now} selection={selection} onSelect={s => { setSelection(s); stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} onAssign={assign} onCancel={setCancelJob} />
+      {assignRow && <ReassignModal d={assignRow} onClose={() => setAssignRow(null)} onDone={() => { setAssignRow(null); reload(); }} />}
       {cancelJob && <CancelModal job={jobs.find(x => x.id === cancelJob)} id={cancelJob} onClose={() => setCancelJob(null)} onDone={() => { setCancelJob(null); setSelection(null); reload(); }} />}
       {editShop && <SupplierLocationModal place={editShop} onClose={() => setEditShop(null)} onDone={() => { setEditShop(null); pl.reload(); }} />}
       <p className="ops-note">Routes are straight lines between points, not driving routes. Distances are estimates. Map data from OpenStreetMap contributors.</p>
