@@ -1,0 +1,50 @@
+/* Logistics board under the live map: KPI strip, exceptions, fleet / shipments table. */
+.admin-layout .lgx{display:grid;gap:12px;margin-top:14px;font-family:'DM Sans',system-ui,sans-serif;color:#0b1f3a}
+.admin-layout .lgx-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.admin-layout .lgx-kpi{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;border-radius:14px;border:1px solid #dfe6f0;background:#fff;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.admin-layout .lgx-kpi:disabled{cursor:default}
+.admin-layout .lgx-kpi b{display:block;font:800 22px/1.1 'DM Sans',sans-serif}
+.admin-layout .lgx-kpi small{display:block;font-size:12px;color:#5b6b82;margin-top:2px}
+.admin-layout .lgx-ki{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#e6ecf6;color:#0b1f3a}
+.admin-layout .lgx-kpi.ok .lgx-ki{background:#e3f4ea;color:#0c6b45}
+.admin-layout .lgx-kpi.warn{border-color:#f0c76a;background:#fff9ea}.admin-layout .lgx-kpi.warn .lgx-ki{background:#fbe6b0;color:#7a4a00}
+.admin-layout .lgx-kpi.bad{border-color:#f1b8b2;background:#fff3f2}.admin-layout .lgx-kpi.bad .lgx-ki{background:#fbd5d1;color:#a1261c}.admin-layout .lgx-kpi.bad b{color:#a1261c}
+.admin-layout .lgx-kpi.on{box-shadow:0 0 0 2px #0b1f3a}
+.admin-layout .lgx-exc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:#fff3f2;border:1px solid #f1d0cc}
+.admin-layout .lgx-exc.clear{background:#eef8f2;border-color:#cfe7d9}
+.admin-layout .lgx-fine{display:inline-flex;gap:6px;align-items:center;font:600 13.5px 'DM Sans',sans-serif;color:#0c6b45}
+.admin-layout .lgx-chip{display:inline-flex;gap:6px;align-items:center;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid #e3b4ae;background:#fff;color:#7d1d14;font:600 13px 'DM Sans',sans-serif;cursor:pointer}
+.admin-layout .lgx-chip b{font-weight:800}.admin-layout .lgx-chip.on{background:#a1261c;border-color:#a1261c;color:#fff}
+.admin-layout .lgx-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.admin-layout .lgx-seg{display:inline-flex;padding:3px;border-radius:12px;background:#e9eef6}
+.admin-layout .lgx-seg button{min-height:38px;padding:0 16px;border:0;border-radius:9px;background:transparent;font:700 14px 'DM Sans',sans-serif;color:#5b6b82;cursor:pointer}
+.admin-layout .lgx-seg button.on{background:#fff;color:#0b1f3a;box-shadow:0 1px 3px #0b1f3a33}
+.admin-layout .lgx-seg em{font-style:normal;margin-left:6px;font-size:12px;padding:1px 7px;border-radius:99px;background:#dfe6f0}
+.admin-layout .lgx-clear{min-height:38px;padding:0 14px;border-radius:10px;border:1.5px solid #0b1f3a;background:transparent;font:700 13px 'DM Sans',sans-serif;color:#0b1f3a;cursor:pointer}
+.admin-layout .lgx-table{border:1px solid #dfe6f0;border-radius:16px;background:#fff;overflow:hidden}
+.admin-layout .lgx-head,.admin-layout .lgx-row{display:grid;gap:12px;align-items:center;padding:10px 14px}
+.admin-layout .lgx-head{background:#f4f7fb;font:700 11.5px 'DM Sans',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#5b6b82}
+.admin-layout .lgx-head.fleet,.admin-layout .lgx-row.fleet{grid-template-columns:1.3fr .9fr 1fr 1.5fr .7fr .8fr}
+.admin-layout .lgx-head.ship,.admin-layout .lgx-row.ship{grid-template-columns:1.1fr 2fr 1fr .9fr 1fr 1.1fr}
+.admin-layout .lgx-head.pin,.admin-layout .lgx-row.pin{grid-template-columns:1fr 1.5fr 2fr}
+.admin-layout .lgx-row{width:100%;border:0;border-top:1px solid #edf1f7;background:#fff;text-align:left;font:inherit;color:inherit;position:relative;min-height:56px}
+.admin-layout button.lgx-row{cursor:pointer}.admin-layout .lgx-row:hover{background:#f7f9fc}.admin-layout .lgx-row.sel{background:#e9f0fb;box-shadow:inset 3px 0 0 #0b1f3a}
+.admin-layout .lgx-row.late{box-shadow:inset 3px 0 0 #c0392b}
+.admin-layout .lgx-row>span{min-width:0;display:grid;gap:2px}
+.admin-layout .lgx-row b{font:700 13.5px/1.25 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis}
+.admin-layout .lgx-row small{font-size:12.5px;color:#5b6b82;overflow:hidden;text-overflow:ellipsis}
+.admin-layout .lgx-row b.bad{color:#a1261c}
+.admin-layout .lgx-hit{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;z-index:0}
+.admin-layout .lgx-row>span{position:relative;z-index:1;pointer-events:none}.admin-layout .lgx-act{pointer-events:auto!important;display:flex!important;gap:6px;align-items:center}
+.admin-layout .lgx-b{min-height:36px;min-width:36px;padding:0 10px;border-radius:10px;border:1.5px solid #c9d4e3;background:#fff;color:#0b1f3a;font:700 12.5px 'DM Sans',sans-serif;display:inline-flex;gap:5px;align-items:center;justify-content:center;cursor:pointer}
+.admin-layout .lgx-b.main{border-color:#0b1f3a;background:#e6ecf6}.admin-layout .lgx-b:hover{background:#0b1f3a;color:#fff}
+.admin-layout .lgx-empty{margin:0;padding:22px;text-align:center;color:#5b6b82;font-size:14px}
+@media(max-width:1100px){.admin-layout .lgx-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){
+  .admin-layout .lgx-head{display:none}
+  .admin-layout .lgx-row.fleet,.admin-layout .lgx-row.ship,.admin-layout .lgx-row.pin{grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px 14px}
+  .admin-layout .lgx-row>span::before{content:attr(data-l);font:700 10.5px 'DM Sans',sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#8a97ab}
+  .admin-layout .lgx-row .c-main{grid-column:1/-1}.admin-layout .lgx-row .c-main::before{display:none}
+  .admin-layout .lgx-row .lgx-act{grid-column:1/-1}.admin-layout .lgx-row .lgx-act::before{display:none}
+}
+@media(max-width:520px){.admin-layout .lgx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-layout .lgx-kpi{padding:10px}.admin-layout .lgx-kpi b{font-size:20px}}
