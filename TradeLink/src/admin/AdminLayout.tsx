@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Check, Globe, LogOut, Menu, Palette, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { Bell, Check, Globe, LogOut, Menu, Palette, PanelLeftClose, PanelLeftOpen, Search, ChevronDown } from "lucide-react";
 import { Brand } from "../components/Brand";
 import { useAuth } from "../lib/auth";
 import { supabase, type Role } from "../lib/supabase";
@@ -106,6 +106,12 @@ function Shell() {
   const visible = NAV.filter(item => allowed(item, role, can, !!profile.super));
   const displayName = profile.full_name || profile.email;
 
+  // Menu groups fold. The group with the current page is always open; the person's own choices are remembered.
+  const [openG, setOpenG] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem("tl-admin-groups") || "{}") as Record<string, boolean>; } catch { return {}; } });
+  const saveG = (n: Record<string, boolean>) => { try { localStorage.setItem("tl-admin-groups", JSON.stringify(n)); } catch { /* storage blocked */ } return n; };
+  const isOpen = (g: string) => (collapsed && wide) || (openG[g] ?? (g === "Home" || g === current?.group));
+  useEffect(() => { if (current && openG[current.group] === false) setOpenG(o => saveG({ ...o, [current.group]: true })); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // A new page closes the drawer and the phone search row.
   useEffect(() => { setMobileNav(false); setSearchOpen(false); }, [pathname]);
   // A single marker glides to the current page instead of jumping between rows.
@@ -115,7 +121,7 @@ function Shell() {
     nav.style.setProperty("--mk-o", on ? "1" : "0");
     if (on) { nav.style.setProperty("--mk-y", `${on.offsetTop}px`); nav.style.setProperty("--mk-h", `${on.offsetHeight}px`); }
   }, []);
-  useLayoutEffect(() => { placeMarker(); }, [pathname, role, wide, collapsed, visible.length, placeMarker]);
+  useLayoutEffect(() => { placeMarker(); }, [pathname, role, wide, collapsed, visible.length, openG, placeMarker]);
   useEffect(() => {
     window.addEventListener("resize", placeMarker);
     return () => window.removeEventListener("resize", placeMarker);
@@ -149,7 +155,10 @@ function Shell() {
             if (!items.length) return null;
             return (
               <div className="nav-group" key={group} role="group" aria-label={group}>
-                <p className="nav-group-title">{group}</p>
+                <button type="button" className="nav-group-title" aria-expanded={isOpen(group)} aria-controls={`ng-${group}`} onClick={() => setOpenG(o => saveG({ ...o, [group]: !isOpen(group) }))}>
+                  <span>{group}</span><ChevronDown size={14} aria-hidden="true" />
+                </button>
+                <div className="nav-items" id={`ng-${group}`} hidden={!isOpen(group)}>
                 {items.map(item => {
                   const Icon = item.icon;
                   return (
@@ -159,6 +168,7 @@ function Shell() {
                     </NavLink>
                   );
                 })}
+                </div>
               </div>
             );
           })}

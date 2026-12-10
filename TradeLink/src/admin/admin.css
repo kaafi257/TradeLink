@@ -1160,3 +1160,14 @@
 .sr-tile.on{border-color:#2f6bff;background:#f5f9ff}
 .sr-to{margin:0;font-size:13px;color:#4a5a7d;background:#f4f7fc;border-radius:12px;padding:10px 12px}.sr-to b{color:#0b1f4b}
 .sq-chip.on{background:#0b1f4b;color:#fff;border-color:#0b1f4b}
+
+/* Menu groups fold: the title is a button with a small arrow. */
+.admin-layout button.nav-group-title{display:flex;align-items:center;justify-content:space-between;gap:8px;width:calc(100% - 28px);background:none;border:0;cursor:pointer;text-align:left;font-family:inherit;padding:6px 0;margin:4px 14px 2px;color:#9db0cb}
+.admin-layout button.nav-group-title:hover{color:#fff}
+.admin-layout button.nav-group-title:focus-visible{outline:2px solid #7cc4f5;outline-offset:2px;border-radius:6px}
+.admin-layout button.nav-group-title svg{flex:none;transition:transform .2s ease}
+.admin-layout button.nav-group-title[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.admin-layout .nav-items{display:flex;flex-direction:column;gap:2px}
+.admin-layout .nav-items[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.admin-layout button.nav-group-title svg{transition:none}}
+@media (min-width:901px){.admin-layout.collapsed button.nav-group-title{width:auto;padding:0;margin:0}}
