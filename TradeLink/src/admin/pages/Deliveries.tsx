@@ -18,6 +18,8 @@ import { CodeModal, FailModal, OverrideModal, ReassignModal, ReissueModal, failL
 import { CashModal, type Due } from "../ops/CashModal";
 import CancelRequests, { useCancelRequests } from "../ops/CancelRequests";
 import "./deliveries-calm.css";
+import { DeliveryTile, TrackPanel, progressOf } from "../ops/TrackBoard";
+import { isLate, isOpen, useOpsData } from "../ops/ops";
 import DeliveryDashboard, { type DashTab } from "../ops/DeliveryDashboard";
 import { Form, Modal, Tabs, callRpc, useAction, useLoad } from "../suite";
 
@@ -70,6 +72,17 @@ function DeliveryList({ preset }: { preset?: Partial<Filters> }) {
   type Prog = { id: string; accepted: boolean; pickedUp: boolean; fee: number | null; hasProof: boolean };
   const prog = useLoad(() => (canPin ? callRpc<Prog[]>("ops_delivery_progress").catch(() => [] as Prog[]) : Promise.resolve([] as Prog[])), [deliveries.length]);
   const pg = (id: string) => (prog.data ?? []).find(x => x.id === id);
+  // Tracking board: the selected delivery shows on the map; live positions come from the same snapshot as the Live map.
+  const ops = useOpsData();
+  const [sel, setSel] = useState<string | null>(null);
+  const [mapFor, setMapFor] = useState<string | null>(null);
+  const selId = rows.some(r => r.id === sel) ? sel : rows[0]?.id ?? null;
+  const selRow = rows.find(r => r.id === selId);
+  const mapRow = mapFor ? deliveries.find(r => r.id === mapFor) : undefined;
+  const jobOf = (id: string) => ops.snapshot.jobs.find(j => j.id === id);
+  const agentOf = (id: string) => { const j = jobOf(id); return j?.agentId ? ops.snapshot.agents.find(a => a.id === j.agentId) : undefined; };
+  const openJobs = ops.snapshot.jobs.filter(isOpen);
+  const need = openJobs.filter(j => j.status === "waiting").length, coming = openJobs.filter(j => j.status === "assigned").length, onWay = openJobs.filter(j => j.status === "picked_up").length, late = openJobs.filter(j => isLate(j, ops.now)).length;
   const [feeFor, setFeeFor] = useState<DeliveryRow | null>(null);
   const [proof, setProof] = useState<{ ref: string; src: string } | null>(null);
   const viewProof = async (d: DeliveryRow) => { try { const src = await callRpc<string | null>("ops_delivery_proof", { p_delivery: d.id }); if (src) setProof({ ref: d.orders?.order_number ?? "", src }); else notify("No proof photo for this delivery."); } catch (e) { notify(errorText(e, "Could not open the photo")); } };
@@ -89,14 +102,32 @@ function DeliveryList({ preset }: { preset?: Partial<Filters> }) {
       <PageHeading title="Deliveries" sub={profile.role === "delivery" ? "Deliveries assigned to you." : "Track every assigned delivery. Assign new ones from the Orders page."} />
       <CancelRequests rows={cancelReqs.data ?? []} onChanged={() => { setReqKey(k => k + 1); void reload(); }} />
       <DeliveryFilters value={filters} onChange={setFilters} drivers={driverOptions} cities={cityOptions} zones={zoneOptions} showReady={boss && readyMap.data !== null} showBoss={boss} attentionCount={attentionCount} shown={rows.length} total={deliveries.length} />
-      <div className="dl-calm"><RecordList isEmpty={!rows.length} empty={deliveries.length ? "No deliveries match these filters" : "No deliveries yet"} icon={<Truck />}>
-        {rows.map((d, i) => {
-          const tn: Tone = d.status === "delivered" ? "good" : d.status === "failed" ? "bad" : "info";
-          return (
-            <RecCard key={d.id} i={i} tone={tn} title={<span className="docno">{d.orders?.order_number ?? d.order_id.slice(0, 8)}</span>} sub={d.orders?.customer_name}
-              facts={[...(askedCancel(d.id) ? [{ icon: <AlertTriangle size={14} />, text: "Cancel requested", tone: "warn" as const }] : []), ...(readyOf(d.id) ? [{ icon: <PackageCheck size={14} />, text: `Ready at ${readyOf(d.id)!.supplier ?? "supplier"}`, tone: "stock" as const }] : []), ...(d.status === "failed" && ex(d.id)?.failCategory ? [{ icon: <X size={14} />, text: `${failLabel(ex(d.id)?.failCategory)}${ex(d.id)?.attempt && ex(d.id)!.attempt! > 1 ? ` · attempt ${ex(d.id)!.attempt}` : ""}`, tone: "warn" as const }] : []), ...(ex(d.id)?.attention ?? []).map(a => ({ icon: <AlertTriangle size={14} />, text: ATTENTION[a] ?? a, tone: "warn" as const })), { icon: <MapPin size={14} />, text: d.orders?.delivery_location ?? "", tone: "place" }, { icon: <Building2 size={14} />, text: [ex(d.id)?.city, ex(d.id)?.zone].filter(Boolean).join(" · ") }, { icon: <User size={14} />, text: who(d.assigned_to) }, { icon: <Clock size={14} />, text: d.scheduled_at ? shortDate(d.scheduled_at) : "", tone: "time" }]}
-              status={<StatusChip tone={tn} pulse={d.status === "in_transit"} icon={d.status === "delivered" ? <CheckCheck size={14} /> : d.status === "failed" ? <X size={14} /> : <Truck size={14} />}>{label(d.status)}</StatusChip>}
-              actions={<>
+      <div className="tb">
+        <div className="tb-list">
+          {boss && (
+            <div className="tb-kc" role="group" aria-label="Deliveries right now">
+              <button type="button" className={need ? "warn" : ""} onClick={() => setFilters(f => ({ ...f, status: "pending", attention: false }))}><b>{need}</b><span>Need driver</span></button>
+              <button type="button" onClick={() => setFilters(f => ({ ...f, status: "assigned", attention: false }))}><b>{coming}</b><span>Coming</span></button>
+              <button type="button" onClick={() => setFilters(f => ({ ...f, status: "in_transit", attention: false }))}><b>{onWay}</b><span>On the way</span></button>
+              <button type="button" className={late ? "warn" : ""} onClick={() => setFilters(f => ({ ...f, status: "", attention: true }))}><b>{late}</b><span>Late</span></button>
+            </div>
+          )}
+          {!rows.length && <p className="ops-empty">{deliveries.length ? "No deliveries match these filters" : "No deliveries yet"}</p>}
+          {rows.map(d => {
+            const tn: "good" | "bad" | "info" = d.status === "delivered" ? "good" : d.status === "failed" ? "bad" : "info";
+            const job = jobOf(d.id); const agent = agentOf(d.id);
+            const chips = [
+              ...(askedCancel(d.id) ? ["Cancel requested"] : []),
+              ...(readyOf(d.id) ? [`Ready at ${readyOf(d.id)!.supplier ?? "supplier"}`] : []),
+              ...(d.status === "failed" && ex(d.id)?.failCategory ? [`${failLabel(ex(d.id)?.failCategory)}${ex(d.id)?.attempt && ex(d.id)!.attempt! > 1 ? ` · attempt ${ex(d.id)!.attempt}` : ""}`] : []),
+              ...(ex(d.id)?.attention ?? []).map(a => ATTENTION[a] ?? a),
+              ...([ex(d.id)?.city, ex(d.id)?.zone].filter(Boolean).length ? [[ex(d.id)?.city, ex(d.id)?.zone].filter(Boolean).join(" · ")] : []),
+              ...(d.scheduled_at ? [`Scheduled ${shortDate(d.scheduled_at)}`] : []),
+            ];
+            return (
+              <DeliveryTile key={d.id} d={d} job={job} agent={agent} driverName={who(d.assigned_to)} pct={progressOf(d, pg(d.id))} tone={tn} statusLabel={label(d.status)} chips={chips}
+                selected={d.id === selId} onSelect={() => setSel(d.id)} onMap={() => { setSel(d.id); setMapFor(d.id); }} now={ops.now} custPhone={d.orders?.phone}
+                actions={<>
                 {canPin && d.status !== "delivered" && d.status !== "failed" && <IconBtn icon={<MapPinned size={17} />} label="Map pins" onClick={() => setPin(d)} />}
                 {canPin && d.status !== "failed" && <IconBtn icon={<Coins size={17} />} label={pg(d.id)?.fee != null ? `Driver pay ${pg(d.id)!.fee} ETB` : "Set driver pay"} onClick={() => setFeeFor(d)} />}
                 {canPin && pg(d.id)?.hasProof && <IconBtn icon={<Camera size={17} />} label="Delivery photo" onClick={() => void viewProof(d)} />}
@@ -108,11 +139,13 @@ function DeliveryList({ preset }: { preset?: Partial<Filters> }) {
                 {mayAct(d) && d.status === "in_transit" && <IconBtn tone="red" icon={<X size={17} />} label="Failed" onClick={() => setTool({ kind: "fail", d })} />}
                 {manage && d.status === "assigned" && <IconBtn icon={<Repeat size={17} />} label="Reassign" onClick={() => setTool({ kind: "reassign", d })} />}
                 {manage && d.status === "failed" && <IconBtn primary tone="green" icon={<Repeat size={17} />} label="Retry or reassign" onClick={() => setTool({ kind: "reassign", d })} />}
-              </>}
-              details={d.orders?.phone ? [["Phone", d.orders.phone]] : undefined} />
-          );
-        })}
-      </RecordList></div>
+                </>} />
+            );
+          })}
+        </div>
+        {selRow && <TrackPanel d={selRow} job={jobOf(selRow.id)} agent={agentOf(selRow.id)} driverName={who(selRow.assigned_to)} prog={pg(selRow.id)} now={ops.now} />}
+      </div>
+      {mapRow && <Modal title={mapRow.orders?.order_number ?? "Delivery"} kicker="ON THE MAP" onClose={() => setMapFor(null)}><TrackPanel modal d={mapRow} job={jobOf(mapRow.id)} agent={agentOf(mapRow.id)} driverName={who(mapRow.assigned_to)} prog={pg(mapRow.id)} now={ops.now} /></Modal>}
       {feeFor && <FeeModal d={feeFor} current={pg(feeFor.id)?.fee ?? null} onClose={() => setFeeFor(null)} onDone={() => { setFeeFor(null); prog.reload(); }} />}
       {proof && <Modal title={`Delivery photo · ${proof.ref}`} onClose={() => setProof(null)}><img src={proof.src} alt="Proof of delivery" style={{ width: "100%", borderRadius: 12 }} /></Modal>}
       {pin && <PinPicker delivery={pin.id} title={pin.orders?.order_number ?? "Delivery"} onClose={() => setPin(null)} onDone={() => setPin(null)} />}
@@ -155,7 +188,7 @@ export default function Deliveries() {
   if (profile.role === "delivery") return <SiteGate site="driver"><DriverApp /></SiteGate>;
   return (
     <>
-      {tabs.length > 1 && <Tabs tabs={tabs} value={tab} onChange={t => { if (t === "list") setPreset({}); setTab(t); }} label="Delivery sections" />}
+      {tabs.length > 1 && <div className="dl-tabs"><Tabs tabs={tabs} value={tab} onChange={t => { if (t === "list") setPreset({}); setTab(t); }} label="Delivery sections" /></div>}
       {tab === "dash" && boss && <DeliveryDashboard onOpen={go} />}
       {tab === "list" && <DeliveryList key={JSON.stringify(preset)} preset={preset} />}
       {tab === "map" && boss && <LiveMap embedded />}
