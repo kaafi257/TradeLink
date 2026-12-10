@@ -26,6 +26,13 @@ const km = (aLat: number, aLng: number, bLat: number, bLng: number) => {
 };
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "").replace(/ababa$/, "ababa");
 
+/** Centre of a known town by name (so a map can open on the customer's own city), or null. */
+export function townCenter(name: string | undefined | null): { lat: number; lng: number } | null {
+  if (!name) return null; const w = norm(name);
+  const t = TOWNS.find(x => norm(x.name) === w) ?? TOWNS.find(x => norm(x.name).includes(w) || w.includes(norm(x.name)));
+  return t ? { lat: t.lat, lng: t.lng } : null;
+}
+
 /** The id of the delivery city that matches the position, or "" when the position is outside every known town or the city is not set up. */
 export function cityIdAt(cities: { id: string; name: string }[], lat: number, lng: number): string {
   let best: { name: string; d: number } | null = null;

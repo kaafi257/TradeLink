@@ -9,8 +9,8 @@ const PinAdjust = lazy(() => import("./PinAdjust"));
  * Asks for the device GPS, waits for an accurate reading, then lets the person drag the pin onto the exact spot.
  * Without `confirm`, every change is reported through onFix. With `confirm`, a Save button sends the final spot.
  */
-export default function ShareLocation({ fix, onFix, onDraft, confirm, label, doneLabel, maxAccuracy = 60, className = "", compact = false, iconOnly = false }: {
-  fix: Fix | null; onFix: (f: Fix) => void; onDraft?: (f: Fix) => void; confirm?: (f: Fix) => void | Promise<void>; label: string; doneLabel: string; maxAccuracy?: number; className?: string; compact?: boolean; iconOnly?: boolean;
+export default function ShareLocation({ fix, onFix, onDraft, confirm, label, doneLabel, maxAccuracy = 60, className = "", compact = false, iconOnly = false, center }: {
+  fix: Fix | null; onFix: (f: Fix) => void; onDraft?: (f: Fix) => void; confirm?: (f: Fix) => void | Promise<void>; label: string; doneLabel: string; maxAccuracy?: number; className?: string; compact?: boolean; iconOnly?: boolean; center?: { lat: number; lng: number } | null;
 }) {
   const [busy, setBusy] = useState(false);
   const [seen, setSeen] = useState<number | null>(null);
@@ -22,7 +22,7 @@ export default function ShareLocation({ fix, onFix, onDraft, confirm, label, don
   // Chats and social apps open links in a built-in browser that blocks GPS.
   const inApp = typeof navigator !== "undefined" && /FBAN|FBAV|Instagram|Telegram|Line\/|MicroMessenger|TikTok|; wv\)/i.test(navigator.userAgent);
   // When the phone cannot find the person, the map still opens so the pin can be placed by hand.
-  const byMap = () => { const f: Fix = { lat: 9.0108, lng: 38.7613, accuracy: 9999 }; setErr(""); setDraft(f); setByHand(false); onDraft?.(f); };
+  const byMap = () => { const f: Fix = { lat: center?.lat ?? 9.0108, lng: center?.lng ?? 38.7613, accuracy: 9999 }; setErr(""); setDraft(f); setByHand(false); onDraft?.(f); };
   // Load the map code in the background so it opens the moment the first reading arrives.
   useEffect(() => { const id = window.setTimeout(() => void import("./PinAdjust"), 800); return () => window.clearTimeout(id); }, []);
 
