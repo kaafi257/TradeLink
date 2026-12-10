@@ -28,3 +28,13 @@
 .admin-layout .pmx-side.com.on{border-color:#e08a00;background:#fffaf1}
 @media(max-width:900px){.admin-layout .pmx-sides.three{grid-template-columns:1fr}}
 @media(max-width:560px){.admin-layout .pmx-sides{grid-template-columns:1fr}.admin-layout .pmx-head{flex-direction:column;align-items:stretch}}
+
+/* "How customers paid" now sits on a white card, not the old dark banner: the white and pale segments were invisible. Same blue family, darker steps. */
+.admin-layout .pm .pmx-mix{margin-top:0}
+.admin-layout .pm .pmx-mix .pm-bar{height:12px;background:#e3ebf5}
+.admin-layout .pm .pmx-mix .pm-bar .c0,.admin-layout .pm .pmx-mix li .c0{background:#1479c2}
+.admin-layout .pm .pmx-mix .pm-bar .c1,.admin-layout .pm .pmx-mix li .c1{background:#0b3a78}
+.admin-layout .pm .pmx-mix .pm-bar .c2,.admin-layout .pm .pmx-mix li .c2{background:#3b8fd6}
+.admin-layout .pm .pmx-mix .pm-bar .c3,.admin-layout .pm .pmx-mix li .c3{background:#7cc4f5}
+.admin-layout .pm .pmx-mix ul{font-size:13px;color:#3d4d63}
+.admin-layout .pm .pmx-mix li b{color:#0b1f3a}
