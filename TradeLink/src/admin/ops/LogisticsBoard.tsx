@@ -6,10 +6,11 @@ import {
 } from "./ops";
 import { AgentTag, JobTag } from "./parts";
 import type { Selection } from "./OpsMap";
+import { dwellText, isOrderJob, type Dwell } from "./dispatch";
 import "./logisticsBoard.css";
 
-type Filter = "all" | "late" | "waiting" | "paused" | "offline" | "nopin";
-const SHIP_FILTERS: Filter[] = ["late", "waiting", "nopin"];
+type Filter = "all" | "late" | "soon" | "waiting" | "paused" | "offline" | "nopin" | "dwell";
+const SHIP_FILTERS: Filter[] = ["late", "soon", "waiting", "nopin"];
 
 /** Where the driver is heading next, from the saved stop order, or the plain supplier / customer pin. */
 function nextTarget(j: Job | undefined, stops: StopMap) {
@@ -27,8 +28,9 @@ const stopProgress = (j: Job | undefined, stops: StopMap) => {
 const lateBy = (j: Job, now: number) => (j.promisedAt ? Math.max(0, Math.round((now - new Date(j.promisedAt).getTime()) / 60000)) : Math.max(0, waitingMinutes(j, now) - 30));
 const dur = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ""}`.trim());
 
-export default function LogisticsBoard({ agents, jobs, stops, unpinned, now, selection, onSelect, onAssign, onCancel }: {
+export default function LogisticsBoard({ agents, jobs, stops, unpinned, now, selection, onSelect, onAssign, onCancel, dwell = {}, soon = {} }: {
   agents: Agent[]; jobs: Job[]; stops: StopMap; unpinned: Unpinned[]; now: number; selection: Selection;
+  dwell?: Record<string, Dwell>; soon?: Record<string, number>;
   onSelect: (s: Selection) => void; onAssign: (job: Job) => void; onCancel: (id: string) => void;
 }) {
   const [mode, setMode] = useState<"fleet" | "ship">("fleet");
@@ -37,6 +39,8 @@ export default function LogisticsBoard({ agents, jobs, stops, unpinned, now, sel
   const open = useMemo(() => jobs.filter(isOpen), [jobs]);
   const late = open.filter(j => isLate(j, now));
   const waiting = open.filter(j => j.status === "waiting");
+  const soonJobs = open.filter(j => !isLate(j, now) && soon[j.id]);
+  const longStop = agents.filter(a => (dwell[a.id]?.minutes ?? 0) >= 15);
   const stuck = waiting.filter(j => waitingMinutes(j, now) >= 10);
   const onWay = open.filter(j => j.status === "picked_up");
   const jobOf = (a: Agent) => jobs.find(j => j.id === a.jobId) ?? open.find(j => j.agentId === a.id);
@@ -54,6 +58,8 @@ export default function LogisticsBoard({ agents, jobs, stops, unpinned, now, sel
   );
   const exceptions = [
     { f: "late" as Filter, m: "ship" as const, n: late.length, text: "Late", icon: <Clock size={15} /> },
+    { f: "soon" as Filter, m: "ship" as const, n: soonJobs.length, text: "Likely to be late", icon: <Clock size={15} /> },
+    { f: "dwell" as Filter, m: "fleet" as const, n: longStop.length, text: "Driver at a stop 15+ min", icon: <Truck size={15} /> },
     { f: "waiting" as Filter, m: "ship" as const, n: stuck.length, text: "No driver for 10+ min", icon: <UserPlus size={15} /> },
     { f: "paused" as Filter, m: "fleet" as const, n: pausedWorking.length, text: "Driver location paused on a job", icon: <AlertTriangle size={15} /> },
     { f: "offline" as Filter, m: "fleet" as const, n: offlineWorking.length, text: "Driver offline with a job", icon: <WifiOff size={15} /> },
@@ -66,8 +72,10 @@ export default function LogisticsBoard({ agents, jobs, stops, unpinned, now, sel
   let fleet = [...agents].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   if (filter === "paused") fleet = pausedWorking;
   if (filter === "offline") fleet = offlineWorking;
+  if (filter === "dwell") fleet = longStop;
   let ships = [...open].sort((a, b) => Number(isLate(b, now)) - Number(isLate(a, now)) || waitingMinutes(b, now) - waitingMinutes(a, now));
   if (filter === "late") ships = late;
+  if (filter === "soon") ships = soonJobs;
   if (filter === "waiting") ships = stuck;
   const agentName = (id: string | null) => agents.find(a => a.id === id)?.name ?? "";
   const isSel = (kind: "agent" | "job", id: string) => selection?.kind === kind && selection.id === id;
@@ -92,7 +100,7 @@ export default function LogisticsBoard({ agents, jobs, stops, unpinned, now, sel
       <div className="lgx-bar">
         <div className="lgx-seg" role="tablist" aria-label="Table view">
           <button type="button" role="tab" aria-selected={mode === "fleet"} className={mode === "fleet" ? "on" : ""} onClick={() => { setMode("fleet"); if (SHIP_FILTERS.includes(filter)) setFilter("all"); }}>Fleet <em>{agents.length}</em></button>
-          <button type="button" role="tab" aria-selected={mode === "ship"} className={mode === "ship" ? "on" : ""} onClick={() => { setMode("ship"); if (filter === "paused" || filter === "offline") setFilter("all"); }}>Shipments <em>{open.length}</em></button>
+          <button type="button" role="tab" aria-selected={mode === "ship"} className={mode === "ship" ? "on" : ""} onClick={() => { setMode("ship"); if (filter === "paused" || filter === "offline" || filter === "dwell") setFilter("all"); }}>Shipments <em>{open.length}</em></button>
         </div>
         {filter !== "all" && <button type="button" className="lgx-clear" onClick={() => setFilter("all")}>Show all</button>}
       </div>
@@ -107,7 +115,7 @@ export default function LogisticsBoard({ agents, jobs, stops, unpinned, now, sel
             return (
               <button type="button" role="row" key={a.id} className={`lgx-row fleet${isSel("agent", a.id) ? " sel" : ""}`} onClick={() => onSelect({ kind: "agent", id: a.id })}>
                 <span className="c-main" data-l="Driver"><b>{a.name}</b><small>{a.vehicle}</small></span>
-                <span data-l="Status"><AgentTag a={a} now={now} /></span>
+                <span data-l="Status"><AgentTag a={a} now={now} />{dwell[a.id] && <small className="lgx-dw">{dwellText(dwell[a.id])}</small>}</span>
                 <span data-l="Current job">{j ? <><b>{j.ref}</b><small>{stopProgress(j, stops)}</small></> : <small>No job</small>}</span>
                 <span data-l="Next stop">{t ? <><b>{t.label}</b><small>{t.kind === "dropoff" ? "Customer" : t.kind === "hub" ? "Hub" : "Pickup"}{away != null ? ` · about ${away.toFixed(1)} km` : ""}</small></> : <small>—</small>}</span>
                 <span data-l="Load"><b>{load}</b><small>{load === 1 ? "open job" : "open jobs"}</small></span>
@@ -135,10 +143,10 @@ export default function LogisticsBoard({ agents, jobs, stops, unpinned, now, sel
                 <span data-l="Route"><b>{j.supplier.name}{extra > 1 ? ` +${extra - 1}` : ""}</b><small>to {j.customer.name}{j.customer.area ? `, ${j.customer.area}` : ""}{j.distanceKm != null ? ` · about ${j.distanceKm.toFixed(1)} km` : ""}</small></span>
                 <span data-l="Driver">{j.agentId ? <b>{agentName(j.agentId) || "Assigned"}</b> : <small>Nobody yet</small>}</span>
                 <span data-l="Stage"><JobTag j={j} now={now} /></span>
-                <span data-l="Time">{l ? <b className="bad">Late by {dur(lateBy(j, now))}</b> : <small>{j.status === "waiting" ? `Waiting ${dur(w)}` : JOB_LABEL[j.status]}</small>}</span>
+                <span data-l="Time">{l ? <b className="bad">Late by {dur(lateBy(j, now))}</b> : soon[j.id] ? <b className="soon">May be {dur(soon[j.id])} late</b> : <small>{j.status === "waiting" ? `Waiting ${dur(w)}` : JOB_LABEL[j.status]}</small>}</span>
                 <span className="lgx-act" data-l="Action">
                   {(j.status === "waiting" || j.status === "assigned") && <button type="button" className="lgx-b main" onClick={() => onAssign(j)}><UserPlus size={14} /> {j.agentId ? "Change driver" : "Assign"}</button>}
-                  {(j.status === "waiting" || j.status === "assigned") && <button type="button" className="lgx-b" onClick={() => onCancel(j.id)} aria-label={`Cancel ${j.ref}`}><Ban size={14} /></button>}
+                  {(j.status === "waiting" || j.status === "assigned") && !isOrderJob(j.id) && <button type="button" className="lgx-b" onClick={() => onCancel(j.id)} aria-label={`Cancel ${j.ref}`}><Ban size={14} /></button>}
                 </span>
               </div>);
           })}

@@ -14,8 +14,8 @@ const CITY: [number, number] = [9.5931, 41.8661];
 
 const COLORS = { driver: "#5b9bf0", driverPaused: "#8a968f", driverOffline: "#b8c2bc", supplier: "#0b1f3a", customer: "#2f6fd6", late: "#c0392b", warn: "#6b86ad", toSupplier: "#f28c00", toCustomer: "#8e3fd0" };
 
-function customerIcon(late: boolean, selected: boolean) {
-  const fill = late ? COLORS.late : COLORS.customer;
+function customerIcon(late: boolean, selected: boolean, soon = false) {
+  const fill = late ? COLORS.late : soon ? "#e08a00" : COLORS.customer;
   const ring = selected ? `<circle cx="20" cy="15" r="14" fill="none" stroke="#5b9bf0" stroke-width="3"/>` : "";
   return L.divIcon({
     className: "ops-marker", iconSize: [30, 35], iconAnchor: [15, 31],
@@ -53,6 +53,14 @@ type Props = {
   hubs?: HubPoint[];
   /** Stops of every open delivery (several suppliers on one trip are drawn as numbered pickups). */
   stops?: StopMap;
+  /** Short status lines for drivers (for example "At pickup, 12 min"), by driver id. */
+  notes?: Record<string, string>;
+  /** Shipments that are not late yet but will be, by job id (minutes over). */
+  soon?: Record<string, number>;
+  /** Nearest-driver suggestion: dashed lines from the pickup to each suggested driver. */
+  suggest?: { from: { lat: number; lng: number }; items: { id: string; km: number }[] } | null;
+  /** Fly the map here when the key changes. */
+  focus?: { key: string; lat: number; lng: number } | null;
 };
 
 type LL = [number, number];
@@ -73,7 +81,7 @@ type RoadState = { jobId: string; legs: { to: "sup" | "cus"; line: LL[] | null }
 /** A real street map (OpenStreetMap tiles) with every driver, supplier pickup and waiting customer on it.
  *  Pins are updated in place (no redraw every second), drivers glide and show their heading and a short trail, nearby pins group into counts,
  *  the selected shipment is drawn on real roads with distance and time, and the base map is muted so the pins stand out. */
-export default function OpsMap({ agents, jobs, layers, selection, now, places, driverInfo, photos, onSelect, tilt = false, stops = {}, hubs = [] }: Props) {
+export default function OpsMap({ agents, jobs, layers, selection, now, places, driverInfo, photos, onSelect, tilt = false, stops = {}, hubs = [], notes = {}, soon = {}, suggest = null, focus = null }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const group = useRef<any>(null);      // routes, stop badges, hubs (rebuilt only when the data really changes)
@@ -90,8 +98,8 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
   const trails = useRef(new Map<string, { pts: LL[]; line: any }>());
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
-  const live = useRef({ agents, jobs, layers, selection, now, places, driverInfo, photos, stops, hubs });
-  live.current = { agents, jobs, layers, selection, now, places, driverInfo, photos, stops, hubs };
+  const live = useRef({ agents, jobs, layers, selection, now, places, driverInfo, photos, stops, hubs, notes, soon });
+  live.current = { agents, jobs, layers, selection, now, places, driverInfo, photos, stops, hubs, notes, soon };
   const [road, setRoad] = useState<RoadState>(null);
   const [follow, setFollow] = useState(false);
   const followRef = useRef(false); followRef.current = follow;
@@ -157,7 +165,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
   const r4 = (n: number | null) => (n == null ? 0 : Math.round(n * 1e4) / 1e4);
   const sig = JSON.stringify([
     layers, selection, roadOn,
-    open.map(j => [j.id, j.status, j.agentId, isLate(j, now), j.supplier.lat, j.supplier.lng, j.customer.lat, j.customer.lng, j.supplier.name, j.customer.name, j.customer.area, (stops[j.id] ?? []).map(x => [x.kind, x.status, x.lat, x.lng])]),
+    open.map(j => [j.id, j.status, j.agentId, isLate(j, now), soon[j.id] ?? 0, j.supplier.lat, j.supplier.lng, j.customer.lat, j.customer.lng, j.supplier.name, j.customer.name, j.customer.area, (stops[j.id] ?? []).map(x => [x.kind, x.status, x.lat, x.lng])]),
     places.map(x => [x.id, x.lat, x.lng, x.status, x.active, x.name, x.logo]),
     hubs.map(h => [h.id, h.lat, h.lng, h.active, h.waiting, h.name]),
     open.filter(j => j.agentId).map(j => { const a = agents.find(x => x.id === j.agentId); return [j.id, r4(a?.lat ?? null), r4(a?.lng ?? null), a ? effectiveStatus(a, now) === "paused" : false]; }),
@@ -165,7 +173,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
   useEffect(() => {
     const m = map.current, g = group.current;
     if (!m || !g) return;
-    const { agents, jobs, layers, selection, now, places, stops, hubs } = live.current;
+    const { agents, jobs, layers, selection, now, places, stops, hubs, soon } = live.current;
     g.clearLayers();
     const pts: LL[] = [];
     const its: Item[] = [];
@@ -255,7 +263,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
         const late = isLate(j, now);
         if (layers.lateOnly && !late) continue;
         const sel = selection?.kind === "job" && selection.id === j.id;
-        its.push({ key: `c${j.id}`, ll: [j.customer.lat, j.customer.lng], sel, late, title: `${j.customer.name}, ${j.customer.area}`, onClick: () => onSelectRef.current({ kind: "job", id: j.id }), icon: () => customerIcon(late, sel) });
+        its.push({ key: `c${j.id}`, ll: [j.customer.lat, j.customer.lng], sel, late, title: `${j.customer.name}, ${j.customer.area}`, onClick: () => onSelectRef.current({ kind: "job", id: j.id }), icon: () => customerIcon(late, sel, !late && !!soon[j.id]) });
         pts.push([j.customer.lat, j.customer.lng]);
       }
     }
@@ -283,12 +291,12 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
   // ---- Drivers: updated in place, glide to the new position, show heading and a short trail. ----
   const dsig = JSON.stringify([
     layers.drivers, layers.lateOnly, selection?.kind === "agent" ? selection.id : null,
-    agents.map(a => [a.id, a.name, a.status, a.lat, a.lng, a.vehicle, effectiveStatus(a, now), a.jobId, layers.lateOnly && a.jobId ? isLate(jobs.find(j => j.id === a.jobId) ?? ({ status: "delivered" } as never), now) : 0, !!photos[a.id], driverInfo.find(d => d.id === a.id)?.verified ?? false]),
+    agents.map(a => [a.id, a.name, a.status, a.lat, a.lng, a.vehicle, effectiveStatus(a, now), a.jobId, notes[a.id] ?? "", layers.lateOnly && a.jobId ? isLate(jobs.find(j => j.id === a.jobId) ?? ({ status: "delivered" } as never), now) : 0, !!photos[a.id], driverInfo.find(d => d.id === a.id)?.verified ?? false]),
   ]);
   useEffect(() => {
     const m = map.current, g = driverG.current, tg = trailG.current;
     if (!m || !g || !tg) return;
-    const { agents, jobs, layers, selection, now, driverInfo, photos } = live.current;
+    const { agents, jobs, layers, selection, now, driverInfo, photos, notes } = live.current;
     const want = new Set<string>(); const pts: LL[] = [];
     if (layers.drivers) {
       for (const a of agents) {
@@ -303,8 +311,8 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
         let cur = dm.current.get(a.id);
         const moved = cur ? kmBetween(cur.pos[0], cur.pos[1], pos[0], pos[1]) * 1000 : 0;
         const head = cur ? (moved > 6 ? bearing(cur.pos, pos) : cur.head) : -1;
-        const isel = `${sel}|${ring}|${a.name}|${st}|${!!photos[a.id]}|${!!info?.verified}|${head < 0 ? -1 : Math.round(head / 15)}`;
-        const mkIcon = () => badgeIcon({ img: photos[a.id] ?? null, text: initials(a.name), label: `${a.name.split(" ")[0]} · ${AGENT_LABEL[st]}`, ring, selected: sel, tick: !!info?.verified, heading: head >= 0 && st !== "paused" && a.status !== "free" ? head : undefined });
+        const isel = `${sel}|${ring}|${a.name}|${st}|${notes[a.id] ?? ""}|${!!photos[a.id]}|${!!info?.verified}|${head < 0 ? -1 : Math.round(head / 15)}`;
+        const mkIcon = () => badgeIcon({ img: photos[a.id] ?? null, text: initials(a.name), label: `${a.name.split(" ")[0]} · ${notes[a.id] ?? AGENT_LABEL[st]}`, ring, selected: sel, tick: !!info?.verified, heading: head >= 0 && st !== "paused" && a.status !== "free" ? head : undefined });
         if (!cur) {
           const mk = L.marker(pos, { icon: mkIcon(), title: `${a.name}, ${a.vehicle}`, keyboard: true, zIndexOffset: 1000 }).addTo(g);
           mk.on("click", () => onSelectRef.current({ kind: "agent", id: a.id }));
@@ -384,6 +392,31 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
     }, () => undefined, { enableHighAccuracy: true, timeout: 12000 });
   };
   const fitAll = () => { const pts = allPts(); if (map.current && pts.length) map.current.fitBounds(pts, { padding: [60, 60], maxZoom: 16 }); };
+
+  // Nearest-driver suggestion: dashed lines from the pickup to each suggested driver, with the distance.
+  const suggSig = JSON.stringify([suggest, suggest ? agents.filter(a => suggest.items.some(i => i.id === a.id)).map(a => [a.id, r4(a.lat), r4(a.lng)]) : 0]);
+  const suggG = useRef<any>(null);
+  useEffect(() => {
+    const m = map.current; if (!m) return;
+    if (!suggG.current) suggG.current = L.layerGroup().addTo(m);
+    const g = suggG.current; g.clearLayers();
+    if (!suggest) return;
+    L.circleMarker([suggest.from.lat, suggest.from.lng], { radius: 7, color: "#fff", weight: 3, fillColor: "#e08a00", fillOpacity: 1 }).addTo(g);
+    suggest.items.forEach((it, i) => {
+      const a = live.current.agents.find(x => x.id === it.id); if (!a || a.lat == null || a.lng == null) return;
+      L.polyline([[suggest.from.lat, suggest.from.lng], [a.lat, a.lng]], { color: "#e08a00", weight: i === 0 ? 4 : 2.5, opacity: i === 0 ? 0.95 : 0.6, dashArray: "6 7", interactive: false }).addTo(g);
+      L.circleMarker([a.lat, a.lng], { radius: 17, color: "#e08a00", weight: i === 0 ? 3 : 2, fillOpacity: 0, interactive: false }).addTo(g)
+        .bindTooltip(`${i + 1}. ${it.km.toFixed(1)} km`, { permanent: true, direction: "top", className: "ops-sug", offset: [0, -14] });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [suggSig]);
+
+  // Search results and the like fly the map to a point.
+  useEffect(() => {
+    const m = map.current; if (!m || !focus) return;
+    m.setView([focus.lat, focus.lng], Math.max(m.getZoom(), 15));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus?.key]);
 
   // Selecting something from the list brings it into view.
   useEffect(() => {
