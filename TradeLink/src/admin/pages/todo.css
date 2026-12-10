@@ -1,0 +1,14 @@
+.admin-layout .td{display:grid;gap:12px;max-width:820px}
+.admin-layout .td-list{display:grid;gap:8px}
+.admin-layout .td-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;border:1px solid #c9d7e8;background:#fff;color:#0b1f3a;text-decoration:none;min-height:64px}
+.admin-layout .td-card:hover{border-color:#1479c2}
+.admin-layout .td-card.hot{border-left:5px solid #d4351c}
+.admin-layout .td-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#e8f0fb;color:#1b5fb0}
+.admin-layout .td-card.hot .td-ic{background:#fdeeed;color:#b42318}
+.admin-layout .td-main{flex:1;min-width:0;display:grid;gap:2px}
+.admin-layout .td-main b{font:800 15px Manrope,sans-serif}
+.admin-layout .td-main small{color:#3d4d63;font-size:13px}
+.admin-layout .td-n{flex:none;min-width:34px;text-align:center;font:800 17px Manrope,sans-serif;color:#fff;background:#d4351c;border-radius:99px;padding:4px 11px}
+.admin-layout .td-n.zero{background:none;color:#0d7a4c;display:inline-flex;gap:5px;align-items:center;font-size:14px}
+.admin-layout .td-sub{margin:10px 0 0;font:800 12px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#55657d}
+.admin-layout .td-ok{display:flex;gap:10px;align-items:center;padding:14px 16px;border-radius:14px;background:#eaf6ef;color:#0d6b43;font-weight:700;margin:0}

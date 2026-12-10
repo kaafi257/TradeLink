@@ -1,6 +1,6 @@
 import { MessageSquareText,
   Activity as ActivityIcon, BadgeCheck, Boxes, Box, Building2, ChartNoAxesCombined, ClipboardList, FileText, Globe, HandCoins, Headset, Layers, MessageCircle, Home, Megaphone,
-  Percent, Receipt, RotateCcw, Settings, Star, LayoutDashboard, Truck, Users, Wallet,
+  ListChecks, Percent, Receipt, RotateCcw, Settings, Star, LayoutDashboard, Truck, Users, Wallet,
 } from "lucide-react";
 import type { Role } from "../lib/supabase";
 
@@ -16,6 +16,7 @@ export type NavItem = { path: string; label: string; icon: typeof Home; group: N
 /** Mirrors the database row-level security, so people only see pages their role can actually use. */
 export const NAV: NavItem[] = [
   { path: "/admin", label: "Dashboard", icon: Home, group: "Overview", roles: ["owner", "manager", "sales", "inventory", "staff"], end: true },
+  { path: "/admin/todo", label: "To do", icon: ListChecks, group: "Overview", roles: ["owner", "manager", "sales", "inventory", "finance"], perm: "payments.verify" },
   { path: "/admin/me", label: "My profile", icon: BadgeCheck, group: "Overview", roles: "all" },
   { path: "/admin/my-reports", label: "Staff reports", icon: MessageSquareText, group: "Overview", roles: "all" },
   { path: "/admin/control", label: "Control Center", icon: LayoutDashboard, group: "Overview", roles: [], superOnly: true },

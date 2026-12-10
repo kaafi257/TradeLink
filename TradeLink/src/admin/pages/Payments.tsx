@@ -21,7 +21,7 @@ type Tab = "customer" | "received" | "supsales" | "balances" | "history" | "comm
 export default function Payments() {
   const { can, search, notify } = useAdmin();
   const [params] = useSearchParams();
-  const [tab, setTab] = useState<Tab>(params.get("side") === "commissions" && can("commissions.manage") ? "commissions" : "customer");
+  const [tab, setTab] = useState<Tab>(params.get("side") === "commissions" && can("commissions.manage") ? "commissions" : params.get("side") === "out" ? "balances" : "customer");
   const [days, setDays] = useState(30);
   const [pay, setPay] = useState<Balance | null>(null);
   const range = useMemo(() => dayRange(days), [days]);
