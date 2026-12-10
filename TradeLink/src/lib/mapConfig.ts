@@ -30,3 +30,22 @@ export function baseLayer(L: any, opts: Record<string, unknown> = {}) {
 /** OSRM-compatible driving route request for two [lat, lng] points. */
 export const routeUrl = (a: [number, number], b: [number, number]) =>
   `${ROUTING_URL}/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson&steps=true`;
+
+export type RoadLeg = { line: [number, number][]; km: number; min: number };
+const roadCache = new Map<string, { at: number; leg: RoadLeg | null }>();
+const r3 = (p: [number, number]) => `${p[0].toFixed(3)},${p[1].toFixed(3)}`;
+/** One driving leg between two [lat, lng] points. Cached for 5 minutes (a failure for 1 minute) so the routing server is not hammered. null when unavailable. */
+export async function fetchRoad(a: [number, number], b: [number, number], signal?: AbortSignal): Promise<RoadLeg | null> {
+  const key = `${r3(a)}|${r3(b)}`, hit = roadCache.get(key), now = Date.now();
+  if (hit && now - hit.at < (hit.leg ? 300_000 : 60_000)) return hit.leg;
+  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 8000);
+  signal?.addEventListener("abort", () => ac.abort(), { once: true });
+  try {
+    const r = await fetch(`${ROUTING_URL}/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`, { signal: ac.signal });
+    const rt = r.ok ? (await r.json())?.routes?.[0] : null;
+    const leg: RoadLeg | null = rt?.geometry?.coordinates?.length ? { line: rt.geometry.coordinates.map((c: [number, number]) => [c[1], c[0]] as [number, number]), km: rt.distance / 1000, min: Math.max(1, Math.round(rt.duration / 60)) } : null;
+    if (!signal?.aborted) roadCache.set(key, { at: now, leg });
+    return leg;
+  } catch { if (!signal?.aborted) roadCache.set(key, { at: now, leg: null }); return null; }
+  finally { clearTimeout(t); }
+}

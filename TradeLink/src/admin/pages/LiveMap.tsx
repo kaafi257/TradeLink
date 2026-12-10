@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Ban, Box, Clock, Eye, EyeOff, List, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck, X } from "lucide-react";
+import { Ban, Box, Clock, Eye, EyeOff, List, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck, Warehouse, X } from "lucide-react";
 import { PageHeading } from "../../components/ui";
 import { usePlaces, useOpsData, effectiveStatus, isLate, isOpen, secondsSince, AGENT_LABEL, JOB_LABEL } from "../ops/ops";
 import OpsMap, { type Layers, type Selection } from "../ops/OpsMap";
 import { DetailPanel } from "../ops/parts";
+import { useHubs } from "../ops/HubsPanel";
 import SupplierLocationModal from "../ops/SupplierLocationModal";
 import LogisticsBoard from "../ops/LogisticsBoard";
 import { ReassignModal } from "../ops/FailedTools";
@@ -26,7 +27,7 @@ function useWide(q = "(min-width: 1101px)") {
 
 export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const { snapshot, unpinned, stops, loading, error, refreshedAt, now, reload } = useOpsData();
-  const [layers, setLayers] = useState<Layers>({ drivers: true, suppliers: true, customers: true, lateOnly: false });
+  const [layers, setLayers] = useState<Layers>({ drivers: true, suppliers: true, customers: true, lateOnly: false, hubs: true });
   const [selection, setSelection] = useState<Selection>(null);
   const [tab, setTab] = useState<"active" | "late" | "nopin">("active");
   const [listOpen, setListOpen] = useState(false);
@@ -46,6 +47,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const [assignRow, setAssignRow] = useState<DeliveryRow | null>(null);
   const assign = (j: { id: string }) => { const d = deliveries.find(x => x.id === j.id); if (d) setAssignRow(d); else notify("Could not find that delivery. Refresh and try again."); };
   const pl = usePlaces();
+  const hubList = useHubs().hubs;
   const [editShop, setEditShop] = useState<SupplierPlace | null>(null);
   const { agents, jobs } = snapshot;
   // Full screen: the browser's own full screen where it exists, otherwise the map simply covers the whole window.
@@ -106,13 +108,14 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       )}
       <div className="lmb-wrap">
         <div className={`ops-stage lmb-stage${full ? " full" : ""}${clear ? " clear" : ""}`} ref={stage}>
-          <OpsMap agents={agents} jobs={jobs} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} tilt={tilt} stops={stops} />
+          <OpsMap agents={agents} jobs={jobs} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} tilt={tilt} stops={stops} hubs={hubList} />
           <div className="lmb-tiles">
         <span className="lmb-title">Live map</span>
         <span className="lmb-live" role="status"><i />{`Updated ${age} s ago`}{counts.paused > 0 && <b> · {counts.paused} paused</b>}</span>
         {tile("drivers", "Drivers", counts.drivers, <Truck size={20} />)}
         {tile("suppliers", "Suppliers", counts.suppliers, <ShoppingBag size={20} />)}
         {tile("customers", "Customers", counts.customers, <MapPin size={20} />)}
+        {hubList.some(h => h.active) && tile("hubs", "Hubs", hubList.filter(h => h.active).length, <Warehouse size={20} />)}
         {tile("lateOnly", "Late", counts.late, <Clock size={20} />, "late")}
       </div>
           <button type="button" className="lmb-listbtn" aria-label="Show the list" aria-expanded={listOpen} onClick={() => setListOpen(v => !v)}><List size={20} />{lateJobs.length + unpinned.length > 0 && <em>{lateJobs.length + unpinned.length}</em>}</button>
