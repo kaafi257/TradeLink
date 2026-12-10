@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Building2, ClipboardCheck, Edit3, ExternalLink, Eye, EyeOff, FileText, Plus, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Building2, ClipboardCheck, Edit3, ExternalLink, FileText, Plus, Trash2, X } from "lucide-react";
 import "./payments.css";
 import { IconFor } from "../../lib/icons";
 import { errorText, requireSupabase, type Supplier, type SupplierStatus } from "../../lib/supabase";
@@ -190,6 +190,9 @@ export default function SuppliersPage() {
     setRows(((s.data ?? []) as Supplier[]).map(x => ({ ...x, cats: links.filter(k => k.supplier_id === x.id).map(k => k.category_id) })));
   }, []);
   useEffect(() => { void load(); }, [load]);
+  // Open on the applications waiting for a decision, once, when there are any.
+  const picked = useRef(false);
+  useEffect(() => { if (rows && !picked.current) { picked.current = true; if (rows.some(r => r.status === "pending")) setFilter("pending"); } }, [rows]);
 
   const remove = async (r: Row) => {
     if (!window.confirm(`Delete "${r.name}"? This cannot be undone. (To just hide it, edit it and untick "Show on the public website".)`)) return;
@@ -200,23 +203,13 @@ export default function SuppliersPage() {
   const s = search.toLowerCase();
   const counts = (rows ?? []).reduce((m, r) => ({ ...m, [r.status ?? "approved"]: (m[r.status ?? "approved"] ?? 0) + 1 }), {} as Record<string, number>);
   const list = (rows ?? []).filter(r => (filter === "all" || (r.status ?? "approved") === filter) && (!s || `${r.name} ${r.location ?? ""} ${r.owner_name ?? ""}`.toLowerCase().includes(s)));
-  const total = rows?.length ?? 0;
-  const live = (rows ?? []).filter(r => (r.status ?? "approved") === "approved" && r.active).length;
-  const filters: [string, string, number][] = [["all", "All", total], ["pending", "Pending", counts.pending ?? 0], ["approved", "Approved", counts.approved ?? 0], ["rejected", "Needs changes", counts.rejected ?? 0], ["suspended", "Suspended", counts.suspended ?? 0]];
+  const filters: [string, string, number][] = [["pending", "To approve", counts.pending ?? 0], ["all", "All", rows?.length ?? 0], ["approved", "Approved", counts.approved ?? 0], ["rejected", "Needs changes", counts.rejected ?? 0], ["suspended", "Suspended", counts.suspended ?? 0]];
   return (
     <div className="pm sop">
-      <section className="pm-hero" aria-label="Suppliers overview">
-        <div className="pm-hero-top">
-          <div><small>Directory</small><h1>Suppliers</h1><p>Businesses in the website's supplier directory. Only visible, approved suppliers are shown to visitors.</p></div>
-          {canEdit && <button className="pm-hero-btn" onClick={() => setModal({ editing: null })}><Plus size={16} /> Add supplier</button>}
-        </div>
-        <div className="pm-kpis">
-          <div className="pm-kpi out"><span><Building2 /></span><small>Suppliers</small><b>{total}</b></div>
-          <div className="pm-kpi wait"><span><ClipboardCheck /></span><small>Pending approval</small><b>{counts.pending ?? 0}</b></div>
-          <div className="pm-kpi in"><span><Eye /></span><small>Live on website</small><b>{live}</b></div>
-          <div className="pm-kpi owe"><span><EyeOff /></span><small>Suspended or hidden</small><b>{(counts.suspended ?? 0) + (rows ?? []).filter(r => (r.status ?? "approved") === "approved" && !r.active).length}</b></div>
-        </div>
-      </section>
+      <div className="sh-bar">
+        <div><h2>Suppliers</h2><p>New applications to approve, and every supplier on the website.</p></div>
+        {canEdit && <button className="pm-hero-btn" onClick={() => setModal({ editing: null })}><Plus size={16} /> Add supplier</button>}
+      </div>
       {rows && rows.length > 0 && (
         <div className="pm-filters" role="tablist" aria-label="Filter by status">
           {filters.map(([id, label, n]) => <button key={id} role="tab" aria-selected={filter === id} className={`${filter === id ? "on" : ""}${id === "pending" && n ? " hot" : ""}`} onClick={() => setFilter(id as "all" | SupplierStatus)}>{label}<i>{n}</i></button>)}

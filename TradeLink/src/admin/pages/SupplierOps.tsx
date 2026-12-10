@@ -1,7 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { AlertTriangle, Check, ClipboardList, Inbox, PackageCheck, Plus, Store, Trash2, Wallet, X } from "lucide-react";
+import { AlertTriangle, Check, ClipboardList, Inbox, Plus, Trash2, X } from "lucide-react";
 import { useAdmin } from "../AdminData";
-import { Tabs } from "../suite";
 import "./payments.css";
 import { errorText, requireSupabase } from "../../lib/supabase";
 import { money } from "../../lib/format";
@@ -63,8 +62,9 @@ function NewOrder({ suppliers, onClose, onDone }: { suppliers: SupRow[]; onClose
   );
 }
 
-export default function SupplierOps() {
-  const [tab, setTab] = useState<"products" | "orders">("products");
+/** Product approvals and purchase orders. The supplier hub shows one of the two at a time (view). */
+export default function SupplierOps({ view = "products" }: { view?: "products" | "orders" }) {
+  const tab = view;
   const [show, setShow] = useState(false), [msg, setMsg] = useState("");
   const { data, error, loading, reload } = useLoad(async () => {
     const db = requireSupabase();
@@ -97,37 +97,23 @@ export default function SupplierOps() {
   };
   const { search } = useAdmin();
   const q = search.toLowerCase();
-  const [pf, setPf] = useState("all"), [of, setOf] = useState("all");
+  const [pf, setPf] = useState("pending"), [of, setOf] = useState("open");
   const products = data?.products ?? [], orders = data?.orders ?? [];
   const pending = products.filter(p => p.status === "pending");
   const isOpen = (o: PORow) => !["delivered", "cancelled", "rejected"].includes(o.status);
   const openOrders = orders.filter(isOpen);
-  const live = products.filter(p => data?.listings.get(p.id)?.listed).length;
-  const openValue = openOrders.reduce((n, o) => n + Number(o.total_amount), 0);
-  const pFilters = [{ id: "all", label: "All", n: products.length }, { id: "pending", label: "To approve", n: pending.length, hot: true }, { id: "approved", label: "Approved", n: products.filter(p => p.status === "approved").length }, { id: "rejected", label: "Rejected", n: products.filter(p => p.status === "rejected").length }];
-  const oFilters = [{ id: "all", label: "All", n: orders.length }, { id: "open", label: "Open", n: openOrders.length, hot: true }, { id: "delivered", label: "Delivered", n: orders.filter(o => o.status === "delivered").length }, { id: "closed", label: "Cancelled", n: orders.filter(o => o.status === "cancelled" || o.status === "rejected").length }];
+  const pFilters = [{ id: "pending", label: "To approve", n: pending.length, hot: true }, { id: "all", label: "All", n: products.length }, { id: "approved", label: "Approved", n: products.filter(p => p.status === "approved").length }, { id: "rejected", label: "Rejected", n: products.filter(p => p.status === "rejected").length }];
+  const oFilters = [{ id: "open", label: "Open", n: openOrders.length, hot: true }, { id: "all", label: "All", n: orders.length }, { id: "delivered", label: "Delivered", n: orders.filter(o => o.status === "delivered").length }, { id: "closed", label: "Cancelled", n: orders.filter(o => o.status === "cancelled" || o.status === "rejected").length }];
   const shownP = products.filter(p => (pf === "all" || p.status === pf) && `${p.name} ${p.brand ?? ""} ${p.sku ?? ""} ${p.suppliers?.name ?? ""}`.toLowerCase().includes(q));
   const shownO = orders.filter(o => (of === "all" || (of === "open" ? isOpen(o) : of === "closed" ? o.status === "cancelled" || o.status === "rejected" : o.status === of)) && `${o.po_number} ${o.store_name} ${o.suppliers?.name ?? ""}`.toLowerCase().includes(q));
   const tone = (st: string) => st === "approved" || st === "delivered" || st === "accepted" || st === "preparing" || st === "ready_for_pickup" ? "good" : st === "rejected" || st === "cancelled" ? "bad" : st === "dispatched" ? "info" : "warn";
   const initial = (n: string) => (n.trim()[0] ?? "?").toUpperCase();
   return (
     <div className="pm sop">
-      <section className="pm-hero" aria-label="Supplier operations overview">
-        <div className="pm-hero-top">
-          <div><small>Supplier operations</small><h1>Products &amp; Purchase orders</h1><p>Approve what suppliers sell, and enter orders for their stores.</p></div>
-          {tab === "orders" && <button className="pm-hero-btn" onClick={() => setShow(true)}><Plus size={16} /> New purchase order</button>}
-        </div>
-        <div className="pm-kpis">
-          <div className="pm-kpi wait"><span><PackageCheck /></span><small>To approve</small><b>{pending.length}</b></div>
-          <div className="pm-kpi in"><span><Store /></span><small>Live on marketplace</small><b>{live}</b></div>
-          <div className="pm-kpi out"><span><ClipboardList /></span><small>Open orders</small><b>{openOrders.length}</b></div>
-          <div className="pm-kpi owe"><span><Wallet /></span><small>Open order value</small><b>{money(openValue)}</b></div>
-        </div>
-      </section>
-      <Tabs label="Supplier operations views" value={tab} onChange={setTab} tabs={[
-        { id: "products", label: "Product approvals", icon: <PackageCheck />, count: pending.length },
-        { id: "orders", label: "Purchase orders", icon: <ClipboardList />, count: openOrders.length },
-      ]} />
+      <div className="sh-bar">
+        <div><h2>{tab === "products" ? "Product approvals" : "Purchase orders"}</h2><p>{tab === "products" ? "Review what suppliers want to sell. Approved products go live on the marketplace." : "Orders entered for supplier stores, from request to delivery."}</p></div>
+        {tab === "orders" && <button className="pm-hero-btn" onClick={() => setShow(true)}><Plus size={16} /> New purchase order</button>}
+      </div>
       {msg && <p className="pm-note err" role="alert"><AlertTriangle size={16} />{msg}</p>}
       {loading ? <p className="muted">Loading…</p> : !data ? <p className="form-error" role="alert">{error}</p> : tab === "products" ? (
         <>
