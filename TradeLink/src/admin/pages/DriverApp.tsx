@@ -24,20 +24,32 @@ export default function DriverApp() {
   const last = useRef(0);
   const online = !!mine.data?.online;
 
-  // While online the phone shares its position every few seconds.
+  // While online the phone shares its position every few seconds. A phone that is standing still sends no new reading, so the last one is
+  // sent again every 15 s (and when the app comes back to the screen); otherwise customers and staff see the driver as gone.
   useEffect(() => {
     if (!online) return;
     if (!navigator.geolocation) { setGps("This phone cannot share its location."); return; }
+    let latest: { lat: number; lng: number; heading: number | null; acc: number | null; at: number } | null = null;
+    const send = () => {
+      if (!latest || document.visibilityState === "hidden") return;
+      last.current = Date.now();
+      void callRpc("agent_report_location", { p_lat: latest.lat, p_lng: latest.lng, p_heading: latest.heading, p_accuracy: latest.acc }).catch(() => {});
+    };
     const id = navigator.geolocation.watchPosition(
       pos => {
         setGps(""); setHere([pos.coords.latitude, pos.coords.longitude]);
-        if (Date.now() - last.current < 8000) return;
-        last.current = Date.now();
-        void callRpc("agent_report_location", { p_lat: pos.coords.latitude, p_lng: pos.coords.longitude, p_heading: pos.coords.heading ?? null, p_accuracy: pos.coords.accuracy ?? null }).catch(() => {});
+        const acc = pos.coords.accuracy ?? null;
+        // A rough network reading must not replace a good GPS reading from the last half minute.
+        if (latest && acc != null && latest.acc != null && acc > 150 && acc > latest.acc * 3 && Date.now() - latest.at < 30000) return;
+        latest = { lat: pos.coords.latitude, lng: pos.coords.longitude, heading: pos.coords.heading ?? null, acc, at: Date.now() };
+        if (Date.now() - last.current >= 6000) send();
       },
       err => setGps(err.code === 1 ? "Location is off. Turn on GPS and allow location for this site so the team and customers can see you." : "Could not get your location."),
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
-    return () => navigator.geolocation.clearWatch(id);
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+    const beat = window.setInterval(() => { if (latest && Date.now() - last.current >= 14000) send(); }, 5000);
+    const vis = () => { if (document.visibilityState === "visible") send(); };
+    document.addEventListener("visibilitychange", vis);
+    return () => { navigator.geolocation.clearWatch(id); window.clearInterval(beat); document.removeEventListener("visibilitychange", vis); };
   }, [online]);
 
   useEffect(() => { const t = window.setInterval(() => { mine.reload(); readyMap.reload(); }, 12000); return () => window.clearInterval(t); }, [mine.reload, readyMap.reload]);
