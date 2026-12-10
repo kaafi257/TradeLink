@@ -1,11 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { logoUrl } from "../../pages/supplier/files";
-import { AGENT_LABEL, effectiveStatus, isLate, isOpen, type Agent, type DriverInfo, type Job, type StopMap, type SupplierPlace } from "./ops";
-import { baseLayer } from "../../lib/mapConfig";
+import { AGENT_LABEL, effectiveStatus, isLate, isOpen, km as kmBetween, type Agent, type DriverInfo, type Job, type StopMap, type SupplierPlace } from "./ops";
+import { baseLayer, fetchRoad, type RoadLeg } from "../../lib/mapConfig";
+import { Footprints, Locate, Maximize } from "lucide-react";
 
-export type Layers = { drivers: boolean; suppliers: boolean; customers: boolean; lateOnly: boolean };
+export type Layers = { drivers: boolean; suppliers: boolean; customers: boolean; lateOnly: boolean; hubs?: boolean };
+export type HubPoint = { id: string; name: string; lat: number | null; lng: number | null; active: boolean; waiting: number };
 export type Selection = { kind: "agent" | "job" | "shop"; id: string } | null;
 
 const CITY: [number, number] = [9.5931, 41.8661];
@@ -25,11 +27,11 @@ const esc = (t: string) => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]!.toUpperCase()).join("") || "?";
 
 /** A small location pin with the photo, logo or initials inside, so every pin says who it is. The name shows when selected or hovered. */
-function badgeIcon(o: { img: string | null; text: string; label: string; ring: string; selected: boolean; square?: boolean; tick?: boolean }) {
+function badgeIcon(o: { img: string | null; text: string; label: string; ring: string; selected: boolean; square?: boolean; tick?: boolean; heading?: number }) {
   const inner = o.img ? `<img src="${esc(o.img)}" alt="" />` : `<b>${esc(o.text)}</b>`;
   return L.divIcon({
     className: "ops-marker", iconSize: [30, 38], iconAnchor: [15, 36],
-    html: `<div class="ops-pin ${o.selected ? "sel" : ""} ${o.square ? "shop" : ""}" style="--c:${o.ring}"><span class="ops-ph">${inner}</span>${o.tick ? '<i class="ops-tick">✓</i>' : ""}<em>${esc(o.label)}</em></div>`,
+    html: `<div class="ops-pin ${o.selected ? "sel" : ""} ${o.square ? "shop" : ""}" style="--c:${o.ring}"><span class="ops-ph">${inner}</span>${o.tick ? '<i class="ops-tick">✓</i>' : ""}${o.heading != null ? `<i class="ops-hd" style="transform:rotate(${Math.round(o.heading)}deg)"></i>` : ""}<em>${esc(o.label)}</em></div>`,
   });
 }
 
@@ -47,74 +49,161 @@ type Props = {
   onSelect: (s: Selection) => void;
   /** Tilted 3D-style view. */
   tilt?: boolean;
+  /** Collection hubs to draw. */
+  hubs?: HubPoint[];
   /** Stops of every open delivery (several suppliers on one trip are drawn as numbered pickups). */
   stops?: StopMap;
 };
 
-/** A real street map (OpenStreetMap tiles) with every driver, supplier pickup and waiting customer on it. */
-export default function OpsMap({ agents, jobs, layers, selection, now, places, driverInfo, photos, onSelect, tilt = false, stops = {} }: Props) {
+type LL = [number, number];
+const bearing = (a: LL, b: LL) => { const r = Math.PI / 180, y = Math.sin((b[1] - a[1]) * r) * Math.cos(b[0] * r), x = Math.cos(a[0] * r) * Math.sin(b[0] * r) - Math.sin(a[0] * r) * Math.cos(b[0] * r) * Math.cos((b[1] - a[1]) * r); return (Math.atan2(y, x) / r + 360) % 360; };
+const reduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+/** Slides a marker to its new place instead of jumping. */
+function glide(mk: any, to: LL, st: { raf: number }) {
+  cancelAnimationFrame(st.raf);
+  const from = mk.getLatLng(); const a: LL = [from.lat, from.lng];
+  if (reduced() || (Math.abs(a[0] - to[0]) < 1e-7 && Math.abs(a[1] - to[1]) < 1e-7)) { mk.setLatLng(to); return; }
+  const t0 = performance.now(), D = 900;
+  const step = (t: number) => { const k = Math.min(1, (t - t0) / D), e = 1 - (1 - k) ** 3; mk.setLatLng([a[0] + (to[0] - a[0]) * e, a[1] + (to[1] - a[1]) * e]); if (k < 1) st.raf = requestAnimationFrame(step); };
+  st.raf = requestAnimationFrame(step);
+}
+type Item = { key: string; ll: LL; sel: boolean; late: boolean; icon: () => any; title: string; onClick: () => void };
+type RoadState = { jobId: string; legs: { to: "sup" | "cus"; line: LL[] | null }[]; km: number; min: number } | null;
+
+/** A real street map (OpenStreetMap tiles) with every driver, supplier pickup and waiting customer on it.
+ *  Pins are updated in place (no redraw every second), drivers glide and show their heading and a short trail, nearby pins group into counts,
+ *  the selected shipment is drawn on real roads with distance and time, and the base map is muted so the pins stand out. */
+export default function OpsMap({ agents, jobs, layers, selection, now, places, driverInfo, photos, onSelect, tilt = false, stops = {}, hubs = [] }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
-  const group = useRef<any>(null);
+  const group = useRef<any>(null);      // routes, stop badges, hubs (rebuilt only when the data really changes)
+  const clusterG = useRef<any>(null);   // supplier and customer pins, grouped by zoom
+  const driverG = useRef<any>(null);
+  const trailG = useRef<any>(null);
+  const roadG = useRef<any>(null);
+  const meG = useRef<any>(null);
   const fitted = useRef(false);
-  const points = useRef<[number, number][]>([]);
+  const staticPts = useRef<LL[]>([]);
+  const driverPts = useRef<LL[]>([]);
+  const items = useRef<Item[]>([]);
+  const dm = useRef(new Map<string, { mk: any; pos: LL; head: number; sig: string; st: { raf: number } }>());
+  const trails = useRef(new Map<string, { pts: LL[]; line: any }>());
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const live = useRef({ agents, jobs, layers, selection, now, places, driverInfo, photos, stops, hubs });
+  live.current = { agents, jobs, layers, selection, now, places, driverInfo, photos, stops, hubs };
+  const [road, setRoad] = useState<RoadState>(null);
+  const [follow, setFollow] = useState(false);
+  const followRef = useRef(false); followRef.current = follow;
+  const allPts = () => [...staticPts.current, ...driverPts.current];
+  const maybeFit = () => {
+    const m = map.current; const pts = allPts();
+    if (m && !fitted.current && pts.length) { m.fitBounds(pts, { padding: [60, 60], maxZoom: 16 }); fitted.current = true; }
+  };
+
+  // Pins that are close together at this zoom become one count bubble. The selected pin is never hidden inside a group.
+  const renderItems = () => {
+    const m = map.current, g = clusterG.current;
+    if (!m || !g) return;
+    g.clearLayers();
+    const z = m.getZoom();
+    const groups: { c: [number, number]; list: Item[] }[] = [];
+    for (const it of items.current) {
+      if (it.sel || z >= 17) { groups.push({ c: [0, 0], list: [it] }); continue; }
+      const p = m.project(it.ll, z);
+      const hit = groups.find(gr => gr.list.length && !gr.list[0].sel && Math.hypot(gr.c[0] - p.x, gr.c[1] - p.y) < 34);
+      if (hit) hit.list.push(it); else groups.push({ c: [p.x, p.y], list: [it] });
+    }
+    for (const gr of groups) {
+      if (gr.list.length === 1) {
+        const it = gr.list[0];
+        const mk = L.marker(it.ll, { icon: it.icon(), title: it.title, keyboard: true, zIndexOffset: it.sel ? 800 : 0 }).addTo(g);
+        mk.on("click", it.onClick);
+      } else {
+        const late = gr.list.some(x => x.late);
+        const ll = L.latLngBounds(gr.list.map(x => x.ll)).getCenter();
+        const mk = L.marker(ll, { icon: L.divIcon({ className: "ops-marker", iconSize: [38, 38], iconAnchor: [19, 19], html: `<div class="ops-cl${late ? " late" : ""}"><b>${gr.list.length}</b></div>` }), title: `${gr.list.length} places here. Tap to zoom in.`, keyboard: true }).addTo(g);
+        mk.on("click", () => m.fitBounds(L.latLngBounds(gr.list.map(x => x.ll)), { padding: [70, 70], maxZoom: 18 }));
+      }
+    }
+  };
+  const renderRef = useRef(renderItems); renderRef.current = renderItems;
 
   useEffect(() => {
     if (!host.current || map.current) return;
     const m = L.map(host.current, { center: CITY, zoom: 12, zoomControl: false, attributionControl: true, zoomSnap: 1, zoomDelta: 1, wheelPxPerZoomLevel: 90 });
     L.control.zoom({ position: "bottomright" }).addTo(m);
     baseLayer(L, { keepBuffer: 6, updateWhenIdle: false }).addTo(m);
-    group.current = L.layerGroup().addTo(m);
+    group.current = L.layerGroup().addTo(m); clusterG.current = L.layerGroup().addTo(m);
+    trailG.current = L.layerGroup().addTo(m); roadG.current = L.layerGroup().addTo(m); driverG.current = L.layerGroup().addTo(m); meG.current = L.layerGroup().addTo(m);
     map.current = m;
+    const labels = () => host.current?.classList.toggle("z-labels", m.getZoom() >= 15);
+    labels();
+    m.on("zoomend", () => { labels(); renderRef.current(); });
+    m.on("dragstart", () => setFollow(false));
     const resize = new ResizeObserver(() => m.invalidateSize());
     resize.observe(host.current);
-    return () => { resize.disconnect(); m.remove(); map.current = null; group.current = null; fitted.current = false; };
+    const dmap = dm.current, tr = trails.current;
+    return () => {
+      resize.disconnect(); dmap.forEach(v => cancelAnimationFrame(v.st.raf)); dmap.clear(); tr.clear();
+      m.remove(); map.current = null; group.current = clusterG.current = trailG.current = roadG.current = driverG.current = meG.current = null; fitted.current = false;
+    };
   }, []);
 
+  // ---- Shipments, suppliers, customers, hubs and routes. Redrawn only when something visible changes (not every second). ----
+  const open = useMemo(() => jobs.filter(isOpen), [jobs]);
+  const selJob = selection?.kind === "job" ? open.find(j => j.id === selection.id) : selection?.kind === "agent" ? open.find(j => j.agentId === selection.id) : undefined;
+  const roadOn = !!(road && selJob && road.jobId === selJob.id && road.legs.length && road.legs.every(l => l.line));
+  const r4 = (n: number | null) => (n == null ? 0 : Math.round(n * 1e4) / 1e4);
+  const sig = JSON.stringify([
+    layers, selection, roadOn,
+    open.map(j => [j.id, j.status, j.agentId, isLate(j, now), j.supplier.lat, j.supplier.lng, j.customer.lat, j.customer.lng, j.supplier.name, j.customer.name, j.customer.area, (stops[j.id] ?? []).map(x => [x.kind, x.status, x.lat, x.lng])]),
+    places.map(x => [x.id, x.lat, x.lng, x.status, x.active, x.name, x.logo]),
+    hubs.map(h => [h.id, h.lat, h.lng, h.active, h.waiting, h.name]),
+    open.filter(j => j.agentId).map(j => { const a = agents.find(x => x.id === j.agentId); return [j.id, r4(a?.lat ?? null), r4(a?.lng ?? null), a ? effectiveStatus(a, now) === "paused" : false]; }),
+  ]);
   useEffect(() => {
     const m = map.current, g = group.current;
     if (!m || !g) return;
+    const { agents, jobs, layers, selection, now, places, stops, hubs } = live.current;
     g.clearLayers();
-    const pts: [number, number][] = [];
+    const pts: LL[] = [];
+    const its: Item[] = [];
     const byId = new Map(agents.map(a => [a.id, a]));
     const open = jobs.filter(isOpen);
     const picked = (jid: string, aid: string | null) => selection?.kind === "job" ? selection.id === jid : selection?.kind === "agent" ? selection.id === aid : false;
 
-    // Routes first, so markers sit on top of them.
+    // Routes first, so markers sit on top of them. The selected shipment is drawn on real roads once they arrive (see below).
     for (const j of open) {
       const a = j.agentId ? byId.get(j.agentId) : undefined;
       const late = isLate(j, now);
       const stale = a ? effectiveStatus(a, now) === "paused" : false;
       const hot = picked(j.id, j.agentId);
-      // First leg (to the supplier) is blue, second leg (to the customer) is green; red when the delivery is late.
+      if (hot && roadOn) continue;
       const toSupplier = { color: COLORS.toSupplier, weight: hot ? 3 : 2, opacity: hot ? 1 : 0.9 };
       const toCustomer = { color: late ? COLORS.late : COLORS.toCustomer, weight: hot ? 3 : 2, opacity: hot ? 1 : 0.9 };
-      // A trip with several pickups is drawn through its stops in driving order: driver, pickup 1, pickup 2, then the customer.
       const trip = (stops[j.id] ?? []).filter(x => x.status !== "skipped");
       const pickups = trip.filter(x => x.kind === "pickup");
       const hubStop = trip.find(x => x.kind === "hub" && x.lat != null && x.lng != null);
       if (hubStop && pickups.length <= 1) {
-        const hp: [number, number] = [hubStop.lat as number, hubStop.lng as number];
-        const from: [number, number] | null = a?.lat != null && a.lng != null ? [a.lat, a.lng] : null;
+        const hp: LL = [hubStop.lat as number, hubStop.lng as number];
+        const from: LL | null = a?.lat != null && a.lng != null ? [a.lat, a.lng] : null;
         const sp = pickups.find(x => x.status === "pending" && x.lat != null && x.lng != null);
         let cur = from;
-        if (sp) { const q: [number, number] = [sp.lat as number, sp.lng as number]; if (cur) L.polyline([cur, q], toSupplier).addTo(g); cur = q; }
+        if (sp) { const q: LL = [sp.lat as number, sp.lng as number]; if (cur) L.polyline([cur, q], toSupplier).addTo(g); cur = q; }
         if (cur) L.polyline([cur, hp], { ...toCustomer, dashArray: "4 5" }).addTo(g);
-        L.circleMarker(hp, { radius: 7, color: "#0b1f3a", weight: 2, fillColor: "#fff", fillOpacity: 1 }).bindTooltip(hubStop.label).addTo(g);
         continue;
       }
       if (pickups.length > 1) {
-        const dropPt: [number, number] = [j.customer.lat, j.customer.lng];
+        const dropPt: LL = [j.customer.lat, j.customer.lng];
         const todo = pickups.filter(x => x.status === "pending" && x.lat != null && x.lng != null);
-        const path: [number, number][] = [];
+        const path: LL[] = [];
         if (a?.lat != null && a.lng != null) path.push([a.lat, a.lng]);
         for (const x of todo) path.push([x.lat as number, x.lng as number]);
         for (let i = 1; i < path.length; i++) {
           L.polyline([path[i - 1], path[i]], { ...toSupplier, ...(i === 1 && path.length > 1 && a?.lat != null ? {} : { dashArray: "4 5", weight: hot ? 2.5 : 1.5 }) }).addTo(g);
         }
-        const last = path[path.length - 1] ?? (a?.lat != null && a.lng != null ? [a.lat, a.lng] as [number, number] : null);
+        const last = path[path.length - 1] ?? (a?.lat != null && a.lng != null ? [a.lat, a.lng] as LL : null);
         if (last) L.polyline([last, dropPt], { ...toCustomer, dashArray: "4 5", ...(stale ? { color: COLORS.driverPaused } : {}) }).addTo(g);
         continue;
       }
@@ -128,6 +217,15 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
       }
     }
 
+    // Collection hubs.
+    if (layers.hubs !== false) {
+      for (const h of hubs) {
+        if (h.lat == null || h.lng == null || !h.active) continue;
+        const mk = L.marker([h.lat, h.lng], { icon: badgeIcon({ img: null, text: "H", label: h.waiting > 0 ? `${h.name} · ${h.waiting} waiting` : h.name, ring: "#0c7a4d", selected: false, square: true }), title: `Hub: ${h.name}`, keyboard: true, zIndexOffset: 300 }).addTo(g);
+        void mk; pts.push([h.lat, h.lng]);
+      }
+    }
+
     const shopNames = new Set<string>();
     if (layers.suppliers && !layers.lateOnly) {
       for (const sp of places) {
@@ -135,8 +233,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
         shopNames.add(sp.name);
         const ring = sp.status === "approved" && sp.active ? COLORS.supplier : COLORS.driverPaused;
         const sel = selection?.kind === "shop" && selection.id === sp.id;
-        const mk = L.marker([sp.lat, sp.lng], { icon: badgeIcon({ img: logoUrl(sp.logo), text: initials(sp.name), label: sp.name, ring, selected: sel, square: true }), title: sp.name, keyboard: true }).addTo(g);
-        mk.on("click", () => onSelectRef.current({ kind: "shop", id: sp.id }));
+        its.push({ key: `s${sp.id}`, ll: [sp.lat, sp.lng], sel, late: false, title: sp.name, onClick: () => onSelectRef.current({ kind: "shop", id: sp.id }), icon: () => badgeIcon({ img: logoUrl(sp.logo), text: initials(sp.name), label: sp.name, ring, selected: sel, square: true }) });
         pts.push([sp.lat, sp.lng]);
       }
     }
@@ -149,8 +246,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
         const sel = selection?.kind === "job" && selection.id === j.id;
         if (seen.has(key) && !sel) continue;
         seen.add(key);
-        const mk = L.marker([j.supplier.lat, j.supplier.lng], { icon: badgeIcon({ img: null, text: initials(j.supplier.name), label: j.supplier.name, ring: COLORS.supplier, selected: sel, square: true }), title: j.supplier.name, keyboard: true }).addTo(g);
-        mk.on("click", () => onSelectRef.current({ kind: "job", id: j.id }));
+        its.push({ key: `p${j.id}`, ll: [j.supplier.lat, j.supplier.lng], sel, late: false, title: j.supplier.name, onClick: () => onSelectRef.current({ kind: "job", id: j.id }), icon: () => badgeIcon({ img: null, text: initials(j.supplier.name), label: j.supplier.name, ring: COLORS.supplier, selected: sel, square: true }) });
         pts.push([j.supplier.lat, j.supplier.lng]);
       }
     }
@@ -159,8 +255,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
         const late = isLate(j, now);
         if (layers.lateOnly && !late) continue;
         const sel = selection?.kind === "job" && selection.id === j.id;
-        const mk = L.marker([j.customer.lat, j.customer.lng], { icon: customerIcon(late, sel), title: `${j.customer.name}, ${j.customer.area}`, keyboard: true }).addTo(g);
-        mk.on("click", () => onSelectRef.current({ kind: "job", id: j.id }));
+        its.push({ key: `c${j.id}`, ll: [j.customer.lat, j.customer.lng], sel, late, title: `${j.customer.name}, ${j.customer.area}`, onClick: () => onSelectRef.current({ kind: "job", id: j.id }), icon: () => customerIcon(late, sel) });
         pts.push([j.customer.lat, j.customer.lng]);
       }
     }
@@ -178,24 +273,117 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
         });
       }
     }
+    staticPts.current = pts;
+    items.current = its;
+    renderRef.current();
+    maybeFit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig]);
+
+  // ---- Drivers: updated in place, glide to the new position, show heading and a short trail. ----
+  const dsig = JSON.stringify([
+    layers.drivers, layers.lateOnly, selection?.kind === "agent" ? selection.id : null,
+    agents.map(a => [a.id, a.name, a.status, a.lat, a.lng, a.vehicle, effectiveStatus(a, now), a.jobId, layers.lateOnly && a.jobId ? isLate(jobs.find(j => j.id === a.jobId) ?? ({ status: "delivered" } as never), now) : 0, !!photos[a.id], driverInfo.find(d => d.id === a.id)?.verified ?? false]),
+  ]);
+  useEffect(() => {
+    const m = map.current, g = driverG.current, tg = trailG.current;
+    if (!m || !g || !tg) return;
+    const { agents, jobs, layers, selection, now, driverInfo, photos } = live.current;
+    const want = new Set<string>(); const pts: LL[] = [];
     if (layers.drivers) {
       for (const a of agents) {
         if (a.lat == null || a.lng == null || a.status === "offline") continue;
         if (layers.lateOnly) { const job = jobs.find(j => j.id === a.jobId); if (!job || !isLate(job, now)) continue; }
+        want.add(a.id);
+        const pos: LL = [a.lat, a.lng];
         const sel = selection?.kind === "agent" && selection.id === a.id;
         const info = driverInfo.find(d => d.id === a.id);
         const st = effectiveStatus(a, now);
         const ring = st === "paused" ? COLORS.driverPaused : COLORS.driver;
-        const icon = badgeIcon({ img: photos[a.id] ?? null, text: initials(a.name), label: `${a.name.split(" ")[0]} · ${AGENT_LABEL[st]}`, ring, selected: sel, tick: !!info?.verified });
-        const mk = L.marker([a.lat, a.lng], { icon, title: `${a.name}, ${a.vehicle}`, keyboard: true, zIndexOffset: 1000 }).addTo(g);
-        mk.on("click", () => onSelectRef.current({ kind: "agent", id: a.id }));
-        pts.push([a.lat, a.lng]);
+        let cur = dm.current.get(a.id);
+        const moved = cur ? kmBetween(cur.pos[0], cur.pos[1], pos[0], pos[1]) * 1000 : 0;
+        const head = cur ? (moved > 6 ? bearing(cur.pos, pos) : cur.head) : -1;
+        const isel = `${sel}|${ring}|${a.name}|${st}|${!!photos[a.id]}|${!!info?.verified}|${head < 0 ? -1 : Math.round(head / 15)}`;
+        const mkIcon = () => badgeIcon({ img: photos[a.id] ?? null, text: initials(a.name), label: `${a.name.split(" ")[0]} · ${AGENT_LABEL[st]}`, ring, selected: sel, tick: !!info?.verified, heading: head >= 0 && st !== "paused" && a.status !== "free" ? head : undefined });
+        if (!cur) {
+          const mk = L.marker(pos, { icon: mkIcon(), title: `${a.name}, ${a.vehicle}`, keyboard: true, zIndexOffset: 1000 }).addTo(g);
+          mk.on("click", () => onSelectRef.current({ kind: "agent", id: a.id }));
+          cur = { mk, pos, head, sig: isel, st: { raf: 0 } }; dm.current.set(a.id, cur);
+        } else {
+          if (cur.sig !== isel) { cur.mk.setIcon(mkIcon()); cur.sig = isel; }
+          if (moved > 0.5) glide(cur.mk, pos, cur.st);
+          cur.pos = pos; cur.head = head;
+        }
+        pts.push(pos);
+        // Trail: the last few minutes of the driver's path.
+        let t = trails.current.get(a.id);
+        if (!t) { t = { pts: [pos], line: L.polyline([pos], { color: ring, weight: 2, opacity: 0.45, dashArray: "2 6", interactive: false }).addTo(tg) }; trails.current.set(a.id, t); }
+        else { const last = t.pts[t.pts.length - 1]; if (kmBetween(last[0], last[1], pos[0], pos[1]) * 1000 > 8) { t.pts.push(pos); if (t.pts.length > 16) t.pts.shift(); t.line.setLatLngs(t.pts); } t.line.setStyle({ color: ring }); }
+        if (followRef.current && sel) m.panTo(pos, { animate: !reduced(), duration: 0.8 });
       }
     }
+    dm.current.forEach((v, id) => { if (!want.has(id)) { cancelAnimationFrame(v.st.raf); g.removeLayer(v.mk); dm.current.delete(id); } });
+    trails.current.forEach((v, id) => { if (!want.has(id)) { tg.removeLayer(v.line); trails.current.delete(id); } });
+    driverPts.current = pts;
+    maybeFit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dsig]);
 
-    points.current = pts;
-    if (!fitted.current && pts.length) { m.fitBounds(pts, { padding: [60, 60], maxZoom: 14 }); fitted.current = true; }
-  }, [agents, jobs, layers, selection, now, places, driverInfo, photos, stops]);
+  // ---- Real roads for the selected shipment only (cached; falls back to the straight lines when the router is unavailable). ----
+  const roadPath = useMemo(() => {
+    if (!selJob) return null;
+    const a = selJob.agentId ? agents.find(x => x.id === selJob.agentId) : undefined;
+    const trip = (stops[selJob.id] ?? []).filter(x => x.status !== "skipped");
+    const pend = trip.filter(x => x.kind === "pickup" && x.status === "pending" && x.lat != null && x.lng != null).map(x => [x.lat as number, x.lng as number] as LL);
+    const hub = trip.find(x => x.kind === "hub" && x.lat != null && x.lng != null);
+    const end: LL = hub ? [hub.lat as number, hub.lng as number] : [selJob.customer.lat, selJob.customer.lng];
+    const ups: LL[] = selJob.status === "picked_up" ? [] : pend.length ? pend : trip.some(x => x.kind === "pickup") ? [] : [[selJob.supplier.lat, selJob.supplier.lng]];
+    const start: LL | null = a?.lat != null && a.lng != null ? [a.lat, a.lng] : ups.length ? null : null;
+    const seq: { ll: LL; to: "sup" | "cus" }[] = [...ups.map(ll => ({ ll, to: "sup" as const })), { ll: end, to: "cus" as const }];
+    const from: LL | null = start ?? (selJob.status === "waiting" ? [selJob.supplier.lat, selJob.supplier.lng] : null);
+    if (!from) return null;
+    const legs: { a: LL; b: LL; to: "sup" | "cus" }[] = [];
+    let prev = from;
+    const list = selJob.status === "waiting" ? seq.filter(x => x.to === "cus") : seq;
+    for (const x of list) { legs.push({ a: prev, b: x.ll, to: x.to }); prev = x.ll; }
+    return { id: selJob.id, legs };
+  }, [selJob, agents, stops]);
+  const roadKey = roadPath ? JSON.stringify([roadPath.id, roadPath.legs.map(l => [l.a[0].toFixed(3), l.a[1].toFixed(3), l.b[0].toFixed(3), l.b[1].toFixed(3), l.to])]) : "";
+  useEffect(() => {
+    if (!roadPath || !roadPath.legs.length) { setRoad(null); return; }
+    const ac = new AbortController();
+    void Promise.all(roadPath.legs.slice(0, 5).map(l => fetchRoad(l.a, l.b, ac.signal))).then((res: (RoadLeg | null)[]) => {
+      if (ac.signal.aborted) return;
+      const ok = res.every(Boolean);
+      setRoad(ok ? { jobId: roadPath.id, legs: roadPath.legs.slice(0, 5).map((l, i) => ({ to: l.to, line: res[i]!.line })), km: res.reduce((s, r) => s + (r?.km ?? 0), 0), min: res.reduce((s, r) => s + (r?.min ?? 0), 0) } : null);
+    });
+    return () => ac.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roadKey]);
+  useEffect(() => {
+    const g = roadG.current; if (!g) return;
+    g.clearLayers();
+    if (!roadOn || !road) return;
+    const j = jobs.find(x => x.id === road.jobId); const late = j ? isLate(j, now) : false;
+    road.legs.forEach(l => { if (l.line) L.polyline(l.line, { color: l.to === "sup" ? COLORS.toSupplier : late ? COLORS.late : COLORS.toCustomer, weight: 4, opacity: 0.95, lineCap: "round", lineJoin: "round" }).addTo(g); });
+    const last = road.legs[road.legs.length - 1]?.line; if (last && last.length) {
+      const mid = last[Math.floor(last.length / 2)];
+      L.marker(mid, { interactive: false, icon: L.divIcon({ className: "ops-marker", iconSize: [0, 0], html: `<div class="ops-eta${late ? " late" : ""}">${road.km.toFixed(1)} km · about ${road.min} min</div>` }) }).addTo(g);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [road, roadOn, selection]);
+
+  const locate = () => {
+    const m = map.current; if (!m || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(p => {
+      meG.current?.clearLayers();
+      const ll: LL = [p.coords.latitude, p.coords.longitude];
+      L.circleMarker(ll, { radius: 8, color: "#fff", weight: 3, fillColor: "#2f6fd6", fillOpacity: 1 }).addTo(meG.current);
+      L.circle(ll, { radius: Math.min(p.coords.accuracy, 500), color: "#2f6fd6", weight: 1, fillOpacity: 0.08 }).addTo(meG.current);
+      m.setView(ll, Math.max(m.getZoom(), 15));
+    }, () => undefined, { enableHighAccuracy: true, timeout: 12000 });
+  };
+  const fitAll = () => { const pts = allPts(); if (map.current && pts.length) map.current.fitBounds(pts, { padding: [60, 60], maxZoom: 16 }); };
 
   // Selecting something from the list brings it into view.
   useEffect(() => {
@@ -218,7 +406,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
     for (const k of ["touchZoom", "scrollWheelZoom"] as const) { m[k].disable(); m.options[k] = zoomAt; m[k].enable(); }
     const t = setTimeout(() => {
       m.invalidateSize();
-      if (points.current.length) { m.fitBounds(points.current, { padding: [60, 60], maxZoom: 16, animate: false }); if (tilt) m.setZoom(Math.min(17, m.getZoom() + 1), { animate: false }); }
+      if (allPts().length) { m.fitBounds(allPts(), { padding: [60, 60], maxZoom: 16, animate: false }); if (tilt) m.setZoom(Math.min(17, m.getZoom() + 1), { animate: false }); }
     }, 80);
     return () => clearTimeout(t);
   }, [tilt]);
@@ -227,6 +415,11 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
     <div className={`ops-map-wrap${tilt ? " tilt" : ""}`}>
       <div ref={host} className="ops-map" role="application" aria-label="Live map of drivers, suppliers and customers" />
       {tilt && <div className="ops-sky" aria-hidden="true" />}
+      <div className="ops-tools" role="group" aria-label="Map tools">
+        <button type="button" onClick={fitAll} aria-label="Fit everything on screen" title="Fit all"><Maximize size={18} /></button>
+        {selection?.kind === "agent" && <button type="button" className={follow ? "on" : ""} aria-pressed={follow} onClick={() => setFollow(v => !v)} aria-label={follow ? "Stop following the driver" : "Follow this driver"} title="Follow driver"><Footprints size={18} /></button>}
+        <button type="button" onClick={locate} aria-label="Show my location" title="My location"><Locate size={18} /></button>
+      </div>
       {tilt && (
         <div className="ops-zoom3d" role="group" aria-label="Map zoom">
           <button type="button" aria-label="Zoom in" onClick={() => map.current?.zoomIn()}>+</button>
