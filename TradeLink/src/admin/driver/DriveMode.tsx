@@ -2,14 +2,14 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Box, ArrowUp, ArrowUpLeft, ArrowUpRight, Clock, Compass, CornerUpLeft, CornerUpRight, Flag, LocateFixed, MapPin, Minus, PhoneCall, Plus, RotateCw, Route as RouteIcon, X } from "lucide-react";
+import { BatteryLow, Box, Moon, Sun, Volume2, VolumeX, WifiOff, ArrowUp, ArrowUpLeft, ArrowUpRight, Clock, Compass, CornerUpLeft, CornerUpRight, Flag, LocateFixed, MapPin, Minus, PhoneCall, Plus, RotateCw, Route as RouteIcon, X } from "lucide-react";
 import { distanceKm } from "../../lib/gps";
 import { etb, navUrl, type Pt } from "./types";
 import { baseLayer, routeUrl } from "../../lib/mapConfig";
 
 type Ll = [number, number];
-type Instr = { text: string; at: Ll; icon: "straight" | "left" | "right" | "slight-left" | "slight-right" | "uturn" | "round" | "arrive" };
-type Route = { line: Ll[]; km: number; min: number; steps: Instr[]; from: Ll };
+type Instr = { text: string; road: string; at: Ll; icon: "straight" | "left" | "right" | "slight-left" | "slight-right" | "uturn" | "round" | "arrive" };
+type Route = { line: Ll[]; km: number; min: number; steps: Instr[]; from: Ll; startRoad: string };
 
 /** Plain-language turn text from an OSRM step. */
 function describe(type: string, modifier: string | undefined, name: string): Pick<Instr, "text" | "icon"> {
@@ -34,9 +34,9 @@ async function fetchRoute(a: Ll, b: Ll, signal: AbortSignal): Promise<Route | nu
     const rt = j?.routes?.[0];
     if (!rt?.geometry?.coordinates?.length) return null;
     const steps: Instr[] = (rt.legs?.[0]?.steps ?? []).slice(1).map((s: { maneuver: { type: string; modifier?: string; location: [number, number] }; name?: string }) => ({
-      ...describe(s.maneuver.type, s.maneuver.modifier, s.name ?? ""), at: [s.maneuver.location[1], s.maneuver.location[0]] as Ll,
+      ...describe(s.maneuver.type, s.maneuver.modifier, s.name ?? ""), road: s.name ?? "", at: [s.maneuver.location[1], s.maneuver.location[0]] as Ll,
     }));
-    return { line: rt.geometry.coordinates.map((c: [number, number]) => [c[1], c[0]] as Ll), km: rt.distance / 1000, min: Math.max(1, Math.round(rt.duration / 60)), steps, from: a };
+    return { line: rt.geometry.coordinates.map((c: [number, number]) => [c[1], c[0]] as Ll), km: rt.distance / 1000, min: Math.max(1, Math.round(rt.duration / 60)), steps, from: a, startRoad: rt.legs?.[0]?.steps?.[0]?.name ?? "" };
   } catch { return null; }
 }
 
@@ -45,23 +45,49 @@ const arrow = () => L.divIcon({ className: "", iconSize: [40, 40], iconAnchor: [
 /** Compass bearing in degrees from a to b. */
 const bearing = (a: Ll, b: Ll) => { const r = Math.PI / 180, y = Math.sin((b[1] - a[1]) * r) * Math.cos(b[0] * r), x = Math.cos(a[0] * r) * Math.sin(b[0] * r) - Math.sin(a[0] * r) * Math.cos(b[0] * r) * Math.cos((b[1] - a[1]) * r); return (Math.atan2(y, x) / r + 360) % 360; };
 const Icon = ({ k }: { k: Instr["icon"] }) => k === "left" ? <CornerUpLeft size={30} /> : k === "right" ? <CornerUpRight size={30} /> : k === "slight-left" ? <ArrowUpLeft size={30} /> : k === "slight-right" ? <ArrowUpRight size={30} /> : k === "uturn" || k === "round" ? <RotateCw size={28} /> : k === "arrive" ? <Flag size={28} /> : <ArrowUp size={30} />;
+/** Metres from a point to the nearest part of the route line (flat-earth maths, fine for city distances). */
+function offRouteM(p: Ll, line: Ll[]) {
+  const kx = 111320 * Math.cos(p[0] * Math.PI / 180), ky = 110540;
+  let best = Infinity;
+  for (let i = 0; i + 1 < line.length; i++) {
+    const ax = (line[i][1] - p[1]) * kx, ay = (line[i][0] - p[0]) * ky, bx = (line[i + 1][1] - p[1]) * kx, by = (line[i + 1][0] - p[0]) * ky;
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return best;
+}
+const SAVED = "tl-drive-route";
+const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const fmtKm = (km: number) => (km < 1 ? `${Math.max(10, Math.round(km * 100) * 10)} m` : `${km.toFixed(1)} km`);
 
 /** Full-screen drive view: live map, road route, next turn, and the next-step button. Stays inside TradeLink: no Google Maps needed. */
-export default function DriveMode({ target, label, sub, ref_, fee, phone, here, hidden, onClose, onCannot, children }: {
-  target: Pt; label: string; sub: string; ref_: string; fee: number | null; phone: string | null; here: Ll | null; hidden: boolean;
+export default function DriveMode({ target, stopInfo, label, sub, ref_, fee, phone, here, hidden, onClose, onCannot, children }: {
+  target: Pt; stopInfo?: string; label: string; sub: string; ref_: string; fee: number | null; phone: string | null; here: Ll | null; hidden: boolean;
   onClose: () => void; onCannot: () => void; children: ReactNode;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const layers = useRef<{ route?: any; casing?: any; me?: any; to?: any }>({});
   const [pos, setPos] = useState<Ll | null>(here);
-  const [route, setRoute] = useState<Route | null>(null);
+  const [route, setRoute] = useState<Route | null>(() => {
+    try { const v = JSON.parse(localStorage.getItem(SAVED) || "null"); if (v && Math.abs(v.lat - target.lat) < 1e-6 && Math.abs(v.lng - target.lng) < 1e-6 && Date.now() - v.at < 2 * 3600_000) return v.route as Route; } catch { /* ignore */ }
+    return null;
+  });
   const [offline, setOffline] = useState(false);
   const [follow, setFollow] = useState(true);
   const [idx, setIdx] = useState(0);
   const [gpsErr, setGpsErr] = useState("");
   const [more, setMore] = useState(false);
+  const [muted, setMuted] = useState(() => { try { return localStorage.getItem("tl-drive-mute") === "1"; } catch { return false; } });
+  const [skin, setSkin] = useState<"auto" | "night" | "day">(() => { try { return (localStorage.getItem("tl-drive-skin") as "auto" | "night" | "day") || "auto"; } catch { return "auto"; } });
+  const [clockNow, setClockNow] = useState(Date.now());
+  const [speed, setSpeed] = useState(0); // metres per second
+  const [rerouting, setRerouting] = useState(false);
+  const [bat, setBat] = useState<{ level: number; charging: boolean } | null>(null);
+  const routeId = useRef(0);
+  const said = useRef(new Set<string>());
+  const offCount = useRef(0);
   // 3D view: the map tilts and turns so the road ahead points up, like a car navigation screen. 2D is the flat north-up map.
   const [tilt, setTilt] = useState(() => { try { return localStorage.getItem("tl-drive-3d") !== "0"; } catch { return true; } });
   const [rot, setRot] = useState(0); // travel heading
@@ -72,12 +98,36 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   const last = useRef<{ at: number; pos: Ll | null }>({ at: 0, pos: null });
   const dest: Ll = [target.lat, target.lng];
 
+  // Voice directions use the phone's own voice. Muting is remembered.
+  const speak = useCallback((t: string) => {
+    if (muted || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    try { const u = new SpeechSynthesisUtterance(t); u.rate = 1; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch { /* no voice on this phone */ }
+  }, [muted]);
+  useEffect(() => () => { try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } }, []);
+  useEffect(() => { try { localStorage.setItem("tl-drive-mute", muted ? "1" : "0"); } catch { /* optional */ } if (muted) { try { window.speechSynthesis?.cancel(); } catch { /* ignore */ } } }, [muted]);
+  // Battery: below 20% and not charging, ask the phone to do less work.
+  useEffect(() => {
+    type B = { level: number; charging: boolean; addEventListener: (e: string, f: () => void) => void; removeEventListener: (e: string, f: () => void) => void };
+    let b: B | null = null; let dead = false;
+    const read = () => { if (b && !dead) setBat({ level: b.level, charging: b.charging }); };
+    const nav = navigator as unknown as { getBattery?: () => Promise<B> };
+    void nav.getBattery?.().then(x => { b = x; read(); x.addEventListener("levelchange", read); x.addEventListener("chargingchange", read); }).catch(() => undefined);
+    return () => { dead = true; b?.removeEventListener("levelchange", read); b?.removeEventListener("chargingchange", read); };
+  }, []);
+  const lowBat = !!bat && !bat.charging && bat.level <= 0.2;
+  const refreshMs = lowBat ? 90_000 : 45_000;
+  useEffect(() => { if (lowBat) setTilt(false); }, [lowBat]);
+  useEffect(() => { const t = setInterval(() => setClockNow(Date.now()), 30_000); return () => clearInterval(t); }, []);
+  const hour = new Date(clockNow).getHours() + new Date(clockNow).getMinutes() / 60;
+  const night = skin === "night" || (skin === "auto" && (hour >= 18.5 || hour < 5.5));
+  const cycleSkin = () => setSkin(v => { const n = v === "auto" ? "night" : v === "night" ? "day" : "auto"; try { localStorage.setItem("tl-drive-skin", n); } catch { /* optional */ } return n; });
+
   // Live position
   useEffect(() => {
     if (!navigator.geolocation) { setGpsErr("This device cannot share its location."); return; }
     const id = navigator.geolocation.watchPosition(
       p => {
-        setGpsErr(""); const np: Ll = [p.coords.latitude, p.coords.longitude];
+        setGpsErr(""); setSpeed(p.coords.speed != null && Number.isFinite(p.coords.speed) ? p.coords.speed : 0); const np: Ll = [p.coords.latitude, p.coords.longitude];
         const h = p.coords.heading != null && Number.isFinite(p.coords.heading) && (p.coords.speed ?? 0) > 1 ? p.coords.heading
           : prevPos.current && distanceKm(prevPos.current[0], prevPos.current[1], np[0], np[1]) * 1000 > 6 ? bearing(prevPos.current, np) : null;
         if (h != null) { setRot(r => { let d = ((h - (r % 360)) % 360 + 540) % 360 - 180; return r + d; }); prevPos.current = np; } else if (!prevPos.current) prevPos.current = np;
@@ -128,15 +178,23 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
     const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 8000);
     const r = await fetchRoute(from, dest, ac.signal); clearTimeout(t);
     last.current = { at: Date.now(), pos: from };
-    if (r) { setRoute(r); setOffline(false); setIdx(0); } else setOffline(true);
+    if (r) {
+      routeId.current++; setRoute(r); setOffline(false); setIdx(0);
+      try { const k = Math.max(1, Math.ceil(r.line.length / 400)); localStorage.setItem(SAVED, JSON.stringify({ lat: dest[0], lng: dest[1], at: Date.now(), route: { ...r, line: r.line.filter((_, i) => i % k === 0 || i === r.line.length - 1) } })); } catch { /* optional */ }
+    } else setOffline(true);
+    return !!r;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target.lat, target.lng]);
   useEffect(() => {
     if (!pos) return;
     const moved = last.current.pos ? distanceKm(last.current.pos[0], last.current.pos[1], pos[0], pos[1]) * 1000 : Infinity;
-    if (moved > 120 || Date.now() - last.current.at > 45000) void load(pos);
+    // Off the road for two fixes in a row: ask for a new route at once (not more than once every 8 s).
+    if (route && offRouteM(pos, route.line) > 70) offCount.current++; else offCount.current = 0;
+    if (offCount.current >= 2 && Date.now() - last.current.at > 8000) { offCount.current = 0; setRerouting(true); void load(pos).then(ok => { setRerouting(false); if (ok) speak("Re-routing. Follow the new route."); }); return; }
+    if (moved > (lowBat ? 250 : 120) || Date.now() - last.current.at > refreshMs) void load(pos);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pos, load]);
-  useEffect(() => { const t = setInterval(() => { if (pos && Date.now() - last.current.at > 45000) void load(pos); }, 15000); return () => clearInterval(t); }, [pos, load]);
+  useEffect(() => { const t = setInterval(() => { if (pos && Date.now() - last.current.at > refreshMs) void load(pos); }, 15000); return () => clearInterval(t); }, [pos, load, refreshMs]);
 
   // Draw the route and the driver
   useEffect(() => {
@@ -198,33 +256,65 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   const toTurn = next && pos ? distanceKm(pos[0], pos[1], next.at[0], next.at[1]) : null;
   const straight = pos ? distanceKm(pos[0], pos[1], dest[0], dest[1]) : null;
   const km = route ? Math.max(0, route.km) : straight;
+  const moving = speed > 2.8;
+  const arrived = straight != null && straight * 1000 <= 80;
+  const road = route ? (idx === 0 ? route.startRoad : route.steps[Math.min(idx, route.steps.length) - 1]?.road) : "";
+
+  // Spoken turns: at about 300 m, 100 m and at the turn. Each is said once per route.
+  useEffect(() => {
+    if (!next || toTurn == null || next.icon === "arrive") return;
+    const m = toTurn * 1000;
+    const stage = m <= 45 ? 3 : m <= 130 ? 2 : m <= 350 ? 1 : 0;
+    if (!stage) return;
+    const key = `${routeId.current}:${idx}:${stage}`;
+    if (said.current.has(key)) return;
+    said.current.add(key);
+    speak(stage === 1 ? `In 300 metres, ${next.text}` : stage === 2 ? `In 100 metres, ${next.text}` : next.text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toTurn, idx, next]);
+  useEffect(() => { if (arrived && !said.current.has(`arr:${target.lat}`)) { said.current.add(`arr:${target.lat}`); speak(`You have arrived at ${label}`); } }, [arrived]);
+  const eta = route ? clock(clockNow + route.min * 60000) : null;
 
   return createPortal(
-    <div className="dm" role="dialog" aria-label={`Drive to ${label}`} style={hidden ? { display: "none" } : undefined}>
+    <div className={`dm${night ? " dm-night" : ""}${moving ? " moving" : ""}`} role="dialog" aria-label={`Drive to ${label}`} style={hidden ? { display: "none" } : undefined}>
       <div className={`dm-stage${tilt ? " d3" : ""}`} onPointerDown={down} onPointerMove={moveP} onPointerUp={up} onPointerCancel={up}><div ref={host} className="dm-map" style={tilt ? { transform: `perspective(760px) rotateX(30deg) rotateZ(${-view}deg)`, transition: auto ? undefined : "none" } : undefined} /></div>
       {tilt && <div className="dm-sky" aria-hidden="true" />}
       <header className="dm-top">
         <button type="button" className="dm-x" onClick={onClose} aria-label="Exit drive mode"><X size={22} /></button>
         <div className="dm-turn" role="status" aria-live="polite">
-          {next ? (<><span className="dm-ar"><Icon k={next.icon} /></span><div><b>{next.text}</b><small>{toTurn != null ? `in ${fmtKm(toTurn)}` : ""}</small></div></>)
-            : (<><span className="dm-ar"><RouteIcon size={26} /></span><div><b>{pos ? (offline ? "Head to the red pin" : "Finding the best road…") : gpsErr || "Finding your location…"}</b><small>{offline && pos ? "Road route unavailable. Showing a straight line." : sub}</small></div></>)}
+          {next ? (<><span className="dm-ar"><Icon k={next.icon} /></span>{toTurn != null && next.icon !== "arrive" && <span className="dm-dist">{fmtKm(toTurn)}</span>}<div><b>{next.text}</b></div></>)
+            : (<><span className="dm-ar"><RouteIcon size={26} /></span><div><b>{pos ? (offline && !route ? "Head to the red pin" : "Finding the best road…") : gpsErr || "Finding your location…"}</b><small>{offline && pos && !route ? "Road route unavailable. Showing a straight line." : sub}</small></div></>)}
         </div>
       </header>
+      <div className="dm-chips" aria-live="polite">
+        {road && <span className="dm-chip">{road}</span>}
+        {pos && <span className="dm-chip">{Math.round(speed * 3.6)} km/h</span>}
+        {rerouting && <span className="dm-chip warn">Re-routing…</span>}
+        {offline && route && <span className="dm-chip warn"><WifiOff size={13} /> Offline route. Keep going, turns continue.</span>}
+        {bat && !bat.charging && bat.level <= 0.2 && <span className={`dm-chip ${bat.level <= 0.1 ? "bad" : "warn"}`}><BatteryLow size={13} /> Battery {Math.round(bat.level * 100)}%{bat.level <= 0.1 ? ". Plug in soon." : ". Saving power."}</span>}
+      </div>
       <section className="dm-panel">
         <div className="dm-ctl">
-          <button type="button" className={`dm-cb ${tilt ? "on" : ""}`} onClick={() => setTilt(v => !v)} aria-pressed={tilt} aria-label={tilt ? "Switch to flat 2D map" : "Switch to 3D navigation view"}><Box size={22} /></button>
-          {tilt && <button type="button" className={`dm-cb ${auto ? "on" : ""}`} onClick={() => setAuto(v => !v)} aria-pressed={auto} aria-label={auto ? "Map turns with you. Tap to turn it by hand" : "Tap to turn the map with your direction"}><Compass size={22} style={{ transform: `rotate(${-view}deg)` }} /></button>}
-          <button type="button" className="dm-cb" onClick={() => map.current?.zoomIn()} aria-label="Zoom in"><Plus size={22} /></button>
-          <button type="button" className="dm-cb" onClick={() => map.current?.zoomOut()} aria-label="Zoom out"><Minus size={22} /></button>
+          <button type="button" className={`dm-cb keep ${muted ? "" : "on"}`} onClick={() => setMuted(v => !v)} aria-pressed={!muted} aria-label={muted ? "Turn voice directions on" : "Mute voice directions"}>{muted ? <VolumeX size={22} /> : <Volume2 size={22} />}</button>
+          <button type="button" className="dm-cb opt" onClick={cycleSkin} aria-label={`Map colours: ${skin}. Tap to change`} title={skin === "auto" ? "Auto day/night" : skin === "night" ? "Night" : "Day"}>{night ? <Moon size={22} /> : <Sun size={22} />}</button>
+          <button type="button" className={`dm-cb opt ${tilt ? "on" : ""}`} onClick={() => setTilt(v => !v)} aria-pressed={tilt} aria-label={tilt ? "Switch to flat 2D map" : "Switch to 3D navigation view"}><Box size={22} /></button>
+          {tilt && <button type="button" className={`dm-cb opt ${auto ? "on" : ""}`} onClick={() => setAuto(v => !v)} aria-pressed={auto} aria-label={auto ? "Map turns with you. Tap to turn it by hand" : "Tap to turn the map with your direction"}><Compass size={22} style={{ transform: `rotate(${-view}deg)` }} /></button>}
+          <button type="button" className="dm-cb opt" onClick={() => map.current?.zoomIn()} aria-label="Zoom in"><Plus size={22} /></button>
+          <button type="button" className="dm-cb opt" onClick={() => map.current?.zoomOut()} aria-label="Zoom out"><Minus size={22} /></button>
           <button type="button" className={`dm-cb ${follow ? "on" : ""}`} onClick={() => { setFollow(true); setAuto(true); if (pos) map.current?.setView(pos, 17, { animate: true }); }} aria-label="Centre on me"><LocateFixed size={22} /></button>
         </div>
-        <div className="dm-dest"><span className="dm-pin"><MapPin size={18} /></span><div><b>{label}</b><small>{sub}</small></div>
+        <div className="dm-dest"><span className="dm-pin"><MapPin size={18} /></span><div><b>{label}</b><small>{stopInfo ? `${stopInfo} · ` : ""}{sub}</small></div>
           {phone && <a className="dm-call" href={`tel:${phone}`} aria-label={`Call ${label}`}><PhoneCall size={22} /></a>}</div>
         <div className="dm-boxes">
-          <div className="dm-box"><small>Time left</small><b>{route ? `${route.min} min` : "—"}</b></div>
+          <div className="dm-box"><small>Time left</small><b>{route ? `${route.min} min` : "—"}</b>{eta && <em>Arrive {eta}</em>}</div>
           <div className="dm-box"><small>Distance</small><b>{km != null ? fmtKm(km) : "—"}</b></div>
           {fee != null && <div className="dm-box pay"><small>Your pay</small><b>{etb(fee)}</b></div>}
         </div>
+        {arrived && (
+          <div className="dm-arr" role="status"><b>You have arrived</b>
+            {phone && <a href={`tel:${phone}`}><PhoneCall size={18} /> Call</a>}
+            <a href={navUrl(target)} target="_blank" rel="noopener noreferrer"><MapPin size={18} /> Maps</a>
+          </div>)}
         <div className="dm-main">{children}</div>
         <button type="button" className="dm-more" aria-expanded={more} onClick={() => setMore(v => !v)}>{more ? "Less" : `More · order ${ref_}`}</button>
         {more && (

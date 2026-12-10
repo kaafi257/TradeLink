@@ -226,3 +226,25 @@
 .dv-stop.done{opacity:.6}
 .dv-stop.next{outline:2px solid #f28c00;outline-offset:2px;border-radius:12px}
 .dv-stop.next .ic{background:#f28c00;color:#fff}
+
+/* Drive mode comfort: big next turn, small chips, night map, fewer controls while moving */
+.dm-turn{min-height:64px;padding:8px 16px 8px 10px;gap:12px}
+.dm-ar{width:56px;height:56px}
+.dm-dist{flex:none;font:800 30px/1 'DM Sans',sans-serif;color:#fff;letter-spacing:-.5px;white-space:nowrap}
+.dm-turn b{font-size:19px}
+.dm-chips{position:absolute;z-index:3;top:calc(88px + env(safe-area-inset-top));left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.dm-chip{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#0b1f3a;border-radius:99px;padding:5px 11px;font:700 13px 'DM Sans',sans-serif;box-shadow:0 2px 8px #0b1f3a40;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-chip.warn{background:#fff3d6;color:#7a4a00}.dm-chip.bad{background:#c0392b;color:#fff}
+.dm-box em{display:block;font:600 12px 'DM Sans',sans-serif;font-style:normal;color:#4a5b78}
+.dm-arr{display:flex;align-items:center;gap:8px;background:#e8f6ee;border-radius:14px;padding:8px 10px;color:#14672f}
+.dm-arr b{flex:1;font:800 16px 'DM Sans',sans-serif}
+.dm-arr a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:#fff;color:#0b1f3a;font:700 14px 'DM Sans',sans-serif;text-decoration:none}
+.dm-main .dv-big{min-height:62px;font-size:18px}
+.dm-cb{width:52px;height:52px}
+.dm.moving .dm-cb.opt,.dm.moving .dm-more,.dm.moving .dm-row,.dm.moving .dm-dest small{display:none}
+.dm.dm-night .dm-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.95) saturate(.5)}
+.dm.dm-night .dm-map.leaflet-container{background:#1c2430}
+.dm.dm-night .dm-panel{background:#14202e;color:#e7eefb}
+.dm.dm-night .dm-box{background:#1d2c3f}.dm.dm-night .dm-box small,.dm.dm-night .dm-box em{color:#9fb0c8}.dm.dm-night .dm-box b{color:#fff}
+.dm.dm-night .dm-dest b{color:#fff}.dm.dm-night .dm-dest small{color:#9fb0c8}
+.dm.dm-night .dm-cb{background:#14202e;color:#cfe0f5}.dm.dm-night .dm-cb.on{color:#5ba8ee}
