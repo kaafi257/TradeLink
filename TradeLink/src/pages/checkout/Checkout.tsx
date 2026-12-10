@@ -5,7 +5,7 @@ import { useAuth } from "../../lib/auth";
 import { supabase, withPhoto, type PublicProduct } from "../../lib/supabase";
 import { checkoutKey, clearCheckoutCart, fetchCheckoutOptions, loadCheckoutCart, saveIdentity, placeOrder, resetCheckoutKey, saveCheckoutCart, shareOrderLocation, claimOrderCode, saveOrderCode, fetchCities, shareOrderCity, quoteDeliveryFee, type DeliveryQuote, type CityOption, type CheckoutItem, type CheckoutOptions, type PayMethod } from "../../lib/checkout";
 import ShareLocation from "../../components/ShareLocation";
-import { cityIdAt } from "../../lib/cityGuess";
+import { cityIdAt, townCenter } from "../../lib/cityGuess";
 import CityPicker, { type CityChoice } from "../../components/CityPicker";
 import type { Fix } from "../../lib/gps";
 import { CoShell, etb } from "./parts";
@@ -182,7 +182,7 @@ export default function Checkout() {
               <CityPicker bare cities={cities} value={cityPick} onChange={v => { cityTouched.current = true; setAutoCity(false); setCityPick(v); }} />
               {autoCity && cityPick.city && <p className="co-note wide">City set from your location. Now choose your area.</p>}
               <div className="wide co-pin">
-                <ShareLocation compact fix={where} onFix={f => { setWhere(f); guessCity(f); }} onDraft={guessCity} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={100} />
+                <ShareLocation compact fix={where} onFix={f => { setWhere(f); guessCity(f); }} onDraft={guessCity} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={60} center={townCenter(cities.find(c => c.id === cityPick.city)?.name)} />
               </div>
               <div className="co-f wide"><MessageSquare size={20} aria-hidden="true" /><input name="notes" aria-label="Delivery note (optional)" placeholder="Note for the driver (landmark, gate, floor)" maxLength={500} /></div>
               <div className="honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
