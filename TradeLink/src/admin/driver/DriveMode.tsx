@@ -55,7 +55,7 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
 }) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
-  const layers = useRef<{ route?: any; casing?: any; me?: any; to?: any }>({});
+  const layers = useRef<{ route?: any; casing?: any; dash?: any; me?: any; to?: any }>({});
   const [pos, setPos] = useState<Ll | null>(here);
   const [route, setRoute] = useState<Route | null>(null);
   const [offline, setOffline] = useState(false);
@@ -173,11 +173,13 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   // Draw the route and the driver
   useEffect(() => {
     const m = map.current; if (!m) return;
-    layers.current.route?.remove(); layers.current.casing?.remove();
+    layers.current.route?.remove(); layers.current.casing?.remove(); layers.current.dash?.remove();
     const line: Ll[] = route?.line ?? (pos ? [pos, dest] : []);
     if (line.length > 1) {
-      layers.current.casing = L.polyline(line, { color: "#0f3f94", weight: tilt ? 11 : 8, opacity: 1, lineJoin: "round" }).addTo(m);
-      layers.current.route = L.polyline(line, { color: "#3b8cff", weight: tilt ? 7 : 5, opacity: 1, dashArray: route ? undefined : "2 10", lineCap: "round", lineJoin: "round" }).addTo(m);
+      // Green road with a dark edge and a white centre dash, so it looks like a lit lane and not like the blue map roads.
+      layers.current.casing = L.polyline(line, { color: "#0a5c3a", weight: tilt ? 12 : 9, opacity: 0.95, lineJoin: "round", lineCap: "round" }).addTo(m);
+      layers.current.route = L.polyline(line, { color: "#19c37d", weight: tilt ? 8 : 6, opacity: 1, dashArray: route ? undefined : "2 10", lineCap: "round", lineJoin: "round" }).addTo(m);
+      if (route) layers.current.dash = L.polyline(line, { color: "#fff", weight: 2, opacity: 0.9, dashArray: "8 10", lineCap: "butt", lineJoin: "round" }).addTo(m);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, pos === null, tilt]);
