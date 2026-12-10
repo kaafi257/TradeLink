@@ -41,8 +41,8 @@ async function fetchRoute(a: Ll, b: Ll, signal: AbortSignal): Promise<Route | nu
 }
 
 const dot = (bg: string, pulse = false) => L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13], html: `<div class="dm-dot${pulse ? " pulse" : ""}" style="background:${bg}"></div>` });
-const arrow = () => L.divIcon({ className: "", iconSize: [64, 64], iconAnchor: [32, 32], html: `<div class="dm-arrow" id="dm-arrow"><i class="dm-halo"></i><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7 L50 53 L32 43 L14 53 Z" fill="#1d6fe8" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/><path d="M32 7 L32 43 L14 53 Z" fill="#0f55c0"/></svg></div>` });
-const destPin = () => L.divIcon({ className: "", iconSize: [48, 48], iconAnchor: [24, 24], html: `<div class="dm-dpin"><i></i><b><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg></b></div>` });
+const arrow = () => L.divIcon({ className: "", iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="dm-arrow" id="dm-arrow"><i class="dm-halo"></i><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7 L50 53 L32 43 L14 53 Z" fill="#1d6fe8" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/><path d="M32 7 L32 43 L14 53 Z" fill="#0f55c0"/></svg></div>` });
+const destPin = () => L.divIcon({ className: "", iconSize: [36, 36], iconAnchor: [18, 18], html: `<div class="dm-dpin"><i></i><b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg></b></div>` });
 /** Compass bearing in degrees from a to b. */
 const bearing = (a: Ll, b: Ll) => { const r = Math.PI / 180, y = Math.sin((b[1] - a[1]) * r) * Math.cos(b[0] * r), x = Math.cos(a[0] * r) * Math.sin(b[0] * r) - Math.sin(a[0] * r) * Math.cos(b[0] * r) * Math.cos((b[1] - a[1]) * r); return (Math.atan2(y, x) / r + 360) % 360; };
 const Icon = ({ k }: { k: Instr["icon"] }) => k === "left" ? <CornerUpLeft size={30} /> : k === "right" ? <CornerUpRight size={30} /> : k === "slight-left" ? <ArrowUpLeft size={30} /> : k === "slight-right" ? <ArrowUpRight size={30} /> : k === "uturn" || k === "round" ? <RotateCw size={28} /> : k === "arrive" ? <Flag size={28} /> : <ArrowUp size={30} />;
@@ -55,7 +55,7 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
 }) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
-  const layers = useRef<{ route?: any; casing?: any; me?: any; to?: any }>({});
+  const layers = useRef<{ route?: any; casing?: any; dash?: any; me?: any; to?: any }>({});
   const [pos, setPos] = useState<Ll | null>(here);
   const [route, setRoute] = useState<Route | null>(null);
   const [offline, setOffline] = useState(false);
@@ -173,11 +173,13 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   // Draw the route and the driver
   useEffect(() => {
     const m = map.current; if (!m) return;
-    layers.current.route?.remove(); layers.current.casing?.remove();
+    layers.current.route?.remove(); layers.current.casing?.remove(); layers.current.dash?.remove();
     const line: Ll[] = route?.line ?? (pos ? [pos, dest] : []);
     if (line.length > 1) {
-      layers.current.casing = L.polyline(line, { color: "#0f3f94", weight: tilt ? 17 : 12, opacity: 1, lineJoin: "round" }).addTo(m);
-      layers.current.route = L.polyline(line, { color: "#3b8cff", weight: tilt ? 11 : 7, opacity: 1, dashArray: route ? undefined : "2 10", lineCap: "round", lineJoin: "round" }).addTo(m);
+      // Green road with a dark edge and a white centre dash, so it looks like a lit lane and not like the blue map roads.
+      layers.current.casing = L.polyline(line, { color: "#0a5c3a", weight: tilt ? 12 : 9, opacity: 0.95, lineJoin: "round", lineCap: "round" }).addTo(m);
+      layers.current.route = L.polyline(line, { color: "#19c37d", weight: tilt ? 8 : 6, opacity: 1, dashArray: route ? undefined : "2 10", lineCap: "round", lineJoin: "round" }).addTo(m);
+      if (route) layers.current.dash = L.polyline(line, { color: "#fff", weight: 2, opacity: 0.9, dashArray: "8 10", lineCap: "butt", lineJoin: "round" }).addTo(m);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, pos === null, tilt]);
