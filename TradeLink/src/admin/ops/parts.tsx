@@ -48,6 +48,17 @@ export function DetailPanel({ selection, agents, jobs, now, places = [], driverI
           {sp.owner && <div><dt>Owner</dt><dd>{sp.owner}</dd></div>}
           {sp.address && <div><dt>Address</dt><dd>{sp.address}</dd></div>}
           <div><dt>Open deliveries</dt><dd>{sp.openJobs}</dd></div>
+          {(() => {
+            const mine = jobs.filter(j => j.supplier.name === sp.name && isOpen(j));
+            const n = (st: string) => mine.filter(j => j.status === st).length;
+            const near = sp.lat != null && sp.lng != null ? agents.filter(a => a.status !== "offline" && a.lat != null && a.lng != null && km(a.lat!, a.lng!, sp.lat!, sp.lng!) <= 5) : [];
+            return (<>
+              {mine.length > 0 && <div><dt>Waiting for a driver</dt><dd>{n("waiting")}</dd></div>}
+              {mine.length > 0 && <div><dt>Driver coming</dt><dd>{n("assigned")}</dd></div>}
+              {mine.length > 0 && <div><dt>On the way</dt><dd>{n("picked_up")}</dd></div>}
+              <div><dt>Drivers within 5 km</dt><dd>{near.length ? near.map(a => a.name).join(", ") : "None online nearby"}</dd></div>
+            </>);
+          })()}
           <div><dt>Shop location</dt><dd>{sp.capturedAt ? `Saved ${new Date(sp.capturedAt).toLocaleDateString()}${sp.accuracy != null ? `, about ${Math.round(sp.accuracy)} m` : ""}` : "Not saved"}</dd></div>
         </dl>
         {sp.phone && <a className="btn outline ops-call" href={`tel:${sp.phone.replace(/\s/g, "")}`}><Phone size={16} /> Call {sp.name}</a>}

@@ -53,6 +53,8 @@ type Props = {
   hubs?: HubPoint[];
   /** Stops of every open delivery (several suppliers on one trip are drawn as numbered pickups). */
   stops?: StopMap;
+  /** Fly to these points (a city). Runs again whenever `key` changes. */
+  focus?: { key: string; pts: [number, number][] } | null;
 };
 
 type LL = [number, number];
@@ -73,7 +75,7 @@ type RoadState = { jobId: string; legs: { to: "sup" | "cus"; line: LL[] | null }
 /** A real street map (OpenStreetMap tiles) with every driver, supplier pickup and waiting customer on it.
  *  Pins are updated in place (no redraw every second), drivers glide and show their heading and a short trail, nearby pins group into counts,
  *  the selected shipment is drawn on real roads with distance and time, and the base map is muted so the pins stand out. */
-export default function OpsMap({ agents, jobs, layers, selection, now, places, driverInfo, photos, onSelect, tilt = false, stops = {}, hubs = [] }: Props) {
+export default function OpsMap({ agents, jobs, layers, selection, now, places, driverInfo, photos, onSelect, tilt = false, stops = {}, hubs = [], focus = null }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const group = useRef<any>(null);      // routes, stop badges, hubs (rebuilt only when the data really changes)
@@ -383,6 +385,14 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
       m.setView(ll, Math.max(m.getZoom(), 15));
     }, () => undefined, { enableHighAccuracy: true, timeout: 12000 });
   };
+  // City focus: when the manager picks a city, the map flies there (and back out for "All cities").
+  const focusKey = useRef<string | null>(null);
+  useEffect(() => {
+    const m = map.current; if (!m || !focus || focusKey.current === focus.key) return;
+    focusKey.current = focus.key;
+    if (focus.pts.length > 1) m.fitBounds(focus.pts, { padding: [60, 60], maxZoom: 15 });
+    else if (focus.pts.length === 1) m.setView(focus.pts[0], 14);
+  });
   const fitAll = () => { const pts = allPts(); if (map.current && pts.length) map.current.fitBounds(pts, { padding: [60, 60], maxZoom: 16 }); };
 
   // Selecting something from the list brings it into view.

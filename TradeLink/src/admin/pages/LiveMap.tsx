@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Ban, Box, Clock, Eye, EyeOff, List, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck, Warehouse, X } from "lucide-react";
 import { PageHeading } from "../../components/ui";
+import CityBar, { type CityRow } from "../ops/CityBar";
+import { townAt } from "../../lib/cityGuess";
 import { usePlaces, useOpsData, effectiveStatus, isLate, isOpen, secondsSince, AGENT_LABEL, JOB_LABEL } from "../ops/ops";
 import OpsMap, { type Layers, type Selection } from "../ops/OpsMap";
 import { DetailPanel } from "../ops/parts";
@@ -11,7 +13,7 @@ import { ReassignModal } from "../ops/FailedTools";
 import { useAdmin } from "../AdminData";
 import type { DeliveryRow } from "../../lib/supabase";
 import { Modal, callRpc, useAction } from "../suite";
-import type { SupplierPlace } from "../ops/ops";
+import type { SupplierPlace, Job } from "../ops/ops";
 import "../ops/ops.css";
 
 /** True while the screen is wide enough for the desktop command-centre layout. */
@@ -31,6 +33,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const [selection, setSelection] = useState<Selection>(null);
   const [tab, setTab] = useState<"active" | "late" | "nopin">("active");
   const [listOpen, setListOpen] = useState(false);
+  const [city, setCity] = useState<string | null>(null);
   const wide = useWide();
   // Clear map: hide every panel so only the map and its pins show. Remembered on this computer.
   const [clear, setClear] = useState(() => { try { return localStorage.getItem("tl-map-clear") === "1"; } catch { return false; } });
@@ -49,7 +52,27 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const pl = usePlaces();
   const hubList = useHubs().hubs;
   const [editShop, setEditShop] = useState<SupplierPlace | null>(null);
-  const { agents, jobs } = snapshot;
+  const { agents: allAgents, jobs: allJobs } = snapshot;
+  // City focus: every pin is placed in the nearest known town, so the map, the counters and the lists can show one city at a time.
+  const town = (lat: number | null | undefined, lng: number | null | undefined) => townAt(lat, lng)?.name ?? null;
+  const jobIn = (j: Job, c: string) => town(j.supplier.lat, j.supplier.lng) === c || town(j.customer.lat, j.customer.lng) === c;
+  const cityRows = useMemo(() => {
+    const m = new Map<string, CityRow>();
+    const row = (n: string) => { let r = m.get(n); if (!r) { r = { name: n, suppliers: 0, drivers: 0, open: 0, late: 0 }; m.set(n, r); } return r; };
+    pl.suppliers.forEach(sp => { const t = town(sp.lat, sp.lng); if (t) row(t).suppliers++; });
+    allAgents.forEach(a => { const t = town(a.lat, a.lng); if (t && a.status !== "offline") row(t).drivers++; });
+    allJobs.filter(isOpen).forEach(j => { new Set([town(j.supplier.lat, j.supplier.lng), town(j.customer.lat, j.customer.lng)]).forEach(t => { if (t) { row(t).open++; if (isLate(j, now)) row(t).late++; } }); });
+    return [...m.values()].sort((a, b) => b.suppliers + b.open - (a.suppliers + a.open) || a.name.localeCompare(b.name));
+  }, [pl.suppliers, allAgents, allJobs, now]); // eslint-disable-line react-hooks/exhaustive-deps
+  const jobs = city ? allJobs.filter(j => jobIn(j, city)) : allJobs;
+  const agents = city ? allAgents.filter(a => town(a.lat, a.lng) === city || (!!a.jobId && jobs.some(j => j.id === a.jobId))) : allAgents;
+  const shownPlaces = city ? pl.suppliers.filter(sp => town(sp.lat, sp.lng) === city) : pl.suppliers;
+  const focus = useMemo(() => {
+    const pts: [number, number][] = [];
+    pl.suppliers.forEach(sp => { if (sp.lat != null && sp.lng != null && (!city || town(sp.lat, sp.lng) === city)) pts.push([sp.lat, sp.lng]); });
+    jobs.filter(isOpen).forEach(j => { pts.push([j.supplier.lat, j.supplier.lng], [j.customer.lat, j.customer.lng]); });
+    return { key: city ?? "all", pts };
+  }, [city, pl.suppliers, jobs]); // eslint-disable-line react-hooks/exhaustive-deps
   // Full screen: the browser's own full screen where it exists, otherwise the map simply covers the whole window.
   const stage = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
@@ -68,11 +91,11 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
 
   const counts = useMemo(() => ({
     drivers: agents.filter(a => a.status !== "offline").length,
-    suppliers: new Set([...pl.suppliers.filter(x => x.lat != null).map(x => x.name), ...jobs.filter(isOpen).map(j => j.supplier.name)]).size,
+    suppliers: new Set([...shownPlaces.filter(x => x.lat != null).map(x => x.name), ...jobs.filter(isOpen).map(j => j.supplier.name)]).size,
     customers: jobs.filter(isOpen).length,
     late: jobs.filter(j => isLate(j, now)).length,
     paused: agents.filter(a => effectiveStatus(a, now) === "paused").length,
-  }), [agents, jobs, now, pl.suppliers]);
+  }), [agents, jobs, now, shownPlaces]);
 
   const toggle = (k: keyof Layers) => setLayers(l => ({ ...l, [k]: !l[k] }));
   // The four counters are also the layer switches: tap one to show or hide it on the map.
@@ -106,9 +129,11 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       {!error && !loading && jobs.length === 0 && agents.every(a => a.status === "offline") && pl.suppliers.every(x => x.lat == null) && (
         <div className="ops-banner" role="status">No active deliveries or online drivers right now.{unpinned.length > 0 && <> {unpinned.length} delivery{unpinned.length > 1 ? " needs" : "ies need"} map pins (open Deliveries).</>}</div>
       )}
+      <CityBar cities={cityRows} city={city} onCity={c => { setCity(c); setSelection(null); }} suppliers={shownPlaces.filter(x => x.lat != null)} selectedShop={selection?.kind === "shop" ? selection.id : null} onShop={id => setSelection({ kind: "shop", id })}
+        totals={{ suppliers: pl.suppliers.filter(x => x.lat != null).length, drivers: allAgents.filter(a => a.status !== "offline").length, open: allJobs.filter(isOpen).length, late: allJobs.filter(j => isLate(j, now)).length, noPin: pl.suppliers.filter(x => x.lat == null).length }} />
       <div className="lmb-wrap">
         <div className={`ops-stage lmb-stage${full ? " full" : ""}${clear ? " clear" : ""}`} ref={stage}>
-          <OpsMap agents={agents} jobs={jobs} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} tilt={tilt} stops={stops} hubs={hubList} />
+          <OpsMap agents={agents} jobs={jobs} layers={layers} selection={selection} now={now} places={shownPlaces} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} tilt={tilt} stops={stops} hubs={hubList} focus={focus} />
           <div className="lmb-tiles">
         <span className="lmb-title">Live map</span>
         <span className="lmb-live" role="status"><i />{`Updated ${age} s ago`}{counts.paused > 0 && <b> · {counts.paused} paused</b>}</span>

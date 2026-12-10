@@ -1,0 +1,14 @@
+/* City focus bar above the live map: navy and soft blue, one row of chips that scrolls on phones. */
+.admin-layout .cb{display:flex;flex-direction:column;gap:10px;margin:0 0 12px;background:#fff;border:1px solid #dce5f5;border-radius:18px;padding:12px}
+.admin-layout .cb-chips,.admin-layout .cb-shops{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.admin-layout .cb-chips::-webkit-scrollbar,.admin-layout .cb-shops::-webkit-scrollbar{display:none}
+.admin-layout .cb-chips button,.admin-layout .cb-shops button{flex:none;min-height:44px;display:inline-flex;align-items:center;gap:7px;padding:0 15px;border-radius:99px;border:1px solid #dce5f5;background:#fff;color:#4a5a7d;font:700 13.5px inherit;cursor:pointer;white-space:nowrap}
+.admin-layout .cb-chips button.on,.admin-layout .cb-shops button.on{background:#0b1f4b;border-color:#0b1f4b;color:#fff}
+.admin-layout .cb-chips em,.admin-layout .cb-shops em{font-style:normal;font-weight:800;font-size:11.5px;background:#eaf1ff;color:#1e4fd7;border-radius:99px;padding:2px 8px}
+.admin-layout .cb-chips button.on em,.admin-layout .cb-shops button.on em{background:rgba(255,255,255,.2);color:#fff}
+.admin-layout .cb-shops button{min-height:40px;background:#f5f8fe}
+.admin-layout .cb-shops p{margin:0;font-size:13px;color:#4a5a7d}
+.admin-layout .cb-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.admin-layout .cb-sum span{display:flex;align-items:center;gap:8px;background:#f5f8fe;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:700;color:#4a5a7d;flex-wrap:wrap}
+.admin-layout .cb-sum span svg{color:#2f6bff;flex:none}.admin-layout .cb-sum b{font-size:18px;font-weight:800;color:#0b1f4b}
+.admin-layout .cb-sum span.warn b{color:#b3261e}.admin-layout .cb-sum span.warn svg{color:#b3261e}.admin-layout .cb-sum span.muted{background:#fff3e0;color:#9a5b00}.admin-layout .cb-sum span.muted svg,.admin-layout .cb-sum span.muted b{color:#9a5b00}
