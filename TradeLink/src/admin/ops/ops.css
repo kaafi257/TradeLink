@@ -320,3 +320,9 @@
 .admin-layout .ops-stop.sel{box-shadow:0 0 0 3px #5b9bf0,0 2px 8px #0b1f3a55}
 .admin-layout .ops-stop em{display:none;position:absolute;left:50%;top:30px;transform:translateX(-50%);white-space:nowrap;padding:2px 8px;border-radius:99px;background:#0b1f3a;color:#fff;font:600 11px 'DM Sans',sans-serif;font-style:normal}
 .admin-layout .ops-stop:hover em,.admin-layout .ops-stop.sel em{display:block}
+
+/* Zoom buttons that stay on screen in 3D (the map's own buttons are inside the tilted plane). */
+.admin-layout .ops-zoom3d{position:absolute;right:12px;bottom:96px;z-index:40;display:grid;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 10px #0b1f3a40}
+.admin-layout .ops-zoom3d button{width:44px;height:44px;border:0;background:#fff;color:#0b1f3a;font:700 24px/1 'DM Sans',sans-serif;cursor:pointer}
+.admin-layout .ops-zoom3d button+button{border-top:1px solid #dfe6f0}
+.admin-layout .ops-zoom3d button:active{background:#e6ecf6}

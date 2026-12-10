@@ -63,7 +63,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
 
   useEffect(() => {
     if (!host.current || map.current) return;
-    const m = L.map(host.current, { center: CITY, zoom: 12, zoomControl: false, attributionControl: true, zoomSnap: 0.5 });
+    const m = L.map(host.current, { center: CITY, zoom: 12, zoomControl: false, attributionControl: true, zoomSnap: 1, zoomDelta: 1, wheelPxPerZoomLevel: 90 });
     L.control.zoom({ position: "bottomright" }).addTo(m);
     baseLayer(L, { keepBuffer: 6, updateWhenIdle: false }).addTo(m);
     group.current = L.layerGroup().addTo(m);
@@ -213,9 +213,12 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
   useEffect(() => {
     const m = map.current;
     if (!m) return;
+    // A tilted map skews the pointer maths, so pinch and wheel zoom around the centre instead of the finger. Flat map: normal behaviour.
+    const zoomAt = tilt ? "center" : true;
+    for (const k of ["touchZoom", "scrollWheelZoom"] as const) { m[k].disable(); m.options[k] = zoomAt; m[k].enable(); }
     const t = setTimeout(() => {
       m.invalidateSize();
-      if (points.current.length) { m.fitBounds(points.current, { padding: [60, 60], maxZoom: 14, animate: false }); if (tilt) m.setZoom(Math.min(16, m.getZoom() + 0.5), { animate: false }); }
+      if (points.current.length) { m.fitBounds(points.current, { padding: [60, 60], maxZoom: 16, animate: false }); if (tilt) m.setZoom(Math.min(17, m.getZoom() + 1), { animate: false }); }
     }, 80);
     return () => clearTimeout(t);
   }, [tilt]);
@@ -224,6 +227,11 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
     <div className={`ops-map-wrap${tilt ? " tilt" : ""}`}>
       <div ref={host} className="ops-map" role="application" aria-label="Live map of drivers, suppliers and customers" />
       {tilt && <div className="ops-sky" aria-hidden="true" />}
+      {tilt && (
+        <div className="ops-zoom3d" role="group" aria-label="Map zoom">
+          <button type="button" aria-label="Zoom in" onClick={() => map.current?.zoomIn()}>+</button>
+          <button type="button" aria-label="Zoom out" onClick={() => map.current?.zoomOut()}>−</button>
+        </div>)}
     </div>
   );
 }
