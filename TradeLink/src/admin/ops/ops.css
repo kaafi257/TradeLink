@@ -347,3 +347,16 @@
 .admin-layout .lmb-dclose{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;padding:8px 10px 0;background:#fff;border-radius:16px 16px 0 0}
 .admin-layout .lmb-dclose button{width:40px;height:40px;border:0;border-radius:12px;background:#eaf1ff;color:#0b1f4b;display:grid;place-items:center;cursor:pointer}
 .admin-layout .lmb-dclose button:focus-visible{outline:2px solid #2f6fd6;outline-offset:2px}
+
+/* Prices page: pick how you charge, then only the boxes that matter, with a live example */
+.admin-layout .prc-style{display:flex;gap:6px}
+.admin-layout .prc-style button{flex:1;min-height:42px;border-radius:12px;border:1.5px solid #cbd8f0;background:#fff;color:#4a5a7d;font:800 12.5px 'DM Sans',sans-serif;cursor:pointer;padding:0 4px}
+.admin-layout .prc-style button.on{background:#0b1f4b;border-color:#0b1f4b;color:#fff}
+.admin-layout .prc-exs{display:flex;flex-direction:column;gap:6px}
+.admin-layout .prc-ex{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;padding:9px 12px;border-radius:11px;background:#fff;border:1px solid #e1e8f5;color:#0b1f4b}.admin-layout .prc-ex b{font-weight:800}
+.admin-layout .prc-ex.cap{background:#fff3e0;border-color:#f6dcae;color:#9a5b00}
+.admin-layout .prc-areas{display:flex;flex-direction:column;gap:8px}
+.admin-layout .prc-areas>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;font-size:14px;color:#0b1f4b;list-style:none}
+.admin-layout .prc-areas>summary::-webkit-details-marker{display:none}
+.admin-layout .prc-areas>summary small{font-weight:500;color:#5a6f8f;font-size:12px}
+.admin-layout .prc-areas[open]>summary{margin-bottom:8px}
