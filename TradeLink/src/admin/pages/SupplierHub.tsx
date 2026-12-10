@@ -34,15 +34,15 @@ function useCounts(tab: Tab, staff: boolean, canVerify: boolean): Counts {
   return c;
 }
 
-/** One home for everything about suppliers, in the order the work happens: applications, identity checks, product approvals, purchase orders. */
+/** One home for everything about suppliers, with product approvals first, then applications, identity checks and purchase orders. */
 export default function SupplierHub() {
   const { profile, can } = useAdmin();
   const [params, setParams] = useSearchParams();
   const staff = profile.role === "owner" || profile.role === "manager";
   const tabs = [
+    { id: "products" as Tab, label: "Products", hint: "Approve what they sell", Icon: PackageCheck, show: staff, todo: "to approve" },
     { id: "suppliers" as Tab, label: "Suppliers", hint: "Applications and directory", Icon: Building2, show: ["owner", "manager", "inventory"].includes(profile.role), todo: "to approve" },
     { id: "verification" as Tab, label: "Verification", hint: "Check documents and identity", Icon: ShieldCheck, show: can("verification.manage"), todo: "to verify" },
-    { id: "products" as Tab, label: "Products", hint: "Approve what they sell", Icon: PackageCheck, show: staff, todo: "to approve" },
     { id: "orders" as Tab, label: "Orders", hint: "Purchase orders for stores", Icon: ClipboardList, show: staff, todo: "open" },
   ].filter(t => t.show);
   const raw = params.get("tab");
@@ -56,7 +56,7 @@ export default function SupplierHub() {
         {tabs.map(t => {
           const n = counts[t.id] ?? 0;
           return (
-            <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => setParams(t.id === "suppliers" ? {} : { tab: t.id }, { replace: true })}>
+            <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => setParams(t.id === tabs[0].id ? {} : { tab: t.id }, { replace: true })}>
               <span><t.Icon size={18} /></span>
               <b>{t.label}{n > 0 && <i className={t.id === "orders" ? "calm" : ""}>{n}</i>}</b>
               <small>{n > 0 ? `${n} ${t.todo}` : t.hint}</small>
