@@ -19,6 +19,7 @@ import SalesPage from "./pages/Sales";
 import Orders from "./pages/Orders";
 import Deliveries from "./pages/Deliveries";
 import Staff from "./pages/Staff";
+import Todo from "./pages/Todo";
 import HR from "./pages/HR";
 import MyProfile from "./pages/MyProfile";
 import StaffReports from "./pages/StaffReports";
@@ -202,6 +203,7 @@ function Shell() {
             <Route path="orders" element={g(["owner", "manager", "sales", "finance"], <Orders />)} />
             <Route path="deliveries" element={g(["owner", "manager", "sales", "delivery", "dispatcher", "finance"], <Deliveries />)} />
             <Route path="sales" element={g(["owner", "manager", "sales"], <SalesPage />)} />
+            <Route path="todo" element={<Todo />} />
             <Route path="staff" element={g(["owner", "manager"], <Staff />)} />
             <Route path="hr" element={g(["owner"], <HR />)} />
             <Route path="me" element={<MyProfile />} />
