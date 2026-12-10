@@ -196,3 +196,8 @@
 .co-sup li.mid .dot{background:#f28c00;border-color:#f28c00}.co-sup li.done .dot{background:#12a06b;border-color:#12a06b}
 .co-sup li div{display:grid}.co-sup b{font-size:14.5px;color:#0b1f3a}.co-sup small{font-size:12.5px;color:#5a6b82}
 .co-split-stage{margin:8px 0;font-size:14.5px;color:#0b1f3a}
+
+/* Order summary bar: the first product pictures are visible without opening the list. */
+.co-thumbs{display:flex;flex:none}
+.co-thumbs>img,.co-thumbs>.np{width:36px;height:36px;border-radius:10px;border:2px solid #fff;background:#eaf3fb;object-fit:cover;display:grid;place-items:center;color:#0b6bb0;margin-left:-10px;box-shadow:0 0 0 1px #dbe5f0}
+.co-thumbs>:first-child{margin-left:0}
