@@ -4,6 +4,7 @@ import { METHOD_LABEL, STATUS_LABEL, type PayMethod, type PayStatus } from "../.
 import { errorText, requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import PaymentVerify from "./PaymentVerify";
+import OrderItems from "../OrderItems";
 import HubQueue from "../ops/HubQueue";
 import AssignQueue, { type ToAssign } from "./AssignQueue";
 import { ErrorNote, Form, Modal, callRpc, dateOf, dayRange, useAction, useLoad } from "../suite";
@@ -176,6 +177,7 @@ function Detail({ row, onClose, onDone }: { row: Row; onClose: () => void; onDon
         <small><span className={`pm-pill ${tone(row.status)}`}>{STATUS_LABEL[row.status]}</span> {row.reference}{row.customer_txn_ref ? ` · ref ${row.customer_txn_ref}` : ""}</small>
         {row.review_note && <small>Note: {row.review_note}</small>}
       </div>
+      <OrderItems orderNumber={row.order_number} />
       {row.proof_path && proof === undefined && <div className="pv-rc load" role="status">Loading receipt…</div>}
       {row.proof_path && proof && proof.kind === "image" && <button type="button" className="pv-rc" onClick={() => setZoom(true)} aria-label="Enlarge the receipt"><img src={proof.url} alt="Receipt the customer sent" decoding="async" /></button>}
       {row.proof_path && proof && proof.kind === "file" && <a className="pv-file" href={proof.url} target="_blank" rel="noopener noreferrer"><FileText size={17} /> Open receipt</a>}

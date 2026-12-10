@@ -6,6 +6,7 @@ import { useAdmin } from "../AdminData";
 import { byAvailability, type Candidates } from "../ops/cities";
 import { Modal, callRpc, useAction, useLoad } from "../suite";
 import PaymentVerify from "./PaymentVerify";
+import OrderItems from "../OrderItems";
 import SplitAssign, { useOrderParts } from "../ops/SplitAssign";
 
 export type SubmittedPayment = { id: string; order_number: string; amount: number };
@@ -16,6 +17,7 @@ export function CheckPaymentModal({ order, payment, onClose, onDone }: { order: 
   const act = (fn: () => Promise<unknown>, msg: string) => void run(fn, msg).then(ok => { if (ok) onDone(); });
   return (
     <Modal kicker={order.order_number} title={`Check payment from ${order.customer_name}`} onClose={onClose}>
+      <OrderItems orderNumber={order.order_number} />
       <PaymentVerify paymentId={payment.id} amount={Number(payment.amount)} busy={busy} act={act} />
     </Modal>
   );
