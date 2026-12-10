@@ -41,6 +41,8 @@ export default function DeliveryDashboard({ onOpen }: { onOpen: (tab: DashTab, p
     return (extras.data?.rows ?? []).filter(r => r.attention.length > 0).map(r => ({ r, d: byId.get(r.id) })).filter(x => x.d && ["pending", "assigned", "in_transit", "failed"].includes(x.d.status));
   }, [extras.data, deliveries]);
 
+  const groups = useMemo(() => { const m = new Map<string, number>(); attention.forEach(({ r }) => r.attention.forEach(k => m.set(k, (m.get(k) ?? 0) + 1))); return [...m.entries()].sort((a, b) => b[1] - a[1]); }, [attention]);
+
   const drivers = useMemo(() => [...snapshot.agents].sort((a, b) => Number(effectiveStatus(a, now) === "offline") - Number(effectiveStatus(b, now) === "offline") || a.name.localeCompare(b.name)), [snapshot.agents, now]);
   const online = drivers.filter(a => effectiveStatus(a, now) !== "offline").length;
   const jobRef = (id: string | null) => (id ? snapshot.jobs.find(j => j.id === id)?.ref : undefined);
@@ -72,15 +74,20 @@ export default function DeliveryDashboard({ onOpen }: { onOpen: (tab: DashTab, p
         <section className="dd-panel" aria-label="Needs attention">
           <header><h3>Needs attention</h3><span>{attention.length + (unpinned.length && !extras.data ? unpinned.length : 0) || ""}</span></header>
           {attention.length === 0 && <p className="dd-empty">{extras.data ? "Nothing needs attention." : "Attention alerts appear once the delivery migrations are run."}</p>}
+          {groups.length > 0 && (
+            <ul className="dd-groups" aria-label="Problems by kind">
+              {groups.map(([k, n]) => <li key={k}><button type="button" onClick={() => onOpen("list", { attention: true })}><b>{ATTENTION[k] ?? k}</b><span>{n}</span></button></li>)}
+            </ul>
+          )}
           <ul>
-            {attention.slice(0, 6).map(({ r, d }) => (
+            {attention.slice(0, 3).map(({ r, d }) => (
               <li key={r.id}>
                 <div><b>{d!.orders?.order_number ?? "Delivery"}</b><small>{d!.orders?.customer_name}{d!.orders?.delivery_location ? `, ${d!.orders.delivery_location}` : ""}</small></div>
                 <em>{r.attention.map(k => ATTENTION[k] ?? k).join(" · ")}</em>
               </li>
             ))}
           </ul>
-          {attention.length > 0 && <button type="button" className="dd-link" onClick={() => onOpen("list", { attention: true })}>{attention.length > 6 ? `View all ${attention.length}` : "Open list"}</button>}
+          {attention.length > 0 && <button type="button" className="dd-link" onClick={() => onOpen("list", { attention: true })}>{attention.length > 3 ? `View all ${attention.length}` : "Open list"}</button>}
         </section>
 
         <section className="dd-panel" aria-label="Drivers">
