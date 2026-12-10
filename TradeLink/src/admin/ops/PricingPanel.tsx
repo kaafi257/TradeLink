@@ -38,15 +38,16 @@ function Row({ kind, cityId, zoneId, title, rule, canEdit, onDone }: { kind: "fe
     <div className={`prc-row ${rule && !rule.active ? "off" : ""}`}>
       <b>{title}</b>
       <div className="prc-fields">
-        <label>{kind === "fee" ? "Base fee" : "Base pay"}<input inputMode="decimal" disabled={!canEdit} value={v.base} onChange={set("base")} placeholder="0" /></label>
-        <label>Per km<input inputMode="decimal" disabled={!canEdit} value={v.perKm} onChange={set("perKm")} placeholder="0" /></label>
+        <label>{kind === "fee" ? "Base fee" : "Base pay"}<input inputMode="decimal" disabled={!canEdit} value={v.base} onChange={set("base")} placeholder={kind === "fee" ? "e.g. 50" : "e.g. 30"} /></label>
+        <label>Per km<input inputMode="decimal" disabled={!canEdit} value={v.perKm} onChange={set("perKm")} placeholder="e.g. 10" /></label>
         {kind === "fee" && <><label>Lowest fee<input inputMode="decimal" disabled={!canEdit} value={v.min} onChange={set("min")} placeholder="none" /></label>
           <label>Highest fee<input inputMode="decimal" disabled={!canEdit} value={v.max} onChange={set("max")} placeholder="none" /></label></>}
         <label>Road factor<input inputMode="decimal" disabled={!canEdit} value={v.road} onChange={set("road")} title="1 = straight line; 1.3 = add 30% for winding roads" /></label>
       </div>
+      {canEdit && !rule && <small className="ops-empty" style={{ display: "block", margin: "2px 0 0" }}>Type a base fee and/or a price per km, then tap Set rate.</small>}
       {canEdit && (
         <div className="prc-act">
-          <button type="button" className="drs-btn" disabled={busy || v.base.trim() === ""} onClick={() => save(true)}>{rule ? "Save" : "Set rate"}</button>
+          <button type="button" className="drs-btn" disabled={busy || (v.base.trim() === "" && v.perKm.trim() === "") || [v.base, v.perKm, v.min, v.max, v.road].some(x => x.trim() !== "" && Number.isNaN(Number(x)))} onClick={() => save(true)}>{rule ? "Save" : "Set rate"}</button>
           {rule && <button type="button" className={`ops-pill ${rule.active ? "on" : ""}`} aria-pressed={rule.active} disabled={busy} onClick={() => save(!rule.active)}>{rule.active ? "On" : "Off"}</button>}
           {rule && <button type="button" className="ops-pill" disabled={busy} onClick={remove} aria-label={`Remove ${title}`}><Trash2 size={14} /></button>}
         </div>
