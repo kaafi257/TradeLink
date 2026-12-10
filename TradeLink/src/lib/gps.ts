@@ -61,7 +61,7 @@ export function getBestFix(opts: { targetM?: number; maxMs?: number; onProgress?
       if (best.accuracy <= targetM) finish(best);
     };
     // A quick first reading (network or the phone's last position) so the map can open straight away.
-    navigator.geolocation.getCurrentPosition(take, e => { if (e.code === 1) finish(best, denied); }, { enableHighAccuracy: false, maximumAge: 120000, timeout: 5000 });
+    navigator.geolocation.getCurrentPosition(take, e => { if (e.code === 1) finish(best, denied); }, { enableHighAccuracy: false, maximumAge: 15000, timeout: 5000 });
     const id = navigator.geolocation.watchPosition(
       take,
       // Only a refusal ends the wait. A passing "no signal yet" is normal indoors: keep listening until the time is up.
@@ -71,7 +71,7 @@ export function getBestFix(opts: { targetM?: number; maxMs?: number; onProgress?
     const tick = window.setInterval(() => {
       if (!best) return;
       const idle = Date.now() - lastGain, age = Date.now() - t0;
-      if ((best.accuracy <= 20 && idle > 2000) || (best.accuracy <= 40 && idle > 4000 && age > 5000) || (best.accuracy <= 100 && idle > 7000 && age > 9000)) finish(best);
+      if ((best.accuracy <= 20 && idle > 2000) || (best.accuracy <= 40 && idle > 4000 && age > 5000) || (best.accuracy <= 60 && idle > 8000 && age > 10000)) finish(best);
     }, 500);
     const timer = window.setTimeout(() => finish(best, new Error("Finding your location took too long. Go outside or near a window and try again.")), maxMs);
     if (handle) handle.stop = () => finish(best);

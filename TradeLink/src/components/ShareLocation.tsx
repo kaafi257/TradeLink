@@ -9,7 +9,7 @@ const PinAdjust = lazy(() => import("./PinAdjust"));
  * Asks for the device GPS, waits for an accurate reading, then lets the person drag the pin onto the exact spot.
  * Without `confirm`, every change is reported through onFix. With `confirm`, a Save button sends the final spot.
  */
-export default function ShareLocation({ fix, onFix, onDraft, confirm, label, doneLabel, maxAccuracy = 150, className = "", compact = false, iconOnly = false }: {
+export default function ShareLocation({ fix, onFix, onDraft, confirm, label, doneLabel, maxAccuracy = 60, className = "", compact = false, iconOnly = false }: {
   fix: Fix | null; onFix: (f: Fix) => void; onDraft?: (f: Fix) => void; confirm?: (f: Fix) => void | Promise<void>; label: string; doneLabel: string; maxAccuracy?: number; className?: string; compact?: boolean; iconOnly?: boolean;
 }) {
   const [busy, setBusy] = useState(false);

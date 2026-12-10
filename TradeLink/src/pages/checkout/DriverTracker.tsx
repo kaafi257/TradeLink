@@ -30,8 +30,11 @@ export default function DriverTracker({ number, phone }: { number: string; phone
       {t.stage === "on_the_way" && (
         <>
           <p className="co-note"><Bike size={15} /> {t.driverName ?? "Your driver"} is bringing your order{t.vehicle ? ` by ${t.vehicle.toLowerCase()}` : ""}. {t.verified && <span><BadgeCheck size={14} style={{ verticalAlign: -2 }} /> Verified driver</span>}</p>
-          {t.lat != null && t.lng != null && fresh
-            ? <Suspense fallback={<p className="co-note">Loading map…</p>}><TrackMap driver={[t.lat, t.lng]} drop={t.dropLat != null && t.dropLng != null ? [t.dropLat, t.dropLng] : null} /></Suspense>
+          {t.lat != null && t.lng != null
+            ? <>
+                {!fresh && <p className="co-note">Last seen {Math.max(2, Math.round((Date.now() - new Date(t.updatedAt ?? 0).getTime()) / 60000))} minutes ago. The driver may have lost signal; the dot updates as soon as their phone reports again.</p>}
+                <Suspense fallback={<p className="co-note">Loading map…</p>}><TrackMap driver={[t.lat, t.lng]} drop={t.dropLat != null && t.dropLng != null ? [t.dropLat, t.dropLng] : null} /></Suspense>
+              </>
             : <p className="co-note">The driver's live location is not available right now. It will appear here as soon as their phone reports it.</p>}
         </>
       )}
