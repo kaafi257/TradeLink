@@ -48,3 +48,5 @@
   .admin-layout .lgx-row .lgx-act{grid-column:1/-1}.admin-layout .lgx-row .lgx-act::before{display:none}
 }
 @media(max-width:520px){.admin-layout .lgx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-layout .lgx-kpi{padding:10px}.admin-layout .lgx-kpi b{font-size:20px}}
+.lgx-dw{display:block;color:#8a5200;font-weight:700}
+.lgx-row .soon{color:#8a5200}
