@@ -220,7 +220,6 @@
 .dm-stage.d3 .dm-map{background:#f2efe9;inset:auto;left:calc(50% - 850px);top:calc(var(--puck,44%) - 850px);width:1700px;height:1700px;transform-origin:50% 50%;transition:transform .7s linear,top .35s ease}
 /* Horizon: the far edge of the tilted map fades into the sky instead of ending in a hard line. */
 .dm-sky{display:block;position:absolute;left:0;right:0;top:0;height:40%;z-index:1;pointer-events:none;background:linear-gradient(#dfeaf6 0,#dfeaf6 36%,#dfeaf600 100%)}
-.dm-arrow{width:40px;height:40px;transition:transform .7s linear;filter:drop-shadow(0 2px 4px #0b1f3a66)}
 
 /* trips with several pickups */
 .dv-stop .ic b{font:800 13px 'DM Sans',sans-serif}
@@ -235,3 +234,20 @@
 .dm-panel.compact .dm-mini b{font-weight:800;font-size:18px}
 .dm-panel.compact .dm-mini svg{color:#5c6b7e}
 .dm-panel.compact .dm-dest,.dm-panel.compact .dm-boxes,.dm-panel.compact .dm-main,.dm-panel.compact .dm-more,.dm-panel.compact .dm-row,.dm-panel.compact .dm-opt{display:none}
+
+/* Navigation arrow, route end pin and turn banner: bigger and higher contrast so they read at a glance in a moving car. */
+.dm-arrow{position:relative;width:64px;height:64px;transition:transform .7s linear;filter:drop-shadow(0 3px 5px #0b1f3a73)}
+.dm-arrow svg{position:relative}
+.dm-halo{position:absolute;inset:6px;border-radius:50%;background:#3b8cff33;border:2px solid #3b8cff59}
+.dm-dpin{position:relative;width:48px;height:48px;display:grid;place-items:center}
+.dm-dpin i{position:absolute;inset:0;border-radius:50%;background:#d4351c3a;animation:dm-dp 2s ease-out infinite}
+.dm-dpin b{position:relative;width:38px;height:38px;border-radius:50%;background:#d4351c;border:4px solid #fff;box-shadow:0 3px 10px #0b1f3a80;display:grid;place-items:center;box-sizing:border-box}
+@keyframes dm-dp{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.15);opacity:0}}
+@media(prefers-reduced-motion:reduce){.dm-dpin i{animation:none}}
+.dm-turn{min-height:76px;padding:10px 16px 10px 10px;gap:14px;border-radius:18px}
+.dm-ar{width:60px;height:60px;border-radius:14px}
+.dm-ar svg{width:36px;height:36px;stroke-width:2.6}
+.dm-turn b{font-size:21px;line-height:1.2;font-weight:800}
+.dm-turn small{font-size:18px;font-weight:700;color:#8fd0ff;margin-top:3px}
+.dm-x{width:56px;height:56px;border-radius:16px}
+.dm-cb{width:54px;height:54px;border-radius:16px}
