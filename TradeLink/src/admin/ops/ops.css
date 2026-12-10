@@ -416,3 +416,20 @@
   .admin-layout .ops-fs-btn.lmb-night,.admin-layout .ops-stage.full .ops-fs-btn.lmb-night{top:12px;right:116px}
   .admin-layout .lmb-tiles{right:176px}
 }
+
+/* Clear coverage: the map takes the whole screen; panels are small or opened on demand */
+.admin-layout .lmb-stage{height:calc(100dvh - 190px);min-height:420px}
+@media (min-width:1101px){
+  .admin-layout .lmb-stage{height:calc(100dvh - 120px);min-height:600px}
+  .admin-layout .lmb-listbtn{display:grid;left:16px;right:auto;top:84px}
+  .admin-layout .lmb-list,.admin-layout .lmb-list[hidden]{display:none}
+  .admin-layout .lmb-list:not([hidden]){display:flex;left:16px;top:136px;bottom:72px;width:290px}
+  .admin-layout .lmb-close{display:grid}
+  .admin-layout .lmb-stage .ops-key{display:none}
+  .admin-layout .lmb-pipe{right:auto;left:16px;bottom:16px;width:min(460px,56%);padding:8px 14px;border-radius:16px}
+  .admin-layout .lmb-pipe h3{margin:0 0 6px;font-size:13px}
+  .admin-layout .lmb-plegend{margin-top:5px;gap:12px;font-size:11.5px}
+  .admin-layout .lmb-stage .leaflet-bottom.leaflet-right{margin-bottom:0}
+  .admin-layout .lmb-detail{top:84px;max-height:calc(100% - 150px)}
+  .admin-layout .lmb-stage.clear .lmb-listbtn{display:none}
+}
