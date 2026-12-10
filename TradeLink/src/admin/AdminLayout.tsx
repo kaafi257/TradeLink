@@ -70,6 +70,12 @@ function PermGuard({ perm, children }: { perm: string; children: ReactNode }) {
   return can(perm) ? <>{children}</> : <Navigate to="/admin" replace />;
 }
 
+/** Commissions now live inside Payments for anyone who can open it; people with only the commission permission keep the standalone page. */
+function CommissionsHome() {
+  const { can } = useAdmin();
+  return can("payments.view") ? <Navigate to="/admin/payments?side=commissions" replace /> : <CommissionRates />;
+}
+
 function Shell() {
   const { profile, search, setSearch, newQuoteCount, notice, can } = useAdmin();
   const { signOut } = useAuth();
@@ -207,7 +213,7 @@ function Shell() {
             <Route path="activity" element={g(["owner", "manager"], <ActivityLog />)} />
             <Route path="settings" element={g(["owner", "manager"], <SettingsPage />)} />
             <Route path="payments" element={<PermGuard perm="payments.view"><Payments /></PermGuard>} />
-            <Route path="commissions" element={<PermGuard perm="commissions.manage"><CommissionRates /></PermGuard>} />
+            <Route path="commissions" element={<PermGuard perm="commissions.manage"><CommissionsHome /></PermGuard>} />
             <Route path="returns" element={<PermGuard perm="returns.manage"><Returns /></PermGuard>} />
             <Route path="verification" element={<Navigate to="/admin/suppliers?tab=verification" replace />} />
             <Route path="marketing" element={<PermGuard perm="marketing.manage"><Marketing /></PermGuard>} />

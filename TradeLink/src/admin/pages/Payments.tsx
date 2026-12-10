@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, Banknote, HandCoins, Inbox, Package, Receipt, Wallet } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Banknote, HandCoins, Inbox, Package, Percent, Receipt, Wallet } from "lucide-react";
 import { money } from "../../lib/format";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { ErrorNote, Form, Modal, Tabs, callRpc, dateOf, dayRange, label, useAction, useLoad } from "../suite";
+import { useSearchParams } from "react-router-dom";
 import CustomerPayments from "./CustomerPayments";
+import CommissionRates from "./CommissionRates";
 import "./payments.css";
 import "./paymentsHub.css";
 import PayoutReceipt, { type PayoutRec } from "../../components/PayoutReceipt";
@@ -14,11 +16,12 @@ type Received = { sale_id: string; receipt_number: string; customer_name: string
 type Balance = { supplier_id: string; supplier_name: string; earned: number; paid: number; balance: number; verified: boolean; last_paid: string | null };
 type Payout = { id: string; amount: number; method: string; reference: string | null; note: string | null; paid_at: string; suppliers: { name: string } | null };
 type SupplierSale = { id: string; created_at: string; product_name: string; quantity: number; selling_unit_price: number; supplier_amount: number; commission: number; supplier_earning: number; rate: number; suppliers: { name: string } | null; orders: { order_number: string; customer_name: string } | null };
-type Tab = "customer" | "received" | "supsales" | "balances" | "history";
+type Tab = "customer" | "received" | "supsales" | "balances" | "history" | "commissions";
 
 export default function Payments() {
   const { can, search, notify } = useAdmin();
-  const [tab, setTab] = useState<Tab>("customer");
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(params.get("side") === "commissions" && can("commissions.manage") ? "commissions" : "customer");
   const [days, setDays] = useState(30);
   const [pay, setPay] = useState<Balance | null>(null);
   const range = useMemo(() => dayRange(days), [days]);
@@ -43,7 +46,8 @@ export default function Payments() {
   const refreshAll = () => { sum.reload(); bal.reload(); his.reload(); };
 
   const need = cstats.data;
-  const side = tab === "customer" || tab === "received" ? "in" : "out";
+  const side = tab === "customer" || tab === "received" ? "in" : tab === "commissions" ? "com" : "out";
+  const showCom = can("commissions.manage");
   const dueSuppliers = (bal.data ?? []).filter(b => Number(b.balance) > 0).length;
   const mix = sum.data?.by_method ?? [];
   const mixTotal = mix.reduce((a, m) => a + Number(m.amount), 0);
@@ -59,7 +63,7 @@ export default function Payments() {
       </div>
       <ErrorNote text={sum.error} />
 
-      <section className="pmx-sides" role="tablist" aria-label="Money in or money out">
+      <section className={`pmx-sides${showCom ? " three" : ""}`} role="tablist" aria-label="Money in or money out">
         <button role="tab" aria-selected={side === "in"} className={`pmx-side in${side === "in" ? " on" : ""}`} onClick={() => setTab("customer")}>
           <span className="pmx-ic"><ArrowDownToLine /></span>
           <span><small>Money in · from customers</small><b>{money(Number(sum.data?.received ?? 0))}</b>
@@ -70,10 +74,15 @@ export default function Payments() {
           <span><small>Money out · to suppliers</small><b>{money(Number(sum.data?.paid_out ?? 0))}</b>
             <i>{money(owed)} still to pay{dueSuppliers > 0 && <em>{dueSuppliers} {dueSuppliers === 1 ? "supplier" : "suppliers"} to pay</em>}</i></span>
         </button>
+        {showCom && (
+          <button role="tab" aria-selected={side === "com"} className={`pmx-side com${side === "com" ? " on" : ""}`} onClick={() => setTab("commissions")}>
+            <span className="pmx-ic"><Percent /></span>
+            <span><small>TradeLink earnings</small><b>Commissions</b><i>Earned, delivery margin and rates</i></span>
+          </button>)}
       </section>
       {side === "in" && <p className="pmx-chips">Cash to collect <b>{money(Number(need?.cod_to_collect ?? 0))}</b><span aria-hidden="true">·</span>Refunded <b>{money(Number(need?.refunded ?? 0))}</b></p>}
 
-      {side === "in" ? (
+      {side === "com" ? null : side === "in" ? (
         <Tabs label="Money in views" value={tab} onChange={setTab} tabs={[
           { id: "customer", label: "Customer payments", icon: <Banknote />, count: need?.awaiting_verification },
           { id: "received", label: "Sales received", icon: <Receipt /> },
@@ -85,6 +94,8 @@ export default function Payments() {
           { id: "history", label: "Payout history", icon: <HandCoins /> },
         ]} />
       )}
+
+      {tab === "commissions" && <CommissionRates embedded />}
 
       {tab === "customer" && <CustomerPayments onChanged={cstats.reload} />}
 

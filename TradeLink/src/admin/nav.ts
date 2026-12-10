@@ -11,7 +11,7 @@ export const NAV_GROUPS: NavGroup[] = ["Overview", "Marketplace", "Finance", "Gr
  * A page is shown to a role listed in `roles`, or (when `perm` is set) to anyone whose role has been granted that permission in Settings.
  * Pages with only `perm` are the newer finance, trust and engagement tools: the owner always has them and decides who else does.
  */
-export type NavItem = { path: string; label: string; icon: typeof Home; group: NavGroup; roles: Role[] | "all"; perm?: string; end?: boolean; superOnly?: boolean };
+export type NavItem = { path: string; label: string; icon: typeof Home; group: NavGroup; roles: Role[] | "all"; perm?: string; hideWith?: string; end?: boolean; superOnly?: boolean };
 
 /** Mirrors the database row-level security, so people only see pages their role can actually use. */
 export const NAV: NavItem[] = [
@@ -34,7 +34,7 @@ export const NAV: NavItem[] = [
 
   { path: "/admin/sales", label: "Sales", icon: Receipt, group: "Finance", roles: ["owner", "manager", "sales"] },
   { path: "/admin/payments", label: "Payments & Payouts", icon: Wallet, group: "Finance", roles: [], perm: "payments.view" },
-  { path: "/admin/commissions", label: "Commissions", icon: Percent, group: "Finance", roles: [], perm: "commissions.manage" },
+  { path: "/admin/commissions", label: "Commissions", icon: Percent, group: "Finance", roles: [], perm: "commissions.manage", hideWith: "payments.view" },
 
   { path: "/admin/marketing", label: "Marketing & Promotions", icon: Megaphone, group: "Growth & Engagement", roles: [], perm: "marketing.manage" },
   { path: "/admin/customers", label: "Customers", icon: Users, group: "Growth & Engagement", roles: ["owner", "manager", "sales"] },
@@ -48,7 +48,7 @@ export const NAV: NavItem[] = [
 ];
 
 export const allowed = (item: NavItem, role: Role, can: (permission: string) => boolean = () => false, isSuper = false) =>
-  item.superOnly ? isSuper : item.roles === "all" || item.roles.includes(role) || (!!item.perm && can(item.perm));
+  item.hideWith && can(item.hideWith) ? false : item.superOnly ? isSuper : item.roles === "all" || item.roles.includes(role) || (!!item.perm && can(item.perm));
 
 /** Longest matching path wins, so "/admin/supplier-ops" is not mistaken for "/admin/suppliers". */
 export const currentItem = (pathname: string) =>

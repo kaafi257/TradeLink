@@ -26,7 +26,8 @@ function RateCell({ value, canEdit, onSave, onClear, placeholder }: { value: num
   );
 }
 
-export default function CommissionRates() {
+/** Commission earnings, delivery margin and rates. embedded: shown inside Payments, which already has the page heading. */
+export default function CommissionRates({ embedded = false }: { embedded?: boolean }) {
   const { can, search } = useAdmin();
   const [tab, setTab] = useState<"earned" | "delivery" | "categories" | "suppliers">("earned");
   const cats = useLoad(() => callRpc<CatRow[]>("commission_categories"), []);
@@ -43,7 +44,7 @@ export default function CommissionRates() {
 
   return (
     <>
-      <PageHeading title="Commissions" sub="What TradeLink earned, where it came from, and the rates." />
+      {!embedded && <PageHeading title="Commissions" sub="What TradeLink earned, where it came from, and the rates." />}
       {tab !== "earned" && tab !== "delivery" && <>
       <div className="info-banner"><Info /> Commission = rate × the supplier's price. A category rate wins; if a category has none, the supplier's own rate is used. The rate is saved on each sale when it happens, so changes never alter past sales.</div>
       <SummaryStrip items={[
@@ -52,7 +53,7 @@ export default function CommissionRates() {
         { icon: <Info />, tone: "gold", value: money(earned), label: "Earned (category view)" },
       ]} />
       </>}
-      <Tabs label="Commission views" value={tab} onChange={setTab} tabs={[{ id: "earned", label: "Earned", icon: <Wallet /> }, { id: "delivery", label: "Delivery", icon: <Truck /> }, { id: "categories", label: "By category", icon: <Layers /> }, { id: "suppliers", label: "By supplier", icon: <Building2 /> }]} />
+      <Tabs label="Commission views" value={tab} onChange={setTab} tabs={[{ id: "earned", label: "Earned", icon: <Wallet /> }, { id: "delivery", label: "Delivery", icon: <Truck /> }, { id: "categories", label: "Category rates", icon: <Layers /> }, { id: "suppliers", label: "Supplier rates", icon: <Building2 /> }]} />
       {tab === "earned" && <CommissionEarnings />}
       {tab === "delivery" && <DeliveryMargin />}
       {tab === "categories" && <>
