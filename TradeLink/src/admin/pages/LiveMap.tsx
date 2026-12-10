@@ -139,6 +139,15 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
         <div className="ops-banner" role="status">No active deliveries or online drivers right now.{unpinned.length > 0 && <> {unpinned.length} delivery{unpinned.length > 1 ? " needs" : "ies need"} map pins (open Deliveries).</>}</div>
       )}
       <MapSearch agents={agents} jobs={jobs} filters={filters} onFilters={setFilters} now={now} onPick={h => setSelection({ kind: h.kind, id: h.id })} />
+      {(() => {
+        const open = jobs.filter(isOpen); const ok = (_j: Job) => true;
+        const lateN = open.filter(j => isLate(j, now) && ok(j)).length;
+        const allN = open.filter(j => (j.status === "waiting" || isLate(j, now)) && ok(j)).length;
+        return allN > 0 && <div style={{ display: "flex", justifyContent: "flex-start", gap: 8, flexWrap: "wrap", margin: "0 0 10px" }}>
+          {lateN > 0 && <button type="button" className="btn outline" onClick={() => setBulk("late")}><Clock size={15} /> Cancel late orders ({lateN})</button>}
+          <button type="button" className="btn outline" onClick={() => setBulk("all")}><Ban size={15} /> Cancel late and no-driver orders ({allN})</button>
+        </div>;
+      })()}
       <div className="lmb-wrap">
         <div className={`ops-stage lmb-stage${full ? " full" : ""}${clear ? " clear" : ""}`} ref={stage}>
           <OpsMap agents={shownAgents} jobs={shownJobs} notes={notes} soon={soon} zones={zones} night={night} replay={replayId && trail.pts && trail.pts.length > 1 ? { points: trail.pts, idx: replayIdx } : null} suggest={sugOn && selJobFull ? { from: selJobFull.supplier, items: sugItems.map(x => ({ id: x.agent.id, km: x.km })) } : null} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} tilt={tilt} stops={stops} hubs={hubList} />
@@ -199,17 +208,8 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
           </div>
         </div>
       </div>
-      {(() => {
-        const open = jobs.filter(isOpen); const ok = (j: Job) => j.status === "waiting" || j.status === "assigned";
-        const lateN = open.filter(j => isLate(j, now) && ok(j)).length;
-        const allN = open.filter(j => (j.status === "waiting" || isLate(j, now)) && ok(j)).length;
-        return allN > 0 && <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, flexWrap: "wrap", margin: "0 0 8px" }}>
-          {lateN > 0 && <button type="button" className="btn outline" onClick={() => setBulk("late")}><Clock size={15} /> Cancel late orders ({lateN})</button>}
-          <button type="button" className="btn outline" onClick={() => setBulk("all")}><Ban size={15} /> Cancel late and no-driver orders ({allN})</button>
-        </div>;
-      })()}
       <LogisticsBoard agents={shownAgents} jobs={shownJobs} dwell={dwell} soon={soon} stops={stops} unpinned={unpinned} now={now} selection={selection} onSelect={s => { setSelection(s); stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} onAssign={assign} onCancel={setCancelJob} />
-      {bulk && (() => { const bad = jobs.filter(j => isOpen(j) && (bulk === "late" ? isLate(j, now) : j.status === "waiting" || isLate(j, now))); const can = bad.filter(j => j.status === "waiting" || j.status === "assigned"); return <BulkCancelModal jobs={can} skipped={bad.length - can.length} onClose={() => setBulk(null)} onDone={() => { setBulk(null); setSelection(null); reload(); }} />; })()}
+      {bulk && (() => { const bad = jobs.filter(j => isOpen(j) && (bulk === "late" ? isLate(j, now) : j.status === "waiting" || isLate(j, now))); const can = bad; return <BulkCancelModal jobs={can} skipped={0} orderOf={(j: Job) => isOrderJob(j.id) ? j.id.slice(2) : (deliveries.find(d => d.id === j.id)?.order_id ?? null)} onClose={() => setBulk(null)} onDone={() => { setBulk(null); setSelection(null); reload(); }} />; })()}
       {assignOrder && <AssignOrderModal job={assignOrder} onClose={() => setAssignOrder(null)} onDone={() => { setAssignOrder(null); reload(); }} />}
       {assignRow && <ReassignModal d={assignRow} onClose={() => setAssignRow(null)} onDone={() => { setAssignRow(null); reload(); }} />}
       {cancelJob && <CancelModal job={jobs.find(x => x.id === cancelJob)} id={cancelJob} onClose={() => setCancelJob(null)} onDone={() => { setCancelJob(null); setSelection(null); reload(); }} />}
