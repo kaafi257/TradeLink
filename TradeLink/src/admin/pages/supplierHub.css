@@ -7,3 +7,13 @@
 .sh-tabs button.on{border-color:#0f3b73;box-shadow:0 6px 18px #0f3b7322;background:linear-gradient(180deg,#fff,#f3f7fd)}
 .sh-tabs button.on span{background:#0f3b73;color:#fff}
 @media(max-width:560px){.sh-tabs{grid-template-columns:1fr;gap:8px}.sh-tabs button small{display:none}.sh-tabs button{grid-template-rows:auto;padding:10px 12px}.sh-tabs button span{grid-row:auto}}
+
+.sh-tabs button b{display:flex;align-items:center;gap:7px}
+.sh-tabs button b i{font:800 11px/1 inherit;font-style:normal;min-width:20px;padding:4px 6px;border-radius:99px;background:#d4351c;color:#fff;text-align:center}
+.sh-tabs button b i.calm{background:#6b7c97}
+.sh-tabs button.on small{color:#0f3b73}
+.sh-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.sh-bar h2{margin:0;font:800 20px/1.2 inherit;color:#10264d}
+.sh-bar p{margin:3px 0 0;color:#6b7c97;font-size:13px}
+.admin-layout .sh .pm .sh-bar .pm-hero-btn{height:40px;background:#0f3b73;color:#fff;border:0;border-radius:12px;padding:0 14px;font-weight:700;display:inline-flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+@media(max-width:560px){.sh-bar{flex-direction:column;align-items:stretch}.sh-bar .pm-hero-btn{justify-content:center}}
