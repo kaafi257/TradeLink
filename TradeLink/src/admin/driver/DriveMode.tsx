@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Box, ArrowUp, ArrowUpLeft, ArrowUpRight, Clock, Compass, CornerUpLeft, CornerUpRight, Flag, LocateFixed, MapPin, Minus, PhoneCall, Plus, RotateCw, Route as RouteIcon, X } from "lucide-react";
+import { Box, ChevronUp, ArrowUp, ArrowUpLeft, ArrowUpRight, Clock, Compass, CornerUpLeft, CornerUpRight, Flag, LocateFixed, MapPin, Minus, PhoneCall, Plus, RotateCw, Route as RouteIcon, X } from "lucide-react";
 import { distanceKm } from "../../lib/gps";
 import { etb, navUrl, type Pt } from "./types";
 import { baseLayer, routeUrl } from "../../lib/mapConfig";
@@ -71,6 +71,16 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   const prevPos = useRef<Ll | null>(null);
   const last = useRef<{ at: number; pos: Ll | null }>({ at: 0, pos: null });
   const dest: Ll = [target.lat, target.lng];
+  // Auto-hide: while the car is moving the trip details fold away so the road and the next turn stay clear. They come back when the car stops or reaches the stop.
+  const [speed, setSpeed] = useState(0); // smoothed, metres per second
+  const [moving, setMoving] = useState(false);
+  const [peek, setPeek] = useState(false);
+  const [autoHide, setAutoHide] = useState(() => { try { return localStorage.getItem("tl-drive-autohide") !== "0"; } catch { return true; } });
+  const followRef = useRef(true);
+  const shown = useRef<Ll | null>(null);
+  const fix = useRef<{ pos: Ll; at: number } | null>(null);
+  const mv = useRef<{ now: number; want?: boolean; since: number; zoomAt: number }>({ now: 0, since: 0, zoomAt: 0 });
+  const rawSpeed = useRef(0);
 
   // Live position
   useEffect(() => {
@@ -78,6 +88,10 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
     const id = navigator.geolocation.watchPosition(
       p => {
         setGpsErr(""); const np: Ll = [p.coords.latitude, p.coords.longitude];
+        const t = Date.now();
+        let sp = p.coords.speed != null && Number.isFinite(p.coords.speed) ? p.coords.speed : null;
+        if (sp == null) sp = fix.current && t > fix.current.at ? (distanceKm(fix.current.pos[0], fix.current.pos[1], np[0], np[1]) * 1000) / ((t - fix.current.at) / 1000) : 0;
+        fix.current = { pos: np, at: t }; rawSpeed.current = Math.max(0, sp); setSpeed(v => v * 0.7 + Math.max(0, sp!) * 0.3);
         const h = p.coords.heading != null && Number.isFinite(p.coords.heading) && (p.coords.speed ?? 0) > 1 ? p.coords.heading
           : prevPos.current && distanceKm(prevPos.current[0], prevPos.current[1], np[0], np[1]) * 1000 > 6 ? bearing(prevPos.current, np) : null;
         if (h != null) { setRot(r => { let d = ((h - (r % 360)) % 360 + 540) % 360 - 180; return r + d; }); prevPos.current = np; } else if (!prevPos.current) prevPos.current = np;
@@ -87,6 +101,20 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
       { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
     return () => navigator.geolocation.clearWatch(id);
   }, []);
+
+  // Moving: above about 9 km/h for 3 s. Stopped: below about 3.6 km/h for 4 s. No fix for 6 s counts as stopped.
+  useEffect(() => {
+    const id = setInterval(() => {
+      const t = Date.now(); const sp = fix.current && t - fix.current.at < 6000 ? rawSpeed.current : 0;
+      const m = mv.current; const want = sp > 2.5 ? true : sp < 1 ? false : m.now === 1;
+      if (want === (m.now === 1)) { m.want = undefined; return; }
+      if (m.want !== want) { m.want = want; m.since = t; } else if (t - m.since >= (want ? 3000 : 4000)) { m.now = want ? 1 : 0; m.want = undefined; setMoving(want); if (!want) setPeek(false); }
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => { if (!peek) return; const t = setTimeout(() => setPeek(false), 12000); return () => clearTimeout(t); }, [peek]);
+  useEffect(() => { try { localStorage.setItem("tl-drive-autohide", autoHide ? "1" : "0"); } catch { /* optional */ } }, [autoHide]);
+  useEffect(() => { followRef.current = follow; }, [follow]);
 
   // Keep the screen awake while driving
   useEffect(() => {
@@ -144,16 +172,34 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
     layers.current.route?.remove(); layers.current.casing?.remove();
     const line: Ll[] = route?.line ?? (pos ? [pos, dest] : []);
     if (line.length > 1) {
-      layers.current.casing = L.polyline(line, { color: "#fff", weight: 10, opacity: 0.95 }).addTo(m);
-      layers.current.route = L.polyline(line, { color: "#1479c2", weight: 6, opacity: 1, dashArray: route ? undefined : "2 10", lineCap: "round" }).addTo(m);
+      layers.current.casing = L.polyline(line, { color: "#fff", weight: tilt ? 15 : 10, opacity: 0.95, lineJoin: "round" }).addTo(m);
+      layers.current.route = L.polyline(line, { color: "#1479c2", weight: tilt ? 9 : 6, opacity: 1, dashArray: route ? undefined : "2 10", lineCap: "round", lineJoin: "round" }).addTo(m);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route, pos === null]);
+  }, [route, pos === null, tilt]);
+  // The driver glides from one GPS fix to the next (about a second) instead of jumping, and the map stays centred on the driver while following.
   useEffect(() => {
     const m = map.current; if (!m || !pos) return;
-    if (!layers.current.me) layers.current.me = L.marker(pos, { icon: tilt ? arrow() : dot("#1479c2", true), zIndexOffset: 500 }).addTo(m); else layers.current.me.setLatLng(pos);
-    if (follow) m.setView(pos, Math.max(m.getZoom(), 16), { animate: true });
+    const from: Ll = shown.current ?? pos; const t0 = performance.now(); let raf = 0;
+    const frame = (t: number) => {
+      const k = Math.min(1, (t - t0) / 900);
+      const p: Ll = [from[0] + (pos[0] - from[0]) * k, from[1] + (pos[1] - from[1]) * k];
+      shown.current = p;
+      if (!layers.current.me) layers.current.me = L.marker(p, { icon: tilt ? arrow() : dot("#1479c2", true), zIndexOffset: 500 }).addTo(m); else layers.current.me.setLatLng(p);
+      if (followRef.current) m.setView(p, Math.max(m.getZoom(), 16), { animate: false });
+      if (k < 1) raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pos, follow]);
+  // 3D: zoom in a little when slow and out when fast, so the next turn is always in view. At most one change every 10 s.
+  const zoomT = speed > 16 ? 15 : speed > 8 ? 16 : 17;
+  useEffect(() => {
+    const m = map.current; if (!m || !tilt || !followRef.current || m.getZoom() === zoomT) return;
+    if (Date.now() - mv.current.zoomAt < 10000) return;
+    mv.current.zoomAt = Date.now(); m.setZoom(zoomT);
+  }, [zoomT, tilt]);
   // Coming back from the scanner or a sheet: measure the map again once it is visible.
   useEffect(() => { if (!hidden) { const t = setTimeout(() => map.current?.invalidateSize({ animate: false }), 50); return () => clearTimeout(t); } }, [hidden]);
   // Switching 2D / 3D: swap the driver icon, lock panning in 3D (the map follows the driver), and let Leaflet measure its new size.
@@ -198,10 +244,12 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   const toTurn = next && pos ? distanceKm(pos[0], pos[1], next.at[0], next.at[1]) : null;
   const straight = pos ? distanceKm(pos[0], pos[1], dest[0], dest[1]) : null;
   const km = route ? Math.max(0, route.km) : straight;
+  const nearStop = straight != null && straight * 1000 < 60;
+  const compact = autoHide && moving && !peek && !nearStop && pos !== null;
 
   return createPortal(
     <div className="dm" role="dialog" aria-label={`Drive to ${label}`} style={hidden ? { display: "none" } : undefined}>
-      <div className={`dm-stage${tilt ? " d3" : ""}`} onPointerDown={down} onPointerMove={moveP} onPointerUp={up} onPointerCancel={up}><div ref={host} className="dm-map" style={tilt ? { transform: `perspective(760px) rotateX(30deg) rotateZ(${-view}deg)`, transition: auto ? undefined : "none" } : undefined} /></div>
+      <div className={`dm-stage${tilt ? " d3" : ""}`} style={{ "--puck": compact ? "64%" : "44%" } as CSSProperties} onPointerDown={down} onPointerMove={moveP} onPointerUp={up} onPointerCancel={up}><div ref={host} className="dm-map" style={tilt ? { transform: `perspective(900px) rotateX(42deg) rotateZ(${-view}deg)`, transition: auto ? undefined : "none" } : undefined} /></div>
       {tilt && <div className="dm-sky" aria-hidden="true" />}
       <header className="dm-top">
         <button type="button" className="dm-x" onClick={onClose} aria-label="Exit drive mode"><X size={22} /></button>
@@ -210,14 +258,19 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
             : (<><span className="dm-ar"><RouteIcon size={26} /></span><div><b>{pos ? (offline ? "Head to the red pin" : "Finding the best road…") : gpsErr || "Finding your location…"}</b><small>{offline && pos ? "Road route unavailable. Showing a straight line." : sub}</small></div></>)}
         </div>
       </header>
-      <section className="dm-panel">
+      <section className={`dm-panel${compact ? " compact" : ""}`}>
         <div className="dm-ctl">
-          <button type="button" className={`dm-cb ${tilt ? "on" : ""}`} onClick={() => setTilt(v => !v)} aria-pressed={tilt} aria-label={tilt ? "Switch to flat 2D map" : "Switch to 3D navigation view"}><Box size={22} /></button>
-          {tilt && <button type="button" className={`dm-cb ${auto ? "on" : ""}`} onClick={() => setAuto(v => !v)} aria-pressed={auto} aria-label={auto ? "Map turns with you. Tap to turn it by hand" : "Tap to turn the map with your direction"}><Compass size={22} style={{ transform: `rotate(${-view}deg)` }} /></button>}
-          <button type="button" className="dm-cb" onClick={() => map.current?.zoomIn()} aria-label="Zoom in"><Plus size={22} /></button>
-          <button type="button" className="dm-cb" onClick={() => map.current?.zoomOut()} aria-label="Zoom out"><Minus size={22} /></button>
+          <button type="button" className={`dm-cb dm-opt ${tilt ? "on" : ""}`} onClick={() => setTilt(v => !v)} aria-pressed={tilt} aria-label={tilt ? "Switch to flat 2D map" : "Switch to 3D navigation view"}><Box size={22} /></button>
+          {tilt && <button type="button" className={`dm-cb dm-opt ${auto ? "on" : ""}`} onClick={() => setAuto(v => !v)} aria-pressed={auto} aria-label={auto ? "Map turns with you. Tap to turn it by hand" : "Tap to turn the map with your direction"}><Compass size={22} style={{ transform: `rotate(${-view}deg)` }} /></button>}
+          <button type="button" className="dm-cb dm-opt" onClick={() => map.current?.zoomIn()} aria-label="Zoom in"><Plus size={22} /></button>
+          <button type="button" className="dm-cb dm-opt" onClick={() => map.current?.zoomOut()} aria-label="Zoom out"><Minus size={22} /></button>
           <button type="button" className={`dm-cb ${follow ? "on" : ""}`} onClick={() => { setFollow(true); setAuto(true); if (pos) map.current?.setView(pos, 17, { animate: true }); }} aria-label="Centre on me"><LocateFixed size={22} /></button>
         </div>
+        {compact && (
+          <button type="button" className="dm-mini" onClick={() => setPeek(true)} aria-label="Show trip details">
+            <span><b>{route ? `${route.min} min` : "—"}</b> · {km != null ? fmtKm(km) : "—"}</span><ChevronUp size={20} aria-hidden="true" />
+          </button>
+        )}
         <div className="dm-dest"><span className="dm-pin"><MapPin size={18} /></span><div><b>{label}</b><small>{sub}</small></div>
           {phone && <a className="dm-call" href={`tel:${phone}`} aria-label={`Call ${label}`}><PhoneCall size={22} /></a>}</div>
         <div className="dm-boxes">
@@ -231,6 +284,7 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
           <div className="dm-row">
             <button type="button" className="dm-sec warn" onClick={onCannot}>Cannot deliver</button>
             <a className="dm-sec" href={navUrl(target)} target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+            <button type="button" className="dm-sec" aria-pressed={autoHide} onClick={() => setAutoHide(v => !v)}>Hide details while driving: {autoHide ? "On" : "Off"}</button>
           </div>
         )}
       </section>
