@@ -1,5 +1,5 @@
 /* Payments & Payouts: navy overview, attention strip, filter pills, card rows. Scoped to .pm. White / deep navy / soft blue. */
-.admin-layout .pm{--pm-navy:#0b1f3a;--pm-blue:#1479c2;--pm-line:#e3ebf5;--pm-ink:#0f2c4c;--pm-mute:#5b7890;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;color:var(--pm-ink);width:100%;max-width:100%;min-width:0}
+.admin-layout .pm{--pm-navy:#0b1f3a;--pm-blue:#1479c2;--pm-line:#c9d7e8;--pm-ink:#0f2c4c;--pm-mute:#456380;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;color:var(--pm-ink);width:100%;max-width:100%;min-width:0}
 .admin-layout .pm>*{min-width:0;max-width:100%}
 .admin-layout .pm .su-tabs{flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none;max-width:100%}.admin-layout .pm .su-tabs::-webkit-scrollbar{display:none}.admin-layout .pm .su-tabs button{flex:none;white-space:nowrap}
 .admin-layout .pm *{box-sizing:border-box}
