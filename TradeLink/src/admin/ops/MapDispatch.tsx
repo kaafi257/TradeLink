@@ -110,3 +110,43 @@ export function MapSearch({ agents, jobs, filters, onFilters, onPick, now }: { a
     </div>
   );
 }
+
+/** Cancels every late or driverless order that has not been picked up yet, after the manager reviews the list. The server still checks each one. */
+export function BulkCancelModal({ jobs, skipped, onClose, onDone }: { jobs: Job[]; skipped: number; onClose: () => void; onDone: () => void }) {
+  const { busy, run } = useAction();
+  const [picked, setPicked] = useState<Set<string>>(() => new Set(jobs.map(j => j.id)));
+  const [why, setWhy] = useState("");
+  const [sure, setSure] = useState(false);
+  const [report, setReport] = useState<string[] | null>(null);
+  const chosen = jobs.filter(j => picked.has(j.id));
+  const go = () => void run(async () => {
+    const bad: string[] = [];
+    for (const j of chosen) {
+      try {
+        if (isOrderJob(j.id)) await callRpc("cancel_order", { p_order: j.id.slice(ORDER_PREFIX.length) });
+        else await callRpc("ops_cancel_delivery", { p_delivery: j.id, p_reason: why.trim() });
+      } catch (e) { bad.push(`${j.ref}: ${(e as { message?: string })?.message ?? "could not cancel"}`); }
+    }
+    setReport(bad);
+    if (!bad.length) onDone();
+  }, undefined);
+  return (
+    <Modal title={`Cancel ${chosen.length} order${chosen.length === 1 ? "" : "s"}`} kicker="CANCEL LATE AND NO-DRIVER ORDERS" onClose={report && report.length ? onDone : onClose}>
+      <div className="su-form">
+        <div className="asg-list" role="group" aria-label="Orders to cancel">
+          {jobs.map(j => (
+            <label key={j.id} className="asg-row" style={{ cursor: "pointer" }}>
+              <input type="checkbox" checked={picked.has(j.id)} onChange={() => setPicked(p => { const n = new Set(p); if (n.has(j.id)) n.delete(j.id); else n.add(j.id); return n; })} />
+              <span className="grow"><b>{j.ref} · {j.customer.name}</b><small>{j.status === "waiting" ? "Needs a driver" : "Driver assigned, late"} · {j.supplier.name}</small></span>
+            </label>
+          ))}
+        </div>
+        {skipped > 0 && <p className="co-note">{skipped} late order{skipped === 1 ? " is" : "s are"} already picked up and cannot be cancelled here.</p>}
+        <label>Why are they cancelled?<textarea rows={2} maxLength={300} value={why} onChange={e => setWhy(e.target.value)} /></label>
+        <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" checked={sure} onChange={e => setSure(e.target.checked)} /> I understand this cannot be undone. Refunds and stock are handled separately.</label>
+        {report && report.length > 0 && <div className="form-error" role="alert">{report.map(r => <div key={r}>{r}</div>)}</div>}
+        <button type="button" className="btn red" disabled={busy || !sure || why.trim().length < 5 || chosen.length === 0} onClick={go}>{busy ? "Cancelling…" : `Cancel ${chosen.length} order${chosen.length === 1 ? "" : "s"}`}</button>
+      </div>
+    </Modal>
+  );
+}
