@@ -153,7 +153,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
         {tile("lateOnly", "Late", counts.late, <Clock size={20} />, "late")}
       </div>
           <button type="button" className="lmb-listbtn" aria-label="Show the list" aria-expanded={listOpen} onClick={() => setListOpen(v => !v)}><List size={20} />{lateJobs.length + unpinned.length > 0 && <em>{lateJobs.length + unpinned.length}</em>}</button>
-        <aside className={`lmb-list${listOpen ? " open" : ""}`} aria-label="Deliveries list" hidden={!listOpen && !wide}>
+        <aside className={`lmb-list${listOpen ? " open" : ""}`} aria-label="Deliveries list" hidden={!listOpen}>
           <button type="button" className="lmb-close" aria-label="Close list" onClick={() => setListOpen(false)}><X size={18} /></button>
           <div className="lmb-seg" role="tablist">
             <button type="button" role="tab" aria-selected={tab === "active"} className={tab === "active" ? "on" : ""} onClick={() => setTab("active")}>Active</button>
