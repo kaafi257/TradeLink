@@ -236,12 +236,12 @@
 .dm-panel.compact .dm-dest,.dm-panel.compact .dm-boxes,.dm-panel.compact .dm-main,.dm-panel.compact .dm-more,.dm-panel.compact .dm-row,.dm-panel.compact .dm-opt{display:none}
 
 /* Navigation arrow, route end pin and turn banner: bigger and higher contrast so they read at a glance in a moving car. */
-.dm-arrow{position:relative;width:64px;height:64px;transition:transform .7s linear;filter:drop-shadow(0 3px 5px #0b1f3a73)}
+.dm-arrow{position:relative;width:44px;height:44px;transition:transform .7s linear;filter:drop-shadow(0 3px 5px #0b1f3a73)}
 .dm-arrow svg{position:relative}
-.dm-halo{position:absolute;inset:6px;border-radius:50%;background:#3b8cff33;border:2px solid #3b8cff59}
-.dm-dpin{position:relative;width:48px;height:48px;display:grid;place-items:center}
+.dm-halo{position:absolute;inset:4px;border-radius:50%;background:#3b8cff33;border:2px solid #3b8cff59}
+.dm-dpin{position:relative;width:36px;height:36px;display:grid;place-items:center}
 .dm-dpin i{position:absolute;inset:0;border-radius:50%;background:#d4351c3a;animation:dm-dp 2s ease-out infinite}
-.dm-dpin b{position:relative;width:38px;height:38px;border-radius:50%;background:#d4351c;border:4px solid #fff;box-shadow:0 3px 10px #0b1f3a80;display:grid;place-items:center;box-sizing:border-box}
+.dm-dpin b{position:relative;width:28px;height:28px;border-radius:50%;background:#d4351c;border:3px solid #fff;box-shadow:0 3px 10px #0b1f3a80;display:grid;place-items:center;box-sizing:border-box}
 @keyframes dm-dp{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.15);opacity:0}}
 @media(prefers-reduced-motion:reduce){.dm-dpin i{animation:none}}
 .dm-turn{min-height:76px;padding:10px 16px 10px 10px;gap:14px;border-radius:18px}
