@@ -27,6 +27,32 @@ export function baseLayer(L: any, opts: Record<string, unknown> = {}) {
   return L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION, ...opts });
 }
 
+const DEFAULT_BACKUP = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png";
+const BACKUP_CREDIT = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>';
+export const BACKUP_TILE_URL = tileOk(clean(env.VITE_MAP_BACKUP_TILE_URL)) ? clean(env.VITE_MAP_BACKUP_TILE_URL) : DEFAULT_BACKUP;
+
+/** Base map that watches itself: if the first provider's tiles keep failing, it switches to the backup provider.
+ *  `onState` reports "backup" (switched), "down" (both failing) or null (fine). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function liveBase(L: any, map: any, opts: Record<string, unknown>, onState: (s: "backup" | "down" | null) => void) {
+  let backup = false, ok = 0, bad = 0, layer: any;
+  const make = () => {
+    const l = backup
+      ? L.tileLayer(BACKUP_TILE_URL, { maxZoom: 19, attribution: BACKUP_CREDIT, subdomains: "abcd", ...opts })
+      : baseLayer(L, opts);
+    l.on("tileload", () => { ok++; bad = 0; onState(backup ? "backup" : null); });
+    l.on("tileerror", () => {
+      bad++;
+      if (bad < 6 || ok > 0 && bad < 12) return;
+      if (!backup) { backup = true; ok = 0; bad = 0; map.removeLayer(layer); layer = make(); layer.addTo(map); onState("backup"); }
+      else onState("down");
+    });
+    return l;
+  };
+  layer = make(); layer.addTo(map);
+  return () => { try { map.removeLayer(layer); } catch { /* map already removed */ } };
+}
+
 /** OSRM-compatible driving route request for two [lat, lng] points. */
 export const routeUrl = (a: [number, number], b: [number, number]) =>
   `${ROUTING_URL}/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson&steps=true`;

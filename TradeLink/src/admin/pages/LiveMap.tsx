@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Ban, Box, Clock, Eye, EyeOff, List, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck, Warehouse, X } from "lucide-react";
+import { Ban, Box, Clock, History, Moon, Sun, Eye, EyeOff, List, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck, Warehouse, X } from "lucide-react";
 import { PageHeading } from "../../components/ui";
 import { usePlaces, useOpsData, effectiveStatus, isLate, isOpen, secondsSince, AGENT_LABEL, JOB_LABEL } from "../ops/ops";
 import OpsMap, { type Layers, type Selection } from "../ops/OpsMap";
@@ -8,6 +8,7 @@ import { useHubs } from "../ops/HubsPanel";
 import SupplierLocationModal from "../ops/SupplierLocationModal";
 import LogisticsBoard from "../ops/LogisticsBoard";
 import { AssignOrderModal, MapSearch, NO_FILTER, SuggestPanel, type Filters } from "../ops/MapDispatch";
+import { ReplayBar, useTrail, useZones } from "../ops/mapExtras";
 import { dwellText, isOrderJob, likelyLate, nearestDrivers, orderAsJob, useDwell, useWaitingOrders } from "../ops/dispatch";
 import { ReassignModal } from "../ops/FailedTools";
 import { useAdmin } from "../AdminData";
@@ -32,7 +33,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const { snapshot, unpinned, stops, loading, error, refreshedAt, now, reload: reloadSnap } = useOpsData();
   const wo = useWaitingOrders();
   const reload = () => { reloadSnap(); void wo.reload(); };
-  const [layers, setLayers] = useState<Layers>({ drivers: true, suppliers: true, customers: true, lateOnly: false, hubs: true });
+  const [layers, setLayers] = useState<Layers>({ drivers: true, suppliers: true, customers: true, lateOnly: false, hubs: true, zones: false });
   const [selection, setSelection] = useState<Selection>(null);
   const [tab, setTab] = useState<"active" | "late" | "nopin">("active");
   const [listOpen, setListOpen] = useState(false);
@@ -61,6 +62,13 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const soon = useMemo(() => likelyLate(jobs, agents, now), [jobs, agents, now]);
   const notes = useMemo(() => Object.fromEntries(Object.entries(dwell).map(([k, v]) => [k, dwellText(v)])), [dwell]);
   const [filters, setFilters] = useState<Filters>(NO_FILTER);
+  const zones = useZones();
+  const [night, setNight] = useState(() => { try { return localStorage.getItem("tl-map-night") === "1"; } catch { return false; } });
+  const setNightSaved = (v: boolean) => { setNight(v); try { localStorage.setItem("tl-map-night", v ? "1" : "0"); } catch { /* optional */ } };
+  const [replayId, setReplayId] = useState<string | null>(null);
+  const [replayIdx, setReplayIdx] = useState(0);
+  const trail = useTrail(replayId);
+  useEffect(() => setReplayIdx(0), [replayId]);
   const [assignOrder, setAssignOrder] = useState<Job | null>(null);
   const shownJobs = useMemo(() => jobs.filter(j => (filters.stage === "all" || (filters.stage === "late" ? isLate(j, now) : j.status === filters.stage)) && (!filters.driver || j.agentId === filters.driver)), [jobs, filters, now]);
   const shownAgents = useMemo(() => (filters.driver ? agents.filter(a => a.id === filters.driver) : agents), [agents, filters.driver]);
@@ -125,19 +133,21 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       )}
       {embedded && <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}><button type="button" className="btn outline" onClick={reload}><RefreshCw size={15} /> Refresh</button></div>}
       {error && <div className="ops-banner" role="alert">{error}</div>}
+      {!error && age > 45 && <div className="ops-banner" role="alert">Live data has not updated for {age} s. What you see may be out of date. Check your connection.</div>}
       {!error && !loading && jobs.length === 0 && agents.every(a => a.status === "offline") && pl.suppliers.every(x => x.lat == null) && (
         <div className="ops-banner" role="status">No active deliveries or online drivers right now.{unpinned.length > 0 && <> {unpinned.length} delivery{unpinned.length > 1 ? " needs" : "ies need"} map pins (open Deliveries).</>}</div>
       )}
       <MapSearch agents={agents} jobs={jobs} filters={filters} onFilters={setFilters} now={now} onPick={h => setSelection({ kind: h.kind, id: h.id })} />
       <div className="lmb-wrap">
         <div className={`ops-stage lmb-stage${full ? " full" : ""}${clear ? " clear" : ""}`} ref={stage}>
-          <OpsMap agents={shownAgents} jobs={shownJobs} notes={notes} soon={soon} suggest={sugOn && selJobFull ? { from: selJobFull.supplier, items: sugItems.map(x => ({ id: x.agent.id, km: x.km })) } : null} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} tilt={tilt} stops={stops} hubs={hubList} />
+          <OpsMap agents={shownAgents} jobs={shownJobs} notes={notes} soon={soon} zones={zones} night={night} replay={replayId && trail.pts && trail.pts.length > 1 ? { points: trail.pts, idx: replayIdx } : null} suggest={sugOn && selJobFull ? { from: selJobFull.supplier, items: sugItems.map(x => ({ id: x.agent.id, km: x.km })) } : null} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} tilt={tilt} stops={stops} hubs={hubList} />
           <div className="lmb-tiles">
         <span className="lmb-title">Live map</span>
         <span className="lmb-live" role="status"><i />{`Updated ${age} s ago`}{counts.paused > 0 && <b> · {counts.paused} paused</b>}</span>
         {tile("drivers", "Drivers", counts.drivers, <Truck size={20} />)}
         {tile("suppliers", "Suppliers", counts.suppliers, <ShoppingBag size={20} />)}
         {tile("customers", "Customers", counts.customers, <MapPin size={20} />)}
+        {zones.length > 0 && tile("zones", "Zones", zones.filter(z => z.kind === "city").length, <MapPin size={20} />)}
         {hubList.some(h => h.active) && tile("hubs", "Hubs", hubList.filter(h => h.active).length, <Warehouse size={20} />)}
         {tile("lateOnly", "Late", counts.late, <Clock size={20} />, "late")}
       </div>
@@ -169,9 +179,11 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
           </div>
         </aside>
           <button type="button" className="ops-fs-btn lmb-clearbtn" onClick={() => setClearSaved(!clear)} aria-pressed={clear} aria-label={clear ? "Show panels" : "Clear map"} title={clear ? "Show panels (Esc)" : "Clear map: hide all panels"}>{clear ? <Eye size={20} /> : <EyeOff size={20} />}</button>
+          <button type="button" className={`ops-fs-btn lmb-night${night ? " on" : ""}`} onClick={() => setNightSaved(!night)} aria-pressed={night} aria-label={night ? "Switch to day map" : "Switch to night map"} title={night ? "Day map" : "Night map"}>{night ? <Sun size={18} /> : <Moon size={18} />}</button>
           <button type="button" className={`ops-fs-btn lmb-3d${tilt ? " on" : ""}`} onClick={() => setTiltSaved(!tilt)} aria-pressed={tilt} aria-label={tilt ? "Switch to flat 2D map" : "Switch to 3D map"} title={tilt ? "2D map" : "3D map"}><Box size={18} /><b>{tilt ? "2D" : "3D"}</b></button>
           <button type="button" className="ops-fs-btn" onClick={toggleFull} aria-label={full ? "Exit full screen" : "Full screen map"} title={full ? "Exit full screen" : "Full screen"}>{full ? <Minimize2 size={20} /> : <Maximize2 size={20} />}</button>
-          {selection && <div className="ops-fs-detail lmb-detail"><div className="lmb-dclose"><button type="button" aria-label="Close details" title="Close" onClick={() => setSelection(null)}><X size={18} /></button></div>{selection.kind === "job" && (() => { const j = jobs.find(x => x.id === selection.id); return j && (j.status === "waiting" || j.status === "assigned") ? <>{sugOn && <SuggestPanel job={j} items={sugItems} profiles={wo.profiles} onDone={reload} onMore={() => assign(j)} />}<button type="button" className="lmb-cancel" onClick={() => assign(j)}><Truck size={16} /> {j.agentId ? "Change driver" : "Assign driver"}</button>{!isOrderJob(j.id) && <button type="button" className="lmb-cancel" onClick={() => setCancelJob(j.id)}><Ban size={16} /> Cancel order</button>}</> : null; })()}<DetailPanel selection={selection} agents={agents} jobs={jobs} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onChangeShop={setEditShop} stops={stops} /></div>}
+          {selection && <div className="ops-fs-detail lmb-detail"><div className="lmb-dclose"><button type="button" aria-label="Close details" title="Close" onClick={() => setSelection(null)}><X size={18} /></button></div>{selection.kind === "job" && (() => { const j = jobs.find(x => x.id === selection.id); return j && (j.status === "waiting" || j.status === "assigned") ? <>{sugOn && <SuggestPanel job={j} items={sugItems} profiles={wo.profiles} onDone={reload} onMore={() => assign(j)} />}<button type="button" className="lmb-cancel" onClick={() => assign(j)}><Truck size={16} /> {j.agentId ? "Change driver" : "Assign driver"}</button>{!isOrderJob(j.id) && <button type="button" className="lmb-cancel" onClick={() => setReplayId(j.id)}><History size={16} /> Replay route</button>}{!isOrderJob(j.id) && <button type="button" className="lmb-cancel" onClick={() => setCancelJob(j.id)}><Ban size={16} /> Cancel order</button>}</> : null; })()}<DetailPanel selection={selection} agents={agents} jobs={jobs} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onChangeShop={setEditShop} stops={stops} /></div>}
+          {replayId && <ReplayBar title={jobs.find(x => x.id === replayId)?.ref ?? "Delivery"} pts={trail.pts} err={trail.err} idx={replayIdx} setIdx={setReplayIdx} onClose={() => setReplayId(null)} />}
           <div className="lmb-pipe" aria-label="Open deliveries by stage">
             <h3>Deliveries now<small>{openJobs.length} open</small></h3>
             <div className="lmb-pbar">{pipe.map(p => p.n > 0 && <i key={p.key} className={p.key} style={{ flexGrow: p.n }} title={`${p.label}: ${p.n}`} />)}{openJobs.length === 0 && <i className="none" style={{ flexGrow: 1 }} />}</div>
