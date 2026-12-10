@@ -69,7 +69,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const [replayIdx, setReplayIdx] = useState(0);
   const trail = useTrail(replayId);
   useEffect(() => setReplayIdx(0), [replayId]);
-  const [bulk, setBulk] = useState(false);
+  const [bulk, setBulk] = useState<"late" | "all" | null>(null);
   const [assignOrder, setAssignOrder] = useState<Job | null>(null);
   const shownJobs = useMemo(() => jobs.filter(j => (filters.stage === "all" || (filters.stage === "late" ? isLate(j, now) : j.status === filters.stage)) && (!filters.driver || j.agentId === filters.driver)), [jobs, filters, now]);
   const shownAgents = useMemo(() => (filters.driver ? agents.filter(a => a.id === filters.driver) : agents), [agents, filters.driver]);
@@ -199,9 +199,17 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
           </div>
         </div>
       </div>
-      {(() => { const bad = jobs.filter(j => isOpen(j) && (j.status === "waiting" || isLate(j, now))); const can = bad.filter(j => j.status === "waiting" || j.status === "assigned"); return can.length > 0 && <div style={{ display: "flex", justifyContent: "flex-end", margin: "0 0 8px" }}><button type="button" className="btn outline" onClick={() => setBulk(true)}><Ban size={15} /> Cancel late and no-driver orders ({can.length})</button></div>; })()}
+      {(() => {
+        const open = jobs.filter(isOpen); const ok = (j: Job) => j.status === "waiting" || j.status === "assigned";
+        const lateN = open.filter(j => isLate(j, now) && ok(j)).length;
+        const allN = open.filter(j => (j.status === "waiting" || isLate(j, now)) && ok(j)).length;
+        return allN > 0 && <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, flexWrap: "wrap", margin: "0 0 8px" }}>
+          {lateN > 0 && <button type="button" className="btn outline" onClick={() => setBulk("late")}><Clock size={15} /> Cancel late orders ({lateN})</button>}
+          <button type="button" className="btn outline" onClick={() => setBulk("all")}><Ban size={15} /> Cancel late and no-driver orders ({allN})</button>
+        </div>;
+      })()}
       <LogisticsBoard agents={shownAgents} jobs={shownJobs} dwell={dwell} soon={soon} stops={stops} unpinned={unpinned} now={now} selection={selection} onSelect={s => { setSelection(s); stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} onAssign={assign} onCancel={setCancelJob} />
-      {bulk && (() => { const bad = jobs.filter(j => isOpen(j) && (j.status === "waiting" || isLate(j, now))); const can = bad.filter(j => j.status === "waiting" || j.status === "assigned"); return <BulkCancelModal jobs={can} skipped={bad.length - can.length} onClose={() => setBulk(false)} onDone={() => { setBulk(false); setSelection(null); reload(); }} />; })()}
+      {bulk && (() => { const bad = jobs.filter(j => isOpen(j) && (bulk === "late" ? isLate(j, now) : j.status === "waiting" || isLate(j, now))); const can = bad.filter(j => j.status === "waiting" || j.status === "assigned"); return <BulkCancelModal jobs={can} skipped={bad.length - can.length} onClose={() => setBulk(null)} onDone={() => { setBulk(null); setSelection(null); reload(); }} />; })()}
       {assignOrder && <AssignOrderModal job={assignOrder} onClose={() => setAssignOrder(null)} onDone={() => { setAssignOrder(null); reload(); }} />}
       {assignRow && <ReassignModal d={assignRow} onClose={() => setAssignRow(null)} onDone={() => { setAssignRow(null); reload(); }} />}
       {cancelJob && <CancelModal job={jobs.find(x => x.id === cancelJob)} id={cancelJob} onClose={() => setCancelJob(null)} onDone={() => { setCancelJob(null); setSelection(null); reload(); }} />}
