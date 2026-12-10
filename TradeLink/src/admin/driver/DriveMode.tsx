@@ -81,6 +81,9 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   const fix = useRef<{ pos: Ll; at: number } | null>(null);
   const mv = useRef<{ now: number; want?: boolean; since: number; zoomAt: number }>({ now: 0, since: 0, zoomAt: 0 });
   const rawSpeed = useRef(0);
+  const startZoomed = useRef(false);
+  const manualZoom = useRef(false); // the driver chose a zoom by hand: stop auto-zoom until they tap Centre on me
+  const zoomBand = useRef(0);
 
   // Live position
   useEffect(() => {
@@ -137,7 +140,7 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
   // Map
   useEffect(() => {
     if (!host.current) return;
-    const m = L.map(host.current, { center: dest, zoom: 15, zoomControl: false, attributionControl: true });
+    const m = L.map(host.current, { center: dest, zoom: 15, zoomControl: false, zoomAnimation: false, markerZoomAnimation: false, zoomSnap: 1, attributionControl: true });
     baseLayer(L, { keepBuffer: 4 }).addTo(m);
     layers.current.to = L.marker(dest, { icon: dot("#d4351c") }).addTo(m);
     m.on("dragstart", () => setFollow(false));
@@ -186,7 +189,7 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
       const p: Ll = [from[0] + (pos[0] - from[0]) * k, from[1] + (pos[1] - from[1]) * k];
       shown.current = p;
       if (!layers.current.me) layers.current.me = L.marker(p, { icon: tilt ? arrow() : dot("#1479c2", true), zIndexOffset: 500 }).addTo(m); else layers.current.me.setLatLng(p);
-      if (followRef.current) m.setView(p, Math.max(m.getZoom(), 16), { animate: false });
+      if (followRef.current) { const z = m.getZoom(); m.setView(p, !startZoomed.current && z < 16 ? 16 : z, { animate: false }); startZoomed.current = true; }
       if (k < 1) raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -194,12 +197,16 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pos, follow]);
   // 3D: zoom in a little when slow and out when fast, so the next turn is always in view. At most one change every 10 s.
-  const zoomT = speed > 16 ? 15 : speed > 8 ? 16 : 17;
+  // Bands with a margin so the zoom does not flip back and forth around a threshold.
   useEffect(() => {
-    const m = map.current; if (!m || !tilt || !followRef.current || m.getZoom() === zoomT) return;
-    if (Date.now() - mv.current.zoomAt < 10000) return;
-    mv.current.zoomAt = Date.now(); m.setZoom(zoomT);
-  }, [zoomT, tilt]);
+    const m = map.current; if (!m || !tilt) return;
+    const cur = zoomBand.current; let nb = cur;
+    if (cur === 0 && speed > 9) nb = speed > 18 ? 2 : 1; else if (cur === 1) nb = speed > 18 ? 2 : speed < 6 ? 0 : 1; else if (cur === 2 && speed < 15) nb = speed < 6 ? 0 : 1;
+    if (nb === cur) return;
+    zoomBand.current = nb;
+    if (manualZoom.current || !followRef.current || Date.now() - mv.current.zoomAt < 10000) return;
+    mv.current.zoomAt = Date.now(); m.setZoom([17, 16, 15][nb], { animate: false });
+  }, [speed, tilt]);
   // Coming back from the scanner or a sheet: measure the map again once it is visible.
   useEffect(() => { if (!hidden) { const t = setTimeout(() => map.current?.invalidateSize({ animate: false }), 50); return () => clearTimeout(t); } }, [hidden]);
   // Switching 2D / 3D: swap the driver icon, lock panning in 3D (the map follows the driver), and let Leaflet measure its new size.
@@ -262,9 +269,9 @@ export default function DriveMode({ target, label, sub, ref_, fee, phone, here, 
         <div className="dm-ctl">
           <button type="button" className={`dm-cb dm-opt ${tilt ? "on" : ""}`} onClick={() => setTilt(v => !v)} aria-pressed={tilt} aria-label={tilt ? "Switch to flat 2D map" : "Switch to 3D navigation view"}><Box size={22} /></button>
           {tilt && <button type="button" className={`dm-cb dm-opt ${auto ? "on" : ""}`} onClick={() => setAuto(v => !v)} aria-pressed={auto} aria-label={auto ? "Map turns with you. Tap to turn it by hand" : "Tap to turn the map with your direction"}><Compass size={22} style={{ transform: `rotate(${-view}deg)` }} /></button>}
-          <button type="button" className="dm-cb dm-opt" onClick={() => map.current?.zoomIn()} aria-label="Zoom in"><Plus size={22} /></button>
-          <button type="button" className="dm-cb dm-opt" onClick={() => map.current?.zoomOut()} aria-label="Zoom out"><Minus size={22} /></button>
-          <button type="button" className={`dm-cb ${follow ? "on" : ""}`} onClick={() => { setFollow(true); setAuto(true); if (pos) map.current?.setView(pos, 17, { animate: true }); }} aria-label="Centre on me"><LocateFixed size={22} /></button>
+          <button type="button" className="dm-cb dm-opt" onClick={() => { manualZoom.current = true; map.current?.zoomIn(); }} aria-label="Zoom in"><Plus size={22} /></button>
+          <button type="button" className="dm-cb dm-opt" onClick={() => { manualZoom.current = true; map.current?.zoomOut(); }} aria-label="Zoom out"><Minus size={22} /></button>
+          <button type="button" className={`dm-cb ${follow ? "on" : ""}`} onClick={() => { setFollow(true); setAuto(true); manualZoom.current = false; if (pos) map.current?.setView(pos, 17, { animate: false }); }} aria-label="Centre on me"><LocateFixed size={22} /></button>
         </div>
         {compact && (
           <button type="button" className="dm-mini" onClick={() => setPeek(true)} aria-label="Show trip details">
