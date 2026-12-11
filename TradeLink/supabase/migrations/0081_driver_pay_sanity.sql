@@ -41,15 +41,17 @@ begin
 end $$;
 
 -- Clear what is already wrong. The rows cleared are shown when this runs.
-with fixed as (
-  update public.delivery_progress set driver_fee = null, updated_at = now() where driver_fee > 20000
-  returning delivery_id, driver_fee as was
+-- (The old amount is read first: RETURNING after an UPDATE would only show the new, empty value.)
+with old as (
+  select delivery_id, driver_fee as was from public.delivery_progress where driver_fee > 20000 for update
+), fixed as (
+  update public.delivery_progress dp set driver_fee = null, updated_at = now() from old where dp.delivery_id = old.delivery_id
+  returning dp.delivery_id
 ), logged as (
-  select public.write_activity('driver_pay_cleared', 'delivery', 'Driver pay of ' || was || ' ETB looked wrong and was cleared', jsonb_build_object('delivery_id', delivery_id, 'was', was)) from fixed
+  select public.write_activity('driver_pay_cleared', 'delivery', 'Driver pay of ' || old.was || ' ETB looked wrong and was cleared', jsonb_build_object('delivery_id', old.delivery_id, 'was', old.was)) from old join fixed using (delivery_id)
 )
-select f.delivery_id, o.order_number, coalesce(nullif(btrim(p.full_name), ''), p.email) as driver, f.was as cleared_pay
-from fixed f
-left join public.deliveries d on d.id = f.delivery_id
+select old.delivery_id, o.order_number, coalesce(nullif(btrim(p.full_name), ''), p.email) as driver, old.was as cleared_pay, (select count(*) from logged) as logged
+from old
+left join public.deliveries d on d.id = old.delivery_id
 left join public.orders o on o.id = d.order_id
-left join public.profiles p on p.id = d.assigned_to
-cross join lateral (select count(*) from logged) l;
+left join public.profiles p on p.id = d.assigned_to;
