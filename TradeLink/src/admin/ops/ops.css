@@ -443,3 +443,23 @@
 .admin-layout .lm-cancel button{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:17px;border:1px solid #e3b4ae;background:#fff;color:#b42318;font:700 12.5px 'DM Sans',sans-serif;cursor:pointer}
 .admin-layout .lm-cancel button:hover{background:#fdeeed}
 .admin-layout .dl-tabs{margin-bottom:6px}
+
+/* Drivers tab, compact: slim setting pills, a quiet hub panel and driver cards that use one row. */
+.admin-layout .drs{gap:8px}
+.admin-layout .drs-bar{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;padding:2px 0}
+.admin-layout .drs-bar::-webkit-scrollbar{display:none}
+.admin-layout .drs-bar .ops-pill{flex:none;min-height:34px;padding:0 12px;gap:6px;box-shadow:none;font-size:12.5px}
+.admin-layout .cty{gap:8px;padding:10px 12px;border-radius:14px}
+.admin-layout .cty>.ops-empty{margin:0;font-size:13px;line-height:1.4}
+.admin-layout .cty>.btn{width:auto;align-self:flex-start;min-height:38px;padding:0 16px;border-radius:12px}
+.admin-layout .cty-card{padding:10px 12px;gap:8px}
+.admin-layout .drs-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:10px 12px;border-radius:14px}
+.admin-layout .drs-av{grid-row:1;grid-column:1;width:40px;height:40px}
+.admin-layout .drs-main{grid-row:1;grid-column:2;min-width:0;gap:1px}
+.admin-layout .drs-main b{font-size:15px}
+.admin-layout .drs-main small{font-size:12.5px;gap:4px 8px}
+.admin-layout .drs-act{grid-row:1;grid-column:3;gap:8px}
+.admin-layout .drs-btn{min-height:36px;padding:0 13px;font-size:13px;border-radius:10px}
+.admin-layout .drs-cities{grid-row:2;grid-column:1/-1;gap:5px;padding-top:0}
+.admin-layout .drs-cities .ops-pill{min-height:30px;padding:0 10px;font-size:12.5px;box-shadow:none}
+@media(max-width:700px){.admin-layout .drs-card{grid-template-columns:auto minmax(0,1fr)}.admin-layout .drs-act{grid-row:2;grid-column:1/-1;justify-content:space-between}.admin-layout .drs-cities{grid-row:3}}
