@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Check, Globe, LogOut, Menu, Palette, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+import { Bell, Check, Globe, LogOut, Menu, Palette, PanelLeftClose, PanelLeftOpen, Search, ChevronDown } from "lucide-react";
 import { Brand } from "../components/Brand";
 import { useAuth } from "../lib/auth";
 import { supabase, type Role } from "../lib/supabase";
@@ -106,6 +106,11 @@ function Shell() {
   const visible = NAV.filter(item => allowed(item, role, can, !!profile.super));
   const displayName = profile.full_name || profile.email;
 
+  // Menu groups drop down one at a time. The group of the page you are on opens by itself; every other group starts folded.
+  const [openG, setOpenG] = useState<string | null>(null);
+  const isOpen = (g: string) => (collapsed && wide) || (openG ?? current?.group) === g;
+  useEffect(() => { setOpenG(null); }, [pathname]);
+
   // A new page closes the drawer and the phone search row.
   useEffect(() => { setMobileNav(false); setSearchOpen(false); }, [pathname]);
   // A single marker glides to the current page instead of jumping between rows.
@@ -115,7 +120,7 @@ function Shell() {
     nav.style.setProperty("--mk-o", on ? "1" : "0");
     if (on) { nav.style.setProperty("--mk-y", `${on.offsetTop}px`); nav.style.setProperty("--mk-h", `${on.offsetHeight}px`); }
   }, []);
-  useLayoutEffect(() => { placeMarker(); }, [pathname, role, wide, collapsed, visible.length, placeMarker]);
+  useLayoutEffect(() => { placeMarker(); }, [pathname, role, wide, collapsed, visible.length, openG, placeMarker]);
   useEffect(() => {
     window.addEventListener("resize", placeMarker);
     return () => window.removeEventListener("resize", placeMarker);
@@ -144,14 +149,17 @@ function Shell() {
     <div className={`admin-layout${collapsed && wide ? " collapsed" : ""}${mobileNav ? " nav-open" : ""}`}>
       <aside id="admin-sidebar" className={`sidebar ${mobileNav ? "show" : ""}`}>
         <div className="sidebar-brand"><Brand light /></div>
-        <nav className="side-nav" aria-label="Admin navigation" ref={navRef}>
+        <nav className="side-nav" aria-label="Admin navigation" ref={navRef} onTransitionEnd={e => { if ((e.target as HTMLElement).classList.contains("nav-items")) placeMarker(); }}>
           <i className="nav-marker" aria-hidden="true" />
           {NAV_GROUPS.map(group => {
             const items = visible.filter(i => i.group === group);
             if (!items.length) return null;
             return (
               <div className="nav-group" key={group} role="group" aria-label={group}>
-                <p className="nav-group-title">{group}</p>
+                <button type="button" className="nav-group-title" aria-expanded={isOpen(group)} aria-controls={`ng-${group}`} onClick={() => setOpenG(isOpen(group) ? "" : group)}>
+                  <span>{group}</span><ChevronDown size={14} aria-hidden="true" />
+                </button>
+                <div className={`nav-items${isOpen(group) ? " open" : ""}`} id={`ng-${group}`}><div>
                 {items.map(item => {
                   const Icon = item.icon;
                   return (
@@ -161,6 +169,7 @@ function Shell() {
                     </NavLink>
                   );
                 })}
+                </div></div>
               </div>
             );
           })}
