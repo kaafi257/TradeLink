@@ -11,7 +11,7 @@ import ThemePicker from "../components/ThemePicker";
 import NotificationBell from "./NotificationBell";
 import NotifyWatcher from "../components/NotifyWatcher";
 import { AdminDataProvider, useAdmin } from "./AdminData";
-import { NAV, NAV_GROUPS, allowed, currentItem } from "./nav";
+import { LEGACY_GROUP, LEGACY_GROUPS, NAV, NAV_GROUPS, allowed, currentItem } from "./nav";
 import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
 import Quotations from "./pages/Quotations";
@@ -109,8 +109,11 @@ function Shell() {
   // Menu groups stay open until the person closes them, and the choice is remembered. The group of the page you are on opens when you arrive.
   const [openG, setOpenG] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem("tl-admin-open") || "{}") as Record<string, boolean>; } catch { return {}; } });
   const saveG = (n: Record<string, boolean>) => { try { localStorage.setItem("tl-admin-open", JSON.stringify(n)); } catch { /* storage blocked */ } return n; };
-  const isOpen = (g: string) => (collapsed && wide) || openG[g] === true;
-  useEffect(() => { if (current && openG[current.group] === undefined) setOpenG(o => saveG({ ...o, [current.group]: true })); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  const folds = !!profile.super;   // the foldable groups are the super admin's menu; everyone else keeps the five open groups
+  const groupsList: string[] = folds ? NAV_GROUPS : LEGACY_GROUPS;
+  const groupOf = (i: { path: string; group: string }) => (folds ? i.group : LEGACY_GROUP[i.path]);
+  const isOpen = (g: string) => !folds || (collapsed && wide) || openG[g] === true;
+  useEffect(() => { if (folds && current && openG[current.group] === undefined) setOpenG(o => saveG({ ...o, [current.group]: true })); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A new page closes the drawer and the phone search row.
   useEffect(() => { setMobileNav(false); setSearchOpen(false); }, [pathname]);
@@ -159,14 +162,16 @@ function Shell() {
                 <Icon size={18} /><span>{item.label}</span>
               </NavLink>);
           })}
-          {NAV_GROUPS.map(group => {
-            const items = visible.filter(i => i.group === group && !i.pinned);
+          {groupsList.map(group => {
+            const items = visible.filter(i => groupOf(i) === group && !i.pinned);
             if (!items.length) return null;
             return (
               <div className="nav-group" key={group} role="group" aria-label={group}>
-                <button type="button" className="nav-group-title" aria-expanded={isOpen(group)} aria-controls={`ng-${group}`} onClick={() => setOpenG(v => saveG({ ...v, [group]: !isOpen(group) }))}>
-                  <span>{group}</span><ChevronDown size={14} aria-hidden="true" />
-                </button>
+                {folds ? (
+                  <button type="button" className="nav-group-title" aria-expanded={isOpen(group)} aria-controls={`ng-${group}`} onClick={() => setOpenG(v => saveG({ ...v, [group]: !isOpen(group) }))}>
+                    <span>{group}</span><ChevronDown size={14} aria-hidden="true" />
+                  </button>
+                ) : <p className="nav-group-title">{group}</p>}
                 <div className={`nav-items${isOpen(group) ? " open" : ""}`} id={`ng-${group}`}><div>
                 {items.map(item => {
                   const Icon = item.icon;
