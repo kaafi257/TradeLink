@@ -435,3 +435,11 @@
   .admin-layout .lmb-detail{top:84px;max-height:calc(100% - 150px)}
   .admin-layout .lmb-stage.clear .lmb-listbtn{display:none}
 }
+
+/* Search, stage chips and the cancel buttons share one compact row. */
+.admin-layout .mdp-bar{margin:0 0 8px;gap:6px 8px}
+.admin-layout .mdp-search{height:38px;flex:1 1 220px}
+.admin-layout .lm-cancel{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.admin-layout .lm-cancel button{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:17px;border:1px solid #e3b4ae;background:#fff;color:#b42318;font:700 12.5px 'DM Sans',sans-serif;cursor:pointer}
+.admin-layout .lm-cancel button:hover{background:#fdeeed}
+.admin-layout .dl-tabs{margin-bottom:6px}
