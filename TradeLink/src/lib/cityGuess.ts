@@ -42,3 +42,11 @@ export function cityIdAt(cities: { id: string; name: string }[], lat: number, ln
   const hit = cities.find(c => norm(c.name) === want) ?? cities.find(c => norm(c.name).includes(want) || want.includes(norm(c.name)));
   return hit?.id ?? "";
 }
+
+/** The known town a position belongs to (nearest town inside its own radius), or null. Works offline. */
+export function townAt(lat: number | null | undefined, lng: number | null | undefined): { name: string; lat: number; lng: number } | null {
+  if (lat == null || lng == null || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  let best: { t: (typeof TOWNS)[number]; d: number } | null = null;
+  for (const t of TOWNS) { const d = km(lat, lng, t.lat, t.lng); if (d <= t.km && (!best || d < best.d)) best = { t, d }; }
+  return best ? { name: best.t.name, lat: best.t.lat, lng: best.t.lng } : null;
+}

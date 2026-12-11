@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Ban, Box, Clock, History, Moon, Sun, Eye, EyeOff, List, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck, Warehouse, X } from "lucide-react";
 import { PageHeading } from "../../components/ui";
+import CityBar, { type CityRow } from "../ops/CityBar";
+import { townAt } from "../../lib/cityGuess";
 import { usePlaces, useOpsData, effectiveStatus, isLate, isOpen, secondsSince, AGENT_LABEL, JOB_LABEL } from "../ops/ops";
 import OpsMap, { type Layers, type Selection } from "../ops/OpsMap";
 import { DetailPanel } from "../ops/parts";
@@ -71,8 +73,29 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   useEffect(() => setReplayIdx(0), [replayId]);
   const [bulk, setBulk] = useState<"late" | "all" | null>(null);
   const [assignOrder, setAssignOrder] = useState<Job | null>(null);
-  const shownJobs = useMemo(() => jobs.filter(j => (filters.stage === "all" || (filters.stage === "late" ? isLate(j, now) : j.status === filters.stage)) && (!filters.driver || j.agentId === filters.driver)), [jobs, filters, now]);
-  const shownAgents = useMemo(() => (filters.driver ? agents.filter(a => a.id === filters.driver) : agents), [agents, filters.driver]);
+  // City focus: every pin belongs to the nearest known town, so the map, the counters and the lists can show one city at a time.
+  const [city, setCity] = useState<string | null>(null);
+  const [cityTouched, setCityTouched] = useState(false);
+  const town = (lat: number | null | undefined, lng: number | null | undefined) => townAt(lat, lng)?.name ?? null;
+  const jobIn = (j: Job, c: string) => town(j.supplier.lat, j.supplier.lng) === c || town(j.customer.lat, j.customer.lng) === c;
+  const cityRows = useMemo(() => {
+    const m = new Map<string, CityRow>();
+    const row = (n: string) => { let r = m.get(n); if (!r) { r = { name: n, suppliers: 0, drivers: 0, open: 0, late: 0 }; m.set(n, r); } return r; };
+    pl.suppliers.forEach(sp => { const t = town(sp.lat, sp.lng); if (t) row(t).suppliers++; });
+    agents.forEach(a => { const t = town(a.lat, a.lng); if (t && a.status !== "offline") row(t).drivers++; });
+    jobs.filter(isOpen).forEach(j => { new Set([town(j.supplier.lat, j.supplier.lng), town(j.customer.lat, j.customer.lng)]).forEach(t => { if (t) { row(t).open++; if (isLate(j, now)) row(t).late++; } }); });
+    return [...m.values()].sort((a, b) => b.suppliers + b.open - (a.suppliers + a.open) || a.name.localeCompare(b.name));
+  }, [pl.suppliers, agents, jobs, now]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shownPlaces = city ? pl.suppliers.filter(sp => town(sp.lat, sp.lng) === city) : pl.suppliers;
+  const cityFocus = useMemo(() => {
+    if (!cityTouched) return null;
+    const pts = [...pl.suppliers.filter(sp => sp.lat != null && sp.lng != null && (!city || town(sp.lat, sp.lng) === city)).map(sp => [sp.lat!, sp.lng!] as [number, number]),
+      ...jobs.filter(isOpen).filter(j => !city || jobIn(j, city)).map(j => [j.supplier.lat, j.supplier.lng] as [number, number])];
+    if (!pts.length) return null;
+    return { key: `city:${city ?? "all"}:${Date.now()}`, lat: pts.reduce((x, q) => x + q[0], 0) / pts.length, lng: pts.reduce((x, q) => x + q[1], 0) / pts.length, zoom: city ? 13 : 11 };
+  }, [city, cityTouched]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shownJobs = useMemo(() => jobs.filter(j => (!city || jobIn(j, city)) && (filters.stage === "all" || (filters.stage === "late" ? isLate(j, now) : j.status === filters.stage)) && (!filters.driver || j.agentId === filters.driver)), [jobs, filters, now, city]);
+  const shownAgents = useMemo(() => agents.filter(a => (!filters.driver || a.id === filters.driver) && (!city || town(a.lat, a.lng) === city || (!!a.jobId && jobs.some(j => j.id === a.jobId && jobIn(j, city))))), [agents, filters.driver, city, jobs]); // eslint-disable-line react-hooks/exhaustive-deps
   const selJobFull = selection?.kind === "job" ? jobs.find(x => x.id === selection.id) : undefined;
   const sugOn = !!selJobFull && (selJobFull.status === "waiting" || selJobFull.status === "assigned");
   const sugItems = useMemo(() => {
@@ -98,12 +121,12 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   }, [full]);
 
   const counts = useMemo(() => ({
-    drivers: agents.filter(a => a.status !== "offline").length,
-    suppliers: new Set([...pl.suppliers.filter(x => x.lat != null).map(x => x.name), ...jobs.filter(isOpen).map(j => j.supplier.name)]).size,
-    customers: jobs.filter(isOpen).length,
-    late: jobs.filter(j => isLate(j, now)).length,
-    paused: agents.filter(a => effectiveStatus(a, now) === "paused").length,
-  }), [agents, jobs, now, pl.suppliers]);
+    drivers: shownAgents.filter(a => a.status !== "offline").length,
+    suppliers: new Set([...shownPlaces.filter(x => x.lat != null).map(x => x.name), ...shownJobs.filter(isOpen).map(j => j.supplier.name)]).size,
+    customers: shownJobs.filter(isOpen).length,
+    late: shownJobs.filter(j => isLate(j, now)).length,
+    paused: shownAgents.filter(a => effectiveStatus(a, now) === "paused").length,
+  }), [shownAgents, shownJobs, now, shownPlaces]);
 
   const toggle = (k: keyof Layers) => setLayers(l => ({ ...l, [k]: !l[k] }));
   // The four counters are also the layer switches: tap one to show or hide it on the map.
@@ -112,9 +135,9 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       <span className="lmb-ti">{icon}</span><span><b>{n}</b><small>{label}</small></span>
     </button>
   );
-  const openJobs = jobs.filter(isOpen);
+  const openJobs = shownJobs.filter(isOpen);
   const lateJobs = openJobs.filter(j => isLate(j, now));
-  const onlineAgents = agents.filter(a => a.status !== "offline");
+  const onlineAgents = shownAgents.filter(a => a.status !== "offline");
   // Where the open deliveries are right now. Late ones are counted on their own so they stand out.
   const pipe = [
     { key: "wait", label: "Needs a driver", n: openJobs.filter(j => !isLate(j, now) && j.status === "waiting").length },
@@ -138,6 +161,8 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       {!error && !loading && jobs.length === 0 && agents.every(a => a.status === "offline") && pl.suppliers.every(x => x.lat == null) && (
         <div className="ops-banner" role="status">No active deliveries or online drivers right now.{unpinned.length > 0 && <> {unpinned.length} delivery{unpinned.length > 1 ? " needs" : "ies need"} map pins (open Deliveries).</>}</div>
       )}
+      <CityBar cities={cityRows} city={city} onCity={c => { setCity(c); setCityTouched(true); setSelection(null); }} suppliers={shownPlaces.filter(x => x.lat != null)} selectedShop={selection?.kind === "shop" ? selection.id : null} onShop={id => setSelection({ kind: "shop", id })}
+        totals={{ suppliers: pl.suppliers.filter(x => x.lat != null).length, drivers: agents.filter(a => a.status !== "offline").length, open: jobs.filter(isOpen).length, late: jobs.filter(j => isLate(j, now)).length, noPin: pl.suppliers.filter(x => x.lat == null).length }} />
       <MapSearch agents={agents} jobs={jobs} filters={filters} onFilters={setFilters} now={now} onPick={h => setSelection({ kind: h.kind, id: h.id })} />
       {(() => {
         const open = jobs.filter(isOpen); const ok = (_j: Job) => true;
@@ -150,7 +175,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       })()}
       <div className="lmb-wrap">
         <div className={`ops-stage lmb-stage${full ? " full" : ""}${clear ? " clear" : ""}`} ref={stage}>
-          <OpsMap agents={shownAgents} jobs={shownJobs} notes={notes} soon={soon} zones={zones} night={night} replay={replayId && trail.pts && trail.pts.length > 1 ? { points: trail.pts, idx: replayIdx } : null} suggest={sugOn && selJobFull ? { from: selJobFull.supplier, items: sugItems.map(x => ({ id: x.agent.id, km: x.km })) } : null} layers={layers} selection={selection} now={now} places={pl.suppliers} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} tilt={tilt} stops={stops} hubs={hubList} />
+          <OpsMap agents={shownAgents} jobs={shownJobs} notes={notes} soon={soon} zones={zones} night={night} replay={replayId && trail.pts && trail.pts.length > 1 ? { points: trail.pts, idx: replayIdx } : null} suggest={sugOn && selJobFull ? { from: selJobFull.supplier, items: sugItems.map(x => ({ id: x.agent.id, km: x.km })) } : null} layers={layers} selection={selection} now={now} places={shownPlaces} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} tilt={tilt} stops={stops} hubs={hubList} focus={cityFocus} />
           <div className="lmb-tiles">
         <span className="lmb-title">Live map</span>
         <span className="lmb-live" role="status"><i />{`Updated ${age} s ago`}{counts.paused > 0 && <b> · {counts.paused} paused</b>}</span>

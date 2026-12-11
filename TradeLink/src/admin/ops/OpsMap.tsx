@@ -62,7 +62,7 @@ type Props = {
   /** Nearest-driver suggestion: dashed lines from the pickup to each suggested driver. */
   suggest?: { from: { lat: number; lng: number }; items: { id: string; km: number }[] } | null;
   /** Fly the map here when the key changes. */
-  focus?: { key: string; lat: number; lng: number } | null;
+  focus?: { key: string; lat: number; lng: number; zoom?: number } | null;
   /** Cities and areas to draw when the Zones layer is on. */
   zones?: ZoneShape[];
   /** Dark map for night shifts. */
@@ -476,7 +476,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
   // Search results and the like fly the map to a point.
   useEffect(() => {
     const m = map.current; if (!m || !focus) return;
-    m.setView([focus.lat, focus.lng], Math.max(m.getZoom(), 15));
+    m.setView([focus.lat, focus.lng], focus.zoom ?? Math.max(m.getZoom(), 15));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus?.key]);
 
