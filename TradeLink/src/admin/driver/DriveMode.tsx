@@ -58,6 +58,19 @@ function offRouteM(p: Ll, line: Ll[]) {
   }
   return best;
 }
+/** Index of the route segment the driver is on (flat-earth maths). Used to hide the part of the road already driven. */
+function nearestSeg(p: Ll, line: Ll[]) {
+  const kx = 111320 * Math.cos(p[0] * Math.PI / 180), ky = 110540;
+  let best = Infinity, at = 0;
+  for (let i = 0; i + 1 < line.length; i++) {
+    const ax = (line[i][1] - p[1]) * kx, ay = (line[i][0] - p[0]) * ky, bx = (line[i + 1][1] - p[1]) * kx, by = (line[i + 1][0] - p[0]) * ky;
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+    const d = Math.hypot(ax + t * dx, ay + t * dy);
+    if (d < best) { best = d; at = i; }
+  }
+  return best < 60 ? at : -1;
+}
 const SAVED = "tl-drive-route";
 const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const fmtKm = (km: number) => (km < 1 ? `${Math.max(10, Math.round(km * 100) * 10)} m` : `${km.toFixed(1)} km`);
@@ -240,6 +253,13 @@ export default function DriveMode({ target, stopInfo, label, sub, ref_, fee, pho
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, pos === null, tilt]);
+  // Only the road still ahead is drawn: the part already driven disappears behind the arrow.
+  useEffect(() => {
+    if (!route || !pos) return;
+    const i = nearestSeg(pos, route.line); if (i < 0) return;
+    const ahead: Ll[] = [pos, ...route.line.slice(i + 1)];
+    layers.current.casing?.setLatLngs(ahead); layers.current.route?.setLatLngs(ahead); layers.current.dash?.setLatLngs(ahead);
+  }, [pos, route, tilt]);
   // The driver glides from one GPS fix to the next (about a second) instead of jumping, and the map stays centred on the driver while following.
   useEffect(() => {
     const m = map.current; if (!m || !pos) return;
@@ -309,6 +329,8 @@ export default function DriveMode({ target, stopInfo, label, sub, ref_, fee, pho
 
   const next = route?.steps[Math.min(idx, (route?.steps.length ?? 1) - 1)];
   const toTurn = next && pos ? distanceKm(pos[0], pos[1], next.at[0], next.at[1]) : null;
+  const after = route && next && next.icon !== "arrive" ? route.steps[idx + 1] : undefined;
+  const gap = next && after ? distanceKm(next.at[0], next.at[1], after.at[0], after.at[1]) : null;
   const straight = pos ? distanceKm(pos[0], pos[1], dest[0], dest[1]) : null;
   const km = route ? Math.max(0, route.km) : straight;
   const arrived = straight != null && straight * 1000 <= 80;
@@ -343,8 +365,9 @@ export default function DriveMode({ target, stopInfo, label, sub, ref_, fee, pho
         </div>
       </header>
       <div className="dm-chips" aria-live="polite">
+        {pos && <span className="dm-speed" aria-label={`${Math.round(speed * 3.6)} kilometres per hour`}><b>{Math.round(speed * 3.6)}</b><small>km/h</small></span>}
+        {after && gap != null && gap < 1.5 && <span className="dm-chip then"><small>Then</small><span className="dm-mini"><Icon k={after.icon} /></span>{after.icon === "arrive" ? "Arrive" : after.text.split(" onto")[0]} · {fmtKm(gap)}</span>}
         {road && <span className="dm-chip">{road}</span>}
-        {pos && <span className="dm-chip">{Math.round(speed * 3.6)} km/h</span>}
         {rerouting && <span className="dm-chip warn">Re-routing…</span>}
         {offline && route && <span className="dm-chip warn"><WifiOff size={13} /> Offline route. Keep going, turns continue.</span>}
         {bat && !bat.charging && bat.level <= 0.2 && <span className={`dm-chip ${bat.level <= 0.1 ? "bad" : "warn"}`}><BatteryLow size={13} /> Battery {Math.round(bat.level * 100)}%{bat.level <= 0.1 ? ". Plug in soon." : ". Saving power."}</span>}
