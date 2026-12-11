@@ -58,6 +58,10 @@ export const MENU_KEYS: Record<string, string> = {
 /** Written by migration 0079 for every role. Until it exists, the menu keeps using the older role lists so nobody loses a page. */
 export const MENU_ON = "menu.on";
 
+/** Everyone except the super admin keeps the original five open groups. The eight foldable groups above are the super admin's menu. */
+export const LEGACY_GROUPS = ["Overview", "Marketplace", "Finance", "Growth & Engagement", "Administration"];
+export const LEGACY_GROUP: Record<string, string> = {"/admin": "Overview", "/admin/todo": "Overview", "/admin/me": "Overview", "/admin/my-reports": "Overview", "/admin/reports": "Overview", "/admin/activity": "Overview", "/admin/control": "Overview", "/admin/products": "Marketplace", "/admin/categories": "Marketplace", "/admin/suppliers": "Marketplace", "/admin/quotations": "Marketplace", "/admin/orders": "Marketplace", "/admin/deliveries": "Marketplace", "/admin/inventory": "Marketplace", "/admin/returns": "Marketplace", "/admin/reviews": "Marketplace", "/admin/sales": "Finance", "/admin/payments": "Finance", "/admin/commissions": "Finance", "/admin/marketing": "Growth & Engagement", "/admin/customers": "Growth & Engagement", "/admin/communication": "Growth & Engagement", "/admin/support": "Growth & Engagement", "/admin/website": "Administration", "/admin/staff": "Administration", "/admin/hr": "Administration", "/admin/settings": "Administration"};
+
 export const allowed = (item: NavItem, role: Role, can: (permission: string) => boolean = () => false, isSuper = false) => {
   if (item.hideWith && can(item.hideWith)) return false;
   if (item.superOnly) return isSuper;
