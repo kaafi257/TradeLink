@@ -9,6 +9,7 @@ import "./adminPages.css";
 import "../appThemes.css";
 import ThemePicker from "../components/ThemePicker";
 import NotificationBell from "./NotificationBell";
+import MfaGate from "../components/MfaGate";
 import NotifyWatcher from "../components/NotifyWatcher";
 import { AdminDataProvider, useAdmin } from "./AdminData";
 import { LEGACY_GROUP, LEGACY_GROUPS, NAV, NAV_GROUPS, allowed, currentItem } from "./nav";
@@ -270,5 +271,5 @@ export default function AdminLayout() {
       </Screen>
     );
   }
-  return <AdminDataProvider profile={profile}><Shell /></AdminDataProvider>;
+  return <MfaGate><AdminDataProvider profile={profile}><Shell /></AdminDataProvider></MfaGate>;
 }

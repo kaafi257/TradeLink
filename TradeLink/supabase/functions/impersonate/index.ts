@@ -3,6 +3,7 @@
 // Secrets: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (set automatically). The service-role key never reaches the browser.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
+import { requireAal2 } from "../_shared/aal2.ts";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
@@ -19,6 +20,7 @@ Deno.serve(async (req) => {
     const { data: actor } = await admin.from("profiles").select("role, active, full_name, email").eq("id", user.id).single();
     // Only an active super admin may use this. Being acted-as (a supplier, driver or customer) never passes.
     if (!actor || !actor.active || actor.role !== "super_admin") throw new Error("Only a super admin can act as another account");
+    await requireAal2(admin, authHeader, user.id);
     const b = await req.json();
     const who = actor.full_name || actor.email || user.email;
     const audit = (action: string, description: string, metadata: Record<string, unknown>) =>
