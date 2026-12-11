@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PAGE_SLUGS, cleanUrl, useSiteSettings } from "../../lib/siteSettings";
-import { Mail, Phone, ArrowRight, Building2, Check, MapPin, ChevronRight, ClipboardList, Clock, Download, Eye, Flame, Headphones, Heart, LogIn, Menu, Package, Plus, Search, ShoppingBag, Store, Sparkles, Tag, Trash2, User, Briefcase, X, Layers, MessageCircle, ArrowUpDown, ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
+import { Mail, Phone, ArrowRight, Building2, Check, MapPin, ChevronRight, ClipboardList, Clock, Download, Eye, Flame, Headphones, Heart, LogIn, Menu, Package, Plus, Search, ShoppingBag, Store, Sparkles, Tag, Trash2, User, Briefcase, X, Layers, MessageCircle, ArrowUpDown, ChevronDown, ChevronUp, SlidersHorizontal, Star } from "lucide-react";
 import { Brand, LogoMark } from "../../components/Brand";
 import { ContactIcons } from "../../components/ContactActions";
 import { ProductContact } from "../../components/ProductContact";
@@ -39,7 +39,69 @@ export type Shelf = {
   /** The publicly listed supplier a product comes from, and a way to open its page. */
   supplierOf?: (p: PublicProduct) => PublicSupplier | undefined;
   openSupplier?: (s: PublicSupplier) => void;
+  /** Customer star ratings: the published average, the stars this browser gave, and a way to give some. */
+  ratingOf?: (id: string) => { average: number; reviews: number } | undefined;
+  myStars?: (id: string) => number;
+  rate?: (id: string, stars: number, name: string, comment: string) => Promise<void>;
 };
+
+/** Small star line for a card: five stars filled to the average, and how many people rated. */
+export function StarLine({ id, shelf }: { id: string; shelf: Shelf }) {
+  const r = shelf.ratingOf?.(id);
+  if (!r || r.reviews < 1) return null;
+  return (
+    <span className="mk-stars" role="img" aria-label={`${r.average.toFixed(1)} out of 5 stars from ${r.reviews} ${r.reviews === 1 ? "rating" : "ratings"}`}>
+      <span className="mk-st-row" aria-hidden="true">
+        <span className="base">{[0, 1, 2, 3, 4].map(i => <Star key={i} size={13} />)}</span>
+        <span className="top" style={{ width: `${Math.round(r.average / 5 * 100)}%` }}>{[0, 1, 2, 3, 4].map(i => <Star key={i} size={13} />)}</span>
+      </span>
+      <b>{r.average.toFixed(1)}</b><small>({r.reviews})</small>
+    </span>
+  );
+}
+
+/** "Rate this product": tap 1 to 5 stars, add an optional comment. Saved for approval before it shows publicly. */
+export function RateBox({ p, shelf }: { p: PublicProduct; shelf: Shelf }) {
+  const mine = shelf.myStars?.(p.id) ?? 0;
+  const [hover, setHover] = useState(0);
+  const [pick, setPick] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [done, setDone] = useState(false);
+  if (!shelf.rate) return null;
+  const send = async () => {
+    setBusy(true); setErr("");
+    try { await shelf.rate!(p.id, pick, name, text); setDone(true); setOpen(false); }
+    catch (e) { setErr(e instanceof Error ? e.message : "Could not save your rating."); }
+    finally { setBusy(false); }
+  };
+  const shown = hover || pick || mine;
+  return (
+    <div className="mk-rate">
+      <div className="mk-rate-top">
+        <span>{done || mine ? "Your rating" : "Rate this product"}</span>
+        <span className="mk-rate-stars" onMouseLeave={() => setHover(0)}>
+          {[1, 2, 3, 4, 5].map(n => (
+            <button key={n} type="button" className={n <= shown ? "on" : ""} aria-label={`${n} star${n > 1 ? "s" : ""}`} aria-pressed={n === (pick || mine)}
+              onMouseEnter={() => setHover(n)} onClick={() => { setPick(n); setOpen(true); setDone(false); }}><Star size={22} /></button>
+          ))}
+        </span>
+      </div>
+      {open && (
+        <form className="mk-rate-form" onSubmit={e => { e.preventDefault(); void send(); }}>
+          <input value={name} maxLength={80} placeholder="Your name (optional)" aria-label="Your name" onChange={e => setName(e.target.value)} />
+          <textarea value={text} maxLength={500} rows={2} placeholder="Say a little about it (optional)" aria-label="Comment" onChange={e => setText(e.target.value)} />
+          {err && <p className="mk-rate-err" role="alert">{err}</p>}
+          <button className="mk-rate-send" disabled={busy || !pick}>{busy ? "Sending…" : `Send ${pick} star${pick > 1 ? "s" : ""}`}</button>
+        </form>
+      )}
+      {done && <p className="mk-rate-ok" role="status">Thank you! Your rating will show once our team approves it.</p>}
+    </div>
+  );
+}
 
 /** Fades a block in the first time it scrolls into view. */
 export function Reveal({ children, className = "", as: Tag = "div" }: { children: ReactNode; className?: string; as?: "div" | "section" }) {
@@ -331,6 +393,7 @@ export function MiniCard({ p, shelf }: { p: PublicProduct; shelf: Shelf }) {
       <div className="mk-info">
         <small className="mk-cat"><IconFor name={ind?.icon} size={12} />{shelf.catName(p)}</small>
         <h3><button onClick={() => shelf.open(p)}>{p.name}</button></h3>
+        <StarLine id={p.id} shelf={shelf} />
         <div className="mk-row">
           <Price p={p} mode={shelf.mode} />
           {fashion
@@ -366,6 +429,7 @@ export function CleanCard({ p, shelf, mode }: { p: PublicProduct; shelf: Shelf; 
       </div>
       <div className="info">
         <h3>{p.name}</h3>
+        <StarLine id={p.id} shelf={shelf} />
         {m === "individual" && now !== null
           ? <p className="price"><b>{money(now)}</b>{was !== null && <s>{money(was)}</s>}<small>/ {p.unit}</small></p>
           : <p className="price ask">Ask for price</p>}
@@ -647,10 +711,12 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
           )}
           {stockText && <div className="mk-stockrow"><Stock p={p} /><b className={`mk-stock-t ${p.stock_status}`}>{stockText}</b></div>}
           <div className="mk-titlerow"><h3>{p.name}</h3><button className={`mk-sq sm${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={18} /></button></div>
+          <StarLine id={p.id} shelf={shelf} />
           {p.brand && <p className="mk-brand">Brand: <b>{p.brand}</b></p>}
           {(() => { const { now, was } = priceOf(p); return shelf.mode === "individual" && now !== null && was !== null ? <p className="mk-save"><s>{money(was)}</s><b>-{Math.round((1 - now / was) * 100)}%</b> You save {money(was - now)}</p> : null; })()}
           <div className="mk-row"><Price p={p} mode={shelf.mode} />{shelf.mode === "individual" && <small className="mk-per">per {p.unit}</small>}</div>
           {p.description && <p className="mk-desc">{p.description}</p>}
+          <RateBox key={p.id} p={p} shelf={shelf} />
           <div className="mk-facts">
             {sup && <button type="button" className="mk-sup" title="Supplier" onClick={() => { onClose(); shelf.openSupplier?.(sup); }}><Building2 size={14} />{sup.name}</button>}
             <span><Package size={14} />{p.package_size || p.unit}</span>

@@ -15,6 +15,7 @@ import { track, trackState } from "../lib/track";
 import { applyCoupon } from "../lib/coupon";
 import { fetchCheckoutOptions, saveCheckoutCart } from "../lib/checkout";
 import { useWishlist } from "../lib/wishlist";
+import { useRatings } from "../lib/ratings";
 import { AnnouncementBar, BottomNav, ModeToggle, RfqBanner, RfqModal, TrackModal, TradeHeader, TradeNav, TradeRow } from "./market/Trade";
 import { isVideoUrl } from "../lib/promoMedia";
 import { BrowseCategories, LivePromos, LandingHero, type AdSlide, type HeroPromo, PromoBanners, TrustNewsletter, WideBanners, CategoryDeals } from "./market/Landing";
@@ -434,7 +435,9 @@ export default function PublicHome() {
   }, [products]);
   const starIds = useMemo(() => new Set(starred.filter(x => x.kind === "product").map(x => x.ref_id)), [starred]);
 
+  const ratings = useRatings();
   const shelf: Shelf = {
+    ratingOf: ratings.get, myStars: ratings.mine, rate: ratings.rate,
     mode, products: visible, industries: mInds, categories: cats, bestIds,
     indOf: indOfP, catName: p => catById.get(catKey(p))?.name ?? p.category, isFashion: () => false,
     inRequest: inCart, addToRequest, wished: wish.has, toggleWish: wish.toggle, open: setQuick,
