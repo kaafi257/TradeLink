@@ -1175,3 +1175,10 @@
 
 /* Super admin's Control Center sits above the groups. */
 .admin-layout .nav-pinned{margin:2px 0 8px;border:1px solid #ffffff2e;border-radius:12px}
+
+/* Tighter menu: less empty space between one group and the next. */
+.admin-layout .nav-group{gap:0}
+.admin-layout .nav-group+.nav-group{margin-top:0}
+.admin-layout p.nav-group-title{margin:12px 14px 4px}
+.admin-layout .nav-group:first-child p.nav-group-title{margin-top:4px}
+.admin-layout button.nav-group-title{margin:0 14px;padding:9px 0}
