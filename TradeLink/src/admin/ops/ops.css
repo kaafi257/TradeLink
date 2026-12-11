@@ -463,3 +463,17 @@
 .admin-layout .drs-cities{grid-row:2;grid-column:1/-1;gap:5px;padding-top:0}
 .admin-layout .drs-cities .ops-pill{min-height:30px;padding:0 10px;font-size:12.5px;box-shadow:none}
 @media(max-width:700px){.admin-layout .drs-card{grid-template-columns:auto minmax(0,1fr)}.admin-layout .drs-act{grid-row:2;grid-column:1/-1;justify-content:space-between}.admin-layout .drs-cities{grid-row:3}}
+
+/* Prices: what needs attention, and fee vs driver pay vs what TradeLink keeps. */
+.admin-layout .prc-att{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.admin-layout .prc-att li{padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.4;border:1px solid #dbe5f3;background:#fff;color:#3d4d63;border-left-width:4px}
+.admin-layout .prc-att li.warn{border-left-color:#d4351c;background:#fff6f5;color:#7a1d12}
+.admin-layout .prc-att li.info{border-left-color:#1479c2}
+.admin-layout .prc-ok{margin:0;padding:9px 12px;border-radius:12px;background:#eaf6ef;color:#0d6b43;font-weight:600;font-size:13px}
+.admin-layout .prc-cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.admin-layout .prc-cmp>div{background:#f4f8fe;border:1px solid #dbe5f3;border-radius:12px;padding:8px 10px;display:grid;gap:1px}
+.admin-layout .prc-cmp span{font:700 11.5px 'DM Sans',sans-serif;color:#55657d;text-transform:uppercase;letter-spacing:.05em}
+.admin-layout .prc-cmp b{font:800 15px 'DM Sans',sans-serif;color:#0b1f3a}
+.admin-layout .prc-cmp small{font-size:12px;color:#3d4d63}.admin-layout .prc-cmp small i{font-style:normal;font-weight:800;color:#0d6b43}
+.admin-layout .prc-cmp .neg{background:#fff6f5;border-color:#f1b9b2}.admin-layout .prc-cmp .neg small i{color:#b42318}
+@media(max-width:560px){.admin-layout .prc-cmp{grid-template-columns:1fr}}
