@@ -167,6 +167,9 @@ body:has(.modal-backdrop){overflow:hidden}
 @media (prefers-reduced-motion:reduce){.mk-orbit .pulse,.cmp-box,.fx-stock.low i,.fd-stock.in i::after{animation:none!important}}
 
 /* App feel: the page itself does not pinch-zoom or slide sideways. Maps and photo viewers handle their own touch. */
-html,body{overflow-x:hidden;overscroll-behavior-x:none;-webkit-text-size-adjust:100%}
+/* Only the page (html) hides sideways overflow. overflow-x on body too would turn body into a scroll box and break the admin sidebar's position:sticky. */
+html{overflow-x:hidden}
+html,body{overscroll-behavior-x:none;-webkit-text-size-adjust:100%}
+body{overflow-x:clip}
 body{touch-action:pan-x pan-y}
 .leaflet-container,.dm-stage,.ops-map{touch-action:none}
