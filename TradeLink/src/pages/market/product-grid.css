@@ -105,3 +105,27 @@ html .public-site .mk-sort select{font-size:14px;font-weight:600}
   html .public-site .tl-theme button::after{content:"";position:absolute;inset:-13px}
   html .public-site .mk-shop-now .chip{min-height:44px}
 }
+
+/* ---- customer star ratings ---- */
+.mk-stars{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#5c6b63;line-height:1;margin:3px 0 2px}
+.mk-stars b{color:#1d2a23;font-weight:800}
+.mk-stars small{color:#7a877f;font-size:11.5px}
+.mk-st-row{position:relative;display:inline-block;line-height:0}
+.mk-st-row span{display:inline-flex;gap:1px}
+.mk-st-row svg{fill:currentColor;stroke:none;flex:none}
+.mk-st-row .base{color:#d3dad5}
+.mk-st-row .top{position:absolute;left:0;top:0;overflow:hidden;color:#f5a524}
+.mk-rate{margin:12px 0 4px;padding:12px;border:1px solid #e3e9e5;border-radius:12px;background:#fafcfb}
+.mk-rate-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#1d2a23}
+.mk-rate-stars{display:inline-flex;gap:2px}
+.mk-rate-stars button{border:0;background:none;padding:3px;cursor:pointer;color:#c3ccc6;line-height:0;border-radius:6px}
+.mk-rate-stars button svg{fill:transparent}
+.mk-rate-stars button.on{color:#f5a524}
+.mk-rate-stars button.on svg{fill:currentColor}
+.mk-rate-stars button:focus-visible{outline:2px solid #19c37d;outline-offset:1px}
+.mk-rate-form{display:grid;gap:8px;margin-top:10px}
+.mk-rate-form input,.mk-rate-form textarea{width:100%;font:inherit;font-size:14px;padding:9px 11px;border:1px solid #d5ddd8;border-radius:9px;background:#fff;resize:vertical}
+.mk-rate-send{justify-self:start;border:0;border-radius:999px;padding:9px 18px;background:#0a5c3a;color:#fff;font-weight:800;cursor:pointer}
+.mk-rate-send:disabled{opacity:.55;cursor:default}
+.mk-rate-ok{margin:8px 0 0;font-size:13px;color:#0a5c3a}
+.mk-rate-err{margin:0;font-size:13px;color:#b42318}
