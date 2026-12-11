@@ -2,6 +2,7 @@ import { Truck, UserRound, ScanLine, Package, Wallet, ChevronDown, Check, Minus,
 import { qrPath } from "../../lib/qr";
 import { useState } from "react";
 import { photoUrl, requireSupabase } from "../../lib/supabase";
+import { ProductPhoto } from "../../components/ProductPhoto";
 import { useLoad } from "./ops";
 
 export type Pkg = { id: string; n: number; code: string; pickedUp: boolean };
@@ -98,9 +99,7 @@ export default function Pickups() {
                 <summary><span>Items · {p.lines?.length || 1}</span><ChevronDown size={18} /></summary>
                 {p.lines?.length ? p.lines.map((l, i) => (
                   <div key={i} className="sp-pc-line">
-                    {photoUrl(l.image) ? (
-                      <button type="button" className="sp-pc-img big" aria-label={`View ${l.name} picture`} onClick={() => setZoom({ src: photoUrl(l.image) ?? "", name: l.name })}><img src={photoUrl(l.image) ?? ""} alt={l.name} loading="lazy" /></button>
-                    ) : <span className="sp-pc-img big"><Package size={28} /></span>}
+                    <button type="button" className="sp-pc-img big" aria-label={`View ${l.name} picture`} onClick={() => l.image && setZoom({ src: photoUrl(l.image) ?? "", name: l.name })}><ProductPhoto value={l.image} alt={l.name} size={28} /></button>
                     <div>
                       <b>{l.name}</b>
                       <span className="sp-pc-tags">{l.size ? <em>{l.size}</em> : null}{l.brand ? <em>{l.brand}</em> : null}</span>

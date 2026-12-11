@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { ImageOff } from "lucide-react";
 import { photoUrl, requireSupabase } from "../lib/supabase";
+import { ProductPhoto } from "../components/ProductPhoto";
 import { useAdmin } from "./AdminData";
 import { useLoad } from "./suite";
 import "./order-items.css";
@@ -31,9 +31,7 @@ export default function OrderItems({ orderNumber }: { orderNumber: string }) {
           const src = photoUrl(l.products?.image_url);
           return (
             <li key={i}>
-              {src
-                ? <button type="button" className="oi-img" aria-label={`Enlarge ${l.product_name}`} onClick={() => setZoom({ src, name: l.product_name })}><img src={src} alt="" loading="lazy" decoding="async" /></button>
-                : <span className="oi-img none" aria-hidden="true"><ImageOff size={20} /></span>}
+              <button type="button" className="oi-img" aria-label={`Enlarge ${l.product_name}`} onClick={() => src && setZoom({ src, name: l.product_name })}><ProductPhoto value={l.products?.image_url} size={20} /></button>
               <span className="oi-t"><b>{l.product_name}</b><small>{[l.products?.package_size, `${num(l.quantity)} ${l.unit} × ${etb(l.unit_price)}`].filter(Boolean).join(" · ")}</small></span>
               <em>{etb(l.line_total)}</em>
             </li>);
