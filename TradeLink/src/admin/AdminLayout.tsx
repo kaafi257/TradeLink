@@ -78,7 +78,7 @@ function CommissionsHome() {
 }
 
 function Shell() {
-  const { profile, search, setSearch, newQuoteCount, notice, can } = useAdmin();
+  const { profile, search, setSearch, newQuoteCount, notice, can, loading } = useAdmin();
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -137,6 +137,8 @@ function Shell() {
   useEffect(() => { if (searchOpen) searchRef.current?.focus(); }, [searchOpen]);
 
   const g = (roles: Role[], el: ReactNode) => <Guard role={role} roles={roles}>{el}</Guard>;
+  // A page the owner can show or hide in Settings: opened only while the role is allowed to see it in the menu.
+  const gm = (path: string, el: ReactNode) => { if (loading) return <div className="page-skel" aria-busy="true"><i /><i /><i /></div>; const it = NAV.find(n => n.path === path); return it && !allowed(it, role, can, !!profile.super) ? <Navigate to="/admin" replace /> : <>{el}</>; };
 
   return (
     <div className={`admin-layout${collapsed && wide ? " collapsed" : ""}${mobileNav ? " nav-open" : ""}`}>
@@ -195,25 +197,25 @@ function Shell() {
           <PageBoundary key={pathname}><Suspense fallback={<div className="page-skel" aria-busy="true"><i /><i /><i /></div>}><Routes>
             <Route index element={role === "delivery" || role === "dispatcher" ? <Navigate to="/admin/deliveries" replace /> : role === "finance" ? <Navigate to="/admin/payments" replace /> : <Dashboard />} />
             <Route path="control" element={profile.super ? <ControlCenter /> : <Navigate to="/admin" replace />} />
-            <Route path="products" element={g(["owner", "manager", "sales", "inventory"], <Products />)} />
-            <Route path="categories" element={g(["owner", "manager", "inventory"], <Categories />)} />
+            <Route path="products" element={gm("/admin/products", <Products />)} />
+            <Route path="categories" element={gm("/admin/categories", <Categories />)} />
             <Route path="suppliers" element={<SupplierHub />} />
             <Route path="supplier-ops" element={<Navigate to="/admin/suppliers?tab=operations" replace />} />
-            <Route path="quotations" element={g(["owner", "manager", "sales"], <Quotations />)} />
-            <Route path="orders" element={g(["owner", "manager", "sales", "finance"], <Orders />)} />
-            <Route path="deliveries" element={g(["owner", "manager", "sales", "delivery", "dispatcher", "finance"], <Deliveries />)} />
-            <Route path="sales" element={g(["owner", "manager", "sales"], <SalesPage />)} />
+            <Route path="quotations" element={gm("/admin/quotations", <Quotations />)} />
+            <Route path="orders" element={gm("/admin/orders", <Orders />)} />
+            <Route path="deliveries" element={gm("/admin/deliveries", <Deliveries />)} />
+            <Route path="sales" element={gm("/admin/sales", <SalesPage />)} />
             <Route path="todo" element={<Todo />} />
-            <Route path="staff" element={g(["owner", "manager"], <Staff />)} />
+            <Route path="staff" element={gm("/admin/staff", <Staff />)} />
             <Route path="hr" element={g(["owner"], <HR />)} />
             <Route path="me" element={<MyProfile />} />
             <Route path="my-reports" element={<StaffReports />} />
-            <Route path="inventory" element={g(["owner", "manager", "inventory"], <Inventory />)} />
-            <Route path="reports" element={g(["owner", "manager"], <Reports />)} />
-            <Route path="communication" element={g(["owner", "manager", "sales"], <Communication />)} />
-            <Route path="customers" element={g(["owner", "manager", "sales"], <Customers />)} />
-            <Route path="activity" element={g(["owner", "manager"], <ActivityLog />)} />
-            <Route path="settings" element={g(["owner", "manager"], <SettingsPage />)} />
+            <Route path="inventory" element={gm("/admin/inventory", <Inventory />)} />
+            <Route path="reports" element={gm("/admin/reports", <Reports />)} />
+            <Route path="communication" element={gm("/admin/communication", <Communication />)} />
+            <Route path="customers" element={gm("/admin/customers", <Customers />)} />
+            <Route path="activity" element={gm("/admin/activity", <ActivityLog />)} />
+            <Route path="settings" element={gm("/admin/settings", <SettingsPage />)} />
             <Route path="payments" element={<PermGuard perm="payments.view"><Payments /></PermGuard>} />
             <Route path="commissions" element={<PermGuard perm="commissions.manage"><CommissionsHome /></PermGuard>} />
             <Route path="returns" element={<PermGuard perm="returns.manage"><Returns /></PermGuard>} />

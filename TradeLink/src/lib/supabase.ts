@@ -104,6 +104,26 @@ export const PERMISSIONS: { key: string; label: string }[] = [
   { key: "reviews.moderate", label: "Moderate product reviews" },
   { key: "website.manage", label: "Manage website banners" },
   { key: "support.manage", label: "Answer customer support tickets" },
+  // Menu pages: switch on to show the page in this role's menu, switch off to hide it. Data rules still apply inside each page.
+  { key: "menu.todo", label: "Menu: To do" },
+  { key: "menu.reports", label: "Menu: Reports & Analytics" },
+  { key: "menu.activity", label: "Menu: Activity Log" },
+  { key: "menu.products", label: "Menu: Products" },
+  { key: "menu.categories", label: "Menu: Categories" },
+  { key: "menu.suppliers", label: "Menu: Suppliers" },
+  { key: "menu.quotations", label: "Menu: Quotations" },
+  { key: "menu.orders", label: "Menu: Orders" },
+  { key: "menu.deliveries", label: "Menu: Deliveries" },
+  { key: "menu.inventory", label: "Menu: Inventory" },
+  { key: "menu.sales", label: "Menu: Sales" },
+  { key: "menu.customers", label: "Menu: Customers" },
+  { key: "menu.communication", label: "Menu: Communication" },
+  { key: "menu.staff", label: "Menu: Staff Management" },
+  { key: "menu.settings", label: "Menu: Settings" },
+  // Driver app
+  { key: "driver.earn", label: "Driver app: Earnings tab" },
+  { key: "driver.drive", label: "Driver app: Drive mode (in-app navigation)" },
+  { key: "driver.report", label: "Driver app: Report a problem" },
 ];
 /** Daily sales total from the sales_by_day() database function. */
 export type SalesPoint = { sold_at: string; total_amount: number };

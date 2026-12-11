@@ -26,3 +26,20 @@
 .admin-layout .stp-row:has(input:disabled){opacity:.75;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.admin-layout .stp-row em,.admin-layout .stp-row em::before{transition:none}}
 @media(max-width:760px){.admin-layout .stp-wrap{grid-template-columns:1fr}.admin-layout .stp-roles{grid-auto-flow:column;grid-auto-columns:minmax(130px,1fr);overflow-x:auto;position:static;padding-bottom:4px}}
+
+/* Live menu preview */
+.admin-layout .stp-wrap{grid-template-columns:230px minmax(0,1fr) 250px}
+.admin-layout .stp-prev{position:sticky;top:78px;background:#fff;border:1px solid #c9d7e8;border-radius:16px;padding:14px;display:grid;gap:10px}
+.admin-layout .stp-prev h4{margin:0;font:700 13px 'DM Sans',sans-serif;color:#0b1f3a}
+.admin-layout .stp-side{background:#0b2a4a;border-radius:12px;padding:10px;display:grid;gap:8px;max-height:460px;overflow:auto}
+.admin-layout .stp-side p{margin:0 0 3px;font:700 10px 'DM Sans',sans-serif;letter-spacing:.7px;text-transform:uppercase;color:#7f9bbd}
+.admin-layout .stp-side span{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;color:#e6eefa;font:500 13px 'DM Sans',sans-serif;animation:stpIn .25s ease}
+.admin-layout .stp-phone{border:3px solid #0b1f3a;border-radius:20px;overflow:hidden;background:#f2f6fb}
+.admin-layout .stp-screen{height:120px;padding:10px;display:grid;gap:8px}.admin-layout .stp-screen i{background:#dfe8f4;border-radius:8px}
+.admin-layout .stp-bar{display:grid;background:#fff;border-top:1px solid #d5dfef}
+.admin-layout .stp-bar span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;font:600 11px 'DM Sans',sans-serif;color:#0b1f3a;animation:stpIn .25s ease}
+.admin-layout .stp-feat{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:500 13px 'DM Sans',sans-serif;color:#8a98ad}
+.admin-layout .stp-feat li:before{content:"✕ ";color:#c0392b}.admin-layout .stp-feat li.on{color:#0b1f3a}.admin-layout .stp-feat li.on:before{content:"✓ ";color:#12a06b}
+@keyframes stpIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@media(max-width:1180px){.admin-layout .stp-wrap{grid-template-columns:230px minmax(0,1fr)}.admin-layout .stp-prev{grid-column:1 / -1;position:static}}
+@media(max-width:760px){.admin-layout .stp-wrap{grid-template-columns:1fr}}

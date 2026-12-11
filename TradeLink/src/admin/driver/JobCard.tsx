@@ -3,6 +3,7 @@ import { Camera, Check, ScanLine, PackageCheck, Clock, Home, MapPin, Car, Packag
 import { callRpc } from "../suite";
 import { distanceKm } from "../../lib/gps";
 import { useAdmin } from "../AdminData";
+import { MENU_ON } from "../nav";
 import DriveMode from "./DriveMode";
 import { FAIL_KINDS, ProofSheet, ReasonSheet, ScanSheet } from "./Sheets";
 import { etb, type Ctx, type Job } from "./types";
@@ -28,7 +29,8 @@ export type CancelReq = { status: string; decision_note: string | null };
 export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: ReactNode; req?: CancelReq }) {
   const [sheet, setSheet] = useState<"" | "reject" | "cancel" | "proof" | "scan">("");
   const [drive, setDrive] = useState(false);
-  const { notify } = useAdmin();
+  const { notify, can } = useAdmin();
+  const mayDrive = !can(MENU_ON) || can("driver.drive");
   const step = STEP(j);
   // Before pickup the next stop is the supplier; after pickup it is the customer.
   const toCustomer = j.pickedUp || j.status === "in_transit";
@@ -119,7 +121,7 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
       )}
       {step >= 2 && (
         <div className="dv-row">
-          {target && <button type="button" className="dv-big blue" onClick={() => setDrive(true)}><Car size={18} /> Drive mode</button>}
+          {target && mayDrive && <button type="button" className="dv-big blue" onClick={() => setDrive(true)}><Car size={18} /> Drive mode</button>}
           {j.phone && <a className="dv-big soft" href={`tel:${j.phone}`}><PhoneCall size={18} /> Call</a>}
         </div>
       )}

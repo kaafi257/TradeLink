@@ -48,8 +48,26 @@ export const NAV: NavItem[] = [
   { path: "/admin/settings", label: "Settings", icon: Settings, group: "Administration", roles: ["owner", "manager"] },
 ];
 
-export const allowed = (item: NavItem, role: Role, can: (permission: string) => boolean = () => false, isSuper = false) =>
-  item.hideWith && can(item.hideWith) ? false : item.superOnly ? isSuper : item.roles === "all" || item.roles.includes(role) || (!!item.perm && can(item.perm));
+/** Menu permission of each page the owner can show or hide per role in Settings. Pages not listed here are always shown to the roles they are meant for. */
+export const MENU_KEYS: Record<string, string> = {
+  "/admin/todo": "menu.todo", "/admin/reports": "menu.reports", "/admin/activity": "menu.activity", "/admin/products": "menu.products",
+  "/admin/categories": "menu.categories", "/admin/suppliers": "menu.suppliers", "/admin/quotations": "menu.quotations", "/admin/orders": "menu.orders",
+  "/admin/deliveries": "menu.deliveries", "/admin/inventory": "menu.inventory", "/admin/sales": "menu.sales", "/admin/customers": "menu.customers",
+  "/admin/communication": "menu.communication", "/admin/staff": "menu.staff", "/admin/settings": "menu.settings",
+};
+/** Written by migration 0079 for every role. Until it exists, the menu keeps using the older role lists so nobody loses a page. */
+export const MENU_ON = "menu.on";
+
+export const allowed = (item: NavItem, role: Role, can: (permission: string) => boolean = () => false, isSuper = false) => {
+  if (item.hideWith && can(item.hideWith)) return false;
+  if (item.superOnly) return isSuper;
+  if (item.roles === "all") return true;
+  // Drivers and delivery managers start on Deliveries, so it can never be taken from them (that would be a redirect loop).
+  if (item.path === "/admin/deliveries" && (role === "delivery" || role === "dispatcher")) return true;
+  const key = MENU_KEYS[item.path];
+  const byRole = key && can(MENU_ON) ? can(key) : item.roles.includes(role);
+  return byRole || (!!item.perm && can(item.perm));
+};
 
 /** Longest matching path wins, so "/admin/supplier-ops" is not mistaken for "/admin/suppliers". */
 export const currentItem = (pathname: string) =>

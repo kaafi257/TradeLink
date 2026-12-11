@@ -4,6 +4,8 @@ import { PageHeading } from "../../components/ui";
 import { PERMISSIONS, errorText, requireSupabase, type Role } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { Tabs } from "../suite";
+import MenuPreview from "./MenuPreview";
+import { MENU_ON } from "../nav";
 import "./settingsPro.css";
 
 const ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "finance", "staff"];
@@ -25,7 +27,10 @@ const GROUPS: { title: string; keys: string[] }[] = [
   { title: "Money", keys: ["payments.verify", "payments.view", "payments.manage", "commissions.manage"] },
   { title: "Customers and website", keys: ["support.manage", "returns.manage", "reviews.moderate", "marketing.manage", "website.manage"] },
   { title: "Reports", keys: ["reports.view", "reports.sensitive"] },
+  { title: "Staff menu: pages shown", keys: ["menu.todo", "menu.reports", "menu.activity", "menu.products", "menu.categories", "menu.suppliers", "menu.quotations", "menu.orders", "menu.deliveries", "menu.inventory", "menu.sales", "menu.customers", "menu.communication", "menu.staff", "menu.settings"] },
+  { title: "Driver app", keys: ["driver.earn", "driver.drive", "driver.report"] },
 ];
+const isMenuKey = (k: string) => k.startsWith("menu.") || k.startsWith("driver.");
 
 export default function SettingsPage() {
   const { profile, notify, reload } = useAdmin();
@@ -62,6 +67,8 @@ export default function SettingsPage() {
   const groups = [...GROUPS.map(g => ({ ...g, keys: g.keys.filter(k => label.has(k)) })), { title: "Other", keys: PERMISSIONS.map(p => p.key).filter(k => !listed.has(k)) }].filter(g => g.keys.length);
   const count = (r: string) => PERMISSIONS.filter(p => granted?.has(key(r, p.key))).length;
   const ri = ROLE[role];
+  const menuReady = !!granted && [...granted].some(k => k.endsWith(`|${MENU_ON}`));
+  const has = (p: string) => !!granted?.has(key(role, p));
 
   return (
     <div className="stp">
@@ -87,8 +94,9 @@ export default function SettingsPage() {
               </button>))}
           </div>
           <section className="stp-panel" style={{ "--rc": ri.color } as CSSProperties}>
-            <header><span className="stp-dot" /><div><h3>{ri.label}</h3><p>{ri.hint} Anything switched on here is added to the pages this role already opens.</p></div></header>
-            {groups.map(g => (
+            <header><span className="stp-dot" /><div><h3>{ri.label}</h3><p>{ri.hint} Switch a page on and it appears in this role's menu at once; switch it off and it disappears.</p></div></header>
+            {granted && !menuReady && <p className="stp-lock on"><Lock size={16} /> Menu switches turn on after migration 0079 is run in Supabase. Until then every role keeps its usual pages.</p>}
+            {groups.filter(g => role === "delivery" ? g.title !== "Staff menu: pages shown" || false : g.title !== "Driver app").map(g => (
               <fieldset key={g.title} className="stp-group">
                 <legend>{g.title}</legend>
                 {g.keys.map(k => {
@@ -96,12 +104,13 @@ export default function SettingsPage() {
                   return (
                     <label key={k} className={`stp-row${on ? " on" : ""}`}>
                       <span>{label.get(k) ?? k}</span>
-                      <input type="checkbox" role="switch" checked={on} disabled={!isOwner || granted === null || busy === key(role, k)} onChange={e => void toggle(role, k, e.target.checked)} />
+                      <input type="checkbox" role="switch" checked={on} disabled={!isOwner || granted === null || busy === key(role, k) || (isMenuKey(k) && !menuReady)} onChange={e => void toggle(role, k, e.target.checked)} />
                       <em aria-hidden="true">{on && <Check size={13} />}</em>
                     </label>);
                 })}
               </fieldset>))}
           </section>
+          <MenuPreview role={role} has={has} label={ri.label.toLowerCase()} />
         </div>
       )}
 
@@ -111,7 +120,7 @@ export default function SettingsPage() {
             <thead><tr><th>Action</th>{ROLES.map(r => <th key={r}>{ROLE[r].label}</th>)}</tr></thead>
             <tbody>{PERMISSIONS.map(p => (
               <tr key={p.key}><td data-label="Action">{p.label}</td>{ROLES.map(r => (
-                <td key={r} data-label={ROLE[r].label}><input type="checkbox" aria-label={`${ROLE[r].label}: ${p.label}`} disabled={!isOwner || granted === null} checked={granted?.has(key(r, p.key)) ?? false} onChange={e => void toggle(r, p.key, e.target.checked)} /></td>
+                <td key={r} data-label={ROLE[r].label}><input type="checkbox" aria-label={`${ROLE[r].label}: ${p.label}`} disabled={!isOwner || granted === null || (isMenuKey(p.key) && !menuReady)} checked={granted?.has(key(r, p.key)) ?? false} onChange={e => void toggle(r, p.key, e.target.checked)} /></td>
               ))}</tr>
             ))}</tbody>
           </table></div>
