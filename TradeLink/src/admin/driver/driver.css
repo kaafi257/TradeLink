@@ -267,3 +267,16 @@
 .dm.dm-night .dm-box{background:#1d2c3f}.dm.dm-night .dm-box small,.dm.dm-night .dm-box em{color:#9fb0c8}.dm.dm-night .dm-box b{color:#fff}
 .dm.dm-night .dm-dest b{color:#fff}.dm.dm-night .dm-dest small{color:#9fb0c8}
 .dm.dm-night .dm-cb{background:#14202e;color:#cfe0f5}.dm.dm-night .dm-cb.on{color:#5ba8ee}
+
+/* 3D drive view: calmer map, readable speed, "then" preview, fog at the horizon */
+.dm-stage.d3 .leaflet-tile-pane{filter:saturate(.7) contrast(.97) brightness(1.02)}
+.dm-sky{height:150px;background:linear-gradient(#dfeaf6 0,#dfeaf6e6 35%,#dfeaf600 100%)}
+.dm-speed{pointer-events:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:#fff;color:#0b1f3a;box-shadow:0 3px 12px #0b1f3a55;border:3px solid #0b1f3a;line-height:1}
+.dm-speed b{font:800 24px/1 'DM Sans',sans-serif;font-variant-numeric:tabular-nums}.dm-speed small{font:700 10px/1 'DM Sans',sans-serif;color:#4a5b78;margin-top:2px}
+.dm-chip.then{background:#0b1f3a;color:#fff;gap:6px}
+.dm-chip.then small{font:700 11px 'DM Sans',sans-serif;color:#9fb0c8;text-transform:uppercase;letter-spacing:.4px}
+.dm-mini{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#1479c2}.dm-mini svg{width:15px;height:15px}
+.dm-chips{align-items:center}
+.dm.dm-night .dm-speed{background:#14202e;color:#fff;border-color:#5ba8ee}.dm.dm-night .dm-speed small{color:#9fb0c8}
+.dm.dm-night .dm-sky{background:linear-gradient(#1c2430 0,#1c2430e6 35%,#1c243000 100%)}
+.dm.dm-night .dm-stage{background:#1c2430}
