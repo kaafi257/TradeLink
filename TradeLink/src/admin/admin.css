@@ -1167,7 +1167,8 @@
 .admin-layout button.nav-group-title:focus-visible{outline:2px solid #7cc4f5;outline-offset:2px;border-radius:6px}
 .admin-layout button.nav-group-title svg{flex:none;transition:transform .2s ease}
 .admin-layout button.nav-group-title[aria-expanded="false"] svg{transform:rotate(-90deg)}
-.admin-layout .nav-items{display:flex;flex-direction:column;gap:2px}
-.admin-layout .nav-items[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){.admin-layout button.nav-group-title svg{transition:none}}
+.admin-layout .nav-items{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .26s ease,visibility .26s}
+.admin-layout .nav-items.open{grid-template-rows:1fr;visibility:visible}
+.admin-layout .nav-items>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+@media(prefers-reduced-motion:reduce){.admin-layout button.nav-group-title svg,.admin-layout .nav-items{transition:none}}
 @media (min-width:901px){.admin-layout.collapsed button.nav-group-title{width:auto;padding:0;margin:0}}

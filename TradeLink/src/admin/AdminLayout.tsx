@@ -106,11 +106,10 @@ function Shell() {
   const visible = NAV.filter(item => allowed(item, role, can, !!profile.super));
   const displayName = profile.full_name || profile.email;
 
-  // Menu groups fold. The group with the current page is always open; the person's own choices are remembered.
-  const [openG, setOpenG] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem("tl-admin-groups") || "{}") as Record<string, boolean>; } catch { return {}; } });
-  const saveG = (n: Record<string, boolean>) => { try { localStorage.setItem("tl-admin-groups", JSON.stringify(n)); } catch { /* storage blocked */ } return n; };
-  const isOpen = (g: string) => (collapsed && wide) || (openG[g] ?? (g === "Home" || g === current?.group));
-  useEffect(() => { if (current && openG[current.group] === false) setOpenG(o => saveG({ ...o, [current.group]: true })); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Menu groups drop down one at a time. The group of the page you are on opens by itself; every other group starts folded.
+  const [openG, setOpenG] = useState<string | null>(null);
+  const isOpen = (g: string) => (collapsed && wide) || (openG ?? current?.group) === g;
+  useEffect(() => { setOpenG(null); }, [pathname]);
 
   // A new page closes the drawer and the phone search row.
   useEffect(() => { setMobileNav(false); setSearchOpen(false); }, [pathname]);
@@ -148,17 +147,17 @@ function Shell() {
     <div className={`admin-layout${collapsed && wide ? " collapsed" : ""}${mobileNav ? " nav-open" : ""}`}>
       <aside id="admin-sidebar" className={`sidebar ${mobileNav ? "show" : ""}`}>
         <div className="sidebar-brand"><Brand light /></div>
-        <nav className="side-nav" aria-label="Admin navigation" ref={navRef}>
+        <nav className="side-nav" aria-label="Admin navigation" ref={navRef} onTransitionEnd={e => { if ((e.target as HTMLElement).classList.contains("nav-items")) placeMarker(); }}>
           <i className="nav-marker" aria-hidden="true" />
           {NAV_GROUPS.map(group => {
             const items = visible.filter(i => i.group === group);
             if (!items.length) return null;
             return (
               <div className="nav-group" key={group} role="group" aria-label={group}>
-                <button type="button" className="nav-group-title" aria-expanded={isOpen(group)} aria-controls={`ng-${group}`} onClick={() => setOpenG(o => saveG({ ...o, [group]: !isOpen(group) }))}>
+                <button type="button" className="nav-group-title" aria-expanded={isOpen(group)} aria-controls={`ng-${group}`} onClick={() => setOpenG(isOpen(group) ? "" : group)}>
                   <span>{group}</span><ChevronDown size={14} aria-hidden="true" />
                 </button>
-                <div className="nav-items" id={`ng-${group}`} hidden={!isOpen(group)}>
+                <div className={`nav-items${isOpen(group) ? " open" : ""}`} id={`ng-${group}`}><div>
                 {items.map(item => {
                   const Icon = item.icon;
                   return (
@@ -168,7 +167,7 @@ function Shell() {
                     </NavLink>
                   );
                 })}
-                </div>
+                </div></div>
               </div>
             );
           })}
