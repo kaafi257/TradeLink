@@ -11,7 +11,7 @@ export const NAV_GROUPS: NavGroup[] = ["Home", "Sell", "Catalogue", "Money", "Cu
  * A page is shown to a role listed in `roles`, or (when `perm` is set) to anyone whose role has been granted that permission in Settings.
  * Pages with only `perm` are the newer finance, trust and engagement tools: the owner always has them and decides who else does.
  */
-export type NavItem = { path: string; label: string; icon: typeof Home; group: NavGroup; roles: Role[] | "all"; perm?: string; hideWith?: string; end?: boolean; superOnly?: boolean };
+export type NavItem = { path: string; label: string; icon: typeof Home; group: NavGroup; roles: Role[] | "all"; perm?: string; hideWith?: string; pinned?: boolean; end?: boolean; superOnly?: boolean };
 
 /** Mirrors the database row-level security, so people only see pages their role can actually use. */
 export const NAV: NavItem[] = [
@@ -19,7 +19,7 @@ export const NAV: NavItem[] = [
   { path: "/admin/todo", label: "To do", icon: ListChecks, group: "Home", roles: ["owner", "manager", "sales", "inventory", "finance"], perm: "payments.verify" },
   { path: "/admin/me", label: "My profile", icon: BadgeCheck, group: "Home", roles: "all" },
   { path: "/admin/my-reports", label: "Staff reports", icon: MessageSquareText, group: "Team", roles: "all" },
-  { path: "/admin/control", label: "Control Center", icon: LayoutDashboard, group: "Insights", roles: [], superOnly: true },
+  { path: "/admin/control", label: "Control Center", icon: LayoutDashboard, group: "Insights", roles: [], superOnly: true, pinned: true },
   { path: "/admin/reports", label: "Reports & Analytics", icon: ChartNoAxesCombined, group: "Insights", roles: ["owner", "manager"] },
   { path: "/admin/activity", label: "Activity Log", icon: ActivityIcon, group: "Insights", roles: ["owner", "manager"] },
 

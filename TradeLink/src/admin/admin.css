@@ -1172,3 +1172,6 @@
 .admin-layout .nav-items>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:2px}
 @media(prefers-reduced-motion:reduce){.admin-layout button.nav-group-title svg,.admin-layout .nav-items{transition:none}}
 @media (min-width:901px){.admin-layout.collapsed button.nav-group-title{width:auto;padding:0;margin:0}}
+
+/* Super admin's Control Center sits above the groups. */
+.admin-layout .nav-pinned{margin:2px 0 8px;border:1px solid #ffffff2e;border-radius:12px}

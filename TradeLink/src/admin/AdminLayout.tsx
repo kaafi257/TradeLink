@@ -152,8 +152,15 @@ function Shell() {
         <div className="sidebar-brand"><Brand light /></div>
         <nav className="side-nav" aria-label="Admin navigation" ref={navRef} onTransitionEnd={e => { if ((e.target as HTMLElement).classList.contains("nav-items")) placeMarker(); }}>
           <i className="nav-marker" aria-hidden="true" />
+          {visible.filter(i => i.pinned).map(item => {
+            const Icon = item.icon;
+            return (
+              <NavLink key={item.path} to={item.path} className={({ isActive }) => `nav-pinned${isActive ? " selected" : ""}`} title={collapsed && wide ? item.label : undefined} onClick={() => setMobileNav(false)}>
+                <Icon size={18} /><span>{item.label}</span>
+              </NavLink>);
+          })}
           {NAV_GROUPS.map(group => {
-            const items = visible.filter(i => i.group === group);
+            const items = visible.filter(i => i.group === group && !i.pinned);
             if (!items.length) return null;
             return (
               <div className="nav-group" key={group} role="group" aria-label={group}>
