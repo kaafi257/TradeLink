@@ -3,6 +3,8 @@ import { Home, Truck, User, Wallet } from "lucide-react";
 import { callRpc, ErrorNote, useAction, useLoad } from "../suite";
 import { getFix } from "../../lib/gps";
 import { useBuzzOnIncrease } from "../../lib/vibrate";
+import { useAdmin } from "../AdminData";
+import { MENU_ON } from "../nav";
 import { EarnTab, HomeTab, JobsTab, ProfileTab } from "../driver/Tabs";
 import type { Ctx, Mine, Ready } from "../driver/types";
 import "../ops/ops.css";
@@ -64,13 +66,16 @@ export default function DriverApp() {
   const ready: Ready | undefined = readyMap.data ? Object.fromEntries(readyMap.data.map(r => [r.id, { note: r.note, supplier: r.supplier }])) : undefined;
   const ctx: Ctx = { ready, mine: mine.data, online, here, gps, busy, reload: mine.reload, toggle, act: run, go: setTab };
   const offers = (mine.data?.jobs ?? []).filter(j => !j.accepted && j.status === "assigned").length;
-  const items: [Tab, string, typeof Home][] = [["home", "Home", Home], ["jobs", "Deliveries", Truck], ["earn", "Earnings", Wallet], ["me", "Profile", User]];
+  // The owner decides in Settings which tabs a driver sees. Until menu permissions are switched on (migration 0079), every tab shows.
+  const { can } = useAdmin();
+  const gate = (k: string) => !can(MENU_ON) || can(k);
+  const items = ([["home", "Home", Home], ["jobs", "Deliveries", Truck], ["earn", "Earnings", Wallet], ["me", "Profile", User]] as [Tab, string, typeof Home][]).filter(([id]) => id !== "earn" || gate("driver.earn"));
   return (
     <div className="dv">
       <ErrorNote text={mine.error} />
       {tab === "home" && <HomeTab c={ctx} />}
       {tab === "jobs" && <JobsTab c={ctx} />}
-      {tab === "earn" && <EarnTab />}
+      {tab === "earn" && gate("driver.earn") && <EarnTab />}
       {tab === "me" && <ProfileTab c={ctx} />}
       <div className="dv-nav"><nav aria-label="Driver">
         {items.map(([id, label, Icon]) => <button key={id} type="button" className={tab === id ? "on" : ""} onClick={() => setTab(id)} aria-current={tab === id ? "page" : undefined}><Icon size={22} />{label}{id === "home" && offers > 0 && <span className="dot">{offers}</span>}</button>)}

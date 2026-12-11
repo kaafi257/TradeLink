@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Bike, CheckCircle2, Camera, Headphones, History, LifeBuoy, Phone, Power, ShieldCheck, Truck, User } from "lucide-react";
 import { callRpc, ErrorNote, useLoad } from "../suite";
+import { useAdmin } from "../AdminData";
+import { MENU_ON } from "../nav";
 import { useContact } from "../../lib/contact";
 import { imageToDataUrl } from "../../lib/photo";
 import DriverMap from "../ops/DriverMap";
@@ -148,6 +150,7 @@ export function EarnTab() {
 }
 
 export function ProfileTab({ c }: { c: Ctx }) {
+  const { can } = useAdmin();
   const p = useLoad(() => callRpc<Prof>("driver_profile"), []);
   const contact = useContact();
   const [f, setF] = useState({ phone: "", vehicle: "Motorbike", plate: "" });
@@ -179,7 +182,7 @@ export function ProfileTab({ c }: { c: Ctx }) {
       <div className="dv-card">
         <h2><LifeBuoy size={16} style={{ verticalAlign: -3 }} /> Help and safety</h2>
         {contact.phone && <a className="dv-big soft" href={`tel:${contact.phone}`}><Phone size={18} /> Call support</a>}
-        <button type="button" className="dv-big danger" onClick={() => setReport(true)}><Headphones size={18} /> Report a problem</button>
+        {(!can(MENU_ON) || can("driver.report")) && <button type="button" className="dv-big danger" onClick={() => setReport(true)}><Headphones size={18} /> Report a problem</button>}
         <p className="dv-muted">In an emergency call your local emergency number first.</p>
       </div>
       {report && <ReportSheet jobs={jobs} busy={c.busy} onClose={() => setReport(false)} onSubmit={(d, k, n) => void c.act(() => callRpc("driver_report_issue", { p_delivery: d, p_kind: k, p_note: n }).then(() => setReport(false)), "Sent. The team has been notified.")} />}
