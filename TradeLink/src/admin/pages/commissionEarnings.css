@@ -53,3 +53,6 @@
 .ce-more{justify-self:center;border:1px solid var(--ce-line);background:var(--ce-card);color:var(--ce-ink);font:600 13px/1 inherit;padding:12px 18px;border-radius:12px;cursor:pointer}
 @media(max-width:760px){.ce-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ce-hero{padding:18px;border-radius:20px}.ce-seg{width:100%;justify-content:space-between}.ce-seg button{flex:1;padding:10px 6px}}
 @media(max-width:480px){.ce-sort{width:100%}.ce-sort button{flex:1}}
+.ce-warn{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#fff6e0;border:1px solid #f0d48c;color:#7a5a10;font-size:13px;line-height:1.45}
+.ce-warn svg{flex:none;margin-top:2px}
+.ce-nopay{font-style:normal;font-size:12px;font-weight:700;color:#9a6a00;background:#fff3cf;padding:4px 10px;border-radius:99px;align-self:start;white-space:nowrap}
