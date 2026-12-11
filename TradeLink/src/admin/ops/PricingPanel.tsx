@@ -25,6 +25,45 @@ function ExtraPickup({ canEdit }: { canEdit: boolean }) {
   );
 }
 
+const feeAt = (r: FeeRule, km: number) => { const raw = r.base + r.perKm * km * r.road; return Math.round(Math.min(Math.max(raw, r.min ?? 0), r.max ?? Math.max(raw, r.min ?? 0)) * 100) / 100; };
+const payAt = (r: PayRule, km: number) => Math.round((r.base + r.perKm * km * r.road) * 100) / 100;
+const KMS = [1, 3, 8];
+
+/** What the owner should look at first: missing rates, a loss at some distance, straight-line distances. Read-only, worked out from the saved rates. */
+function Attention({ d, cities }: { d: Pricing; cities: City[] }) {
+  const extra = useLoad(() => callRpc<number>("ops_extra_pickup_fee").catch(() => 0), []);
+  const items: { tone: "warn" | "info"; text: string }[] = [];
+  for (const c of cities) {
+    const f = d.fee.find(r => r.cityId === c.id && r.zoneId === null && r.active);
+    const p = d.pay.find(r => r.cityId === c.id && r.zoneId === null && r.active);
+    if (!f) items.push({ tone: "info", text: `${c.name}: no delivery fee rate, so customers pay the flat ${d.flat.fee} ETB.` });
+    if (!p) items.push({ tone: "warn", text: `${c.name}: no driver pay rate, so finished deliveries show "pay not set" until someone types the pay.` });
+    if (f && p) {
+      const bad = KMS.filter(km => feeAt(f, km) < payAt(p, km));
+      if (bad.length) items.push({ tone: "warn", text: `${c.name}: the driver is paid more than the customer pays at ${bad.join(", ")} km, so TradeLink loses money.` });
+    }
+    for (const r of [f, p]) if (r && r.perKm > 0 && r.road <= 1) { items.push({ tone: "info", text: `${c.name}: road factor is ${r.road}, so distance is a straight line. Real roads are usually 1.2 to 1.4 times longer.` }); break; }
+  }
+  if ((extra.data ?? 0) > 0) items.push({ tone: "info", text: `Customers pay ${extra.data} ETB for each extra supplier, but driver pay has no extra for added pickups yet, so those trips pay the driver the same.` });
+  if (!items.length) return <p className="prc-ok">Every city has a fee and a driver pay rate, and TradeLink keeps something at 1, 3 and 8 km.</p>;
+  return (
+    <ul className="prc-att" aria-label="Needs attention">
+      {items.map((i, k) => <li key={k} className={i.tone}>{i.text}</li>)}
+    </ul>
+  );
+}
+
+/** The customer fee, the driver pay and what is left for TradeLink, side by side at three distances. */
+function Compare({ fee, pay }: { fee?: FeeRule; pay?: PayRule }) {
+  if (!fee || !pay) return null;
+  return (
+    <div className="prc-cmp" aria-label="Fee, pay and what TradeLink keeps">
+      {KMS.map(km => { const a = feeAt(fee, km), b = payAt(pay, km), k = Math.round((a - b) * 100) / 100; return (
+        <div key={km} className={k < 0 ? "neg" : ""}><span>{km} km</span><b>{etb(a)}</b><small>driver {etb(b)} · keeps <i>{etb(k)}</i></small></div>); })}
+    </div>
+  );
+}
+
 type Style = "flat" | "km" | "both";
 const STYLES: [Style, string][] = [["flat", "One flat fee"], ["km", "Per km"], ["both", "Base + km"]];
 const etb = (n: number) => `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(n)} ETB`;
@@ -89,11 +128,13 @@ export default function PricingPanel({ cities }: { cities: City[] }) {
       {d && kind === "fee" && <p className="ops-empty"><Coins size={15} /> Cities without a rate keep today's flat fee of {d.flat.fee} ETB{d.flat.freeOver !== null ? `, free over ${d.flat.freeOver} ETB` : ""}. Distance is measured in a straight line from the shop to the customer, times the road factor.</p>}
       {d && kind === "pay" && <p className="ops-empty">Pay is added when a delivery is completed, only if no pay was typed on that delivery. Without a rate, the job stays "pay not set".</p>}
       {d && !d.canEdit && <p className="ops-empty">Only the owner can change these rates.</p>}
+      {d && <Attention d={d} cities={cities} />}
       {kind === "fee" && <ExtraPickup canEdit={!!d?.canEdit} />}
       {cities.length === 0 && <p className="ops-empty">Add a city first (Cities and areas).</p>}
       {cities.map(c => (
         <article key={c.id} className="cty-card">
           <header><b>{c.name}</b></header>
+          <Compare fee={d?.fee.find(r => r.cityId === c.id && r.zoneId === null && r.active)} pay={d?.pay.find(r => r.cityId === c.id && r.zoneId === null && r.active)} />
           <Row key={`${kind}-${c.id}-${find(c.id, null)?.id ?? "x"}`} kind={kind} cityId={c.id} zoneId={null} title="Whole city" rule={find(c.id, null)} canEdit={!!d?.canEdit} onDone={p.reload} />
           {c.zones.length > 0 && (
             <details className="prc-areas">
