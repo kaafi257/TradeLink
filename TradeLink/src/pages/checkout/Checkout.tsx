@@ -152,7 +152,7 @@ export default function Checkout() {
           <section className="co-card co-c" aria-labelledby="co-sum">
             <h2 id="co-sum" className="co-sr">Your order</h2>
             <button type="button" className="co-itemsbar" aria-expanded={showItems} onClick={() => setShowItems(v => !v)}>
-              <span className="co-th"><ShoppingBag /></span>
+              <span className="co-thumbs" aria-hidden="true">{lines.slice(0, 4).map(l => (l.p.image_url ? <img key={l.product_id} src={l.p.image_url} alt="" /> : <span key={l.product_id} className="np"><Package size={16} /></span>))}</span>
               <b>{lines.reduce((n, l) => n + l.quantity, 0)} {lines.reduce((n, l) => n + l.quantity, 0) === 1 ? "item" : "items"}</b>
               <em>{etb(sub)}</em>
               <ChevronDown size={18} aria-hidden="true" className={showItems ? "up" : ""} />

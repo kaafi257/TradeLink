@@ -129,7 +129,7 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
       {step >= 2 && req?.status !== "pending" && <button type="button" className="dv-cannot" disabled={c.busy} onClick={() => setSheet("cancel")}><MapPin size={15} /> Cannot deliver</button>}
 
       {drive && target && (
-        <DriveMode target={target} ref_={j.ref} fee={j.fee} phone={j.phone} here={c.here} hidden={sheet !== ""}
+        <DriveMode target={target} stopInfo={toCustomer ? (hub ? "Hub drop" : "Delivery") : multi ? `Pickup ${pickups.filter(x => x.status === "done").length + 1} of ${pickups.length}` : undefined} ref_={j.ref} fee={j.fee} phone={j.phone} here={c.here} hidden={sheet !== ""}
           label={toCustomer ? (hub ? hub.label : j.customer) : (multi ? (nextStop?.label ?? "Pickup") : (j.supplier?.name ?? "Pickup"))} sub={toCustomer ? (hub ? "TradeLink hub" : j.address) : "Pickup point"}
           onClose={() => setDrive(false)} onCannot={() => setSheet("cancel")}>{main}</DriveMode>
       )}

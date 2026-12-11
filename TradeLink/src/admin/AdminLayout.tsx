@@ -19,6 +19,7 @@ import SalesPage from "./pages/Sales";
 import Orders from "./pages/Orders";
 import Deliveries from "./pages/Deliveries";
 import Staff from "./pages/Staff";
+import Todo from "./pages/Todo";
 import HR from "./pages/HR";
 import MyProfile from "./pages/MyProfile";
 import StaffReports from "./pages/StaffReports";
@@ -68,6 +69,12 @@ function PermGuard({ perm, children }: { perm: string; children: ReactNode }) {
   const { can, loading } = useAdmin();
   if (loading) return <div className="page-skel" aria-busy="true"><i /><i /><i /></div>;
   return can(perm) ? <>{children}</> : <Navigate to="/admin" replace />;
+}
+
+/** Commissions now live inside Payments for anyone who can open it; people with only the commission permission keep the standalone page. */
+function CommissionsHome() {
+  const { can } = useAdmin();
+  return can("payments.view") ? <Navigate to="/admin/payments?side=commissions" replace /> : <CommissionRates />;
 }
 
 function Shell() {
@@ -196,6 +203,7 @@ function Shell() {
             <Route path="orders" element={g(["owner", "manager", "sales", "finance"], <Orders />)} />
             <Route path="deliveries" element={g(["owner", "manager", "sales", "delivery", "dispatcher", "finance"], <Deliveries />)} />
             <Route path="sales" element={g(["owner", "manager", "sales"], <SalesPage />)} />
+            <Route path="todo" element={<Todo />} />
             <Route path="staff" element={g(["owner", "manager"], <Staff />)} />
             <Route path="hr" element={g(["owner"], <HR />)} />
             <Route path="me" element={<MyProfile />} />
@@ -207,7 +215,7 @@ function Shell() {
             <Route path="activity" element={g(["owner", "manager"], <ActivityLog />)} />
             <Route path="settings" element={g(["owner", "manager"], <SettingsPage />)} />
             <Route path="payments" element={<PermGuard perm="payments.view"><Payments /></PermGuard>} />
-            <Route path="commissions" element={<PermGuard perm="commissions.manage"><CommissionRates /></PermGuard>} />
+            <Route path="commissions" element={<PermGuard perm="commissions.manage"><CommissionsHome /></PermGuard>} />
             <Route path="returns" element={<PermGuard perm="returns.manage"><Returns /></PermGuard>} />
             <Route path="verification" element={<Navigate to="/admin/suppliers?tab=verification" replace />} />
             <Route path="marketing" element={<PermGuard perm="marketing.manage"><Marketing /></PermGuard>} />

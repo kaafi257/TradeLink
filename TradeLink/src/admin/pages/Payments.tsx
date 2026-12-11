@@ -1,11 +1,14 @@
 import { useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, Banknote, Clock, HandCoins, Inbox, Package, Receipt, ShieldCheck, Undo2, Wallet } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Banknote, HandCoins, Inbox, Package, Percent, Receipt, Wallet } from "lucide-react";
 import { money } from "../../lib/format";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { ErrorNote, Form, Modal, Tabs, callRpc, dateOf, dayRange, label, useAction, useLoad } from "../suite";
+import { useSearchParams } from "react-router-dom";
 import CustomerPayments from "./CustomerPayments";
+import CommissionRates from "./CommissionRates";
 import "./payments.css";
+import "./paymentsHub.css";
 import PayoutReceipt, { type PayoutRec } from "../../components/PayoutReceipt";
 
 type Summary = { received: number; outstanding: number; sales: number; paid_out: number; by_method: { method: string; amount: number }[] };
@@ -13,11 +16,12 @@ type Received = { sale_id: string; receipt_number: string; customer_name: string
 type Balance = { supplier_id: string; supplier_name: string; earned: number; paid: number; balance: number; verified: boolean; last_paid: string | null };
 type Payout = { id: string; amount: number; method: string; reference: string | null; note: string | null; paid_at: string; suppliers: { name: string } | null };
 type SupplierSale = { id: string; created_at: string; product_name: string; quantity: number; selling_unit_price: number; supplier_amount: number; commission: number; supplier_earning: number; rate: number; suppliers: { name: string } | null; orders: { order_number: string; customer_name: string } | null };
-type Tab = "customer" | "received" | "supsales" | "balances" | "history";
+type Tab = "customer" | "received" | "supsales" | "balances" | "history" | "commissions";
 
 export default function Payments() {
   const { can, search, notify } = useAdmin();
-  const [tab, setTab] = useState<Tab>("customer");
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(params.get("side") === "commissions" && can("commissions.manage") ? "commissions" : params.get("side") === "out" ? "balances" : "customer");
   const [days, setDays] = useState(30);
   const [pay, setPay] = useState<Balance | null>(null);
   const range = useMemo(() => dayRange(days), [days]);
@@ -42,55 +46,68 @@ export default function Payments() {
   const refreshAll = () => { sum.reload(); bal.reload(); his.reload(); };
 
   const need = cstats.data;
+  const side = tab === "customer" || tab === "received" ? "in" : tab === "commissions" ? "com" : "out";
+  const showCom = can("commissions.manage");
   const dueSuppliers = (bal.data ?? []).filter(b => Number(b.balance) > 0).length;
   const mix = sum.data?.by_method ?? [];
   const mixTotal = mix.reduce((a, m) => a + Number(m.amount), 0);
   const initial = (n: string) => (n.trim()[0] ?? "?").toUpperCase();
 
   return (
-    <div className="pm">
-      <section className="pm-hero" aria-label="Money overview">
-        <div className="pm-hero-top">
-          <div><small>Money overview</small><h1>Payments &amp; Payouts</h1><p>Money received from customers and paid out to suppliers.</p></div>
-          <select aria-label="Period" value={days} onChange={e => setDays(Number(e.target.value))}>
-            <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={365}>Last 12 months</option>
-          </select>
-        </div>
-        <ErrorNote text={sum.error} />
-        <div className="pm-kpis">
-          <div className="pm-kpi in"><span><ArrowDownToLine /></span><small>Received</small><b>{money(Number(sum.data?.received ?? 0))}</b></div>
-          <div className="pm-kpi wait"><span><Clock /></span><small>Owed by customers</small><b>{money(Number(sum.data?.outstanding ?? 0))}</b></div>
-          <div className="pm-kpi out"><span><ArrowUpFromLine /></span><small>Paid to suppliers</small><b>{money(Number(sum.data?.paid_out ?? 0))}</b></div>
-          <div className="pm-kpi owe"><span><HandCoins /></span><small>Owed to suppliers</small><b>{money(owed)}</b></div>
-        </div>
-        {mixTotal > 0 && (
-          <div className="pm-mix" aria-label="How customers paid">
-            <div className="pm-bar" role="img" aria-label={mix.map(m => `${label(m.method)} ${money(Number(m.amount))}`).join(", ")}>
-              {mix.map((m, i) => <i key={m.method} className={`c${i % 4}`} style={{ width: `${Math.max(3, (Number(m.amount) / mixTotal) * 100)}%` }} />)}
-            </div>
-            <ul>{mix.map((m, i) => <li key={m.method}><i className={`c${i % 4}`} />{label(m.method)} <b>{money(Number(m.amount))}</b></li>)}</ul>
-          </div>)}
-      </section>
+    <div className="pm pmx">
+      <div className="pmx-head">
+        <div><h1>Payments &amp; Payouts</h1><p>Money coming in from customers, and money going out to suppliers.</p></div>
+        <select aria-label="Period" value={days} onChange={e => setDays(Number(e.target.value))}>
+          <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={365}>Last 12 months</option>
+        </select>
+      </div>
+      <ErrorNote text={sum.error} />
 
-      <section className="pm-attn" aria-label="Needs attention">
-        <button className={`pm-a ${(need?.awaiting_verification ?? 0) > 0 ? "hot" : ""}`} onClick={() => setTab("customer")}><span><ShieldCheck /></span><div><b>{need?.awaiting_verification ?? 0}</b><small>Transfers to verify</small></div></button>
-        <button className="pm-a" onClick={() => setTab("customer")}><span><Banknote /></span><div><b>{money(Number(need?.cod_to_collect ?? 0))}</b><small>Cash to collect</small></div></button>
-        <button className={`pm-a ${dueSuppliers > 0 ? "hot" : ""}`} onClick={() => setTab("balances")}><span><Wallet /></span><div><b>{dueSuppliers}</b><small>{dueSuppliers === 1 ? "Supplier to pay" : "Suppliers to pay"}</small></div></button>
-        <button className="pm-a" onClick={() => setTab("customer")}><span><Undo2 /></span><div><b>{money(Number(need?.refunded ?? 0))}</b><small>Refunded</small></div></button>
+      <section className={`pmx-sides${showCom ? " three" : ""}`} role="tablist" aria-label="Money in or money out">
+        <button role="tab" aria-selected={side === "in"} className={`pmx-side in${side === "in" ? " on" : ""}`} onClick={() => setTab("customer")}>
+          <span className="pmx-ic"><ArrowDownToLine /></span>
+          <span><small>Money in · from customers</small><b>{money(Number(sum.data?.received ?? 0))}</b>
+            <i>{money(Number(sum.data?.outstanding ?? 0))} still owed{(need?.awaiting_verification ?? 0) > 0 && <em>{need?.awaiting_verification} to verify</em>}</i></span>
+        </button>
+        <button role="tab" aria-selected={side === "out"} className={`pmx-side out${side === "out" ? " on" : ""}`} onClick={() => setTab("balances")}>
+          <span className="pmx-ic"><ArrowUpFromLine /></span>
+          <span><small>Money out · to suppliers</small><b>{money(Number(sum.data?.paid_out ?? 0))}</b>
+            <i>{money(owed)} still to pay{dueSuppliers > 0 && <em>{dueSuppliers} {dueSuppliers === 1 ? "supplier" : "suppliers"} to pay</em>}</i></span>
+        </button>
+        {showCom && (
+          <button role="tab" aria-selected={side === "com"} className={`pmx-side com${side === "com" ? " on" : ""}`} onClick={() => setTab("commissions")}>
+            <span className="pmx-ic"><Percent /></span>
+            <span><small>TradeLink earnings</small><b>Commissions</b><i>Earned, delivery margin and rates</i></span>
+          </button>)}
       </section>
+      {side === "in" && <p className="pmx-chips">Cash to collect <b>{money(Number(need?.cod_to_collect ?? 0))}</b><span aria-hidden="true">·</span>Refunded <b>{money(Number(need?.refunded ?? 0))}</b></p>}
 
-      <Tabs label="Payments views" value={tab} onChange={setTab} tabs={[
-        { id: "customer", label: "Customer payments", icon: <Banknote />, count: need?.awaiting_verification },
-        { id: "received", label: "Sales received", icon: <Receipt /> },
-        { id: "supsales", label: "Supplier sales", icon: <Package />, count: ssl.data?.length || undefined },
-        { id: "balances", label: "Supplier balances", icon: <Wallet />, count: dueSuppliers },
-        { id: "history", label: "Payout history", icon: <HandCoins /> },
-      ]} />
+      {side === "com" ? null : side === "in" ? (
+        <Tabs label="Money in views" value={tab} onChange={setTab} tabs={[
+          { id: "customer", label: "Customer payments", icon: <Banknote />, count: need?.awaiting_verification },
+          { id: "received", label: "Sales received", icon: <Receipt /> },
+        ]} />
+      ) : (
+        <Tabs label="Money out views" value={tab} onChange={setTab} tabs={[
+          { id: "balances", label: "Pay suppliers", icon: <Wallet />, count: dueSuppliers },
+          { id: "supsales", label: "Supplier sales", icon: <Package /> },
+          { id: "history", label: "Payout history", icon: <HandCoins /> },
+        ]} />
+      )}
+
+      {tab === "commissions" && <CommissionRates embedded />}
 
       {tab === "customer" && <CustomerPayments onChanged={cstats.reload} />}
 
       {tab === "received" && <>
         <ErrorNote text={rec.error} />
+        {mixTotal > 0 && (
+          <div className="pm-mix pmx-mix" aria-label="How customers paid">
+            <div className="pm-bar" role="img" aria-label={mix.map(m => `${label(m.method)} ${money(Number(m.amount))}`).join(", ")}>
+              {mix.map((m, i) => <i key={m.method} className={`c${i % 4}`} style={{ width: `${Math.max(3, (Number(m.amount) / mixTotal) * 100)}%` }} />)}
+            </div>
+            <ul>{mix.map((m, i) => <li key={m.method}><i className={`c${i % 4}`} />{label(m.method)} <b>{money(Number(m.amount))}</b></li>)}</ul>
+          </div>)}
         <div className="pm-list">
           {(rec.data ?? []).filter(r => `${r.receipt_number} ${r.customer_name}`.toLowerCase().includes(s)).map(r => {
             const pct = Number(r.total_amount) > 0 ? Math.min(100, (Number(r.amount_paid) / Number(r.total_amount)) * 100) : 100;

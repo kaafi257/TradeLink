@@ -217,12 +217,53 @@
 /* Drive mode 3D: the map tilts and turns with the road. The map box is oversized so the tilted corners stay covered. */
 .dm-stage{position:absolute;inset:0;z-index:0;overflow:hidden;touch-action:none;background:#dfeaf6}
 .dm-stage .dm-map{position:absolute;inset:0}
-.dm-stage.d3 .dm-map{background:#f2efe9;inset:auto;left:calc(50% - 850px);top:calc(46% - 850px);width:1700px;height:1700px;transform-origin:50% 50%;transition:transform .7s linear}
-.dm-sky{display:none}
-.dm-arrow{width:40px;height:40px;transition:transform .7s linear;filter:drop-shadow(0 2px 4px #0b1f3a66)}
+.dm-stage.d3 .dm-map{background:#f2efe9;inset:auto;left:calc(50% - 1000px);top:calc(var(--puck,44%) - 1000px);width:2000px;height:2000px;transform-origin:50% 50%;transition:transform .7s linear,top .35s ease}
+/* Horizon: the far edge of the tilted map fades into the sky instead of ending in a hard line. */
+.dm-sky{display:block;position:absolute;left:0;right:0;top:0;height:96px;z-index:1;pointer-events:none;background:linear-gradient(#dfeaf6 0,#dfeaf600 100%)}
 
 /* trips with several pickups */
 .dv-stop .ic b{font:800 13px 'DM Sans',sans-serif}
 .dv-stop.done{opacity:.6}
 .dv-stop.next{outline:2px solid #f28c00;outline-offset:2px;border-radius:12px}
 .dv-stop.next .ic{background:#f28c00;color:#fff}
+
+/* Auto-hide: while the car moves only the next turn and a slim time and distance bar stay on screen. */
+.dm-mini{display:none}
+.dm-panel.compact{gap:0;padding-top:6px}
+.dm-panel.compact .dm-mini{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;border:0;background:none;color:#0b1f3a;font:600 16px 'DM Sans',sans-serif;cursor:pointer;padding:0 4px}
+.dm-panel.compact .dm-mini b{font-weight:800;font-size:18px}
+.dm-panel.compact .dm-mini svg{color:#5c6b7e}
+.dm-panel.compact .dm-dest,.dm-panel.compact .dm-boxes,.dm-panel.compact .dm-main,.dm-panel.compact .dm-more,.dm-panel.compact .dm-row,.dm-panel.compact .dm-opt{display:none}
+
+/* Navigation arrow, route end pin and turn banner: bigger and higher contrast so they read at a glance in a moving car. */
+.dm-arrow{position:relative;width:44px;height:44px;transition:transform .7s linear;filter:drop-shadow(0 3px 5px #0b1f3a73)}
+.dm-arrow svg{position:relative}
+.dm-halo{position:absolute;inset:4px;border-radius:50%;background:#3b8cff33;border:2px solid #3b8cff59}
+.dm-dpin{position:relative;width:36px;height:36px;display:grid;place-items:center}
+.dm-dpin i{position:absolute;inset:0;border-radius:50%;background:#d4351c3a;animation:dm-dp 2s ease-out infinite}
+.dm-dpin b{position:relative;width:28px;height:28px;border-radius:50%;background:#d4351c;border:3px solid #fff;box-shadow:0 3px 10px #0b1f3a80;display:grid;place-items:center;box-sizing:border-box}
+@keyframes dm-dp{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.15);opacity:0}}
+@media(prefers-reduced-motion:reduce){.dm-dpin i{animation:none}}
+.dm-turn{min-height:76px;padding:10px 16px 10px 10px;gap:14px;border-radius:18px}
+.dm-ar{width:60px;height:60px;border-radius:14px}
+.dm-ar svg{width:36px;height:36px;stroke-width:2.6}
+.dm-turn b{font-size:21px;line-height:1.2;font-weight:800}
+.dm-turn small{font-size:18px;font-weight:700;color:#8fd0ff;margin-top:3px}
+.dm-x{width:56px;height:56px;border-radius:16px}
+.dm-cb{width:54px;height:54px;border-radius:16px}
+
+/* Drive mode comfort: distance beside the turn, chips, arrival strip, night map */
+.dm-dist{flex:none;font:800 28px/1 'DM Sans',sans-serif;color:#fff;letter-spacing:-.5px;white-space:nowrap}
+.dm-chips{position:absolute;z-index:3;top:calc(88px + env(safe-area-inset-top));left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.dm-chip{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#0b1f3a;border-radius:99px;padding:5px 11px;font:700 13px 'DM Sans',sans-serif;box-shadow:0 2px 8px #0b1f3a40;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-chip.warn{background:#fff3d6;color:#7a4a00}.dm-chip.bad{background:#c0392b;color:#fff}
+.dm-box em{display:block;font:600 12px 'DM Sans',sans-serif;font-style:normal;color:#4a5b78}
+.dm-arr{display:flex;align-items:center;gap:8px;background:#e8f6ee;border-radius:14px;padding:8px 10px;color:#14672f}
+.dm-arr b{flex:1;font:800 16px 'DM Sans',sans-serif}
+.dm-arr a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:#fff;color:#0b1f3a;font:700 14px 'DM Sans',sans-serif;text-decoration:none}
+.dm.dm-night .dm-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.95) saturate(.5)}
+.dm.dm-night .dm-map.leaflet-container{background:#1c2430}
+.dm.dm-night .dm-panel{background:#14202e;color:#e7eefb}
+.dm.dm-night .dm-box{background:#1d2c3f}.dm.dm-night .dm-box small,.dm.dm-night .dm-box em{color:#9fb0c8}.dm.dm-night .dm-box b{color:#fff}
+.dm.dm-night .dm-dest b{color:#fff}.dm.dm-night .dm-dest small{color:#9fb0c8}
+.dm.dm-night .dm-cb{background:#14202e;color:#cfe0f5}.dm.dm-night .dm-cb.on{color:#5ba8ee}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Banknote, CheckCircle2, ChevronRight, FileText, Inbox, Phone, Landmark, Plug, RotateCcw, Search, Settings, ShieldCheck, Smartphone } from "lucide-react";
 import { METHOD_LABEL, STATUS_LABEL, type PayMethod, type PayStatus } from "../../lib/checkout";
 import { errorText, requireSupabase } from "../../lib/supabase";
@@ -75,14 +75,17 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
   const rows = list.data ?? [];
   // Warm up the receipts of the first few transfers waiting to be checked.
   useEffect(() => { rows.filter(r => r.status === "submitted" && r.proof_path).slice(0, 4).forEach(r => void loadProof(r)); }, [list.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  const first = useRef(true);
   const by = stats.data?.by_status ?? {};
   const total = Object.values(by).reduce((a, c) => a + Number(c.count), 0);
+  useEffect(() => { if (stats.data && first.current) { first.current = false; if (Number(by["submitted"]?.count ?? 0) > 0) setStatus("submitted"); } }, [stats.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const countOf = (id: string) => (id === "" ? total : Number(by[id]?.count ?? 0));
 
   return (
     <>
       <ErrorNote text={list.error || stats.error} />
 
+      <details className="pmx-prov"><summary>Ways customers can pay</summary>
       <section className="pm-providers" aria-label="Ways customers can pay">
         {(prov.data ?? []).map(p => (
           <div key={p.key} className={`pm-prov ${p.state}`}>
@@ -93,6 +96,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
         ))}
         {can("payments.manage") && <button className="pm-prov set" onClick={() => setSettings(true)}><span className="pm-prov-ic"><Settings /></span><div><b>Checkout settings</b><small>Accounts, fees, methods</small></div></button>}
       </section>
+      </details>
 
       <div className="pm-filters" role="group" aria-label="Filter by status">
         {FILTERS.map(f => (

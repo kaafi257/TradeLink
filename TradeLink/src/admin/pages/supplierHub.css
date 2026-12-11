@@ -1,9 +1,19 @@
 .sh-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}
-.sh-tabs button{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:11px;align-items:center;text-align:left;padding:12px 14px;border:1px solid #dbe4f0;border-radius:14px;background:#fff;color:#10264d;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.sh-tabs button{display:grid;grid-template-columns:38px 1fr;grid-template-rows:auto auto;column-gap:11px;align-items:center;text-align:left;padding:12px 14px;border:1px solid #c3d1e4;border-radius:14px;background:#fff;color:#10264d;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
 .sh-tabs button span{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#eef3fa;color:#44587a}
 .sh-tabs button b{font:800 14px/1.2 inherit;align-self:end}
-.sh-tabs button small{font:500 11.5px/1.3 inherit;color:#6b7c97;align-self:start}
+.sh-tabs button small{font:500 11.5px/1.3 inherit;color:#55657d;align-self:start}
 .sh-tabs button:hover{border-color:#b9c9e0;transform:translateY(-1px)}
 .sh-tabs button.on{border-color:#0f3b73;box-shadow:0 6px 18px #0f3b7322;background:linear-gradient(180deg,#fff,#f3f7fd)}
 .sh-tabs button.on span{background:#0f3b73;color:#fff}
 @media(max-width:560px){.sh-tabs{grid-template-columns:1fr;gap:8px}.sh-tabs button small{display:none}.sh-tabs button{grid-template-rows:auto;padding:10px 12px}.sh-tabs button span{grid-row:auto}}
+
+.sh-tabs button b{display:flex;align-items:center;gap:7px}
+.sh-tabs button b i{font:800 11px/1 inherit;font-style:normal;min-width:20px;padding:4px 6px;border-radius:99px;background:#d4351c;color:#fff;text-align:center}
+.sh-tabs button b i.calm{background:#55657d}
+.sh-tabs button.on small{color:#0f3b73}
+.sh-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.sh-bar h2{margin:0;font:800 20px/1.2 inherit;color:#10264d}
+.sh-bar p{margin:3px 0 0;color:#55657d;font-size:13px}
+.admin-layout .sh .pm .sh-bar .pm-hero-btn{height:40px;background:#0f3b73;color:#fff;border:0;border-radius:12px;padding:0 14px;font-weight:700;display:inline-flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+@media(max-width:560px){.sh-bar{flex-direction:column;align-items:stretch}.sh-bar .pm-hero-btn{justify-content:center}}

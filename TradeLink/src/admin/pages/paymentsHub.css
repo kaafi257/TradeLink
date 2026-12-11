@@ -1,0 +1,40 @@
+.admin-layout .pmx{gap:12px}
+.admin-layout .pmx-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-layout .pmx-head h1{margin:0;font:800 clamp(20px,3vw,24px) Manrope,sans-serif;color:#0b1f3a}
+.admin-layout .pmx-head p{margin:3px 0 0;color:#55657d;font-size:13px}
+.admin-layout .pmx-head select{height:40px;border-radius:12px;border:1px solid #d5deeb;background:#fff;padding:0 10px;color:#0b1f3a}
+.admin-layout .pmx-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-layout .pmx-side{display:flex;gap:12px;align-items:center;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid #c9d7e8;background:#fff;cursor:pointer;color:#0b1f3a;min-width:0}
+.admin-layout .pmx-side>span:last-child{display:grid;gap:2px;min-width:0}
+.admin-layout .pmx-side small{font:700 12px Manrope,sans-serif;color:#55657d}
+.admin-layout .pmx-side b{font:800 clamp(20px,3.4vw,26px) Manrope,sans-serif}
+.admin-layout .pmx-side i{font-style:normal;font-size:13px;color:#3d4d63;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.admin-layout .pmx-side em{font-style:normal;font-weight:800;font-size:12px;color:#fff;background:#d4351c;border-radius:99px;padding:3px 9px}
+.admin-layout .pmx-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.admin-layout .pmx-side.in .pmx-ic{background:#e6f6ee;color:#0d7a4c}
+.admin-layout .pmx-side.out .pmx-ic{background:#e8f0fb;color:#1b5fb0}
+.admin-layout .pmx-side.on{box-shadow:0 6px 18px #0b1f3a1f}
+.admin-layout .pmx-side.in.on{border-color:#12a06b;background:#f4fbf7}
+.admin-layout .pmx-side.out.on{border-color:#1b6fc4;background:#f3f8fe}
+.admin-layout .pmx-chips{margin:0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:#3d4d63}
+.admin-layout .pmx-chips b{color:#0b1f3a}
+.admin-layout .pmx-mix{background:#fff;border:1px solid #c9d7e8;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.admin-layout .pmx-prov{margin:0 0 4px}
+.admin-layout .pmx-prov summary{cursor:pointer;font:700 13px Manrope,sans-serif;color:#3d4d63;padding:6px 2px;list-style:none}
+.admin-layout .pmx-prov summary::before{content:"▸ "}
+.admin-layout .pmx-prov[open] summary::before{content:"▾ "}
+.admin-layout .pmx-sides.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.admin-layout .pmx-side.com .pmx-ic{background:#fdf1de;color:#a66200}
+.admin-layout .pmx-side.com.on{border-color:#e08a00;background:#fffaf1}
+@media(max-width:900px){.admin-layout .pmx-sides.three{grid-template-columns:1fr}}
+@media(max-width:560px){.admin-layout .pmx-sides{grid-template-columns:1fr}.admin-layout .pmx-head{flex-direction:column;align-items:stretch}}
+
+/* "How customers paid" now sits on a white card, not the old dark banner: the white and pale segments were invisible. Same blue family, darker steps. */
+.admin-layout .pm .pmx-mix{margin-top:0}
+.admin-layout .pm .pmx-mix .pm-bar{height:12px;background:#e3ebf5}
+.admin-layout .pm .pmx-mix .pm-bar .c0,.admin-layout .pm .pmx-mix li .c0{background:#1479c2}
+.admin-layout .pm .pmx-mix .pm-bar .c1,.admin-layout .pm .pmx-mix li .c1{background:#0b3a78}
+.admin-layout .pm .pmx-mix .pm-bar .c2,.admin-layout .pm .pmx-mix li .c2{background:#3b8fd6}
+.admin-layout .pm .pmx-mix .pm-bar .c3,.admin-layout .pm .pmx-mix li .c3{background:#7cc4f5}
+.admin-layout .pm .pmx-mix ul{font-size:13px;color:#3d4d63}
+.admin-layout .pm .pmx-mix li b{color:#0b1f3a}
