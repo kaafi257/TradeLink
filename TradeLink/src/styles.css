@@ -173,3 +173,9 @@ html,body{overscroll-behavior-x:none;-webkit-text-size-adjust:100%}
 body{overflow-x:clip}
 body{touch-action:pan-x pan-y}
 .leaflet-container,.dm-stage,.ops-map{touch-action:none}
+
+/* Slightly bolder text: the admin and every page except the store homepage (.public-site) read a little thin.
+   Anything that sets its own weight (headings, buttons, labels) is unchanged; only plain text gets heavier. */
+body:not(:has(.public-site)){font-weight:500}
+body:not(:has(.public-site)) :is(input,select,textarea,button,table){font-weight:inherit}
+body:not(:has(.public-site)) :is(input,select,textarea)::placeholder{font-weight:500}
