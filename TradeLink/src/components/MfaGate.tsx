@@ -21,24 +21,26 @@ export default function MfaGate({ children }: { children: ReactNode }) {
 
   const startEnrol = useCallback(async () => {
     if (!supabase) return;
-    setError("");
+    setError(""); setStep("enroll");
+    try {
     // Remove any half-finished setup from an earlier try so the QR code is always fresh.
     const list = await supabase.auth.mfa.listFactors();
     for (const f of list.data?.all ?? []) if (f.factor_type === "totp" && f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
     const { data, error: e } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `TradeLink ${new Date().toISOString().slice(0, 10)}` });
-    if (e || !data) { setError(e?.message ?? "Could not start two-factor setup"); return; }
+    if (e || !data) { setError((e?.message ?? "Could not start two-factor setup") + ". In Supabase open Authentication, then Multi-Factor, set TOTP to \"Enroll Enabled and Verify Enabled\", save, then press Try again."); return; }
     setEnrol({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
     setFactor(data.id);
-    setStep("enroll");
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not start two-factor setup"); }
   }, []);
 
   useEffect(() => {
     if (!needs || !supabase) return;
     let off = false;
     (async () => {
-      const { data, error: e } = await supabase!.auth.mfa.getAuthenticatorAssuranceLevel();
+      let data, e;
+      try { ({ data, error: e } = await supabase!.auth.mfa.getAuthenticatorAssuranceLevel()); } catch (x) { e = x as Error; }
       if (off) return;
-      if (e || !data) { setError(e?.message ?? "Could not check two-factor status"); setStep("challenge"); return; }
+      if (e || !data) { setError(e?.message ?? "Could not check two-factor status"); setStep("enroll"); return; }
       if (data.currentLevel === "aal2") { setStep("ok"); return; }
       if (data.nextLevel === "aal2") {
         const list = await supabase!.auth.mfa.listFactors();
@@ -86,7 +88,8 @@ export default function MfaGate({ children }: { children: ReactNode }) {
           <p style={{ fontSize: 11, color: "#6c7c76", margin: 0, textAlign: "center" }}>Keep this key somewhere safe. If you lose your phone, the key lets you set the app up again.</p>
         </div>
       )}
-      <form onSubmit={verify}>
+      {enrolling && !enrol && <button className="btn green wide" type="button" onClick={() => void startEnrol()}>Try again</button>}
+      <form onSubmit={verify} style={enrolling && !enrol ? { display: "none" } : undefined}>
         <label>6-digit code
           <input value={code} onChange={e => setCode(e.target.value.replace(/[^\d ]/g, "").slice(0, 7))} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" required autoFocus />
         </label>
