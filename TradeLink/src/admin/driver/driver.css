@@ -217,9 +217,9 @@
 /* Drive mode 3D: the map tilts and turns with the road. The map box is oversized so the tilted corners stay covered. */
 .dm-stage{position:absolute;inset:0;z-index:0;overflow:hidden;touch-action:none;background:#dfeaf6}
 .dm-stage .dm-map{position:absolute;inset:0}
-.dm-stage.d3 .dm-map{background:#f2efe9;inset:auto;left:calc(50% - 1000px);top:calc(var(--puck,44%) - 1000px);width:2000px;height:2000px;transform-origin:50% 50%;transition:transform .7s linear,top .35s ease}
+.dm-stage.d3 .dm-map{background:#f2efe9;inset:auto;left:calc(50% - 1500px);top:calc(var(--puck,44%) - 1500px);width:3000px;height:3000px;transform-origin:50% 50%;transition:transform .7s linear,top .35s ease}
 /* Horizon: the far edge of the tilted map fades into the sky instead of ending in a hard line. */
-.dm-sky{display:block;position:absolute;left:0;right:0;top:0;height:96px;z-index:1;pointer-events:none;background:linear-gradient(#dfeaf6 0,#dfeaf600 100%)}
+.dm-sky{display:block;position:absolute;left:0;right:0;top:0;height:64px;z-index:1;pointer-events:none;background:linear-gradient(#dfeaf6 0,#dfeaf600 100%)}
 
 /* trips with several pickups */
 .dv-stop .ic b{font:800 13px 'DM Sans',sans-serif}
