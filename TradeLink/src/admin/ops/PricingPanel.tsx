@@ -4,7 +4,7 @@ import { callRpc, ErrorNote, useAction, useLoad } from "../suite";
 import type { City } from "./cities";
 
 type FeeRule = { id: string; cityId: string; zoneId: string | null; base: number; perKm: number; min: number | null; max: number | null; road: number; active: boolean };
-type PayRule = { id: string; cityId: string; zoneId: string | null; base: number; perKm: number; road: number; active: boolean };
+type PayRule = { id: string; cityId: string; zoneId: string | null; base: number; perKm: number; road: number; active: boolean; pct?: number | null; min?: number | null; max?: number | null };
 type Pricing = { canEdit: boolean; flat: { fee: number; freeOver: number | null }; fee: FeeRule[]; pay: PayRule[] };
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
 
@@ -25,37 +25,41 @@ function ExtraPickup({ canEdit }: { canEdit: boolean }) {
   );
 }
 
-type Style = "flat" | "km" | "both";
+type Style = "flat" | "km" | "both" | "pct";
 const STYLES: [Style, string][] = [["flat", "One flat fee"], ["km", "Per km"], ["both", "Base + km"]];
+const PAY_STYLES: [Style, string][] = [["pct", "% of customer fee"], ["flat", "Fixed amount"], ["km", "Per km"], ["both", "Base + km"]];
 const etb = (n: number) => `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(n)} ETB`;
 
 function Row({ kind, cityId, zoneId, title, rule, canEdit, onDone }: { kind: "fee" | "pay"; cityId: string; zoneId: string | null; title: string; rule: FeeRule | PayRule | undefined; canEdit: boolean; onDone: () => void }) {
   const { busy, run } = useAction();
   const f = rule as FeeRule | undefined;
-  const [style, setStyle] = useState<Style>(rule ? (rule.perKm === 0 ? "flat" : rule.base === 0 ? "km" : "both") : "both");
-  const [v, setV] = useState({ base: rule ? String(rule.base) : "", perKm: rule ? String(rule.perKm) : "", min: String(f?.min ?? ""), max: String(f?.max ?? ""), road: String(rule?.road ?? "1") });
+  const pr = rule as PayRule | undefined;
+  const [style, setStyle] = useState<Style>(kind === "pay" && pr?.pct != null ? "pct" : rule ? (rule.perKm === 0 ? "flat" : rule.base === 0 ? "km" : "both") : kind === "pay" ? "pct" : "both");
+  const [v, setV] = useState({ base: rule ? String(rule.base) : "", perKm: rule ? String(rule.perKm) : "", min: String(f?.min ?? pr?.min ?? ""), max: String(f?.max ?? pr?.max ?? ""), road: String(rule?.road ?? "1"), pct: pr?.pct != null ? String(pr.pct) : "" });
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV(x => ({ ...x, [k]: e.target.value }));
   const fee = kind === "fee";
   // Only the boxes that belong to the chosen style count; the others are ignored.
-  const shown = (["base", "perKm", ...(fee && style !== "flat" ? ["min", "max"] : []), ...(style !== "flat" ? ["road"] : [])] as (keyof typeof v)[]).filter(k => !(k === "base" && style === "km") && !(k === "perKm" && style === "flat"));
+  const pct = style === "pct";
+  const shown = (pct ? ["pct", "min", "max"] : ["base", "perKm", ...(fee && style !== "flat" ? ["min", "max"] : []), ...(style !== "flat" ? ["road"] : [])] as (keyof typeof v)[]).filter(k => pct || (!(k === "base" && style === "km") && !(k === "perKm" && style === "flat"))) as (keyof typeof v)[];
   const bad = shown.some(k => v[k].trim() !== "" && Number.isNaN(Number(v[k])));
-  const need = style === "flat" ? v.base.trim() === "" : style === "km" ? v.perKm.trim() === "" : v.base.trim() === "" && v.perKm.trim() === "";
-  const eff = { base: style === "km" ? 0 : num(v.base) ?? 0, perKm: style === "flat" ? 0 : num(v.perKm) ?? 0, min: fee && style !== "flat" ? num(v.min) : null, max: fee && style !== "flat" ? num(v.max) : null, road: style === "flat" ? 1 : num(v.road) ?? 1 };
+  const need = pct ? v.pct.trim() === "" : style === "flat" ? v.base.trim() === "" : style === "km" ? v.perKm.trim() === "" : v.base.trim() === "" && v.perKm.trim() === "";
+  const eff = { pctV: num(v.pct) ?? 0, pmin: pct ? num(v.min) : null, pmax: pct ? num(v.max) : null, base: pct ? 0 : style === "km" ? 0 : num(v.base) ?? 0, perKm: pct || style === "flat" ? 0 : num(v.perKm) ?? 0, min: fee && style !== "flat" ? num(v.min) : null, max: fee && style !== "flat" ? num(v.max) : null, road: pct || style === "flat" ? 1 : num(v.road) ?? 1 };
   const save = (active: boolean) => void run(() => (fee
     ? callRpc("ops_save_fee_rule", { p_city: cityId, p_zone: zoneId, p_base: eff.base, p_per_km: eff.perKm, p_min: eff.min, p_max: eff.max, p_road: eff.road, p_active: active })
-    : callRpc("ops_save_pay_rule", { p_city: cityId, p_zone: zoneId, p_base: eff.base, p_per_km: eff.perKm, p_road: eff.road, p_active: active })).then(onDone), "Saved.");
+    : callRpc("ops_save_pay_rule", { p_city: cityId, p_zone: zoneId, p_base: eff.base, p_per_km: eff.perKm, p_road: eff.road, p_active: active, ...(pct ? { p_pct: eff.pctV, p_min: eff.pmin, p_max: eff.pmax } : {}) })).then(onDone), "Saved.");
   const remove = () => void run(() => callRpc("ops_delete_rule", { p_kind: kind, p_id: rule!.id }).then(onDone), "Rate removed.");
-  const label: Record<string, string> = { base: style === "flat" ? (fee ? "Flat fee" : "Flat pay") : fee ? "Base fee" : "Base pay", perKm: "Price per km", min: "Lowest fee", max: "Highest fee", road: "Road factor" };
+  const label: Record<string, string> = { pct: "Driver gets (% of customer fee)", base: style === "flat" ? (fee ? "Flat fee" : "Flat pay") : fee ? "Base fee" : "Base pay", perKm: "Price per km", min: pct ? "Lowest pay (optional)" : "Lowest fee", max: pct ? "Highest pay (optional)" : "Highest fee", road: "Road factor" };
   const ex = (km: number) => { const raw = eff.base + eff.perKm * km * eff.road; const lo = eff.min ?? 0; const out = Math.min(Math.max(raw, lo), eff.max ?? Math.max(raw, lo)); return { out, note: raw < lo ? "lowest" : eff.max != null && raw > eff.max ? "highest" : "" }; };
   const ready = !need && !bad;
   return (
     <div className={`prc-row ${rule && !rule.active ? "off" : ""}`}>
       <b>{title}</b>
-      {canEdit && <div className="prc-style" role="group" aria-label="How do you charge?">{STYLES.map(([k, t]) => <button key={k} type="button" className={style === k ? "on" : ""} aria-pressed={style === k} onClick={() => setStyle(k)}>{t}</button>)}</div>}
+      {canEdit && <div className="prc-style" role="group" aria-label="How do you charge?">{(fee ? STYLES : PAY_STYLES).map(([k, t]) => <button key={k} type="button" className={style === k ? "on" : ""} aria-pressed={style === k} onClick={() => setStyle(k)}>{t}</button>)}</div>}
       <div className="prc-fields">
-        {shown.map(k => <label key={k}>{label[k]}<input inputMode="decimal" disabled={!canEdit} value={v[k]} onChange={set(k)} placeholder={k === "min" || k === "max" ? "none" : k === "road" ? "1" : k === "perKm" ? "e.g. 10" : "e.g. 50"} title={k === "road" ? "1 = straight line; 1.3 = add 30% for winding roads" : undefined} /></label>)}
+        {shown.map(k => <label key={k}>{label[k]}<input inputMode="decimal" disabled={!canEdit} value={v[k]} onChange={set(k)} placeholder={k === "pct" ? "e.g. 70" : k === "min" || k === "max" ? "none" : k === "road" ? "1" : k === "perKm" ? "e.g. 10" : "e.g. 50"} title={k === "road" ? "1 = straight line; 1.3 = add 30% for winding roads" : undefined} /></label>)}
       </div>
-      {ready && (style === "flat"
+      {ready && pct && <div className="prc-exs">{[50, 100, 200].map(c => { let o = (c * eff.pctV) / 100; if (eff.pmin != null) o = Math.max(o, eff.pmin); if (eff.pmax != null) o = Math.min(o, eff.pmax); return <div key={c} className="prc-ex"><span>Customer pays {c} ETB</span><b>Driver gets {etb(o)}</b></div>; })}</div>}
+      {ready && !pct && (style === "flat"
         ? <div className="prc-ex"><span>Every delivery costs</span><b>{etb(eff.base)}</b></div>
         : <div className="prc-exs">{[1, 3, 8].map(km => { const r = ex(km); return <div key={km} className={`prc-ex ${r.note ? "cap" : ""}`}><span>{km} km</span><b>{etb(r.out)}{r.note ? ` (${r.note})` : ""}</b></div>; })}</div>)}
       {canEdit && !rule && !ready && <small className="ops-empty" style={{ display: "block", margin: 0 }}>{style === "flat" ? "Type the flat fee, then tap Set rate." : style === "km" ? "Type the price per km, then tap Set rate." : "Type a base fee and/or a price per km, then tap Set rate."}</small>}
@@ -87,7 +91,7 @@ export default function PricingPanel({ cities }: { cities: City[] }) {
         </span>
       </div>
       {d && kind === "fee" && <p className="ops-empty"><Coins size={15} /> Cities without a rate keep today's flat fee of {d.flat.fee} ETB{d.flat.freeOver !== null ? `, free over ${d.flat.freeOver} ETB` : ""}. Distance is measured in a straight line from the shop to the customer, times the road factor.</p>}
-      {d && kind === "pay" && <p className="ops-empty">Pay is added when a delivery is completed, only if no pay was typed on that delivery. Without a rate, the job stays "pay not set".</p>}
+      {d && kind === "pay" && <p className="ops-empty">Pay is added automatically when a delivery is completed, only if no pay was typed on that delivery. "% of customer fee" gives the driver that share of what the customer paid for delivery. Without a rate, the job stays "pay not set".</p>}
       {d && !d.canEdit && <p className="ops-empty">Only the owner can change these rates.</p>}
       {kind === "fee" && <ExtraPickup canEdit={!!d?.canEdit} />}
       {cities.length === 0 && <p className="ops-empty">Add a city first (Cities and areas).</p>}
