@@ -1,5 +1,5 @@
-.admin-layout .td{display:grid;gap:12px;max-width:820px}
-.admin-layout .td-list{display:grid;gap:8px}
+.admin-layout .td{display:grid;gap:12px;max-width:none}
+.admin-layout .td-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}
 .admin-layout .td-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;border:1px solid #c9d7e8;background:#fff;color:#0b1f3a;text-decoration:none;min-height:64px}
 .admin-layout .td-card:hover{border-color:#1479c2}
 .admin-layout .td-card.hot{border-left:5px solid #d4351c}
