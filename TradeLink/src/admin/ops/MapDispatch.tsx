@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Clock, Search, Truck, X, Zap } from "lucide-react";
 import { Modal, callRpc, useAction, useLoad } from "../suite";
 import { byAvailability, type Candidates } from "./cities";
@@ -67,7 +67,7 @@ export const filtersOn = (f: Filters) => f.stage !== "all" || !!f.driver;
 type Hit = { key: string; title: string; sub: string; lat: number; lng: number; pick: { kind: "agent" | "job"; id: string } };
 
 /** Search by order number, customer, supplier, driver or area; filter by stage and driver. */
-export function MapSearch({ agents, jobs, filters, onFilters, onPick, now }: { agents: Agent[]; jobs: Job[]; filters: Filters; onFilters: (f: Filters) => void; onPick: (h: { kind: "agent" | "job"; id: string; lat: number; lng: number }) => void; now: number }) {
+export function MapSearch({ agents, jobs, filters, onFilters, onPick, now, extra }: { extra?: ReactNode; agents: Agent[]; jobs: Job[]; filters: Filters; onFilters: (f: Filters) => void; onPick: (h: { kind: "agent" | "job"; id: string; lat: number; lng: number }) => void; now: number }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const hits = useMemo<Hit[]>(() => {
@@ -107,6 +107,7 @@ export function MapSearch({ agents, jobs, filters, onFilters, onPick, now }: { a
         {agents.filter(a => a.status !== "offline").map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
       </select>
       {(filters.stage !== "all" || filters.driver) && <button type="button" className="mdp-reset" onClick={() => onFilters(NO_FILTER)}>Clear</button>}
+      {extra}
     </div>
   );
 }

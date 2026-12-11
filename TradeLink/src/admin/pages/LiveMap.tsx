@@ -155,23 +155,23 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       <PageHeading title="Live map" sub="Every driver, supplier pickup and waiting customer on one street map."
         action={<button type="button" className="btn outline" onClick={reload}><RefreshCw size={15} /> Refresh</button>} />
       )}
-      {embedded && <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}><button type="button" className="btn outline" onClick={reload}><RefreshCw size={15} /> Refresh</button></div>}
       {error && <div className="ops-banner" role="alert">{error}</div>}
       {!error && age > 45 && <div className="ops-banner" role="alert">Live data has not updated for {age} s. What you see may be out of date. Check your connection.</div>}
       {!error && !loading && jobs.length === 0 && agents.every(a => a.status === "offline") && pl.suppliers.every(x => x.lat == null) && (
         <div className="ops-banner" role="status">No active deliveries or online drivers right now.{unpinned.length > 0 && <> {unpinned.length} delivery{unpinned.length > 1 ? " needs" : "ies need"} map pins (open Deliveries).</>}</div>
       )}
-      <CityBar cities={cityRows} city={city} onCity={c => { setCity(c); setCityTouched(true); setSelection(null); }} suppliers={shownPlaces.filter(x => x.lat != null)} selectedShop={selection?.kind === "shop" ? selection.id : null} onShop={id => setSelection({ kind: "shop", id })}
+      <CityBar extra={embedded ? <button type="button" className="lm-refresh" onClick={reload} aria-label="Refresh the map" title="Refresh"><RefreshCw size={16} /></button> : undefined} cities={cityRows} city={city} onCity={c => { setCity(c); setCityTouched(true); setSelection(null); }} suppliers={shownPlaces.filter(x => x.lat != null)} selectedShop={selection?.kind === "shop" ? selection.id : null} onShop={id => setSelection({ kind: "shop", id })}
         totals={{ suppliers: pl.suppliers.filter(x => x.lat != null).length, drivers: agents.filter(a => a.status !== "offline").length, open: jobs.filter(isOpen).length, late: jobs.filter(j => isLate(j, now)).length, noPin: pl.suppliers.filter(x => x.lat == null).length }} />
-      <MapSearch agents={agents} jobs={jobs} filters={filters} onFilters={setFilters} now={now} onPick={h => setSelection({ kind: h.kind, id: h.id })} />
       {(() => {
-        const open = jobs.filter(isOpen); const ok = (_j: Job) => true;
-        const lateN = open.filter(j => isLate(j, now) && ok(j)).length;
-        const allN = open.filter(j => (j.status === "waiting" || isLate(j, now)) && ok(j)).length;
-        return allN > 0 && <div style={{ display: "flex", justifyContent: "flex-start", gap: 8, flexWrap: "wrap", margin: "0 0 10px" }}>
-          {lateN > 0 && <button type="button" className="btn outline" onClick={() => setBulk("late")}><Clock size={15} /> Cancel late orders ({lateN})</button>}
-          <button type="button" className="btn outline" onClick={() => setBulk("all")}><Ban size={15} /> Cancel late and no-driver orders ({allN})</button>
-        </div>;
+        const open = jobs.filter(isOpen);
+        const lateN = open.filter(j => isLate(j, now)).length;
+        const allN = open.filter(j => j.status === "waiting" || isLate(j, now)).length;
+        const cancels = allN > 0 && (
+          <span className="lm-cancel">
+            {lateN > 0 && <button type="button" onClick={() => setBulk("late")}><Clock size={14} /> Cancel late ({lateN})</button>}
+            <button type="button" onClick={() => setBulk("all")}><Ban size={14} /> Cancel late and no-driver ({allN})</button>
+          </span>);
+        return <MapSearch agents={agents} jobs={jobs} filters={filters} onFilters={setFilters} now={now} onPick={h => setSelection({ kind: h.kind, id: h.id })} extra={cancels || undefined} />;
       })()}
       <div className="lmb-wrap">
         <div className={`ops-stage lmb-stage${full ? " full" : ""}${clear ? " clear" : ""}`} ref={stage}>
