@@ -1,6 +1,7 @@
 // Deploy with Supabase CLI. Configure SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY as function secrets.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
+import { requireAal2 } from "../_shared/aal2.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -23,6 +24,7 @@ Deno.serve(async (req) => {
     const hasPassword = typeof password === "string" && password.length > 0;
     if (hasPassword && password.length < 8) throw new Error("The password must be at least 8 characters");
     const admin = createClient(url, service);
+    await requireAal2(admin, authHeader, user.id);
     // Only send people back to the site that made the request (never to an arbitrary address).
     let redirectTo: string | undefined;
     try { const u = new URL(String(redirect_to)); if (u.origin === req.headers.get("origin")) redirectTo = u.toString(); } catch { /* no redirect */ }
