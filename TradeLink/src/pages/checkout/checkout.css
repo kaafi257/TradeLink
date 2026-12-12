@@ -201,3 +201,4 @@
 .co-thumbs{display:flex;flex:none}
 .co-thumbs>img,.co-thumbs>.np{width:36px;height:36px;border-radius:10px;border:2px solid #fff;background:#eaf3fb;object-fit:cover;display:grid;place-items:center;color:#0b6bb0;margin-left:-10px;box-shadow:0 0 0 1px #dbe5f0}
 .co-thumbs>:first-child{margin-left:0}
+.co-acct-act{display:flex;gap:8px;flex-wrap:wrap}.co-badge{min-width:18px;height:18px;border-radius:9px;background:#e5483a;color:#fff;font:800 11px/18px 'DM Sans',sans-serif;text-align:center;padding:0 5px;font-style:normal;margin-left:6px}
