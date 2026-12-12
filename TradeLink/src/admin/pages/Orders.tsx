@@ -1,3 +1,4 @@
+import { useDeepLink } from "../deeplink";
 import { useMemo, useState } from "react";
 import { phoneKey } from "../../lib/customers";
 import { ChevronDown, Search, ShoppingCart } from "lucide-react";
@@ -32,6 +33,7 @@ export default function Orders() {
   const todo = (o: OrderRow) => (o.status === "confirmed") || (o.status === "ready" && !deliveries.some(d => d.order_id === o.id && d.status !== "failed")) || (o.status === "pending" && !!waiting(o));
   const match = (o: OrderRow, k: string) => (k === "all" ? true : k === "todo" ? todo(o) : o.status === k);
   const [open, setOpen] = useState<string | null>(null);
+  useDeepLink(orders.length > 0, id => { if (!orders.some(o => o.id === id)) return false; setTab("all"); setOpen(id); return true; });
   const s = search.toLowerCase();
   const perPerson = useMemo(() => { const m = new Map<string, number>(); for (const o of orders) m.set(phoneKey(o.phone), (m.get(phoneKey(o.phone)) ?? 0) + 1); return m; }, [orders]);
   const count = (k: string) => orders.filter(o => match(o, k)).length;
@@ -69,7 +71,7 @@ export default function Orders() {
             const canCancel = o.status === "confirmed" && can("orders.cancel");
             const canDeliver = o.status === "ready" && !hasDelivery && can("deliveries.assign");
             return (
-              <div key={o.id} className={`ord-item${isOpen ? " open" : ""}`} role="rowgroup">
+              <div key={o.id} data-dl={o.id} className={`ord-item${isOpen ? " open" : ""}`} role="rowgroup">
                 <div className="ord-row" role="row">
                   <button className="ord-no" onClick={() => setOpen(isOpen ? null : o.id)} aria-expanded={isOpen} aria-label={`Details of ${o.order_number}`}><ChevronDown size={15} />{o.order_number}</button>
                   <span className="ord-cu who"><i className="ord-av">{initials(o.customer_name)}</i><span><b>{o.customer_name}{(perPerson.get(phoneKey(o.phone)) ?? 0) > 1 && <em className="ord-rep">{perPerson.get(phoneKey(o.phone))} orders</em>}</b><small>{[items.length ? `${items.length} ${items.length === 1 ? "item" : "items"}` : "", o.delivery_location].filter(Boolean).join(" · ")}</small></span></span>

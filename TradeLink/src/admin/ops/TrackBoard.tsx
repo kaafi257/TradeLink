@@ -37,7 +37,7 @@ export function DeliveryTile({ d, job, agent, driverName, pct, tone, statusLabel
   const hasDriver = !!d.assigned_to;
   const st = agent ? effectiveStatus(agent, now) : null;
   return (
-    <article className={`tb-tile ${selected ? "sel" : ""} ${tone}`} aria-current={selected ? "true" : undefined}>
+    <article data-dl={d.id} className={`tb-tile ${selected ? "sel" : ""} ${tone}`} aria-current={selected ? "true" : undefined}>
       <button type="button" className="tb-main" onClick={onSelect}>
         <div className="tb-head"><span className="tb-ic"><Package size={16} /></span><b>{d.orders?.order_number ?? d.order_id.slice(0, 8)}</b><span className={`tb-pill ${tone}`}>{statusLabel}</span></div>
         <RouteTrack pct={pct} failed={d.status === "failed"} />

@@ -1,3 +1,4 @@
+import { useDeepLink } from "../deeplink";
 import { useEffect, useState } from "react";
 import { AlertTriangle, Building2, ShieldCheck, Activity, LayoutDashboard, Banknote, Camera, PackageCheck, Coins, CheckCheck, Clock, MapPin, MapPinned, Map as MapIcon, Play, Truck, User, X, KeyRound, ShieldAlert, Repeat } from "lucide-react";
 import { PageHeading } from "../../components/ui";
@@ -76,6 +77,7 @@ function DeliveryList({ preset }: { preset?: Partial<Filters> }) {
   const ops = useOpsData();
   const [sel, setSel] = useState<string | null>(null);
   const [mapFor, setMapFor] = useState<string | null>(null);
+  useDeepLink(deliveries.length > 0, id => { if (!deliveries.some(d => d.id === id)) return false; setFilters({ ...NO_FILTERS }); setSel(id); return true; });
   const selId = rows.some(r => r.id === sel) ? sel : rows[0]?.id ?? null;
   const selRow = rows.find(r => r.id === selId);
   const mapRow = mapFor ? deliveries.find(r => r.id === mapFor) : undefined;
@@ -178,7 +180,7 @@ type Tab = "dash" | "list" | "map" | "ops" | "drivers" | "suppliers";
 export default function Deliveries() {
   const { profile } = useAdmin();
   const boss = profile.role === "owner" || profile.role === "manager" || profile.role === "dispatcher";
-  const [tab, setTab] = useState<Tab>(boss ? "dash" : "list");
+  const [tab, setTab] = useState<Tab>(boss && !new URLSearchParams(window.location.search).get("open") ? "dash" : "list");
   const [preset, setPreset] = useState<Partial<Filters>>({});
   const go = (t: DashTab, p?: Partial<Filters>) => { setPreset(p ?? {}); setTab(t); };
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [{ id: "list", label: "Deliveries", icon: <Truck size={15} /> }];

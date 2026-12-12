@@ -1,6 +1,7 @@
 import { MessageSquareText,
   Activity as ActivityIcon, BadgeCheck, Boxes, Box, Building2, ChartNoAxesCombined, ClipboardList, FileText, Globe, HandCoins, Headset, Layers, MessageCircle, Home, Megaphone,
   ListChecks, Percent, Receipt, RotateCcw, Settings, Star, LayoutDashboard, Truck, Users, Wallet,
+  Bell,
 } from "lucide-react";
 import type { Role } from "../lib/supabase";
 
@@ -17,6 +18,7 @@ export type NavItem = { path: string; label: string; icon: typeof Home; group: N
 export const NAV: NavItem[] = [
   { path: "/admin", label: "Dashboard", icon: Home, group: "Home", roles: ["owner", "manager", "sales", "inventory", "staff"], end: true },
   { path: "/admin/todo", label: "To do", icon: ListChecks, group: "Home", roles: ["owner", "manager", "sales", "inventory", "finance"], perm: "payments.verify" },
+  { path: "/admin/notifications", label: "Notifications", icon: Bell, group: "Home", roles: "all" },
   { path: "/admin/me", label: "My profile", icon: BadgeCheck, group: "Home", roles: "all" },
   { path: "/admin/my-reports", label: "Staff reports", icon: MessageSquareText, group: "Team", roles: "all" },
   { path: "/admin/control", label: "Control Center", icon: LayoutDashboard, group: "Insights", roles: [], superOnly: true, pinned: true },
@@ -60,7 +62,7 @@ export const MENU_ON = "menu.on";
 
 /** Everyone except the super admin keeps the original five open groups. The eight foldable groups above are the super admin's menu. */
 export const LEGACY_GROUPS = ["Overview", "Marketplace", "Finance", "Growth & Engagement", "Administration"];
-export const LEGACY_GROUP: Record<string, string> = {"/admin": "Overview", "/admin/todo": "Overview", "/admin/me": "Overview", "/admin/my-reports": "Overview", "/admin/reports": "Overview", "/admin/activity": "Overview", "/admin/control": "Overview", "/admin/products": "Marketplace", "/admin/categories": "Marketplace", "/admin/suppliers": "Marketplace", "/admin/quotations": "Marketplace", "/admin/orders": "Marketplace", "/admin/deliveries": "Marketplace", "/admin/inventory": "Marketplace", "/admin/returns": "Marketplace", "/admin/reviews": "Marketplace", "/admin/sales": "Finance", "/admin/payments": "Finance", "/admin/commissions": "Finance", "/admin/marketing": "Growth & Engagement", "/admin/customers": "Growth & Engagement", "/admin/communication": "Growth & Engagement", "/admin/support": "Growth & Engagement", "/admin/website": "Administration", "/admin/staff": "Administration", "/admin/hr": "Administration", "/admin/settings": "Administration"};
+export const LEGACY_GROUP: Record<string, string> = {"/admin": "Overview", "/admin/todo": "Overview", "/admin/notifications": "Overview", "/admin/me": "Overview", "/admin/my-reports": "Overview", "/admin/reports": "Overview", "/admin/activity": "Overview", "/admin/control": "Overview", "/admin/products": "Marketplace", "/admin/categories": "Marketplace", "/admin/suppliers": "Marketplace", "/admin/quotations": "Marketplace", "/admin/orders": "Marketplace", "/admin/deliveries": "Marketplace", "/admin/inventory": "Marketplace", "/admin/returns": "Marketplace", "/admin/reviews": "Marketplace", "/admin/sales": "Finance", "/admin/payments": "Finance", "/admin/commissions": "Finance", "/admin/marketing": "Growth & Engagement", "/admin/customers": "Growth & Engagement", "/admin/communication": "Growth & Engagement", "/admin/support": "Growth & Engagement", "/admin/website": "Administration", "/admin/staff": "Administration", "/admin/hr": "Administration", "/admin/settings": "Administration"};
 
 export const allowed = (item: NavItem, role: Role, can: (permission: string) => boolean = () => false, isSuper = false) => {
   if (item.hideWith && can(item.hideWith)) return false;
