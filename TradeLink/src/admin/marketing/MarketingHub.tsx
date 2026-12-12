@@ -1,43 +1,73 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CalendarClock, Gauge, Megaphone, MessageCircle, Share2, Ticket, Users } from "lucide-react";
+import { BarChart3, CalendarClock, Gauge, Megaphone, MessageCircle, Send, Share2, Star, Ticket, Users, Zap } from "lucide-react";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { useLoad } from "../suite";
 import Marketing from "../pages/Marketing";
 import Communication from "../pages/Communication";
 import SocialMedia from "./SocialMedia";
+import ReviewsPage from "../pages/ReviewsPage";
+import Audience from "./Audience";
+import Broadcast from "./Broadcast";
+import FlashSales from "./FlashSales";
+import Results from "./Results";
 import { STATUS, postWhen, type Post } from "./socialShared";
 import "../pages/orders.css";
 import "../pages/marketing.css";
 import "./marketingHub.css";
 
-type View = "overview" | "campaigns" | "social" | "messages";
-const VIEWS: { id: View; label: string; icon: typeof Gauge }[] = [
+type View = "overview" | "campaigns" | "flash" | "results" | "audience" | "broadcast" | "social" | "reviews" | "messages";
+const VIEWS: { id: View; label: string; icon: typeof Gauge; manage?: boolean }[] = [
   { id: "overview", label: "Overview", icon: Gauge },
   { id: "campaigns", label: "Campaigns & coupons", icon: Ticket },
+  { id: "flash", label: "Flash sales", icon: Zap },
+  { id: "results", label: "Results", icon: BarChart3, manage: true },
+  { id: "audience", label: "Audience", icon: Users, manage: true },
+  { id: "broadcast", label: "Broadcast", icon: Send, manage: true },
   { id: "social", label: "Social media", icon: Share2 },
+  { id: "reviews", label: "Reviews", icon: Star },
   { id: "messages", label: "Messages & contact", icon: MessageCircle },
 ];
 
-/** One place for everything marketing: offers, coupons, homepage banner, social pages and posts, and customer messages. */
+/** One place for everything marketing: offers, coupons, flash sales, results, customer groups, broadcasts, social media, reviews and customer messages. */
 export default function MarketingHub() {
   const { can } = useAdmin();
   const [params, setParams] = useSearchParams();
-  const asked = params.get("view") as View | null;
-  const [view, setViewState] = useState<View>(VIEWS.some(v => v.id === asked) ? (asked as View) : "overview");
-  const setView = (v: View) => { setViewState(v); const n = new URLSearchParams(params); if (v === "overview") n.delete("view"); else n.set("view", v); setParams(n, { replace: true }); };
   const edit = can("marketing.manage");
+  const shown = VIEWS.filter(v => !v.manage || edit);
+  const asked = params.get("view") as View | null;
+  const [view, setViewState] = useState<View>(shown.some(v => v.id === asked) ? (asked as View) : "overview");
+  const setView = (v: View) => { setViewState(v); const n = new URLSearchParams(params); if (v === "overview") n.delete("view"); else n.set("view", v); setParams(n, { replace: true }); };
+  const badge = useLoad(async () => {
+    const db = requireSupabase();
+    const head = (t: string) => db.from(t).select("id", { count: "exact", head: true });
+    const [rev, promo, coup, late] = await Promise.all([
+      head("product_reviews").eq("status", "pending"), head("promotions").eq("status", "pending"), head("coupons").eq("approval", "pending"),
+      head("social_posts").eq("status", "planned").lt("scheduled_at", new Date().toISOString()),
+    ]);
+    return { reviews: rev.count ?? 0, campaigns: (promo.count ?? 0) + (coup.count ?? 0), social: late.count ?? 0 } as Record<string, number>;
+  });
+  const count = (id: View) => (id === "reviews" ? badge.data?.reviews : id === "campaigns" ? badge.data?.campaigns : id === "social" ? badge.data?.social : 0) ?? 0;
   return (
     <div className="ord mkt ob mh">
       <header className="ob-head"><div><span className="ob-eyebrow">Marketing</span><h1>Marketing &amp; Promotion</h1></div></header>
-      <nav className="ob-tabs mh-tabs" aria-label="Marketing sections">
-        {VIEWS.map(v => <button key={v.id} className={view === v.id ? "on" : ""} aria-pressed={view === v.id} onClick={() => setView(v.id)}><v.icon size={15} />{v.label}</button>)}
-      </nav>
-      {view === "overview" && <Overview go={setView} edit={edit} />}
-      {view === "campaigns" && <Marketing embedded />}
-      {view === "social" && <SocialMedia edit={edit} />}
-      {view === "messages" && <Communication />}
+      <div className="mh-layout">
+        <nav className="mh-side" aria-label="Marketing sections">
+          {shown.map(v => <button key={v.id} className={view === v.id ? "on" : ""} aria-current={view === v.id ? "page" : undefined} onClick={() => setView(v.id)}><v.icon size={16} /><span>{v.label}</span>{count(v.id) > 0 && <i>{count(v.id)}</i>}</button>)}
+        </nav>
+        <div className="mh-body">
+          {view === "overview" && <Overview go={setView} edit={edit} />}
+          {view === "campaigns" && <Marketing embedded />}
+          {view === "flash" && <FlashSales edit={edit} openCampaigns={() => setView("campaigns")} />}
+          {view === "results" && edit && <Results />}
+          {view === "audience" && edit && <Audience />}
+          {view === "broadcast" && edit && <Broadcast />}
+          {view === "social" && <SocialMedia edit={edit} />}
+          {view === "reviews" && <ReviewsPage />}
+          {view === "messages" && <Communication />}
+        </div>
+      </div>
     </div>
   );
 }
