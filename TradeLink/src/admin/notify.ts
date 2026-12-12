@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Banknote, Bell, CircleAlert, ClipboardList, MessageSquareText, PackageCheck, PackageX, ShieldCheck, ShoppingBag, Store, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
+import { Share2, Banknote, Bell, CircleAlert, ClipboardList, MessageSquareText, PackageCheck, PackageX, ShieldCheck, ShoppingBag, Store, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
 import { requireSupabase } from "../lib/supabase";
 
 export type Notice = { id: string; kind: string; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string };
@@ -12,6 +12,8 @@ export const KINDS: Record<string, { Icon: LucideIcon; tone: "blue" | "green" | 
   delivery_new: { Icon: Truck, tone: "blue", label: "Deliveries" },
   delivery_done: { Icon: PackageCheck, tone: "green", label: "Deliveries" },
   delivery_failed: { Icon: CircleAlert, tone: "red", label: "Deliveries" },
+  social_assigned: { Icon: Share2, tone: "blue", label: "Marketing" },
+  social_review: { Icon: Share2, tone: "amber", label: "Marketing" },
   delivery_ready: { Icon: Truck, tone: "blue", label: "Deliveries" },
   delivery_picked_up: { Icon: Truck, tone: "blue", label: "Deliveries" },
   delivery_cancel_answer: { Icon: Truck, tone: "amber", label: "Deliveries" },
