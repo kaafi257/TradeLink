@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertCircle, LogOut, Phone, Receipt, ShoppingBag, UserRound } from "lucide-react";
+import { AlertCircle, Headset, LogOut, Phone, Receipt, ShoppingBag, UserRound } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { supabase } from "../../lib/supabase";
 import { METHOD_LABEL, clearIdentity, loadIdentity, myOrders, ordersByContact, saveIdentity, type Identity, type OrderView } from "../../lib/checkout";
@@ -87,6 +87,11 @@ function History({ title, sub, load, onOut }: { title: string; sub?: string; loa
   const navigate = useNavigate();
   const [rows, setRows] = useState<OrderView[] | null>(null);
   const [error, setError] = useState("");
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (!supabase) return;
+    void Promise.resolve(supabase.rpc("support_unread_count")).then(r => { if (typeof r.data === "number") setUnread(r.data); }).catch(() => undefined);
+  }, []);
   useEffect(() => {
     let live = true;
     const run = () => load().then(r => { if (live) setRows(r); }).catch(e => { if (live) setError(e instanceof Error ? e.message : "Could not load your orders."); });
@@ -100,7 +105,8 @@ function History({ title, sub, load, onOut }: { title: string; sub?: string; loa
   return (
     <CoShell back={{ to: "/", label: "Back to shop" }}>
       <div className="co-acct-head"><div><h1 className="co-h1">My orders</h1><p className="co-note">{title}{sub ? ` · ${sub}` : ""}</p></div>
-        <button className="btn outline" onClick={() => void onOut().then(() => navigate("/account"))}><LogOut size={16} /> Not me</button></div>
+        <div className="co-acct-act"><Link className="btn outline" to="/help"><Headset size={16} /> Help{unread > 0 && <i className="co-badge" aria-label={`${unread} new replies`}>{unread}</i>}</Link>
+        <button className="btn outline" onClick={() => void onOut().then(() => navigate("/account"))}><LogOut size={16} /> Not me</button></div></div>
       {error && <p className="co-err" role="alert">{error}</p>}
       {waiting.length > 0 && (
         <section className="co-card co-wait" aria-label="Waiting for payment">

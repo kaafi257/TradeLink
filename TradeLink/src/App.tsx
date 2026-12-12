@@ -21,6 +21,7 @@ const IndustryStore = lazy(() => import("./pages/industry/IndustryStore"));
 const Checkout = lazy(() => import("./pages/checkout/Checkout"));
 const Order = lazy(() => import("./pages/checkout/Order"));
 const Account = lazy(() => import("./pages/checkout/Account"));
+const Help = lazy(() => import("./pages/checkout/Help"));
 const ContentPage = lazy(() => import("./pages/ContentPage"));
 
 /** Invite and reset emails land on the site root; send those visitors to choose a password first. */
@@ -52,6 +53,7 @@ export default function App() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order/:number" element={<Order />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/help" element={<Help />} />
           <Route path="/login" element={<Login />} />
           <Route path="/set-password" element={<SetPassword />} />
           <Route path="/admin/*" element={<AdminLayout />} />

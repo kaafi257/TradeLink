@@ -1,0 +1,33 @@
+/* Customer help centre (/help). Navy and blue like the rest of the checkout pages. */
+.hc{display:grid;gap:14px;max-width:640px;margin:0 auto;width:100%}
+.hc-gate{display:grid;gap:12px;justify-items:center;text-align:center;max-width:420px;margin:24px auto;color:#0b2a4a}
+.hc-gate h1{margin:0;font-size:24px}
+.hc-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hc-tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border:1px solid #d3e2f1;background:#fff;border-radius:18px;font:700 13.5px 'DM Sans',sans-serif;color:#0b2a4a;cursor:pointer;min-height:96px}
+.hc-tile:hover,.hc-tile:focus-visible{border-color:#1479c2;box-shadow:0 6px 16px -10px #0b5d99}
+.hc-ic{width:44px;height:44px;border-radius:14px;background:#eaf1ff;color:#2f6bff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.hc-ic.green{background:#e3f6ec;color:#12794a}.hc-ic.big{width:40px;height:40px;vertical-align:middle;margin-right:6px}
+.hc-card{display:grid;gap:10px;padding:14px}.hc-card h2{margin:0;font-size:15px}
+.hc-order,.hc-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid #dce5f5;background:#f5f8fe;border-radius:14px;padding:10px;cursor:pointer;font:inherit;color:#0b2a4a}
+.hc-row{background:#fff;border-radius:16px;padding:12px}
+.hc-grow{flex:1;min-width:0;display:grid;gap:2px}.hc-grow b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hc-grow small{font-size:12px;color:#4a5a7d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-pick,.hc-chip{font:800 11.5px 'DM Sans',sans-serif;border-radius:99px;padding:5px 10px;background:#eef3fc;color:#4a5a7d;flex:none}.hc-pick{background:#e3f6ec;color:#12794a}.hc-chip.ok{background:#e3f6ec;color:#12794a}
+.hc-call{grid-template-columns:auto 1fr auto;align-items:center;text-decoration:none;color:#0b2a4a}
+.hc-list{display:grid;gap:8px}
+.hc-dot{width:10px;height:10px;border-radius:50%;background:#e5483a;flex:none}
+.hc-back{justify-self:start;border:0;background:none;color:#0b5d99;font:800 14px 'DM Sans',sans-serif;cursor:pointer;padding:6px 0}
+.hc-orders{display:flex;gap:8px;flex-wrap:wrap}.hc-orders button{display:grid;gap:1px;text-align:left;border:1px solid #bfd0f2;background:#fff;color:#0b2a4a;border-radius:14px;padding:8px 12px;font:700 12.5px 'DM Sans',sans-serif;cursor:pointer}.hc-orders button small{font-weight:500;color:#4a5a7d}.hc-orders button.on{background:#0b2a4a;color:#fff;border-color:#0b2a4a}.hc-orders button.on small{color:#cfe0f5}
+.hc-field{display:grid;gap:8px;font-weight:700;color:#0b2a4a}.hc-field textarea{border:1px solid #bfd0f2;border-radius:16px;padding:12px;font:500 16px/1.4 'DM Sans',sans-serif;resize:vertical;min-height:140px}
+.hc-title{margin:0;font-size:18px}.hc-ref{color:#4a5a7d}
+.hc-steps{display:flex;align-items:center;gap:6px;font:700 12px 'DM Sans',sans-serif;color:#7886a6}
+.hc-steps span{display:inline-flex;align-items:center;gap:6px}.hc-steps i{width:22px;height:22px;border-radius:50%;background:#dce5f5;color:#7886a6;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px}
+.hc-steps span.on{color:#0b2a4a}.hc-steps span.on i{background:#12a76a;color:#fff}.hc-steps u{flex:1;height:2px;background:#dce5f5}.hc-steps u.on{background:#12a76a}
+.hc-chat{display:flex;flex-direction:column;gap:8px;padding:4px 0}
+.hc-b{max-width:82%;padding:10px 13px;border-radius:16px;font:500 14px/1.4 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}.hc-b small{display:block;margin-top:4px;font-size:10.5px;opacity:.65}
+.hc-b.me{align-self:flex-end;background:#0b2a4a;color:#fff;border-bottom-right-radius:5px}.hc-b.th{align-self:flex-start;background:#fff;border:1px solid #dce5f5;color:#0b2a4a;border-bottom-left-radius:5px}
+.hc-compose{position:sticky;bottom:10px;display:flex;gap:8px;background:#fff;border:1px solid #dce5f5;border-radius:24px;padding:6px 6px 6px 16px;box-shadow:0 8px 24px -14px #0b2a4a}
+.hc-compose input{flex:1;min-width:0;border:0;outline:0;font:500 16px 'DM Sans',sans-serif;background:none}
+.hc-compose button{width:44px;height:44px;border-radius:50%;border:0;background:#2f6bff;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.hc-compose button:disabled{opacity:.45}
+.hc-link{border:0;background:none;color:#0b5d99;font-weight:800;cursor:pointer;padding:0}
+@media (max-width:420px){.hc-tiles{gap:8px}}
+.hc-gate .btn{text-decoration:none}
