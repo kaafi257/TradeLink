@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, Copy, CopyPlus, Download, ExternalLink, Kanban, LayoutList, Pencil, Plus, Send, Trash2, TrendingUp, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, Copy, CopyPlus, Download, ExternalLink, MoreHorizontal, Kanban, LayoutList, Pencil, Plus, Send, Trash2, TrendingUp, Users } from "lucide-react";
 import { NETWORKS } from "../../lib/socials";
 import { loadContact } from "../../lib/contact";
 import { requireSupabase } from "../../lib/supabase";
@@ -17,6 +17,7 @@ export default function SocialMedia({ edit }: { edit: boolean }) {
   const { notify, search } = useAdmin();
   const { busy, run } = useAction();
   const [view, setView] = useState<View>("board");
+  const [more, setMore] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ post: Post | null; day?: string } | null>(null);
   const [net, setNet] = useState(""); const [who, setWho] = useState("");
   const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
@@ -109,7 +110,7 @@ export default function SocialMedia({ edit }: { edit: boolean }) {
     const nx = nextOf(p); const od = isOverdue(p); const wn = name(p.assignee);
     return (
       <article key={p.id} className={`sm-card ${p.status}${od ? " late" : ""}`}>
-        {p.image_url && !compact && <img src={p.image_url} alt="" loading="lazy" />}
+        {p.image_url && !compact && <img src={p.image_url} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = "none"; }} />}
         <div className="sm-top"><b>{p.title}</b>{od && <span className="chip bad">Overdue</span>}</div>
         <div className="sm-meta">
           <span className="sm-nets">{p.networks.slice(0, 5).map(k => <i key={k} title={netIcon(k)?.label ?? k}>{netIcon(k)?.icon(15) ?? k.slice(0, 2).toUpperCase()}</i>)}</span>
@@ -122,13 +123,16 @@ export default function SocialMedia({ edit }: { edit: boolean }) {
         <div className="sm-foot">
           {wn ? <span className="sm-who" title={wn}><span className="av sm">{initials(wn)}</span>{wn.split(" ")[0]}</span> : <span className="sm-who none">Unassigned</span>}
           <span className="sm-acts">
-            <button onClick={() => copy([p.caption, p.link].filter(Boolean).join("\n\n") || p.title)} aria-label="Copy caption" title="Copy caption"><Copy size={14} /></button>
-            {SHARE.map(s => <a key={s.key} href={shareUrl(s.key, p)} target="_blank" rel="noopener noreferrer" aria-label={`Share on ${s.label}`} title={`Share on ${s.label}`}><Send size={14} /></a>)}
-            {edit && <button onClick={() => duplicate(p)} aria-label="Duplicate" title="Duplicate"><CopyPlus size={14} /></button>}
-            {edit && <button onClick={() => setEditing({ post: p })} aria-label="Edit" title="Edit"><Pencil size={14} /></button>}
-            {edit && <button className="del" onClick={() => remove(p)} aria-label="Delete" title="Delete"><Trash2 size={14} /></button>}
+            {edit && <button onClick={() => setEditing({ post: p })} aria-label="Edit post" title="Edit"><Pencil size={15} /></button>}
+            <button className={more === p.id ? "on" : ""} onClick={() => setMore(more === p.id ? null : p.id)} aria-expanded={more === p.id} aria-label="More actions" title="More"><MoreHorizontal size={17} /></button>
           </span>
         </div>
+        {more === p.id && <div className="sm-more">
+          <button onClick={() => { void copy([p.caption, p.link].filter(Boolean).join("\n\n") || p.title); setMore(null); }}><Copy size={14} /> Copy caption</button>
+          {SHARE.map(sh => <a key={sh.key} href={shareUrl(sh.key, p)} target="_blank" rel="noopener noreferrer" onClick={() => setMore(null)}><Send size={14} /> {sh.label}</a>)}
+          {edit && <button onClick={() => { void duplicate(p); setMore(null); }}><CopyPlus size={14} /> Duplicate</button>}
+          {edit && <button className="del" onClick={() => { setMore(null); remove(p); }}><Trash2 size={14} /> Delete</button>}
+        </div>}
         {edit && nx && <button className="sm-next" disabled={busy} onClick={() => move(p, nx)}>{nx === "posted" ? <Check size={14} /> : <ArrowRight size={14} />} {nx === "posted" ? "Mark posted" : `Move to ${STATUS[nx].label}`}</button>}
       </article>);
   };
@@ -189,7 +193,7 @@ export default function SocialMedia({ edit }: { edit: boolean }) {
           <div className="sm-grid">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => <span key={d} className="dow">{d}</span>)}
             {cells.map(c => { const k = dayKey(c); const list = byDay.get(k) ?? [];
               return <button key={k} className={`day${c.getMonth() !== month.getMonth() ? " out" : ""}${k === dayKey(new Date()) ? " today" : ""}${k === pickDay ? " sel" : ""}`} onClick={() => setPickDay(k)} aria-label={`${c.toDateString()}, ${list.length} posts`}>
-                <span>{c.getDate()}</span><div>{list.slice(0, 3).map(p => <i key={p.id} className={STATUS[p.status].tone} />)}{list.length > 3 && <em>+{list.length - 3}</em>}</div></button>; })}</div>
+                <span>{c.getDate()}</span><div>{list.slice(0, 3).map(p => <i key={p.id} className={STATUS[p.status].tone}><b>{p.title}</b></i>)}{list.length > 3 && <em>+{list.length - 3}</em>}</div></button>; })}</div>
           <div className="sm-day"><div className="sm-dayhead"><b>{new Date(`${pickDay}T12:00`).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</b>{edit && <button className="mh-btn" onClick={() => setEditing({ post: null, day: pickDay })}><Plus size={15} /> Add post</button>}</div>
             {dayRows.length === 0 ? <div className="sm-none">Nothing planned for this day.</div> : <div className="sm-stack">{dayRows.map(p => card(p))}</div>}</div>
           {unscheduled.length > 0 && <div className="sm-day"><b>No date yet</b><div className="sm-stack">{unscheduled.slice(0, 6).map(p => card(p, true))}</div></div>}

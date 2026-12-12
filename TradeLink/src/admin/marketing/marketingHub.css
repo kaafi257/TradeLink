@@ -269,3 +269,27 @@ a.sm-page:hover{border-color:#b9c7d6;background:#f8fafc}.sm-page.off{opacity:.55
 .sm-who{font-size:12.5px}
 .sm-acts button,.sm-acts a{width:34px;height:34px}
 .sm-none{min-height:84px;display:grid;place-items:center}
+
+/* ===== Social media: tidy cards (nothing may spill out of its column) ===== */
+.sm-stack{grid-template-columns:minmax(0,1fr)}
+.sm-card{overflow:hidden;box-sizing:border-box;width:100%}
+.sm-card *{min-width:0}
+.sm-foot{flex-wrap:nowrap}
+.sm-who{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sm-acts{flex:none}
+.sm-acts button{width:38px;height:38px}.sm-acts button.on{background:#eef2f7;color:#0b2a4a}
+.sm-more{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-radius:12px;background:#f4f7fa}
+.sm-more button,.sm-more a{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 11px;border:1px solid #d5dde8;border-radius:10px;background:#fff;color:#0b2a4a;font:600 12.5px 'DM Sans',sans-serif;cursor:pointer;text-decoration:none}
+.sm-more .del{color:#b42318}
+.sm-card img{display:block}
+.sm-meta .sm-when{flex:1 1 100%;margin-top:2px}
+.sm-top b{min-width:0}
+.sm-grid .day i b{display:none}
+@media(min-width:900px){
+  .sm-grid .day div{flex-direction:column;align-items:stretch;gap:2px}
+  .sm-grid .day i{width:auto;height:auto;border-radius:6px;padding:2px 6px;background:color-mix(in srgb,var(--t-skip) 16%,#fff);color:#1d2f44;border-left:3px solid var(--t-skip);overflow:hidden}
+  .sm-grid .day i b{display:block;font:600 11px 'DM Sans',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sm-grid .day i.idea{border-color:var(--t-idea);background:color-mix(in srgb,var(--t-idea) 16%,#fff)}.sm-grid .day i.draft{border-color:var(--t-draft);background:color-mix(in srgb,var(--t-draft) 16%,#fff)}.sm-grid .day i.review{border-color:var(--t-review);background:color-mix(in srgb,var(--t-review) 16%,#fff)}.sm-grid .day i.ok{border-color:var(--t-ok);background:color-mix(in srgb,var(--t-ok) 16%,#fff)}.sm-grid .day i.plan{border-color:var(--t-plan);background:color-mix(in srgb,var(--t-plan) 16%,#fff)}.sm-grid .day i.done{border-color:var(--t-done);background:color-mix(in srgb,var(--t-done) 16%,#fff)}
+  .sm-grid .day{min-height:96px}
+}
+.sm-grid .day{min-width:0;overflow:hidden}.sm-grid .day div{min-width:0;width:100%}.sm-grid .day i{min-width:0;max-width:100%}
