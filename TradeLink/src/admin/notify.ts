@@ -78,6 +78,8 @@ export function useNotifications(limit = 60) {
   }, []);
   // Only what belongs to this person's pages: a notice whose page they cannot open is not shown (the super admin sees everything).
   const items = useMemo(() => all.filter(n => {
+    // Notices for the supplier portal or the customer site belong to those apps, not to the staff app.
+    if (n.link && !n.link.startsWith("/admin")) return false;
     if (profile.super) return true;
     const path = safeLink(n.link).split(/[?#]/)[0];
     const page = currentItem(path);
