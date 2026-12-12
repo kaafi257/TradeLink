@@ -14,7 +14,7 @@ import "./marketing.css";
 type Supplier = { id: string; name: string };
 type Tab = "campaigns" | "approvals" | "coupons" | "featured" | "analytics" | "banner";
 
-export default function Marketing() {
+export default function Marketing({ embedded = false }: { embedded?: boolean }) {
   const { can, categories, products, search } = useAdmin();
   const edit = can("marketing.manage");
   const [tab, setTab] = useState<Tab>("campaigns");
@@ -225,7 +225,7 @@ export default function Marketing() {
   return (
     <div className="ord mkt ob">
       <header className="ob-head">
-        <div><span className="ob-eyebrow">Marketing</span><h1>Promotions</h1></div>
+        {embedded ? <span /> : <div><span className="ob-eyebrow">Marketing</span><h1>Promotions</h1></div>}
         {edit && (tab === "campaigns" || tab === "coupons") && <button className="ob-new" onClick={() => (tab === "campaigns" ? setPromoForm("new") : setCouponForm("new"))}><Plus size={16} /> New</button>}
       </header>
       <ErrorNote text={err} />

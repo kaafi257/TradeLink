@@ -19,7 +19,7 @@ const describe = (q: Quote) => q.quotation_items?.map(i => `${i.quantity} ${i.un
 
 export default function Communication() {
   const { profile, quotes, search, notify } = useAdmin();
-  const canEdit = ["owner", "manager"].includes(profile.role);
+  const canEdit = ["owner", "manager", "marketing"].includes(profile.role);
   const [form, setForm] = useState<Contact>(EMPTY);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);

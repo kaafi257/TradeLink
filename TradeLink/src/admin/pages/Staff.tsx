@@ -21,7 +21,7 @@ async function inviteError(error: unknown): Promise<string> {
   return e?.message || "Could not send invitation";
 }
 
-const roleName = (r: string) => (r === "dispatcher" ? "Delivery manager" : r === "super_admin" ? "Super admin" : r);
+const roleName = (r: string) => (r === "dispatcher" ? "Delivery manager" : r === "marketing" ? "Marketing manager" : r === "super_admin" ? "Super admin" : r);
 /** What each role is for, in plain words, with a colour so people are recognised at a glance. */
 const ROLE_INFO: Record<string, { label: string; hint: string; color: string }> = {
   super_admin: { label: "Super admin", hint: "Platform-level control, including owners.", color: "#7a3fd0" },
@@ -31,6 +31,7 @@ const ROLE_INFO: Record<string, { label: string; hint: string; color: string }> 
   inventory: { label: "Inventory", hint: "Keeps products and stock accurate.", color: "#e08a00" },
   delivery: { label: "Driver", hint: "Uses the driver app to pick up and deliver orders.", color: "#2f8fd8" },
   dispatcher: { label: "Delivery manager", hint: "Assigns drivers and follows every delivery live.", color: "#0f8f8f" },
+  marketing: { label: "Marketing manager", hint: "Runs campaigns, coupons, social media and promotion.", color: "#c2417a" },
   finance: { label: "Finance", hint: "Sees payments, payouts and money reports.", color: "#b0551e" },
   staff: { label: "Staff", hint: "Basic access to the pages shared with all staff.", color: "#6b7a90" },
 };
@@ -38,7 +39,7 @@ const info = (r: string) => ROLE_INFO[r] ?? { label: r, hint: "", color: "#6b7a9
 const makePassword = () => { const c = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const a = new Uint32Array(12); crypto.getRandomValues(a); return Array.from(a, n => c[n % c.length]).join(""); };
 const copy = async (t: string) => { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } };
 
-const ALL_ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "finance", "staff"];
+const ALL_ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "marketing", "finance", "staff"];
 
 export default function Staff() {
   const { staff, profile, search, notify, reload } = useAdmin();

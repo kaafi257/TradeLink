@@ -7,7 +7,7 @@ import { useAdmin } from "../AdminData";
 /** Communication -> Message control: the WhatsApp/Telegram messages customers send from a product, and which channels are shown. */
 export default function ContactTemplates() {
   const { products, profile, notify } = useAdmin();
-  const canEdit = profile.role === "owner" || profile.role === "manager";
+  const canEdit = ["owner", "manager", "marketing"].includes(profile.role);
   const [saved, setSaved] = useState<Templates | null>(null);
   const [draft, setDraft] = useState<Templates>(DEFAULT_TEMPLATES);
   const [missing, setMissing] = useState(false);
