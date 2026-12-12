@@ -45,7 +45,7 @@ function Attention({ d, cities }: { d: Pricing; cities: City[] }) {
       const bad = KMS.filter(km => feeAt(f, km) < payAt(p, km, feeAt(f, km)));
       if (bad.length) items.push({ tone: "warn", text: `${c.name}: the driver is paid more than the customer pays at ${bad.join(", ")} km, so TradeLink loses money.` });
     }
-    for (const r of [f, p]) if (r && r.pct == null && r.perKm > 0 && r.road <= 1) { items.push({ tone: "info", text: `${c.name}: road factor is ${r.road}, so distance is a straight line. Real roads are usually 1.2 to 1.4 times longer.` }); break; }
+    for (const r of [f, p]) if (r && (r as PayRule).pct == null && r.perKm > 0 && r.road <= 1) { items.push({ tone: "info", text: `${c.name}: road factor is ${r.road}, so distance is a straight line. Real roads are usually 1.2 to 1.4 times longer.` }); break; }
   }
   const fixedPay = cities.filter(c => { const p = d.pay.find(r => r.cityId === c.id && r.zoneId === null && r.active); return p && p.pct == null; });
   if ((extra.data ?? 0) > 0 && fixedPay.length) items.push({ tone: "info", text: `Customers pay ${extra.data} ETB for each extra supplier. In ${fixedPay.map(c => c.name).join(", ")} the driver pay is not a % of the customer fee, so trips with several pickups do not pay the driver more.` });
