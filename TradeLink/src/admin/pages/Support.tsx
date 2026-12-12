@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { CheckCheck, Clock, Copy, Headset, Inbox, Lock, MessageSquare, Package, Phone, Plus, Search, UserCheck } from "lucide-react";
+import { CheckCheck, Clock, Copy, Globe, Headset, Inbox, Lock, MessageSquare, Package, Phone, Plus, Search, UserCheck } from "lucide-react";
 import { PageHeading, SummaryStrip } from "../../components/ui";
 import { StatusChip, type Tone } from "../Records";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { ErrorNote, Form, Modal, callRpc, dateOf, label, useAction, useLoad } from "../suite";
 
-type Ticket = { id: string; ref: string; customer_name: string; phone: string | null; email: string | null; subject: string; category: string; priority: string; status: string; order_id: string | null; assigned_to: string | null; created_at: string; updated_at: string };
+type Ticket = { id: string; ref: string; customer_name: string; phone: string | null; email: string | null; subject: string; category: string; priority: string; status: string; order_id: string | null; assigned_to: string | null; customer_id?: string | null; created_at: string; updated_at: string };
 type Msg = { id: string; kind: string; body: string; author_id: string | null; created_at: string };
 const ST: Record<string, Tone> = { open: "warn", pending: "info", resolved: "good", closed: "muted" };
 const PR: Record<string, Tone> = { low: "muted", normal: "info", high: "warn", urgent: "bad" };
@@ -39,7 +39,14 @@ export default function Support() {
     if (error) throw error;
     return (data ?? []) as Ticket[];
   }, []);
+  // New customer requests and replies arrive from the website, so the list refreshes by itself.
+  const reloadList = list.reload;
+  useEffect(() => {
+    const id = window.setInterval(() => { if (!document.hidden) reloadList(); }, 30000);
+    return () => window.clearInterval(id);
+  }, [reloadList]);
   const rows = list.data ?? [];
+  const web = rows.filter(r => r.customer_id && r.status === "open").length;
   const n = (st: string) => rows.filter(r => r.status === st).length;
   const s = search.toLowerCase();
   const match = (r: Ticket) => `${r.ref} ${r.customer_name} ${r.subject}`.toLowerCase().includes(s);
@@ -53,14 +60,14 @@ export default function Support() {
   const row = (t: Ticket) => (
     <button key={t.id} type="button" className={`sq-row${sel === t.id ? " sel" : ""}`} onClick={() => pick(t)}>
       <span className={`sq-av ${t.priority}`}>{initials(t.customer_name)}</span>
-      <span className="sq-t"><b>{t.subject} · {t.ref}</b><small>{t.customer_name} · {label(t.priority)}</small></span>
+      <span className="sq-t"><b>{t.subject} · {t.ref}</b><small>{t.customer_name} · {t.customer_id ? "Website · " : ""}{label(t.priority)}</small></span>
       <span className={`sq-tag ${t.status === "open" ? (t.priority === "urgent" ? "r" : "") : t.status === "pending" ? "" : "g"}`}>{t.status === "open" ? <><Clock size={12} /> {waitText(t.updated_at)}</> : t.status === "pending" ? "Answered" : label(t.status)}</span>
     </button>
   );
 
   return (
     <>
-      <PageHeading title="Customer Support" sub="Reply to the longest-waiting customers first." action={edit ? <button className="btn green" onClick={() => setModal(true)}><Plus size={16} /> New ticket</button> : undefined} />
+      <PageHeading title="Customer Support" sub={web ? `${web} new from the website. Reply to the longest-waiting customers first.` : "Reply to the longest-waiting customers first."} action={edit ? <button className="btn green" onClick={() => setModal(true)}><Plus size={16} /> New ticket</button> : undefined} />
       <ErrorNote text={list.error} />
       <SummaryStrip items={[
         { icon: <Inbox />, tone: "red", value: n("open"), label: "Open" },
@@ -131,6 +138,11 @@ function TicketPanel({ t, uid, canEdit, onChanged, bare, split }: { t: Ticket; u
     return (data ?? []) as Msg[];
   }, [t.id]);
   useEffect(() => { setStatus(t.status); }, [t.status]);
+  const reloadThread = thread.reload;
+  useEffect(() => {
+    const id = window.setInterval(() => { if (!document.hidden) reloadThread(); }, 15000);
+    return () => window.clearInterval(id);
+  }, [reloadThread]);
   const order = t.order_id ? orders.find(o => o.id === t.order_id) : undefined;
   const who = (id: string | null) => staff.find(x => x.id === id)?.full_name || "Staff";
   const send = async () => {
@@ -146,6 +158,7 @@ function TicketPanel({ t, uid, canEdit, onChanged, bare, split }: { t: Ticket; u
         <span className="sq-av big">{initials(t.customer_name)}</span>
         <span className="sq-t"><b>{t.customer_name}</b><small>{t.email ?? "No email"} · opened {dateOf(t.created_at)}</small></span>
       </div>
+      {t.customer_id && <p className="su-muted sq-web"><Globe size={14} /> Sent from the website Help page. Your replies appear there and the customer is notified.</p>}
       {t.phone && <div className="su-row"><a className="btn outline" href={`tel:${t.phone}`} aria-label="Call customer"><Phone size={15} /> {t.phone}</a><button type="button" className="btn outline" onClick={copy} aria-label="Copy phone"><Copy size={15} /></button></div>}
       {order && <><div className="sq-lbl">Order</div><div className="sq-order"><Package size={16} /><span className="sq-t"><b>{order.order_number}</b><small>{label(order.status)}</small></span></div></>}
       {canEdit && <>
@@ -166,7 +179,7 @@ function TicketPanel({ t, uid, canEdit, onChanged, bare, split }: { t: Ticket; u
       {canEdit && <>
         <div className="sq-chips">{QUICK.map(q => <button key={q} type="button" className="sq-chip" onClick={() => setBody(b => (b ? `${b} ${q}` : q))}>{q}</button>)}</div>
         <Form onSubmit={() => void send()} busy={busy} submit={note ? "Add note" : "Send reply"}>
-          <textarea aria-label={note ? "Internal note" : "Reply"} placeholder={note ? "Internal note (the customer does not see it)" : "Write a reply…"} required maxLength={2000} value={body} onChange={e => setBody(e.target.value)} />
+          <textarea aria-label={note ? "Internal note" : "Reply"} placeholder={note ? "Internal note (the customer does not see it)" : t.customer_id ? "Write a reply (the customer sees it in their Help page)…" : "Write a reply…"} required maxLength={2000} value={body} onChange={e => setBody(e.target.value)} />
           <label className="su-check" style={{ fontWeight: 500 }}><input type="checkbox" checked={note} onChange={e => setNote(e.target.checked)} /><Lock size={15} />Save as internal note</label>
         </Form>
       </>}
