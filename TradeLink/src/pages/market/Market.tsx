@@ -462,7 +462,8 @@ export function CleanCard({ p, shelf, mode }: { p: PublicProduct; shelf: Shelf; 
 type SortKey = "new" | "az" | "low" | "high";
 const PAGE = 20;
 
-export function MarketShop({ shelf, onMode, industries, categories, counts, industry, category, setIndustry, setCategory, search, setSearch, items, emptyText }: {
+export function MarketShop({ shelf, onMode, industries, categories, counts, industry, category, setIndustry, setCategory, search, setSearch, items, emptyText, loading = false }: {
+  loading?: boolean;
   shelf: Shelf; onMode: (m: Mode) => void; industries: PublicIndustry[]; categories: PublicCategory[]; counts: Map<string, number>;
   industry: string; category: string; setIndustry: (id: string) => void; setCategory: (id: string) => void;
   search: string; setSearch: (s: string) => void; items: PublicProduct[]; emptyText: string;
@@ -493,7 +494,7 @@ export function MarketShop({ shelf, onMode, industries, categories, counts, indu
           </button>
           <div className="mk-dept-list">
             <button className={`mk-dept-row${industry === "all" ? " on" : ""}`} aria-pressed={industry === "all"} onClick={() => choose("all")}>
-              <span className="ic"><Store size={18} /></span><b>All</b><em>{total}</em>
+              <span className="ic"><Store size={18} /></span><b>All</b><em>{loading ? "" : total}</em>
             </button>
             {industries.map(i => {
               const on = industry === i.id;
@@ -530,12 +531,12 @@ export function MarketShop({ shelf, onMode, industries, categories, counts, indu
             </div>
           </div>
           <div className="mk-shop-now" aria-live="polite">
-            <span className="n"><Package size={16} />{items.length}</span>
+            <span className="n"><Package size={16} />{loading ? "…" : items.length}</span>
             {activeInd && <button className="chip" onClick={() => choose("all")}><IconFor name={activeInd.icon} size={14} />{activeInd.name}<X size={13} /></button>}
             {activeCat && <button className="chip" onClick={() => choose(industry)}>{activeCat.name}<X size={13} /></button>}
             {search && <button className="chip" onClick={() => setSearch("")}><Search size={13} />{search}<X size={13} /></button>}
           </div>
-          {sorted.length === 0 ? <p className="mk-empty">{emptyText}</p> : (
+          {sorted.length === 0 && loading ? <div className="mk-grid mk-shop-grid mk-skel" aria-busy="true" aria-label="Loading products">{Array.from({ length: 8 }, (_, i) => <div key={i} className="mk-skel-card"><i /><b /><b /></div>)}</div> : sorted.length === 0 ? <p className="mk-empty">{emptyText}</p> : (
             <>
               <div className="mk-grid mk-shop-grid">{sorted.slice(0, limit).map(p => <CleanCard key={p.id} p={p} shelf={shelf} />)}</div>
               {sorted.length > limit && <button className="mk-similar" onClick={() => setLimit(l => l + PAGE)}><Plus size={18} /><b>{sorted.length - limit}</b></button>}

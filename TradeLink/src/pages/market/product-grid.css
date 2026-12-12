@@ -129,3 +129,13 @@ html .public-site .mk-sort select{font-size:14px;font-weight:600}
 .mk-rate-send:disabled{opacity:.55;cursor:default}
 .mk-rate-ok{margin:8px 0 0;font-size:13px;color:#0a5c3a}
 .mk-rate-err{margin:0;font-size:13px;color:#b42318}
+
+/* ---- loading placeholders (shown only while the catalogue loads) ---- */
+@keyframes mk-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.lp-stage.lp-loading{border-radius:24px;background:linear-gradient(100deg,#e6eef7 30%,#f4f8fc 50%,#e6eef7 70%);background-size:200% 100%;animation:mk-shimmer 1.6s linear infinite}
+.mk-skel-card{border:1px solid #e1e7e3;border-radius:14px;background:#fff;padding:0 0 14px;overflow:hidden}
+.mk-skel-card i,.mk-skel-card b{display:block;background:linear-gradient(100deg,#eef2ef 30%,#f8faf8 50%,#eef2ef 70%);background-size:200% 100%;animation:mk-shimmer 1.6s linear infinite}
+.mk-skel-card i{aspect-ratio:1/1}
+.mk-skel-card b{height:12px;border-radius:6px;margin:12px 14px 0}
+.mk-skel-card b+b{width:55%}
+@media (prefers-reduced-motion:reduce){.lp-stage.lp-loading,.mk-skel-card i,.mk-skel-card b{animation:none}}
