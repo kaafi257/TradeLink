@@ -9,6 +9,7 @@ import "./adminPages.css";
 import "../appThemes.css";
 import ThemePicker from "../components/ThemePicker";
 import NotificationBell from "./NotificationBell";
+import NotificationsPage from "./pages/NotificationsPage";
 import MfaGate from "../components/MfaGate";
 import NotifyWatcher from "../components/NotifyWatcher";
 import { AdminDataProvider, useAdmin } from "./AdminData";
@@ -229,6 +230,7 @@ function Shell() {
             <Route path="deliveries" element={gm("/admin/deliveries", <Deliveries />)} />
             <Route path="sales" element={gm("/admin/sales", <SalesPage />)} />
             <Route path="todo" element={<Todo />} />
+            <Route path="notifications" element={<NotificationsPage />} />
             <Route path="staff" element={gm("/admin/staff", <Staff />)} />
             <Route path="hr" element={g(["owner"], <HR />)} />
             <Route path="me" element={<MyProfile />} />

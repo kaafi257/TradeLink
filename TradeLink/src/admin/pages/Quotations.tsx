@@ -1,3 +1,4 @@
+import { useDeepLink } from "../deeplink";
 import { useState } from "react";
 import { ChevronDown, FileText, ShoppingCart, Tag } from "lucide-react";
 import { ago } from "../Records";
@@ -23,6 +24,7 @@ export default function Quotations() {
   const count = (k: string) => (k === "all" ? quotes.length : quotes.filter(q => q.status === k).length);
   const [tab, setTab] = useState("all");
   const [openId, setOpenId] = useState<string | null>(null);
+  useDeepLink(quotes.length > 0, id => { if (!quotes.some(q => q.id === id)) return false; setTab("all"); setOpenId(id); return true; });
   const rows = quotes.filter(q => (tab === "all" || q.status === tab) && `${q.quote_number} ${q.customer_name} ${q.phone} ${q.delivery_location}`.toLowerCase().includes(s));
 
   const call = async (id: string, run: () => PromiseLike<{ error: unknown }>, done: string) => {
@@ -59,7 +61,7 @@ export default function Quotations() {
             const canPrice = open && can("quotes.price");
             const canOrder = ["quoted", "accepted"].includes(q.status) && total > 0 && can("quotes.convert");
             return (
-              <div key={q.id} className={`ord-item${isOpen ? " open" : ""}`} role="rowgroup">
+              <div key={q.id} data-dl={q.id} className={`ord-item${isOpen ? " open" : ""}`} role="rowgroup">
                 <div className="ord-row" role="row">
                   <button className="ord-no" onClick={() => setOpenId(isOpen ? null : q.id)} aria-expanded={isOpen} aria-label={`Details of ${no}`}><ChevronDown size={15} />{no}</button>
                   <span className="ord-cu who"><i className="ord-av">{initials(q.customer_name)}</i><span><b>{q.customer_name}</b><small>{[n ? `${n} ${n === 1 ? "item" : "items"}` : "", q.delivery_location].filter(Boolean).join(" · ")}</small></span></span>

@@ -1,3 +1,4 @@
+import { useDeepLink } from "../deeplink";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Banknote, CheckCircle2, ChevronRight, FileText, Inbox, Phone, Landmark, Plug, RotateCcw, Search, Settings, ShieldCheck, Smartphone } from "lucide-react";
 import { METHOD_LABEL, STATUS_LABEL, type PayMethod, type PayStatus } from "../../lib/checkout";
@@ -73,6 +74,8 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
   const [assignOn, setAssignOn] = useState(false);
   const refresh = () => { list.reload(); stats.reload(); recon.reload(); queue.reload(); onChanged?.(); };
   const rows = list.data ?? [];
+  // A notification link `?order=ORD-123` finds that payment and opens it.
+  useDeepLink(!list.loading, no => { const r = rows.find(x => x.order_number === no); if (!r) { if (q !== no) setQ(no); return false; } setOpen(r); return true; }, "order");
   // Warm up the receipts of the first few transfers waiting to be checked.
   useEffect(() => { rows.filter(r => r.status === "submitted" && r.proof_path).slice(0, 4).forEach(r => void loadProof(r)); }, [list.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const first = useRef(true);
