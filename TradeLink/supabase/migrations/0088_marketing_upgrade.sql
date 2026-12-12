@@ -118,7 +118,7 @@ begin
         left join public.orders o on o.id = oi.order_id and o.status <> 'cancelled'
              and o.created_at >= coalesce(p.started_at, p.starts_at, p.created_at)
              and o.created_at <= least(now(), coalesce(p.ended_at, p.ends_at, now()))
-        where p.status in ('active','ended')
+        where p.status in ('active','paused','expired')
         group by p.id
       ) x), '[]'::jsonb),
     'coupons', coalesce((
