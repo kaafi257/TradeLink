@@ -17,7 +17,7 @@ export default function NotificationBell({ role }: { role: string }) {
   const [c, setC] = useState<Counts>({ verify: 0, waiting: 0 });
   const box = useRef<HTMLDivElement>(null);
   const feed = useNotifications(30);
-  const canPay = can("payments.view") || role === "owner";
+  const canPay = can("payments.view") || can("payments.verify") || role === "owner";
   const load = useCallback(async () => {
     if (!canPay) return;
     try {
@@ -37,15 +37,16 @@ export default function NotificationBell({ role }: { role: string }) {
     document.addEventListener("mousedown", d); document.addEventListener("keydown", k);
     return () => { document.removeEventListener("mousedown", d); document.removeEventListener("keydown", k); };
   }, [open]);
-  const quotes = ["owner", "manager", "sales"].includes(role) ? newQuoteCount : 0;
-  const todo = quotes + c.verify + c.waiting;
+  const quotes = ["owner", "manager", "sales"].includes(role) || can("quotes.price") ? newQuoteCount : 0;
+  const seeVerify = can("payments.verify") || role === "owner";
+  const todo = quotes + (seeVerify ? c.verify : 0) + (can("payments.view") || role === "owner" ? c.waiting : 0);
   const total = Math.max(feed.unread, todo);
   useBuzzOnIncrease(total);
   const go = (to: string) => { setOpen(false); nav(to); };
   const tap = (n: Notice) => { void feed.markRead([n.id]); go(safeLink(n.link)); };
   const now = [
-    c.verify > 0 && { Icon: ShieldCheck, text: `${c.verify} ${c.verify === 1 ? "transfer" : "transfers"} to verify`, to: "/admin/payments", hot: true },
-    c.waiting > 0 && { Icon: Smartphone, text: `${c.waiting} ${c.waiting === 1 ? "order" : "orders"} waiting for payment`, to: "/admin/payments" },
+    seeVerify && c.verify > 0 && { Icon: ShieldCheck, text: `${c.verify} ${c.verify === 1 ? "transfer" : "transfers"} to verify`, to: "/admin/payments", hot: true },
+    (can("payments.view") || role === "owner") && c.waiting > 0 && { Icon: Smartphone, text: `${c.waiting} ${c.waiting === 1 ? "order" : "orders"} waiting for payment`, to: "/admin/payments" },
     quotes > 0 && { Icon: ClipboardList, text: `${quotes} new quote ${quotes === 1 ? "request" : "requests"}`, to: "/admin/quotations" },
   ].filter(Boolean) as { Icon: typeof Bell; text: string; to: string; hot?: boolean }[];
   return (
