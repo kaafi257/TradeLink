@@ -139,3 +139,14 @@ html .public-site .mk-sort select{font-size:14px;font-weight:600}
 .mk-skel-card b{height:12px;border-radius:6px;margin:12px 14px 0}
 .mk-skel-card b+b{width:55%}
 @media (prefers-reduced-motion:reduce){.lp-stage.lp-loading,.mk-skel-card i,.mk-skel-card b{animation:none}}
+
+/* ---- first-open splash ---- */
+.tl-splash{position:fixed;inset:0;z-index:9999;background:#fff;display:grid;place-items:center;transition:opacity .4s ease}
+.tl-splash.out{opacity:0;pointer-events:none}
+.tl-splash-in{display:grid;justify-items:center;gap:14px;padding:24px;text-align:center}
+.tl-splash-in .brand,.tl-splash-in img,.tl-splash-in svg{max-width:min(280px,70vw);height:auto}
+.tl-splash-in p{margin:0;font:600 14px/1.4 'Public Sans',system-ui,sans-serif;color:#4a5a52}
+.tl-splash-bar{width:min(180px,50vw);height:4px;border-radius:99px;background:#e4ebe7;overflow:hidden}
+.tl-splash-bar i{display:block;height:100%;width:40%;border-radius:99px;background:#0a7a4b;animation:tl-splash-run 1.1s ease-in-out infinite}
+@keyframes tl-splash-run{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){.tl-splash-bar i{animation:none;width:100%}.tl-splash{transition:none}}
