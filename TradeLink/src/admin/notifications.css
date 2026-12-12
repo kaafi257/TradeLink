@@ -7,18 +7,19 @@
 .admin-layout .nb-pop.nc-pop .nc-now button{padding:8px 10px;gap:10px;background:#f4f8fc;border-radius:12px}
 .admin-layout .nb-pop.nc-pop .nc-now button.hot{background:#fff4dc}
 .admin-layout .nb-pop.nc-pop .nc-now button span{width:30px;height:30px;border-radius:10px}
-.nc-list{overflow:auto;display:grid;gap:2px;padding:6px;align-content:start;overscroll-behavior:contain}
+.nc-list{overflow:auto;display:flex;flex-direction:column;gap:2px;padding:6px;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
 .nc-list>p{margin:0;padding:18px 10px;text-align:center;color:#5b6b82;font-size:13.5px}
-.admin-layout .nb-pop .nc-row,.ncp .nc-row{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;padding:11px 12px;border:0;border-radius:14px;background:transparent;text-align:left;cursor:pointer;color:var(--ink,#0b1f3a);min-height:44px}
+.admin-layout .nb-pop .nc-row,.ncp .nc-row{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;border-radius:14px;background:transparent;text-align:left;cursor:pointer;color:var(--ink,#0b1f3a);min-height:44px;height:auto;flex:none;box-sizing:border-box}
 .admin-layout .nb-pop .nc-row:hover,.ncp .nc-row:hover{background:var(--bg,#f4f7fb)}
 .nc-row.unread{background:#f3f8ff}
 .nc-row .nc-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#eaf3fb;color:#0b4f86}
 .nc-row.green .nc-ic{background:#e6f6ee;color:#0c7a4d}.nc-row.amber .nc-ic{background:#fff1d6;color:#9a6700}.nc-row.red .nc-ic{background:#fdeceb;color:#b42318}
-.nc-row em{font-style:normal;display:grid;gap:2px;min-width:0;flex:1}
-.nc-row strong{font-size:14px;line-height:1.3}
-.nc-row small{font-size:12.5px;line-height:1.35;color:#4a5870;overflow-wrap:anywhere}
-.nc-row time{font-size:11.5px;color:#7a8aa3}
-.nc-row .nc-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#2f6bd8;margin-top:6px}
+.nc-row em{font-style:normal;display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.nc-row strong{display:block;font-size:14px;font-weight:700;line-height:1.3}
+.nc-row small{display:block;font-size:12.5px;line-height:1.4;color:#4a5870;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nc-row time{display:block;font-size:11.5px;line-height:1.3;color:#7a8aa3}
+.nc-row .nc-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#2f6bd8;margin:0}
+.admin-layout .nb-pop .nc-row i.nc-dot,.nc-row i.nc-dot{font-style:normal}
 .nc-pop>footer{border-top:1px solid var(--line,#e3e9f2);padding:6px}
 .admin-layout .nb-pop.nc-pop footer button{justify-content:center;font-weight:600;color:#0b4f86;font-size:13.5px;padding:10px}
 /* the full page */
