@@ -60,6 +60,17 @@ export function StarLine({ id, shelf }: { id: string; shelf: Shelf }) {
   );
 }
 
+/** Small gold badge for the product card: one star, the average and how many ratings. Nothing until the product has a rating. */
+export function RatingBadge({ id, shelf }: { id: string; shelf: Shelf }) {
+  const r = shelf.ratingOf?.(id);
+  if (!r || r.reviews < 1) return null;
+  return (
+    <span className="rate" role="img" aria-label={`${r.average.toFixed(1)} out of 5 stars from ${r.reviews} ${r.reviews === 1 ? "rating" : "ratings"}`}>
+      <Star size={12} aria-hidden="true" /><b>{r.average.toFixed(1)}</b><small>({r.reviews})</small>
+    </span>
+  );
+}
+
 /** "Rate this product": tap 1 to 5 stars, add an optional comment. Saved for approval before it shows publicly. */
 export function RateBox({ p, shelf }: { p: PublicProduct; shelf: Shelf }) {
   const mine = shelf.myStars?.(p.id) ?? 0;
@@ -428,12 +439,15 @@ export function CleanCard({ p, shelf, mode }: { p: PublicProduct; shelf: Shelf; 
         {p.stock_status === "out" && <span className="out">Sold out</span>}
       </div>
       <div className="info">
+        <div className="meta"><span className="cat">{shelf.catName(p)}</span><RatingBadge id={p.id} shelf={shelf} /></div>
         <h3>{p.name}</h3>
-        <StarLine id={p.id} shelf={shelf} />
-        {m === "individual" && now !== null
-          ? <p className="price"><b>{money(now)}</b>{was !== null && <s>{money(was)}</s>}<small>/ {p.unit}</small></p>
-          : <p className="price ask">Ask for price</p>}
-        <p className={`moq${m === "business" && moq > 1 ? " biz" : ""}`}>{m === "business" && moq > 1 ? `Min. order ${moq} ${p.unit}` : p.package_size ?? shelf.catName(p)}</p>
+        <div className="pbar">
+          {m === "individual" && now !== null
+            ? <p className="price"><b>{money(now)}</b>{was !== null && <s>{money(was)}</s>}<span className="u">per {p.unit}</span></p>
+            : <p className="price ask">Ask for price</p>}
+        </div>
+        {(m === "business" && moq > 1) || p.package_size
+          ? <p className={`moq${m === "business" && moq > 1 ? " biz" : ""}`}>{m === "business" && moq > 1 ? `Min. order ${moq} ${p.unit}` : p.package_size}</p> : null}
         {!fashion && p.stock_status !== "out" && <button className={`shop${added ? " done" : ""}`} aria-label={added ? `${p.name} is in your request` : `Add ${p.name} to request`}
           onClick={e => { if (!added) flyToBag(e.currentTarget); shelf.addToRequest(p); }}>{added ? <><Check size={14} /><span className="t"> Added</span></> : <><ShoppingBag size={14} /><span className="t"> Shop</span></>}</button>}
       </div>
