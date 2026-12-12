@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Bell, CircleAlert, ClipboardList, PackageCheck, ShieldCheck, ShoppingBag, Truck, type LucideIcon } from "lucide-react";
+import { Banknote, Bell, CircleAlert, ClipboardList, MessageSquareText, PackageCheck, PackageX, ShieldCheck, ShoppingBag, Store, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
 import { requireSupabase } from "../lib/supabase";
 
 export type Notice = { id: string; kind: string; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string };
@@ -12,6 +12,24 @@ export const KINDS: Record<string, { Icon: LucideIcon; tone: "blue" | "green" | 
   delivery_new: { Icon: Truck, tone: "blue", label: "Deliveries" },
   delivery_done: { Icon: PackageCheck, tone: "green", label: "Deliveries" },
   delivery_failed: { Icon: CircleAlert, tone: "red", label: "Deliveries" },
+  delivery_ready: { Icon: Truck, tone: "blue", label: "Deliveries" },
+  delivery_picked_up: { Icon: Truck, tone: "blue", label: "Deliveries" },
+  delivery_cancel_answer: { Icon: Truck, tone: "amber", label: "Deliveries" },
+  delivery_removed: { Icon: PackageX, tone: "red", label: "Deliveries" },
+  order_delivered: { Icon: PackageCheck, tone: "green", label: "Orders" },
+  order_cancelled: { Icon: PackageX, tone: "red", label: "Orders" },
+  cash_handover: { Icon: Banknote, tone: "green", label: "Money" },
+  payout: { Icon: Banknote, tone: "green", label: "Money" },
+  driver_payout: { Icon: Banknote, tone: "green", label: "Money" },
+  low_stock: { Icon: TriangleAlert, tone: "amber", label: "Stock" },
+  report_new: { Icon: MessageSquareText, tone: "blue", label: "Team" },
+  support: { Icon: MessageSquareText, tone: "blue", label: "Support" },
+  product_approved: { Icon: Store, tone: "green", label: "Suppliers" },
+  product_rejected: { Icon: Store, tone: "red", label: "Suppliers" },
+  supplier_approved: { Icon: Store, tone: "green", label: "Suppliers" },
+  supplier_rejected: { Icon: Store, tone: "red", label: "Suppliers" },
+  supplier_suspended: { Icon: Store, tone: "red", label: "Suppliers" },
+  supplier_reactivated: { Icon: Store, tone: "green", label: "Suppliers" },
 };
 export const kindOf = (k: string) => KINDS[k] ?? { Icon: Bell, tone: "blue" as const, label: "Updates" };
 
