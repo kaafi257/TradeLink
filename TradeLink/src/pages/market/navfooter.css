@@ -362,17 +362,3 @@ html .public-site .tl-card.tl-card .out{top:auto}
 /* Shop button: a soft navy tint instead of an empty outline. */
 html .public-site .tl-card.tl-card .shop{background:#e6ecf6;border-color:#0b1f3a;color:#0b1f3a}
 html .public-site .tl-card.tl-card .shop:hover,html .public-site .tl-card.tl-card .shop:active{background:#0b1f3a;color:#fff}
-
-/* ---- Card colours: one green action, plain white tiles, readable small text ---- */
-html .public-site .tl-card.tl-card .media{background:#fff;border-bottom:1px solid #eef1ee}
-html .public-site .tl-card.tl-card .media img{mix-blend-mode:normal}
-html .public-site .tl-card.tl-card .shop{background:#0a7a4b;border-color:#0a7a4b;color:#fff}
-html .public-site .tl-card.tl-card .shop:hover{background:#086b42;border-color:#086b42;color:#fff}
-html .public-site .tl-card.tl-card .shop:active{background:#065a37;border-color:#065a37;color:#fff}
-html .public-site .tl-card.tl-card .shop.done{background:#e8f6ef;border-color:#0a7a4b;color:#075c38}
-html .public-site .tl-card.tl-card .new{background:#0a7a4b;color:#fff}
-html .public-site .tl-card.tl-card .price small,html .public-site .tl-card.tl-card .moq{color:#4a5a52}
-html .public-site .tl-card.tl-card .price.ask{color:#3f4f47}
-html .public-site .tl-card.tl-card h3{color:#1d2a23}
-html .public-site .tl-card.tl-card .price s{color:#6b756f;font-size:12.5px}
-html .public-site .tl-card.tl-card{border-color:#e1e7e3}
