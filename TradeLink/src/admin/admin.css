@@ -6,7 +6,7 @@
 /* Sidebar */
 .admin-layout .sidebar{width:236px;flex:0 0 236px;background:var(--deep);box-shadow:none;height:100vh;height:100dvh}
 .admin-layout .sidebar-brand{height:68px;padding:0 20px;border-bottom:1px solid #ffffff1a}
-.admin-layout .side-nav{padding:14px 10px;gap:2px;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+.admin-layout .side-nav{align-content:start;padding:14px 10px;gap:2px;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
 .admin-layout .side-nav a{height:40px;border-radius:8px;padding:0 12px;gap:12px;color:#b9c7d3;font-size:14px;font-weight:500;position:relative;transition:background .15s,color .15s}
 .admin-layout .side-nav a svg{width:18px;height:18px;opacity:.85}
 .admin-layout .side-nav a:hover{background:#ffffff12;color:#fff}
