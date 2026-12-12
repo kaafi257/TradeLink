@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { BarChart3, CalendarClock, Gauge, Megaphone, MessageCircle, Send, Share2, Star, Ticket, Users, Zap } from "lucide-react";
+import { ArrowUpRight, BarChart3, CalendarClock, Gauge, Plus, PenLine, Settings2, Megaphone, MessageCircle, Send, Share2, Star, Ticket, Users, Zap } from "lucide-react";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { useLoad } from "../suite";
@@ -30,6 +30,14 @@ const VIEWS: { id: View; label: string; icon: typeof Gauge; manage?: boolean }[]
   { id: "messages", label: "Messages & contact", icon: MessageCircle },
 ];
 
+const SECTIONS: { title: string; ids: View[] }[] = [
+  { title: "Start", ids: ["overview"] },
+  { title: "Promote", ids: ["campaigns", "flash", "broadcast"] },
+  { title: "Social", ids: ["social", "audience"] },
+  { title: "Learn", ids: ["results", "reviews"] },
+  { title: "Customers", ids: ["messages"] },
+];
+
 /** One place for everything marketing: offers, coupons, flash sales, results, customer groups, broadcasts, social media, reviews and customer messages. */
 export default function MarketingHub() {
   const { can } = useAdmin();
@@ -48,13 +56,24 @@ export default function MarketingHub() {
     ]);
     return { reviews: rev.count ?? 0, campaigns: (promo.count ?? 0) + (coup.count ?? 0), social: late.count ?? 0 } as Record<string, number>;
   });
+  const live = useLoad(async () => { const { count } = await requireSupabase().from("promotions").select("id", { count: "exact", head: true }).eq("status", "active"); return count ?? 0; });
   const count = (id: View) => (id === "reviews" ? badge.data?.reviews : id === "campaigns" ? badge.data?.campaigns : id === "social" ? badge.data?.social : 0) ?? 0;
   return (
     <div className="ord mkt ob mh">
-      <header className="ob-head"><div><span className="ob-eyebrow">Marketing</span><h1>Marketing &amp; Promotion</h1></div></header>
+      <header className="mh-hero">
+        <div><span className="mh-eyebrow">Marketing</span><h1>Marketing &amp; Promotion</h1><p>Offers, social media, customers and messages. All in one place.</p></div>
+        <div className="mh-pills">
+          <button onClick={() => setView("campaigns")}><b>{live.data ?? "–"}</b><span>live campaigns</span></button>
+          <button onClick={() => setView("campaigns")} className={(badge.data?.campaigns ?? 0) > 0 ? "hot" : ""}><b>{badge.data?.campaigns ?? "–"}</b><span>to approve</span></button>
+          <button onClick={() => setView("social")} className={(badge.data?.social ?? 0) > 0 ? "hot" : ""}><b>{badge.data?.social ?? "–"}</b><span>posts overdue</span></button>
+        </div>
+      </header>
       <div className="mh-layout">
         <nav className="mh-side" aria-label="Marketing sections">
-          {shown.map(v => <button key={v.id} className={view === v.id ? "on" : ""} aria-current={view === v.id ? "page" : undefined} onClick={() => setView(v.id)}><v.icon size={16} /><span>{v.label}</span>{count(v.id) > 0 && <i>{count(v.id)}</i>}</button>)}
+          {SECTIONS.map(sec => { const items = sec.ids.map(id => shown.find(v => v.id === id)).filter(Boolean) as typeof shown; if (!items.length) return null;
+            return <div key={sec.title} className="mh-sec"><small>{sec.title}</small>
+              {items.map(v => <button key={v.id} className={view === v.id ? "on" : ""} aria-current={view === v.id ? "page" : undefined} onClick={() => setView(v.id)}><span className="ic"><v.icon size={16} /></span><span className="lb">{v.label}</span>{count(v.id) > 0 && <i>{count(v.id)}</i>}</button>)}
+            </div>; })}
         </nav>
         <div className="mh-body">
           {view === "overview" && <Overview go={setView} edit={edit} />}
@@ -110,9 +129,9 @@ function Overview({ go, edit }: { go: (v: View) => void; edit: boolean }) {
       <div className="mh-tiles">
         {tiles.map(([label, value, sub, Icon, v]) => <button key={label} className="mh-tile" onClick={() => go(v)}><span><Icon size={18} /></span><small>{label}</small><b>{value}</b><em>{sub}</em></button>)}
       </div>
-      <section className="mh-card">
+      <section className="mh-card mh-need">
         <header><div><h2>Needs you</h2><small>Tap to go straight there</small></div></header>
-        {todo.length === 0 ? <p className="mh-note">{d.loading ? "Loading…" : "All caught up. Nothing is waiting."}</p> : <div className="mh-todo">{todo.map(t => <button key={t.text} className={t.hot ? "hot" : ""} onClick={() => go(t.view)}>{t.text}<span>Open</span></button>)}</div>}
+        {todo.length === 0 ? <p className="mh-note">{d.loading ? "Loading…" : "All caught up. Nothing is waiting."}</p> : <div className="mh-todo">{todo.map(t => <button key={t.text} className={t.hot ? "hot" : ""} onClick={() => go(t.view)}><i /><em>{t.text}</em><span>Open <ArrowUpRight size={14} /></span></button>)}</div>}
       </section>
       <section className="mh-card">
         <header><div><h2>Coming up</h2><small>Next social posts</small></div><button className="mh-btn" onClick={() => go("social")}>Open calendar</button></header>
@@ -121,9 +140,12 @@ function Overview({ go, edit }: { go: (v: View) => void; edit: boolean }) {
         </ul>}
       </section>
       <div className="mh-quick"><span>Quick actions</span>
-        {edit && <button className="mh-btn main" onClick={() => go("campaigns")}>New campaign or coupon</button>}
-        {edit && <button className="mh-btn" onClick={() => go("social")}>Plan a post</button>}
-        <button className="mh-btn" onClick={() => go("messages")}>Edit contact &amp; social links</button>
+        <div className="mh-qgrid">
+          {edit && <button onClick={() => go("campaigns")}><i style={{ background: "linear-gradient(135deg,#2970ff,#7a5af8)" }}><Plus size={18} /></i><b>New campaign</b><small>Offer or coupon</small></button>}
+          {edit && <button onClick={() => go("social")}><i style={{ background: "linear-gradient(135deg,#c2417a,#e8590c)" }}><PenLine size={18} /></i><b>Plan a post</b><small>Social media</small></button>}
+          {edit && <button onClick={() => go("broadcast")}><i style={{ background: "linear-gradient(135deg,#0a7a5a,#12a06b)" }}><Send size={18} /></i><b>Send a broadcast</b><small>WhatsApp to customers</small></button>}
+          <button onClick={() => go("messages")}><i style={{ background: "linear-gradient(135deg,#0b2a4a,#2b5b8c)" }}><Settings2 size={18} /></i><b>Contact &amp; links</b><small>Phone, social icons</small></button>
+        </div>
       </div>
     </div>
   );
