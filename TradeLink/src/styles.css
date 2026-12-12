@@ -38,6 +38,7 @@
 .ci-whatsapp,.fab-whatsapp,.cc-whatsapp .cc-icon{background:#1faa59}
 .ci-telegram,.fab-telegram,.cc-telegram .cc-icon{background:#229ed9}
 .ci-call,.fab-call,.cc-call .cc-icon{background:var(--deep)}
+.ci-support,.fab-support,.cc-support .cc-icon{background:#5b4bdb}
 
 .contact-section{margin:34px clamp(16px,3.4vw,52px) 0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,40px);align-items:center;background:#f6f3ea;border:1px solid #e7e2d6;border-radius:20px;padding:clamp(18px,3vw,38px)}
 .contact-copy{display:grid;gap:14px;justify-items:start;min-width:0}
@@ -69,7 +70,7 @@
 .fab{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;text-decoration:none;box-shadow:0 8px 20px #10314b40;transition:transform .2s}
 .fab:hover{transform:scale(1.1)}
 .fab::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;z-index:-1;animation:fabpulse 2.4s ease-out infinite}
-.fab-telegram::after{animation-delay:.8s}.fab-call::after{animation-delay:1.6s}
+.fab-telegram::after{animation-delay:.8s}.fab-call::after{animation-delay:1.6s}.fab-support::after{animation-delay:2.4s}
 @keyframes fabpulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.7);opacity:0}}
 
 .public-product>img,.category-card>img{transition:transform .7s ease}
