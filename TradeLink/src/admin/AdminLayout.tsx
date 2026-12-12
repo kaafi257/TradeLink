@@ -38,7 +38,7 @@ import SettingsPage from "./pages/Settings";
 import Payments from "./pages/Payments";
 import CommissionRates from "./pages/CommissionRates";
 import Returns from "./pages/Returns";
-import Marketing from "./pages/Marketing";
+import MarketingHub from "./marketing/MarketingHub";
 import ReviewsPage from "./pages/ReviewsPage";
 import Website from "./pages/Website";
 import Support from "./pages/Support";
@@ -219,7 +219,7 @@ function Shell() {
 
         <main className="admin-content dash-glass">
           <PageBoundary key={pathname}><Suspense fallback={<div className="page-skel" aria-busy="true"><i /><i /><i /></div>}><Routes>
-            <Route index element={role === "delivery" || role === "dispatcher" ? <Navigate to="/admin/deliveries" replace /> : role === "finance" ? <Navigate to="/admin/payments" replace /> : <Dashboard />} />
+            <Route index element={role === "delivery" || role === "dispatcher" ? <Navigate to="/admin/deliveries" replace /> : role === "marketing" ? <Navigate to="/admin/marketing" replace /> : role === "finance" ? <Navigate to="/admin/payments" replace /> : <Dashboard />} />
             <Route path="control" element={profile.super ? <ControlCenter /> : <Navigate to="/admin" replace />} />
             <Route path="products" element={gm("/admin/products", <Products />)} />
             <Route path="categories" element={gm("/admin/categories", <Categories />)} />
@@ -245,7 +245,7 @@ function Shell() {
             <Route path="commissions" element={<PermGuard perm="commissions.manage"><CommissionsHome /></PermGuard>} />
             <Route path="returns" element={<PermGuard perm="returns.manage"><Returns /></PermGuard>} />
             <Route path="verification" element={<Navigate to="/admin/suppliers?tab=verification" replace />} />
-            <Route path="marketing" element={<PermGuard perm="marketing.manage"><Marketing /></PermGuard>} />
+            <Route path="marketing" element={<PermGuard perm="marketing.manage"><MarketingHub /></PermGuard>} />
             <Route path="reviews" element={<PermGuard perm="reviews.moderate"><ReviewsPage /></PermGuard>} />
             <Route path="website" element={<PermGuard perm="website.manage"><Website /></PermGuard>} />
             <Route path="support" element={<PermGuard perm="support.manage"><Support /></PermGuard>} />

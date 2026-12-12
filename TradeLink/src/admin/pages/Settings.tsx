@@ -8,13 +8,14 @@ import MenuPreview from "./MenuPreview";
 import { MENU_ON } from "../nav";
 import "./settingsPro.css";
 
-const ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "finance", "staff"];
+const ROLES: Role[] = ["manager", "sales", "inventory", "delivery", "dispatcher", "marketing", "finance", "staff"];
 const ROLE: Record<string, { label: string; hint: string; color: string }> = {
   manager: { label: "Manager", hint: "Runs daily operations across orders, products and the team.", color: "#1b6fc4" },
   sales: { label: "Sales", hint: "Handles orders, quotations and customers.", color: "#12a06b" },
   inventory: { label: "Inventory", hint: "Keeps products and stock accurate.", color: "#e08a00" },
   delivery: { label: "Driver", hint: "Uses the driver app to pick up and deliver orders.", color: "#2f8fd8" },
   dispatcher: { label: "Delivery manager", hint: "Assigns drivers and follows every delivery live.", color: "#0f8f8f" },
+  marketing: { label: "Marketing manager", hint: "Runs campaigns, coupons, social media and promotion.", color: "#c2417a" },
   finance: { label: "Finance", hint: "Sees payments, payouts and money reports.", color: "#b0551e" },
   staff: { label: "Staff", hint: "Basic access to the pages shared with all staff.", color: "#6b7a90" },
 };
