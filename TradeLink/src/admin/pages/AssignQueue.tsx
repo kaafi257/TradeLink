@@ -6,6 +6,7 @@ import { money } from "../../lib/format";
 import { useAdmin } from "../AdminData";
 import { AssignModal } from "../workflowModals";
 import { InlineAssign } from "./OrderInline";
+import AssignPanel from "./AssignPanel";
 import { callRpc } from "../suite";
 
 export type ToAssign = { order_id: string; order_number: string; customer_name: string; delivery_location: string; total_amount: number; amount_paid: number; status: string; held_reason: string | null };
@@ -22,11 +23,12 @@ export async function finishPaidOrder(orderId: string, paid: number, total: numb
 }
 
 /** Paid orders waiting for a driver. Orders held for stock can be retried; ready orders get a driver picker. */
-export default function AssignQueue({ rows, loading, reload }: { rows: ToAssign[]; loading: boolean; reload: () => void }) {
+export default function AssignQueue({ rows, loading, reload, split = false }: { rows: ToAssign[]; loading: boolean; reload: () => void; split?: boolean }) {
   const { orders, notify, reload: reloadAdmin } = useAdmin();
   const navigate = useNavigate();
   const [busy, setBusy] = useState("");
   const [more, setMore] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(null);
   const done = () => { reload(); void reloadAdmin(); };
 
   const finish = async (r: ToAssign) => {
@@ -41,6 +43,36 @@ export default function AssignQueue({ rows, loading, reload }: { rows: ToAssign[
 
   if (!rows.length) return <div className="pm-empty"><CheckCircle2 /><b>{loading ? "Loading…" : "Nothing waiting for a driver"}</b><small>{loading ? "" : "Paid and cash-on-delivery orders appear here by themselves, already finished."}</small></div>;
   const modalOrder = orders.find(o => o.id === more);
+  const current = rows.find(r => r.order_id === sel) ?? rows[0];
+  const curOrder = current ? orders.find(o => o.id === current.order_id) : undefined;
+
+  if (split) return (
+    <div className="pf-split">
+      <section className="pf-list" aria-label="Orders waiting for a driver">
+        <header><h2>Orders</h2><small>{rows.length} waiting</small></header>
+        <div className="pf-scroll">
+          {rows.map(r => {
+            const ready = r.status === "ready";
+            return (
+              <button key={r.order_id} type="button" className={`pf-row${current?.order_id === r.order_id ? " on" : ""}`} aria-pressed={current?.order_id === r.order_id} onClick={() => setSel(r.order_id)}>
+                <span className="top"><b>{r.order_number}</b><b>{money(Number(r.total_amount))}</b></span>
+                <small>{r.customer_name} · {r.delivery_location || "No address"}</small>
+                <span className={`pm-pill ${ready ? (Number(r.amount_paid) > 0 ? "good" : "info") : "bad"}`}>{ready ? (Number(r.amount_paid) > 0 ? "Paid · ready" : "Cash on delivery") : r.held_reason ? "Not enough stock" : "Sale not finished yet"}</span>
+              </button>);
+          })}
+        </div>
+      </section>
+      {current && current.status === "ready" && curOrder ? <AssignPanel key={current.order_id} order={curOrder} onDone={done} onMore={() => setMore(current.order_id)} />
+        : current && (
+          <section className="pf-pane" aria-label={`Order ${current.order_number}`}>
+            <header><h2>{current.order_number}</h2><small>{current.customer_name}</small></header>
+            <p className="pf-hint">{current.held_reason ?? "The sale for this paid order is not finished yet."}</p>
+            {current.held_reason && <button className="pf-link" onClick={() => navigate("/admin/products")}><Boxes size={15} /> Add stock</button>}
+            <button className="pf-confirm" disabled={busy === current.order_id} onClick={() => void finish(current)}>{current.held_reason ? "Try again" : "Finish order"}</button>
+          </section>)}
+      {modalOrder && <AssignModal order={modalOrder} onClose={() => { setMore(null); done(); }} />}
+    </div>
+  );
 
   return (
     <div className="pm-list">
