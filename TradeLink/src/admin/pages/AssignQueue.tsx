@@ -28,7 +28,7 @@ export default function AssignQueue({ rows, loading, reload }: { rows: ToAssign[
     finally { setBusy(""); }
   };
 
-  if (!rows.length) return <div className="pm-empty"><CheckCircle2 /><b>{loading ? "Loading…" : "Nothing waiting for a driver"}</b><small>{loading ? "" : "Paid orders appear here once the payment is verified."}</small></div>;
+  if (!rows.length) return <div className="pm-empty"><CheckCircle2 /><b>{loading ? "Loading…" : "Nothing waiting for a driver"}</b><small>{loading ? "" : "Paid and cash-on-delivery orders appear here by themselves, already finished."}</small></div>;
   const modalOrder = orders.find(o => o.id === more);
 
   return (
@@ -41,7 +41,7 @@ export default function AssignQueue({ rows, loading, reload }: { rows: ToAssign[
             <span className="pm-main">
               <b>{r.order_number} <em>{r.customer_name}</em></b>
               <small>{r.delivery_location || "No address"}</small>
-              <span className={`pm-pill ${ready ? "good" : "warn"}`}>{ready ? "Paid · ready" : r.held_reason ? "Not enough stock" : "Paid · sale not recorded"}</span>
+              <span className={`pm-pill ${ready ? "good" : "warn"}`}>{ready ? (Number(r.amount_paid) > 0 ? "Paid · ready" : "Cash on delivery · ready") : r.held_reason ? "Not enough stock" : "Sale not finished yet"}</span>
               {!ready && r.held_reason && <small>{r.held_reason}</small>}
             </span>
             <span className="pm-end"><b>{money(Number(r.amount_paid))}</b></span>
