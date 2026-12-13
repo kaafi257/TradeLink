@@ -1,10 +1,11 @@
 import { useDeepLink } from "../deeplink";
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Banknote, CheckCircle2, ChevronRight, FileText, Inbox, Phone, Landmark, Plug, RotateCcw, Search, Settings, ShieldCheck, Smartphone } from "lucide-react";
+import { AlertTriangle, Banknote, CheckCircle2, ChevronRight, Download, FileText, Inbox, Phone, Landmark, Plug, RotateCcw, Search, Settings, ShieldCheck, Smartphone } from "lucide-react";
 import { METHOD_LABEL, STATUS_LABEL, type PayMethod, type PayStatus } from "../../lib/checkout";
 import { errorText, requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import PaymentVerify from "./PaymentVerify";
+import { downloadOrderReceipt } from "../orderReceipt";
 import OrderItems from "../OrderItems";
 import HubQueue from "../ops/HubQueue";
 import AssignQueue, { type ToAssign } from "./AssignQueue";
@@ -147,13 +148,13 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
                 <span className="pm-end"><b>{etb(r.difference)}</b><span className="pm-pill warn">Difference</span></span></div>))}</div>}
       </section>
 
-      {open && <Detail row={open} onClose={() => setOpen(null)} onDone={() => { setOpen(null); refresh(); }} />}
+      {open && <Detail row={open} onClose={() => setOpen(null)} onDone={() => { setOpen(null); refresh(); }} onRefresh={refresh} />}
       {settings && <SettingsModal onClose={() => setSettings(false)} onSaved={() => { setSettings(false); prov.reload(); onChanged?.(); }} />}
     </>
   );
 }
 
-function Detail({ row, onClose, onDone }: { row: Row; onClose: () => void; onDone: () => void }) {
+function Detail({ row, onClose, onDone, onRefresh }: { row: Row; onClose: () => void; onDone: () => void; onRefresh: () => void }) {
   const { can, orders, notify } = useAdmin();
   const { busy, run } = useAction();
   const [note, setNote] = useState("");
@@ -175,7 +176,16 @@ function Detail({ row, onClose, onDone }: { row: Row; onClose: () => void; onDon
       else if (res === "low_stock") notify("Paid. Not enough stock yet, so the order waits in Assign driver.");
     } catch { /* the 0054 update may not be installed yet; the payment itself is already saved */ }
   };
-  const act = (fn: () => Promise<unknown>, msg: string) => void run(fn, msg).then(async ok => { if (ok) { if (wasSubmitted) await finishOrder(); onDone(); } });
+  const [paidNow, setPaidNow] = useState(false);
+  const [dl, setDl] = useState(false);
+  const isPaid = paidNow || row.status === "paid";
+  const download = async () => { setDl(true); try { await downloadOrderReceipt(row); } catch { notify("Could not create the receipt. Try again."); } finally { setDl(false); } };
+  const act = (fn: () => Promise<unknown>, msg: string) => void run(fn, msg).then(async ok => {
+    if (!ok) return;
+    if (wasSubmitted) await finishOrder();
+    // A fully paid order stays open so the receipt can be downloaded; everything else closes as before.
+    if (/^Transfer verified|^Cash collection confirmed/.test(msg)) { setPaidNow(true); onRefresh(); } else onDone();
+  });
 
   return (
     <Modal title={`${row.order_number} · ${etb(row.amount)}`} kicker={METHOD_LABEL[row.method].toUpperCase()} onClose={onClose}>
@@ -184,6 +194,7 @@ function Detail({ row, onClose, onDone }: { row: Row; onClose: () => void; onDon
         <small><span className={`pm-pill ${tone(row.status)}`}>{STATUS_LABEL[row.status]}</span> {row.reference}{row.customer_txn_ref ? ` · ref ${row.customer_txn_ref}` : ""}</small>
         {row.review_note && <small>Note: {row.review_note}</small>}
       </div>
+      {paidNow && <div className="pv-done" role="status"><CheckCircle2 size={20} /><div><b>Payment verified</b><small>The order is finished. Pick a driver in Assign driver.</small></div></div>}
       <OrderItems orderNumber={row.order_number} />
       {row.proof_path && proof === undefined && <div className="pv-rc load" role="status">Loading receipt…</div>}
       {row.proof_path && proof && proof.kind === "image" && <button type="button" className="pv-rc" onClick={() => setZoom(true)} aria-label="Enlarge the receipt"><img src={proof.url} alt="Receipt the customer sent" decoding="async" /></button>}
@@ -194,6 +205,8 @@ function Detail({ row, onClose, onDone }: { row: Row; onClose: () => void; onDon
         </div>
       )}
       {row.proof_path && proof === null && <p className="pv-none">The receipt could not be loaded. Check the amount in your bank app.</p>}
+      {isPaid && <button type="button" className="btn pv-dl" disabled={dl} onClick={() => void download()}><Download size={16} /> {dl ? "Preparing PDF…" : "Download order receipt (PDF)"}</button>}
+      {paidNow && <button type="button" className="btn outline" onClick={onDone}>Done</button>}
       {zoom && proof && <div className="pv-lb" role="dialog" aria-label="Receipt" onClick={() => setZoom(false)}><img src={proof.url} alt="Receipt the customer sent" /></div>}
 
       {row.method !== "cod" && row.status === "submitted" && can("payments.verify") && <PaymentVerify paymentId={row.id} amount={Number(row.amount)} busy={busy} act={act} />}
