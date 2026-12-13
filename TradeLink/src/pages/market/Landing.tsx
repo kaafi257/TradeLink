@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 
 import { ArrowRight, BadgePercent, Check, ChevronLeft, ChevronRight, FileText, Gift, Percent, Zap, Mail, Package, Send, ShieldCheck, Star, Store, Tag, Truck, Phone } from "lucide-react";
 import { IconFor } from "../../lib/icons";
 import { lookFor } from "../../lib/theme";
-import { supabase, type PublicIndustry, type PublicProduct } from "../../lib/supabase";
+import { supabase, type PublicCategory, type PublicIndustry, type PublicProduct } from "../../lib/supabase";
 import { KIND_LABEL, etb, offerSub, offerText, timeLeft, type PublicPromo } from "../../lib/promo";
 import { Reveal } from "./Market";
 import { DEFAULT_BADGES, TRUST_BADGES, useSiteSettings } from "../../lib/siteSettings";
@@ -57,20 +57,28 @@ export function LandingHero({ photos, offerPct, promos = [], slides = [], loadin
   );
 }
 
-/** One evenly sized card per industry, then "More categories". */
-export function BrowseCategories({ items, onPick, onMore }: { items: { ind: PublicIndustry; img: string | null; count: number }[]; onPick: (i: PublicIndustry) => void; onMore: () => void }) {
+/** One line of category pills. The chosen one opens a panel with its sub-categories and product count. */
+export function BrowseCategories({ items, onPick, onPickCategory, onMore }: { items: { ind: PublicIndustry; img: string | null; count: number; subs: { cat: PublicCategory; count: number }[] }[]; onPick: (i: PublicIndustry) => void; onPickCategory: (c: PublicCategory) => void; onMore: () => void }) {
+  const [sel, setSel] = useState<string | null>(null);
   if (items.length === 0) return null;
+  const cur = items.find(x => x.ind.id === sel) ?? items[0];
   return (
     <Reveal className="lp-sec" as="section">
       <div className="lp-wrap" id="categories">
         <div className="lp-head"><h2>Shop by category</h2><button className="lp-all" onClick={onMore}>View all <ArrowRight size={15} /></button></div>
-        <div className="lp-cats">
-          {items.slice(0, 7).map(({ ind, img, count }) => (
-            <button key={ind.id} className="lp-cat" style={tone(ind.name)} title={ind.name} aria-label={ind.name} onClick={() => onPick(ind)}>
-              <span className="pic"><IconFor name={ind.icon} size={26} /></span>
-              <b className="sr-only">{ind.name}</b>
+        <div className="cp-line" role="tablist" aria-label="Categories">
+          {items.map(({ ind }) => (
+            <button key={ind.id} role="tab" aria-selected={ind.id === cur.ind.id} className={`cp-pill${ind.id === cur.ind.id ? " on" : ""}`} style={tone(ind.name)} onClick={() => setSel(ind.id)}>
+              <span className="ic"><IconFor name={ind.icon} size={20} /></span>{ind.name}
             </button>
           ))}
+        </div>
+        <div className="cp-panel" role="tabpanel">
+          <div className="cp-head"><b>{cur.ind.name}</b><span>{cur.count} {cur.count === 1 ? "product" : "products"}</span></div>
+          <div className="cp-subs">
+            {cur.subs.slice(0, 8).map(({ cat, count }) => <button key={cat.id} className="cp-sub" onClick={() => onPickCategory(cat)}>{cat.name}<small>{count}</small></button>)}
+            <button className="cp-go" onClick={() => onPick(cur.ind)}>See all {cur.ind.name} <ArrowRight size={15} /></button>
+          </div>
         </div>
       </div>
     </Reveal>
