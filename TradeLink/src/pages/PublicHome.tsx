@@ -23,6 +23,7 @@ import { KIND_LABEL, offerText, type PublicPromo } from "../lib/promo";
 import { MarketFooter, MarketShop, ProductDialog, SupplierDialog, WishlistDrawer, type Shelf } from "./market/Market";
 import { MODE_LOOK, lookFor, styleFor, type Look, type ShopStyle } from "../lib/theme";
 import { supabase, withPhoto, type CampaignSlide, type PublicCategory, type PublicIndustry, type PublicProduct, type PublicSupplier } from "../lib/supabase";
+import { Splash } from "./market/Splash";
 import "./home.css";
 import "./market/storefront.css";
 import "./requestCard.css";
@@ -551,6 +552,7 @@ export default function PublicHome() {
 
   return (
     <div className={`public-site${hasCart ? " has-cart" : ""}`} style={brandVars(site.brand)}>
+      <Splash show={status === "loading"} />
       <AnnouncementBar products={products.length} industries={mInds.filter(i => (indCount.get(i.id) ?? 0) > 0).length} wishCount={wishCount} onWishlist={() => setWishOpen(true)} onTrack={() => setTrackOpen(true)} />
       <TradeHeader shelf={shelf} suppliers={suppliers} wishCount={wishCount} requestCount={cart.length} signedIn={!!session}
         onWishlist={() => setWishOpen(true)} onRequest={() => setQuoteOpen(true)} onAccount={() => navigate(session ? "/admin" : "/login")}
@@ -563,7 +565,7 @@ export default function PublicHome() {
         openMenu={() => setMenuOpen(v => !v)} menuOpen={menuOpen} />
       <TradeNav mode={mode} industries={headerInds} categories={cats} counts={counts} onMode={changeMode} onPickIndustry={openIndustry} onPickCategory={openCategory} open={menuOpen} setOpen={setMenuOpen} onRfq={() => setRfqOpen(true)} signedIn={!!session} onAccount={() => navigate(session ? "/admin" : "/login")} onAll={() => go("public-products")} />
       <ModeToggle mode={mode} onMode={changeMode} className="mobile" />
-      <LandingHero photos={heroPhotos} promos={[...heroPromos, ...liveHero].slice(0, 8)} slides={adSlides} offerPct={offerPct} onShop={() => go("public-products")} onQuote={() => setRfqOpen(true)} />
+      <LandingHero loading={status === "loading"} photos={heroPhotos} promos={[...heroPromos, ...liveHero].slice(0, 8)} slides={adSlides} offerPct={offerPct} onShop={() => go("public-products")} onQuote={() => setRfqOpen(true)} />
       {on("browse") && <BrowseCategories items={catCards} onPick={openIndustry} onMore={() => setMenuOpen(true)} />}
       {on("promos") && <LivePromos items={promos} supplierName={supplierName} scopeText={promoScope} onOpen={openPromo} imageOf={promoImage} />}
       {on("banners") && (wideBanners.length > 0 ? <WideBanners items={wideBanners} /> : <PromoBanners offerCount={sale.length} offerPct={offerPct} onOffers={() => go("offers")} onQuote={() => setRfqOpen(true)} onSupplier={() => navigate("/supplier/register")} />)}
@@ -573,7 +575,7 @@ export default function PublicHome() {
       <CategoryDeals items={promos.filter(c => (effCategory !== "all" && c.scope === "category" && c.category_id === effCategory) || (effCategory === "all" && effIndustry !== "all" && c.scope === "category" && cats.find(x => x.id === c.category_id)?.industry_id === effIndustry))} onOpen={openPromo} imageOf={promoImage} />
       <MarketShop shelf={shelf} onMode={changeMode} industries={indTabs} categories={cats} counts={counts}
         industry={effIndustry} category={effCategory} setIndustry={setIndustryId} setCategory={setCategoryId}
-        search={search} setSearch={setSearch} items={shown} emptyText={emptyMessage} />
+        search={search} setSearch={setSearch} items={shown} emptyText={emptyMessage} loading={status === "loading"} />
       {on("wholesale") && <TradeRow id="wholesale" title={rowT("wholesale", "Wholesale sourcing")} sub={rowS("wholesale", "Buy in bulk. Minimum order shown.")} shelf={shelf} mode="business" items={wholesaleList} onAll={() => { changeMode("business"); go("public-products"); }} />}
       {on("rfq") && <RfqBanner onOpen={() => setRfqOpen(true)} />}
       {on("trust") && <TrustNewsletter products={products.length} suppliers={suppliers.length} industries={catCards.length} />}

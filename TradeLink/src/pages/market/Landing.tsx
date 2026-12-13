@@ -13,7 +13,7 @@ const tone = (name: string) => { const l = lookFor(name); return { "--ta": l.a, 
 /** Reference-style hero: words on the left, real product photos on the right. Nothing here is invented: the discount badge only shows while a real sale price exists. */
 const BADGE_ICON: Record<string, typeof Truck> = { delivery: Truck, quotes: FileText, verified: ShieldCheck, phone: Phone, wholesale: Tag };
 export type HeroPromo = { id: string; src: string; srcMobile?: string | null; tag: string; title: string; body: string; cta: string; run: () => void };
-export function LandingHero({ photos, offerPct, promos = [], slides = [], onShop, onQuote }: { photos: { id: string; src: string; name: string }[]; offerPct: number; promos?: HeroPromo[]; slides?: AdSlide[]; onShop: () => void; onQuote: () => void }) {
+export function LandingHero({ photos, offerPct, promos = [], slides = [], loading = false, onShop, onQuote }: { loading?: boolean; photos: { id: string; src: string; name: string }[]; offerPct: number; promos?: HeroPromo[]; slides?: AdSlide[]; onShop: () => void; onQuote: () => void }) {
   const [pi, setPi] = useState(0);
   useEffect(() => { if (promos.length < 2) return; const t = window.setInterval(() => setPi(i => (i + 1) % promos.length), 6000); return () => window.clearInterval(t); }, [promos.length]);
   const promo = promos.length ? promos[pi % promos.length] : null;
@@ -44,8 +44,8 @@ export function LandingHero({ photos, offerPct, promos = [], slides = [], onShop
             {promos.length > 1 && <div className="lp-promo-dots">{promos.map((p, i) => <button key={p.id} aria-label={`Promotion ${i + 1}`} aria-current={i === pi % promos.length} onClick={() => setPi(i)} />)}</div>}
           </div>
         ) : (
-        <div className="lp-stage" aria-hidden={photos.length === 0}>
-          {photos.length === 0 && <span className="lp-mark"><Store size={150} strokeWidth={1.2} /></span>}
+        <div className={`lp-stage${loading && photos.length === 0 ? " lp-loading" : ""}`} aria-hidden={photos.length === 0}>
+          {photos.length === 0 && !loading && <span className="lp-mark"><Store size={150} strokeWidth={1.2} /></span>}
           {a && <figure className="p1"><img src={a.src} alt={a.name} loading="eager" /></figure>}
           {b && <figure className="p2"><img src={b.src} alt={b.name} loading="lazy" /></figure>}
           {c && <figure className="p3"><img src={c.src} alt={c.name} loading="lazy" /></figure>}

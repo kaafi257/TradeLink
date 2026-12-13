@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
-import { Share2, Banknote, Bell, CircleAlert, ClipboardList, MessageSquareText, PackageCheck, PackageX, ShieldCheck, ShoppingBag, Store, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
-import { requireSupabase } from "../lib/supabase";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Share2, Banknote, Bell, CircleAlert, ClipboardList, MessageSquareText, PackageCheck, PackageX, ShieldCheck, ShoppingBag, Star, Store, TriangleAlert, Truck, type LucideIcon } from "lucide-react";
+import { requireSupabase, type Role } from "../lib/supabase";
+import { useAdmin } from "./AdminData";
+import { allowed, currentItem } from "./nav";
 
 export type Notice = { id: string; kind: string; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string };
 
@@ -23,6 +25,7 @@ export const KINDS: Record<string, { Icon: LucideIcon; tone: "blue" | "green" | 
   cash_handover: { Icon: Banknote, tone: "green", label: "Money" },
   payout: { Icon: Banknote, tone: "green", label: "Money" },
   driver_payout: { Icon: Banknote, tone: "green", label: "Money" },
+  review_new: { Icon: Star, tone: "amber", label: "Reviews" },
   low_stock: { Icon: TriangleAlert, tone: "amber", label: "Stock" },
   report_new: { Icon: MessageSquareText, tone: "blue", label: "Team" },
   support: { Icon: MessageSquareText, tone: "blue", label: "Support" },
@@ -42,7 +45,8 @@ export function ago(iso: string) {
 
 /** The signed-in person's notifications: newest first, updated live (and every 20 s as a safety net). */
 export function useNotifications(limit = 60) {
-  const [items, setItems] = useState<Notice[]>([]);
+  const { profile, can } = useAdmin();
+  const [all, setItems] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
     try {
@@ -72,6 +76,15 @@ export function useNotifications(limit = 60) {
       await q;
     } catch { /* the next refresh sets it right */ }
   }, []);
+  // Only what belongs to this person's pages: a notice whose page they cannot open is not shown (the super admin sees everything).
+  const items = useMemo(() => all.filter(n => {
+    // Notices for the supplier portal or the customer site belong to those apps, not to the staff app.
+    if (n.link && !n.link.startsWith("/admin")) return false;
+    if (profile.super) return true;
+    const path = safeLink(n.link).split(/[?#]/)[0];
+    const page = currentItem(path);
+    return !page || allowed(page, profile.role as Role, can, false);
+  }), [all, profile.super, profile.role, can]);
   return { items, loading, unread: items.filter(n => !n.read_at).length, markRead, reload: load };
 }
 
