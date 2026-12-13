@@ -35,8 +35,8 @@ function EmailLinkGate() {
   return null;
 }
 
-/** On narrow phones the shop is laid out as if the screen were 500 px wide, then shrunk to fit, so more fits on screen (cards, text and buttons look smaller).
- *  Staff, supplier and sign-in pages keep the normal size. Set SHOP_WIDTH to 0 to turn this off. */
+/** On phones and tablets the shop is always laid out as a 500 px wide screen, then scaled to fit: smaller than 500 shrinks it, wider zooms it up, so it looks the same on every device.
+ *  (Desktop browsers ignore this and keep the full-width layout.) Staff, supplier and sign-in pages keep the normal size. Set SHOP_WIDTH to 0 to turn this off. */
 const SHOP_WIDTH = 500;
 function ShopScale() {
   const { pathname } = useLocation();
@@ -44,9 +44,8 @@ function ShopScale() {
     const meta = document.querySelector('meta[name="viewport"]');
     if (!meta) return;
     const staff = /^\/(admin|supplier|login|set-password)(\/|$)/.test(pathname);
-    const narrow = Math.min(window.screen.width, window.outerWidth || window.screen.width) < SHOP_WIDTH;
     const base = "initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover";
-    meta.setAttribute("content", SHOP_WIDTH && narrow && !staff ? `width=${SHOP_WIDTH}, ${base}` : `width=device-width, ${base}`);
+    meta.setAttribute("content", SHOP_WIDTH && !staff ? `width=${SHOP_WIDTH}, ${base}` : `width=device-width, ${base}`);
   }, [pathname]);
   return null;
 }
