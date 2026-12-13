@@ -3,8 +3,8 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { logoUrl } from "../../pages/supplier/files";
 import { AGENT_LABEL, effectiveStatus, isLate, isOpen, km as kmBetween, type Agent, type DriverInfo, type Job, type StopMap, type SupplierPlace } from "./ops";
-import { liveBase, fetchRoad, type RoadLeg } from "../../lib/mapConfig";
-import { CircleDot, Footprints, Locate, Maximize } from "lucide-react";
+import { styledBase, fetchRoad, MAP_STYLES, type MapStyleKey, type RoadLeg } from "../../lib/mapConfig";
+import { Check, CircleDot, Footprints, Layers as LayersIcon, Locate, Maximize } from "lucide-react";
 
 export type Layers = { drivers: boolean; suppliers: boolean; customers: boolean; lateOnly: boolean; hubs?: boolean; zones?: boolean };
 /** A city or area drawn as a circle: where its orders go, how many are open, and how many drivers are online. */
@@ -110,6 +110,9 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
   live.current = { agents, jobs, layers, selection, now, places, driverInfo, photos, stops, hubs, notes, soon };
   const [road, setRoad] = useState<RoadState>(null);
   const [tileState, setTileState] = useState<"backup" | "down" | null>(null);
+  const [look, setLook] = useState<MapStyleKey>(() => { try { const v = localStorage.getItem("tl-map-style") as MapStyleKey | null; return v && MAP_STYLES.some(x => x.key === v) ? v : "streets"; } catch { return "streets"; } });
+  const [lookOpen, setLookOpen] = useState(false);
+  const baseOff = useRef<(() => void) | null>(null);
   const [radiusOn, setRadiusOn] = useState(false);
   const [radiusAt, setRadiusAt] = useState<LL | null>(null);
   const [follow, setFollow] = useState(false);
@@ -152,7 +155,6 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
     if (!host.current || map.current) return;
     const m = L.map(host.current, { center: CITY, zoom: 12, zoomControl: false, attributionControl: true, zoomSnap: 1, zoomDelta: 1, wheelPxPerZoomLevel: 90 });
     L.control.zoom({ position: "bottomright" }).addTo(m);
-    liveBase(L, m, { keepBuffer: 6, updateWhenIdle: false }, setTileState);
     group.current = L.layerGroup().addTo(m); clusterG.current = L.layerGroup().addTo(m);
     trailG.current = L.layerGroup().addTo(m); roadG.current = L.layerGroup().addTo(m); driverG.current = L.layerGroup().addTo(m); meG.current = L.layerGroup().addTo(m);
     map.current = m;
@@ -168,6 +170,16 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
       m.remove(); map.current = null; group.current = clusterG.current = trailG.current = roadG.current = driverG.current = meG.current = null; fitted.current = false;
     };
   }, []);
+
+  // The base map look (Streets, Satellite, ...). Swapped in place, so pins and routes stay exactly where they are.
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    baseOff.current?.();
+    baseOff.current = styledBase(L, m, look, { keepBuffer: 6, updateWhenIdle: false }, setTileState);
+    try { localStorage.setItem("tl-map-style", look); } catch { /* private mode */ }
+    return () => { baseOff.current?.(); baseOff.current = null; };
+  }, [look]);
 
   // ---- Shipments, suppliers, customers, hubs and routes. Redrawn only when something visible changes (not every second). ----
   const open = useMemo(() => jobs.filter(isOpen), [jobs]);
@@ -508,7 +520,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
 
   return (
     <div className={`ops-map-wrap${tilt ? " tilt" : ""}`}>
-      <div ref={host} className={`ops-map${night ? " night" : ""}`} role="application" aria-label="Live map of drivers, suppliers and customers" />
+      <div ref={host} className={`ops-map${night && (look === "streets" || look === "detail" || look === "light") ? " night" : ""} look-${look}`} role="application" aria-label="Live map of drivers, suppliers and customers" />
       {tilt && <div className="ops-sky" aria-hidden="true" />}
       {tileState && <div className="ops-tilenote" role="status">{tileState === "backup" ? "The main map provider is not answering. Using the backup map." : "Map pictures are not loading. Pins and data still work."}</div>}
       {inRadius && (
@@ -517,11 +529,17 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
         </div>)}
       {radiusOn && !radiusAt && <div className="ops-rad hint" role="status">Tap the map to measure from that point</div>}
       <div className="ops-tools" role="group" aria-label="Map tools">
+        <button type="button" className={lookOpen ? "on" : ""} aria-expanded={lookOpen} onClick={() => setLookOpen(v => !v)} aria-label="Map style" title="Map style"><LayersIcon size={18} /></button>
         <button type="button" onClick={fitAll} aria-label="Fit everything on screen" title="Fit all"><Maximize size={18} /></button>
         {selection?.kind === "agent" && <button type="button" className={follow ? "on" : ""} aria-pressed={follow} onClick={() => setFollow(v => !v)} aria-label={follow ? "Stop following the driver" : "Follow this driver"} title="Follow driver"><Footprints size={18} /></button>}
         <button type="button" className={radiusOn ? "on" : ""} aria-pressed={radiusOn} onClick={() => { setRadiusOn(v => !v); setRadiusAt(null); }} aria-label="Radius tool: drivers near a point" title="Radius: drivers within 1, 3, 5 km"><CircleDot size={18} /></button>
         <button type="button" onClick={locate} aria-label="Show my location" title="My location"><Locate size={18} /></button>
       </div>
+      {lookOpen && (
+        <div className="ops-looks" role="menu" aria-label="Map style">
+          <header>Map style</header>
+          {MAP_STYLES.map(x => <button key={x.key} role="menuitemradio" aria-checked={look === x.key} className={look === x.key ? "on" : ""} onClick={() => { setLook(x.key); setLookOpen(false); }}><i style={{ background: x.swatch }} /><span><b>{x.label}</b><small>{x.hint}</small></span>{look === x.key && <Check size={16} />}</button>)}
+        </div>)}
       {tilt && (
         <div className="ops-zoom3d" role="group" aria-label="Map zoom">
           <button type="button" aria-label="Zoom in" onClick={() => map.current?.zoomIn()}>+</button>

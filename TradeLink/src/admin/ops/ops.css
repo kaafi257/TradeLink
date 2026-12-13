@@ -477,3 +477,19 @@
 .admin-layout .prc-cmp small{font-size:12px;color:#3d4d63}.admin-layout .prc-cmp small i{font-style:normal;font-weight:800;color:#0d6b43}
 .admin-layout .prc-cmp .neg{background:#fff6f5;border-color:#f1b9b2}.admin-layout .prc-cmp .neg small i{color:#b42318}
 @media(max-width:560px){.admin-layout .prc-cmp{grid-template-columns:1fr}}
+
+/* Map style picker */
+.admin-layout .ops-looks{position:absolute;z-index:60;right:62px;top:112px;width:236px;background:#fff;border-radius:16px;box-shadow:0 14px 34px -8px #0b1f3a66;padding:8px;display:grid;gap:2px}
+.admin-layout .ops-looks header{font:700 11.5px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6c8097;padding:6px 8px 4px}
+.admin-layout .ops-looks button{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:0;background:transparent;border-radius:11px;padding:6px 8px;cursor:pointer;color:#0b1f3a;font:inherit}
+.admin-layout .ops-looks button:hover{background:#eef4fb}.admin-layout .ops-looks button.on{background:#e3f0fc}
+.admin-layout .ops-looks i{width:38px;height:38px;border-radius:10px;box-shadow:inset 0 0 0 1px #0b1f3a22}
+.admin-layout .ops-looks b{display:block;font-size:13.5px}.admin-layout .ops-looks small{display:block;font-size:11.5px;color:#6c8097}
+.admin-layout .ops-looks button svg{color:#1479c2}
+.admin-layout .ops-map.look-satellite .leaflet-control-attribution,.admin-layout .ops-map.look-hybrid .leaflet-control-attribution{background:#000a;color:#e5e9ee}
+.admin-layout .ops-map.look-satellite .leaflet-control-attribution a,.admin-layout .ops-map.look-hybrid .leaflet-control-attribution a{color:#cfe3ff}
+.admin-layout .ops-map.look-dark.leaflet-container{background:#1c2430}
+@media(max-width:560px){.admin-layout .ops-looks{right:12px;top:auto;bottom:130px}}
+html[data-theme=dark] .admin-layout .ops-looks{background:var(--a-surface);color:var(--a-ink)}
+html[data-theme=dark] .admin-layout .ops-looks button{color:var(--a-ink)}
+html[data-theme=dark] .admin-layout .ops-looks button:hover,html[data-theme=dark] .admin-layout .ops-looks button.on{background:var(--a-tint)}

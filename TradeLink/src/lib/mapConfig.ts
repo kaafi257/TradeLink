@@ -75,3 +75,39 @@ export async function fetchRoad(a: [number, number], b: [number, number], signal
   } catch { if (!signal?.aborted) roadCache.set(key, { at: now, leg: null }); return null; }
   finally { clearTimeout(t); }
 }
+
+/** Map looks the admin can switch between. All free, no key. Streets keeps the self-healing provider above. */
+export type MapStyleKey = "streets" | "detail" | "satellite" | "hybrid" | "terrain" | "light" | "dark";
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
+const ESRI_CREDIT = "Imagery &copy; Esri, Maxar, Earthstar Geographics";
+const CARTO_CREDIT = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>';
+export const MAP_STYLES: { key: MapStyleKey; label: string; hint: string; swatch: string }[] = [
+  { key: "streets", label: "Streets", hint: "Standard map", swatch: "linear-gradient(135deg,#f2efe9 0 45%,#fff 45% 55%,#aad3df 55%)" },
+  { key: "detail", label: "Detailed", hint: "Clear roads and buildings", swatch: "linear-gradient(135deg,#f6e9d4 0 40%,#fff 40% 52%,#d9b99a 52% 70%,#bcd9a2 70%)" },
+  { key: "satellite", label: "Satellite", hint: "Aerial photos", swatch: "linear-gradient(135deg,#3b4a2e,#6b6a4a 50%,#2b3b4b)" },
+  { key: "hybrid", label: "Hybrid", hint: "Satellite with names", swatch: "linear-gradient(135deg,#3b4a2e,#6b6a4a 50%,#2b3b4b)" },
+  { key: "terrain", label: "Terrain", hint: "Hills and contours", swatch: "linear-gradient(135deg,#e8f0d8,#c9d9a8 50%,#b9a98a)" },
+  { key: "light", label: "Light", hint: "Calm, pins stand out", swatch: "linear-gradient(135deg,#f5f5f3,#e4e6e8)" },
+  { key: "dark", label: "Dark", hint: "Night shifts", swatch: "linear-gradient(135deg,#1c2430,#2c3a4d)" },
+];
+/** Puts the chosen look on the map and returns a function that removes it again. `onState` only reports for Streets. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function styledBase(L: any, map: any, style: MapStyleKey, opts: Record<string, unknown>, onState: (s: "backup" | "down" | null) => void) {
+  if (style === "streets") return liveBase(L, map, opts, onState);
+  onState(null);
+  const mk = (url: string, o: Record<string, unknown>) => L.tileLayer(url, { maxZoom: 19, ...opts, ...o });
+  const layers: unknown[] = [];
+  if (style === "detail") layers.push(mk("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", { subdomains: "abc", attribution: '&copy; OpenStreetMap contributors, Tiles: <a href="https://www.hotosm.org" target="_blank" rel="noopener noreferrer">HOT</a>' }));
+  else if (style === "satellite" || style === "hybrid") {
+    layers.push(mk(`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`, { attribution: ESRI_CREDIT }));
+    if (style === "hybrid") {
+      layers.push(mk(`${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`, { attribution: "" }));
+      layers.push(mk(`${ESRI}/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}`, { attribution: "", opacity: 0.85 }));
+    }
+  } else if (style === "terrain") layers.push(mk("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { subdomains: "abc", maxZoom: 17, attribution: '&copy; OpenStreetMap, SRTM | <a href="https://opentopomap.org" target="_blank" rel="noopener noreferrer">OpenTopoMap</a>' }));
+  else layers.push(mk(`https://{s}.basemaps.cartocdn.com/${style === "dark" ? "dark_all" : "light_all"}/{z}/{x}/{y}.png`, { subdomains: "abcd", attribution: CARTO_CREDIT }));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  layers.forEach((l: any) => l.addTo(map));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return () => layers.forEach((l: any) => { try { map.removeLayer(l); } catch { /* map already removed */ } });
+}
