@@ -193,7 +193,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
                 <span className="pm-end"><b>{etb(r.difference)}</b><span className="pm-pill warn">Difference</span></span></div>))}</div>}
       </section>
 
-      {open && !wide && <Detail row={open} onVerified={n => setLastVerified(n)} onClose={() => setOpen(null)} onDone={() => { setOpen(null); refresh(); }} onRefresh={refresh} />}
+      {open && !wide && <Detail row={open} onVerified={n => setLastVerified(n)} onGoAssign={() => { setOpen(null); setAssignOn(true); }} onClose={() => setOpen(null)} onDone={() => { setOpen(null); refresh(); }} onRefresh={refresh} />}
       {settings && <SettingsModal onClose={() => setSettings(false)} onSaved={() => { setSettings(false); prov.reload(); onChanged?.(); }} />}
     </>
   );
@@ -231,7 +231,7 @@ function Detail({ row, onClose, onDone, onRefresh, inline = false, onVerified, o
     if (!ok) return;
     if (wasSubmitted) await finishOrder();
     // A fully paid order stays open so the receipt can be downloaded; everything else closes as before.
-    if (/^Transfer verified|^Cash collection confirmed/.test(msg)) { setPaidNow(true); onVerified?.(row.order_number); onRefresh(); } else onDone();
+    if (/^Transfer verified|^Cash collection confirmed/.test(msg)) { setPaidNow(true); onVerified?.(row.order_number); onRefresh(); if (/^Transfer verified/.test(msg)) onGoAssign?.(); } else onDone();
   });
 
   return (

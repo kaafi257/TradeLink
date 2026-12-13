@@ -33,7 +33,7 @@ export default function AssignQueue({ rows: raw, loading, reload, split = false,
   const when = (id: string) => { const o = orders.find(x => x.id === id) as { created_at?: string } | undefined; return o?.created_at ? Date.parse(o.created_at) : 0; };
   const rows = [...raw].sort((a, b) => when(b.order_id) - when(a.order_id));
   // The order whose payment was just verified is picked for you.
-  useEffect(() => { const hit = focus ? raw.find(r => r.order_number === focus) : undefined; if (hit) setSel(hit.order_id); }, [focus, raw.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const hit = focus ? raw.find(r => r.order_number === focus) : undefined; if (hit) setSel(hit.order_id); }, [focus, raw]); // eslint-disable-line react-hooks/exhaustive-deps
   const done = () => { reload(); void reloadAdmin(); };
 
   const finish = async (r: ToAssign) => {
