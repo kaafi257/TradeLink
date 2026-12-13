@@ -180,9 +180,3 @@ body{touch-action:pan-x pan-y}
 body:not(:has(.public-site)){font-weight:500}
 body:not(:has(.public-site)) :is(input,select,textarea,button,table){font-weight:inherit}
 body:not(:has(.public-site)) :is(input,select,textarea)::placeholder{font-weight:500}
-
-/* Entrance motion (see lib/motion.ts): items start hidden, then rise in one after another. */
-.mo{opacity:0;transform:translate3d(0,22px,0) scale(.985)}
-.mo-in{animation:moRise .65s cubic-bezier(.2,.7,.2,1) both}
-@keyframes moRise{from{opacity:0;transform:translate3d(0,22px,0) scale(.985)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.mo{opacity:1;transform:none}.mo-in{animation:none}}
