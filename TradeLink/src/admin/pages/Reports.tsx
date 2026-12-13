@@ -56,13 +56,13 @@ function Overview({ c }: { c: Ctx }) {
   return (
     <>
       <div className="ix-kpis">
-        <Kpi label="Revenue" icon={<Banknote />} value={fmtMoney(o.revenue)} cur={num(o.revenue)} prev={num(o.revenue_prev)} spark={rev.cv} color="#1479c2" onClick={() => c.go("financial")} />
+        <Kpi label="Revenue (orders)" icon={<Banknote />} value={fmtMoney(o.revenue)} cur={num(o.revenue)} prev={num(o.revenue_prev)} spark={rev.cv} color="#1479c2" onClick={() => c.go("financial")} />
         <Kpi label="Orders" icon={<ShoppingCart />} value={fmtN(o.orders_total)} cur={num(o.orders_total)} prev={num(o.orders_prev)} spark={ord.cv} color="#12935f" onClick={() => c.go("orders")} />
         <Kpi label="Inquiries" icon={<FileQuestion />} value={fmtN(o.quotes_total)} cur={num(o.quotes_total)} prev={num(o.quotes_prev)} spark={qt.cv} color="#d98a00" onClick={() => c.go("inquiries")} />
         <Kpi label="New customers" icon={<UserPlus />} value={fmtN(o.customers_new)} cur={num(o.customers_new)} prev={num(o.customers_new_prev)} spark={cu.cv} color="#6b4fd8" onClick={() => c.go("customers")} />
       </div>
       <div className="ix-row">
-        <Panel title="Revenue" sub={`${c.r.label} compared with the previous period`} icon={<Banknote />} wide right={<span className="ix-key"><i />This period<i className="p" />Previous</span>}>
+        <Panel title="Revenue" sub={`${c.r.label} · all orders placed, cancelled excluded`} icon={<Banknote />} wide right={<span className="ix-key"><i />This period<i className="p" />Previous</span>}>
           {rev.cur.loading && !rev.cv.length ? <Spin /> : <CompareChart cur={rev.cv} prev={rev.pv} labels={rev.labels} />}
         </Panel>
         <Funnel args={c.args} />
@@ -224,7 +224,7 @@ function Financial({ c }: { c: Ctx }) {
   const commRef = useRef<HTMLDivElement>(null);
   const { data: bySup } = useRpc<{ supplier_id: string; supplier_name: string; rate: number; units: number; supplier_amount: number; commission: number; supplier_earning: number }[]>("report_commission_suppliers", c.args, hasComm);
   const cards: Card[] = s ? [
-    { key: "r", icon: <Banknote />, label: "Revenue", value: fmtMoney(s.revenue), cur: num(s.revenue), prev: num(s.revenue_prev), onClick: () => drill({}) },
+    { key: "r", icon: <Banknote />, label: "Completed sales", value: fmtMoney(s.revenue), note: "Finished and paid orders", cur: num(s.revenue), prev: num(s.revenue_prev), onClick: () => drill({}) },
     { key: "c", icon: <Wallet />, label: "Collected", value: fmtMoney(s.collected) },
     { key: "o", icon: <Hourglass />, label: "Outstanding", value: fmtMoney(s.outstanding) },
     { key: "n", icon: <Receipt />, label: "Sales", value: fmtN(s.sales), note: `${fmtMoney(s.average)} average` },
@@ -240,10 +240,10 @@ function Financial({ c }: { c: Ctx }) {
   return (
     <>
       <Err msg={error} /><Cards cards={cards} />
-      <TrendHero title="Revenue" sub={`${c.r.label} compared with the previous period`} metric="revenue" r={c.r} args={c.args} money icon={<Banknote />} />
+      <TrendHero title="Order revenue" sub={`${c.r.label} · all orders placed, cancelled excluded`} metric="revenue" r={c.r} args={c.args} money icon={<Banknote />} />
       <div className="rp-grid2">
         <Receivables args={c.args} />
-        <Box title="Revenue by period" icon={<Banknote />}><LineChart data={(Array.isArray(per) ? per : []).map(p => ({ label: lbl(p.bucket), value: num(p.revenue) }))} fmt={fmtMoney} /></Box>
+        <Box title="Completed sales by period" icon={<Banknote />}><LineChart data={(Array.isArray(per) ? per : []).map(p => ({ label: lbl(p.bucket), value: num(p.revenue) }))} fmt={fmtMoney} /></Box>
         <Box title="Collected" icon={<Wallet />}><LineChart bars data={(Array.isArray(per) ? per : []).map(p => ({ label: lbl(p.bucket), value: num(p.collected) }))} fmt={fmtMoney} /></Box>
         <Box title="Payment methods" icon={<Banknote />} wide>{methods.length ? <HBars data={methods.map((m, i) => ({ label: cap(m.method), value: num(m.amount), color: PALETTE[i % PALETTE.length] }))} fmt={fmtMoney} /> : <p className="rp-empty">No sales in this period.</p>}</Box>
       </div>
