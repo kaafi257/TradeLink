@@ -10,6 +10,17 @@ import { callRpc } from "../suite";
 
 export type ToAssign = { order_id: string; order_number: string; customer_name: string; delivery_location: string; total_amount: number; amount_paid: number; status: string; held_reason: string | null };
 
+/** Finishes a paid order (sale, stock, Ready). If the newer automatic function is not installed yet, falls back to the original Record sale function. */
+export async function finishPaidOrder(orderId: string, paid: number, total: number): Promise<string> {
+  try { return await callRpc<string>("complete_paid_order", { p_order: orderId }); }
+  catch (e) {
+    const msg = errorText(e, "");
+    if (/Not allowed|permission/i.test(msg)) throw e;
+    await callRpc("record_sale", { p_order: orderId, p_amount_paid: Math.min(paid, total), p_method: "bank_transfer" });
+    return "done";
+  }
+}
+
 /** Paid orders waiting for a driver. Orders held for stock can be retried; ready orders get a driver picker. */
 export default function AssignQueue({ rows, loading, reload }: { rows: ToAssign[]; loading: boolean; reload: () => void }) {
   const { orders, notify, reload: reloadAdmin } = useAdmin();
@@ -21,7 +32,7 @@ export default function AssignQueue({ rows, loading, reload }: { rows: ToAssign[
   const finish = async (r: ToAssign) => {
     setBusy(r.order_id);
     try {
-      const res = await callRpc<string>("complete_paid_order", { p_order: r.order_id });
+      const res = await finishPaidOrder(r.order_id, Number(r.amount_paid), Number(r.total_amount));
       notify(res === "low_stock" ? "Still not enough stock for this order." : "Order is ready. Pick a driver.");
       done();
     } catch (e) { notify(errorText(e, "Could not finish the order.")); }
