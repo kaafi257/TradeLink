@@ -181,6 +181,16 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
     return () => { baseOff.current?.(); baseOff.current = null; };
   }, [look]);
 
+  // Day/night and the map look are set on the map element directly. Putting them in the JSX className would make React overwrite
+  // the classes Leaflet put on that same element, which blanked the map until a refresh.
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const dark = night && (look === "streets" || look === "detail" || look === "light");
+    el.classList.toggle("night", dark);
+    for (const x of MAP_STYLES) el.classList.toggle(`look-${x.key}`, x.key === look);
+  }, [night, look]);
+
   // ---- Shipments, suppliers, customers, hubs and routes. Redrawn only when something visible changes (not every second). ----
   const open = useMemo(() => jobs.filter(isOpen), [jobs]);
   const selJob = selection?.kind === "job" ? open.find(j => j.id === selection.id) : selection?.kind === "agent" ? open.find(j => j.agentId === selection.id) : undefined;
@@ -520,7 +530,7 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
 
   return (
     <div className={`ops-map-wrap${tilt ? " tilt" : ""}`}>
-      <div ref={host} className={`ops-map${night && (look === "streets" || look === "detail" || look === "light") ? " night" : ""} look-${look}`} role="application" aria-label="Live map of drivers, suppliers and customers" />
+      <div ref={host} className="ops-map" role="application" aria-label="Live map of drivers, suppliers and customers" />
       {tilt && <div className="ops-sky" aria-hidden="true" />}
       {tileState && <div className="ops-tilenote" role="status">{tileState === "backup" ? "The main map provider is not answering. Using the backup map." : "Map pictures are not loading. Pins and data still work."}</div>}
       {inRadius && (
