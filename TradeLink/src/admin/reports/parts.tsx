@@ -20,16 +20,15 @@ export function DateBar({ preset, setPreset, cf, ct, setCf, setCt, label }: { pr
 export type Card = { key: string; icon: ReactNode; label: string; value: string; cur?: number; prev?: number; note?: string; onClick?: () => void; muted?: boolean };
 export function Cards({ cards }: { cards: Card[] }) {
   return (
-    <div className="rp-cards">
+    <div className="ix-kpis auto">
       {cards.map(c => {
         const d = c.prev != null && c.cur != null ? pct(c.cur, c.prev) : null;
         const Tag = c.onClick ? "button" : "div";
         return (
-          <Tag key={c.key} className={`rp-card${c.onClick ? " click" : ""}${c.muted ? " muted" : ""}`} onClick={c.onClick}>
-            <span className="rp-card-ic">{c.icon}</span>
-            <span className="rp-card-l">{c.label}</span>
+          <Tag key={c.key} className={`ix-kpi sm${c.muted ? " muted" : ""}`} onClick={c.onClick}>
+            <div className="ix-kpi-top"><span className="ix-kpi-ic">{c.icon}</span><span className="ix-kpi-l">{c.label}</span>
+              {d != null && <span className={`ix-delta ${d >= 0 ? "up" : "down"}`}>{d >= 0 ? <TrendingUp /> : <TrendingDown />}{Math.abs(d)}%</span>}</div>
             <b>{c.value}</b>
-            {d != null && <em className={d >= 0 ? "up" : "down"}>{d >= 0 ? <TrendingUp /> : <TrendingDown />}{Math.abs(d)}%</em>}
             {c.note && <small>{c.note}</small>}
           </Tag>
         );
@@ -39,7 +38,7 @@ export function Cards({ cards }: { cards: Card[] }) {
 }
 
 export function Box({ title, icon, children, wide }: { title: string; icon?: ReactNode; children: ReactNode; wide?: boolean }) {
-  return <section className={`panel rp-box${wide ? " wide" : ""}`}><div className="panel-head"><div>{icon}<b>{title}</b></div></div><div className="rp-box-body">{children}</div></section>;
+  return <section className={`ix-panel${wide ? " wide" : ""}`}><header><div>{icon}<span><b>{title}</b></span></div></header><div className="ix-body">{children}</div></section>;
 }
 
 export function Note({ children }: { children: ReactNode }) { return <p className="rp-note"><Info />{children}</p>; }

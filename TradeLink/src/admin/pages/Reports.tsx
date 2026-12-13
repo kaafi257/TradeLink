@@ -5,7 +5,7 @@ import { fmtDate, fmtDateTime, fmtMoney, fmtN, iso, num, rangeFor, TZ, useRpc, t
 import { Donut, HBars, LineChart, PALETTE } from "../reports/charts";
 import { Badge, Box, Cards, DataTable, DateBar, Err, Note, Select, Spin, type Card } from "../reports/parts";
 import { requireSupabase } from "../../lib/supabase";
-import { CompareChart, Delivery, Funnel, Heatmap, Kpi, Locations, Panel, Payments, TopProducts, useMetric } from "../reports/insights";
+import { OrderSizes, Receivables, StockAlerts, TopCustomers, TrendHero, CompareChart, Delivery, Funnel, Heatmap, Kpi, Locations, Panel, Payments, TopProducts, useMetric } from "../reports/insights";
 import { Audit, Market, Products, Suppliers } from "../reports/more";
 import "../reports/reports.css";
 
@@ -108,7 +108,8 @@ function Customers({ c }: { c: Ctx }) {
   return (
     <>
       <Err msg={error} /><Cards cards={cards} />
-      <div className="rp-grid2"><SeriesBox title="New customers" metric="new_customers" c={c} bars icon={<UserPlus />} />
+      <TrendHero title="New customers" sub={`${c.r.label} compared with the previous period`} metric="new_customers" r={c.r} args={c.args} icon={<UserPlus />} />
+      <div className="rp-grid2"><TopCustomers args={c.args} />
         <Box title="Customer mix" icon={<Users />}>{s && <Donut data={[{ label: "Wholesale", value: num(s.business), color: PALETTE[1] }, { label: "Retail", value: num(s.retail), color: PALETTE[0] }]} />}</Box></div>
       <Note>Customers are identified from their real inquiries and orders. Phone numbers are masked unless you hold the sensitive-data permission.</Note>
       <DataTable anchor={ref} title="Customers" fn="report_customers" subtitle={sub(c)} searchHint="Name, phone or email" args={{ ...c.args, p_type: f.type || null }}
@@ -133,7 +134,8 @@ function Orders({ c }: { c: Ctx }) {
   return (
     <>
       <Err msg={error} /><Cards cards={cards} />
-      <div className="rp-grid2"><SeriesBox title="Orders over time" metric="orders" c={c} bars icon={<ShoppingCart />} />
+      <TrendHero title="Orders" sub={`${c.r.label} compared with the previous period`} metric="orders" r={c.r} args={c.args} icon={<ShoppingCart />} />
+      <div className="rp-grid2"><OrderSizes args={c.args} />
         <Box title="Status" icon={<ClipboardList />}>{s && <Donut data={slices(s.by_status)} />}</Box>
         <Box title="Retail vs wholesale" icon={<Store />}>{s && <HBars data={[{ label: "Wholesale", value: num(s.wholesale) }, { label: "Retail", value: num(s.retail) }]} />}</Box>
         <Box title="Delivery" icon={<Truck />}>{s && <HBars data={slices(s.delivery)} />}</Box></div>
@@ -160,7 +162,8 @@ function Inquiries({ c }: { c: Ctx }) {
   return (
     <>
       <Err msg={error} /><Cards cards={cards} />
-      <div className="rp-grid2"><SeriesBox title="Inquiries over time" metric="quotes" c={c} bars icon={<FileQuestion />} />
+      <TrendHero title="Inquiries" sub={`${c.r.label} compared with the previous period`} metric="quotes" r={c.r} args={c.args} icon={<FileQuestion />} />
+      <div className="rp-grid2">
         <Box title="Status" icon={<FileQuestion />}>{s && <Donut data={slices(s.by_status)} />}</Box>
         <Box title="Retail vs wholesale" icon={<Store />}>{s && <HBars data={[{ label: "Wholesale", value: num(s.wholesale) }, { label: "Retail", value: num(s.retail) }]} />}</Box>
         <Box title="Quoted value" icon={<Banknote />}>{s && <div className="rp-big">{fmtMoney(s.value)}</div>}</Box></div>
@@ -189,7 +192,8 @@ function Inventory({ c }: { c: Ctx }) {
   return (
     <>
       <Err msg={error} /><Cards cards={cards} />
-      <div className="rp-grid2"><SeriesBox title="Stock movements" metric="stock_movements" c={c} bars icon={<Boxes />} />
+      <TrendHero title="Stock movements" sub={`${c.r.label} compared with the previous period`} metric="stock_movements" r={c.r} args={c.args} icon={<Boxes />} />
+      <div className="rp-grid2"><StockAlerts />
         <Box title="Stock health" icon={<Package />}>{s && <Donut data={[{ label: "Healthy", value: num(s.ok), color: "#14a37f" }, { label: "Low", value: num(s.low), color: "#e0a030" }, { label: "Out", value: num(s.out), color: "#d9534f" }]} />}</Box>
         <Box title="Movement types" icon={<Boxes />} wide>{s && <HBars data={slices(s.by_type)} />}</Box></div>
       <DataTable anchor={ref} title="Stock levels" fn="report_stock" subtitle="Current stock" searchHint="Product or SKU" args={{ p_status: f.status || null, p_category: f.category || null }}
@@ -236,8 +240,10 @@ function Financial({ c }: { c: Ctx }) {
   return (
     <>
       <Err msg={error} /><Cards cards={cards} />
+      <TrendHero title="Revenue" sub={`${c.r.label} compared with the previous period`} metric="revenue" r={c.r} args={c.args} money icon={<Banknote />} />
       <div className="rp-grid2">
-        <Box title="Revenue" icon={<Banknote />}><LineChart data={(Array.isArray(per) ? per : []).map(p => ({ label: lbl(p.bucket), value: num(p.revenue) }))} fmt={fmtMoney} /></Box>
+        <Receivables args={c.args} />
+        <Box title="Revenue by period" icon={<Banknote />}><LineChart data={(Array.isArray(per) ? per : []).map(p => ({ label: lbl(p.bucket), value: num(p.revenue) }))} fmt={fmtMoney} /></Box>
         <Box title="Collected" icon={<Wallet />}><LineChart bars data={(Array.isArray(per) ? per : []).map(p => ({ label: lbl(p.bucket), value: num(p.collected) }))} fmt={fmtMoney} /></Box>
         <Box title="Payment methods" icon={<Banknote />} wide>{methods.length ? <HBars data={methods.map((m, i) => ({ label: cap(m.method), value: num(m.amount), color: PALETTE[i % PALETTE.length] }))} fmt={fmtMoney} /> : <p className="rp-empty">No sales in this period.</p>}</Box>
       </div>

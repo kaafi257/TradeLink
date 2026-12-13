@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Activity, Building2, Eye, FileQuestion, Layers, Package, PackageX, Search, SearchX, ShieldCheck, ShoppingCart, Store, TriangleAlert, Users, UserCheck, Clock } from "lucide-react";
+import { TrendHero } from "./insights";
 import { fmtDate, fmtDateTime, fmtMoney, fmtN, num, TZ, useRpc, type Range } from "./api";
 import { Donut, HBars, LineChart, PALETTE } from "./charts";
 import { Badge, Box, Cards, DataTable, Err, Note, Select, Spin, type Card } from "./parts";
@@ -107,6 +108,7 @@ export function Audit({ c }: { c: Ctx }) {
   return (
     <>
       <Err msg={error} /><Cards cards={cards} />
+      <TrendHero title="Staff activity" sub={`${c.r.label} compared with the previous period`} metric="activity" r={c.r} args={c.args} icon={<Activity />} />
       {s && <div className="rp-grid2">
         <Box title="Most active staff" icon={<Users />}><Bars rows={s.by_user} /></Box>
         <Box title="What was done" icon={<Activity />}><Bars rows={s.by_action} /></Box>
