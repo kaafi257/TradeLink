@@ -1,11 +1,12 @@
-/** Staggered entrance motion for the public website: sections, headings, cards and tiles fade up one after another
- *  as they come into view, instead of all appearing at once. Works on content that loads later (products, banners),
- *  skips the admin app, and is off for people who prefer reduced motion. Add data-reveal to any element to include it. */
-const SEL = [
-  ".lp-hero-in > *", ".lp-head", ".lp-sec", ".lp-cat", ".lp-catdeal", ".lp-live-card", ".lp-assure > *", ".lp-trust > *",
-  ".mk-card", ".mk-block", ".mk-f2-sec", ".mk-cat", ".mk-similar", ".mk-row",
+/** Staggered entrance motion for the admin, staff and supplier apps: panels, stat cards and tiles fade up one after
+ *  another as they come into view, instead of all appearing at once. The public website is left alone. Works on
+ *  content that loads later, and is off for people who prefer reduced motion. Add data-reveal to include any element. */
+const APP = [
+  ".admin-content .panel", ".admin-content section", ".stat-card", ".dx-card", ".dx-kpi", ".rp-hero", ".rp-card", ".ix-kpi", ".ix-panel", ".rp-table",
+  ".sp-card", ".sp-stat", ".sp-toolbar", ".sp-tabs",
   "[data-reveal]",
 ].join(",");
+const inApp = () => /^\/(admin|supplier)(\/|$)/.test(location.pathname);
 
 export function initMotion() {
   if (typeof window === "undefined" || !("IntersectionObserver" in window)) return;
@@ -37,8 +38,9 @@ export function initMotion() {
   }, { threshold: 0.06, rootMargin: "0px 0px -5% 0px" });
 
   const scan = (root: ParentNode) => {
-    root.querySelectorAll<HTMLElement>(SEL).forEach(el => {
-      if (seen.has(el) || el.closest(".admin-layout, .mk-scrim, .mk-layer, [data-no-motion]")) return;
+    if (!inApp()) return;
+    root.querySelectorAll<HTMLElement>(APP).forEach(el => {
+      if (seen.has(el) || el.closest(".modal, .modal-back, [role=dialog], [data-no-motion]") || el.parentElement?.closest(".mo")) return;
       seen.add(el);
       el.classList.add("mo");
       io.observe(el);
