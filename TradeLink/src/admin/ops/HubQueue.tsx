@@ -3,7 +3,7 @@ import { CheckCircle2, Clock, Truck, Warehouse } from "lucide-react";
 import { errorText } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { callRpc, Modal, useLoad } from "../suite";
-import { byAvailability, type Candidates } from "./cities";
+import { byAvailability, type Candidates, assignable } from "./cities";
 import "./splitAssign.css";
 
 type Q = { orderId: string; number: string; customer: string; hub: string; cityId: string | null; complete: boolean; busy: boolean; parts: { supplier: string; status: string }[] };
@@ -11,7 +11,7 @@ type Q = { orderId: string; number: string; customer: string; hub: string; cityI
 function Dispatch({ q, onClose, onDone }: { q: Q; onClose: () => void; onDone: () => void }) {
   const { notify } = useAdmin();
   const cands = useLoad(() => callRpc<Candidates>("ops_assign_candidates", { p_order: q.orderId }), [q.orderId]);
-  const drivers = useMemo(() => [...(cands.data?.drivers ?? [])].sort(byAvailability), [cands.data]);
+  const drivers = useMemo(() => [...assignable(cands.data?.drivers ?? [])].sort(byAvailability), [cands.data]);
   const [pick, setPick] = useState("");
   const [busy, setBusy] = useState(false);
   const who = pick || drivers[0]?.profileId || "";

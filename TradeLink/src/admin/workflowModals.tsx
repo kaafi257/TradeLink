@@ -4,7 +4,7 @@ import { money } from "../lib/format";
 import { errorText, requireSupabase, type OrderRow, type Quote } from "../lib/supabase";
 import { useAdmin } from "./AdminData";
 import { callRpc, useLoad } from "./suite";
-import { byAvailability, type Candidate, type Candidates } from "./ops/cities";
+import { byAvailability, type Candidate, type Candidates, assignable } from "./ops/cities";
 import type { CityOption } from "../lib/checkout";
 
 function Modal({ kicker, title, onClose, children }: { kicker: string; title: string; onClose: () => void; children: ReactNode }) {
@@ -100,7 +100,7 @@ export function AssignModal({ order, onClose }: { order: OrderRow; onClose: () =
   const legacyDrivers = staff.filter(s => s.active && ["delivery", "manager", "owner"].includes(s.role));
   const rows = legacy
     ? legacyDrivers.map(d => ({ profileId: d.id, name: d.full_name || d.email, role: d.role, verified: false, online: false, lastSeen: null, openJobs: 0 } as Candidate))
-    : [...(cands.data?.drivers ?? [])].sort(byAvailability);
+    : [...assignable(cands.data?.drivers ?? [])].sort(byAvailability);
   const zones = cityList.data?.find(c => c.id === pick.city)?.zones ?? [];
   const saveCity = async () => {
     setSavingCity(true);

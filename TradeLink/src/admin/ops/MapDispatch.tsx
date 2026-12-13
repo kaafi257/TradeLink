@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Clock, Search, Truck, X, Zap } from "lucide-react";
 import { Modal, callRpc, useAction, useLoad } from "../suite";
-import { byAvailability, type Candidates } from "./cities";
+import { byAvailability, type Candidates, assignable } from "./cities";
 import { effectiveStatus, type Agent, type Job } from "./ops";
 import { isOrderJob, ORDER_PREFIX, type Suggestion } from "./dispatch";
 
@@ -39,7 +39,7 @@ export function AssignOrderModal({ job, onClose, onDone }: { job: Job; onClose: 
   const [who, setWho] = useState("");
   const [notes, setNotes] = useState("");
   const cands = useLoad(() => callRpc<Candidates>("ops_assign_candidates", { p_order: orderId }), [orderId]);
-  const rows = [...(cands.data?.drivers ?? [])].sort(byAvailability);
+  const rows = [...assignable(cands.data?.drivers ?? [])].sort(byAvailability);
   return (
     <Modal title={job.ref} kicker="ASSIGN DRIVER" onClose={onClose}>
       <div className="su-form">

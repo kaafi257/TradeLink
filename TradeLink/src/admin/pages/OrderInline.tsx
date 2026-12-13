@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Truck } from "lucide-react";
 import { errorText, type OrderRow } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
-import { byAvailability, type Candidates } from "../ops/cities";
+import { byAvailability, type Candidates, assignable } from "../ops/cities";
 import { Modal, callRpc, useAction, useLoad } from "../suite";
 import PaymentVerify from "./PaymentVerify";
 import OrderItems from "../OrderItems";
@@ -32,7 +32,7 @@ export function InlineAssign({ order, onDone, onMore }: { order: OrderRow; onDon
   const { parts } = useOrderParts(order.id);
   const [plan, setPlan] = useState(false);
   const several = !!parts && parts.fulfilments.filter(f => f.status !== "cancelled").length > 1 && parts.deliveries.length === 0;
-  const drivers = [...(cands.data?.drivers ?? [])].sort(byAvailability);
+  const drivers = [...assignable(cands.data?.drivers ?? [])].sort(byAvailability);
   const needsMore = (!!cands.error && !cands.data) || !!cands.data?.needsCity;
   const pick = who || drivers[0]?.profileId || "";
   const go = async () => {
