@@ -35,9 +35,26 @@ function EmailLinkGate() {
   return null;
 }
 
+/** On narrow phones the shop is laid out as if the screen were 500 px wide, then shrunk to fit, so more fits on screen (cards, text and buttons look smaller).
+ *  Staff, supplier and sign-in pages keep the normal size. Set SHOP_WIDTH to 0 to turn this off. */
+const SHOP_WIDTH = 500;
+function ShopScale() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) return;
+    const staff = /^\/(admin|supplier|login|set-password)(\/|$)/.test(pathname);
+    const narrow = Math.min(window.screen.width, window.outerWidth || window.screen.width) < SHOP_WIDTH;
+    const base = "initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover";
+    meta.setAttribute("content", SHOP_WIDTH && narrow && !staff ? `width=${SHOP_WIDTH}, ${base}` : `width=device-width, ${base}`);
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <AuthProvider>
+      <ShopScale />
       <EmailLinkGate />
       <ActAsBanner />
       <Suspense fallback={<div className="loading-screen"><Brand /><p>Loading TradeLink…</p></div>}>
