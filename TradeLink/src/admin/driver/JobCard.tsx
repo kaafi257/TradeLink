@@ -108,7 +108,7 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
         ? <p className="dv-ready on" role="status"><PackageCheck size={16} /> <span><b>Ready at {c.ready[j.id].supplier ?? "the supplier"}</b>{c.ready[j.id].note ? ` · ${c.ready[j.id].note}` : ""}</span></p>
         : <p className="dv-ready" role="status"><Clock size={16} /> <span>Not marked ready yet. You can still go and ask.</span></p>)}
       <div className="dv-row" style={{ alignItems: "center" }}>
-        <span className={`dv-fee ${j.fee != null ? "" : "none"}`}>{j.fee != null ? `Pay ${etb(j.fee)}` : "Pay not set yet"}</span>
+        <span className={`dv-fee ${j.fee != null ? "" : "none"}`}>{j.fee != null ? `You earn ${etb(j.fee)}` : "Pay not set yet"}</span>
         {km != null && <span className="dv-km">{km.toFixed(1)} km away</span>}
       </div>
       {due}

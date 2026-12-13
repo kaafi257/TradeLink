@@ -25,6 +25,26 @@ function ExtraPickup({ canEdit }: { canEdit: boolean }) {
   );
 }
 
+/** What the driver earns by default, as a share of the delivery fee. City or zone rules below override it. */
+function DriverShare({ canEdit }: { canEdit: boolean }) {
+  const cur = useLoad(() => callRpc<number | null>("ops_driver_pay_pct").then(v => ({ ok: true as const, v })).catch(() => ({ ok: false as const, v: null })), []);
+  const { busy, run } = useAction();
+  const [v, setV] = useState<string | null>(null);
+  if (!cur.data?.ok) return null;
+  const val = v ?? (cur.data.v == null ? "" : String(cur.data.v));
+  const n = Number(val);
+  const bad = val.trim() !== "" && (Number.isNaN(n) || n < 0 || n > 100);
+  return (
+    <article className="cty-card">
+      <header><b>Default driver share</b></header>
+      <p className="ops-empty" style={{ margin: "0 0 8px" }}>The driver earns this percent of the delivery fee the customer pays. He sees the amount on his screen as soon as the delivery is assigned. A city or zone rule below wins over this. Empty = off.</p>
+      <div className="prc-fields"><label>Driver share (%)<input inputMode="decimal" disabled={!canEdit} value={val} onChange={e => setV(e.target.value)} placeholder="e.g. 70" /></label></div>
+      {val.trim() !== "" && !bad && <p className="ops-empty" style={{ margin: "6px 0 0" }}>Example: delivery fee 200 ETB, driver earns {Math.round(200 * n) / 100} ETB.</p>}
+      {canEdit && <div className="prc-act"><button type="button" className="drs-btn" disabled={busy || bad} onClick={() => void run(() => callRpc("ops_set_driver_pay_pct", { p_pct: val.trim() === "" ? null : n }).then(() => { setV(null); cur.reload(); }), "Saved.")}>Save</button></div>}
+    </article>
+  );
+}
+
 const feeAt = (r: FeeRule, km: number) => { const raw = r.base + r.perKm * km * r.road; return Math.round(Math.min(Math.max(raw, r.min ?? 0), r.max ?? Math.max(raw, r.min ?? 0)) * 100) / 100; };
 const payAt = (r: PayRule, km: number, fee: number) => {
   if (r.pct != null) { let v = (fee * r.pct) / 100; if (r.min != null) v = Math.max(v, r.min); if (r.max != null) v = Math.min(v, r.max); return Math.round(v * 100) / 100; }
@@ -138,6 +158,7 @@ export default function PricingPanel({ cities }: { cities: City[] }) {
       {d && !d.canEdit && <p className="ops-empty">Only the owner can change these rates.</p>}
       {d && <Attention d={d} cities={cities} />}
       {kind === "fee" && <ExtraPickup canEdit={!!d?.canEdit} />}
+      {kind === "pay" && <DriverShare canEdit={!!d?.canEdit} />}
       {cities.length === 0 && <p className="ops-empty">Add a city first (Cities and areas).</p>}
       {cities.map(c => (
         <article key={c.id} className="cty-card">
