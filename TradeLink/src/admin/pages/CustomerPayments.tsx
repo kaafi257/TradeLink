@@ -187,7 +187,12 @@ function Detail({ row, onClose, onDone }: { row: Row; onClose: () => void; onDon
       <OrderItems orderNumber={row.order_number} />
       {row.proof_path && proof === undefined && <div className="pv-rc load" role="status">Loading receipt…</div>}
       {row.proof_path && proof && proof.kind === "image" && <button type="button" className="pv-rc" onClick={() => setZoom(true)} aria-label="Enlarge the receipt"><img src={proof.url} alt="Receipt the customer sent" decoding="async" /></button>}
-      {row.proof_path && proof && proof.kind === "file" && <a className="pv-file" href={proof.url} target="_blank" rel="noopener noreferrer"><FileText size={17} /> Open receipt</a>}
+      {row.proof_path && proof && proof.kind === "file" && (
+        <div className="pv-pdf">
+          <iframe src={`${proof.url}#toolbar=0&navpanes=0`} title="Receipt the customer sent" />
+          <a className="pv-file" href={proof.url} target="_blank" rel="noopener noreferrer"><FileText size={16} /> Open in a new tab</a>
+        </div>
+      )}
       {row.proof_path && proof === null && <p className="pv-none">The receipt could not be loaded. Check the amount in your bank app.</p>}
       {zoom && proof && <div className="pv-lb" role="dialog" aria-label="Receipt" onClick={() => setZoom(false)}><img src={proof.url} alt="Receipt the customer sent" /></div>}
 

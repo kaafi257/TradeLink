@@ -12,7 +12,13 @@ const num = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigit
 /** What was ordered: picture, name, size, quantity and price of every line. Shown first, so whoever checks a payment sees what the money is for. */
 export default function OrderItems({ orderNumber }: { orderNumber: string }) {
   const { orders } = useAdmin();
-  const id = orders.find(o => o.order_number === orderNumber)?.id;
+  const known = orders.find(o => o.order_number === orderNumber)?.id;
+  const found = useLoad(async () => {
+    if (known) return known;
+    const { data } = await requireSupabase().from("orders").select("id").eq("order_number", orderNumber).maybeSingle();
+    return (data?.id as string | undefined) ?? null;
+  }, [orderNumber, known]);
+  const id = known ?? found.data ?? undefined;
   const [zoom, setZoom] = useState<{ src: string; name: string } | null>(null);
   const q = useLoad(async () => {
     if (!id) return [] as Line[];
@@ -21,7 +27,8 @@ export default function OrderItems({ orderNumber }: { orderNumber: string }) {
     return (data ?? []) as unknown as Line[];
   }, [id]);
   const lines = q.data ?? [];
-  if (q.error || (!q.loading && !lines.length)) return null;
+  if (q.error) return <p className="oi-load" role="status">The ordered products could not be loaded.</p>;
+  if (!q.loading && !lines.length) return null;
   return (
     <section className="oi" aria-label="Ordered products">
       <h4>Ordered products <small>{lines.length}</small></h4>
