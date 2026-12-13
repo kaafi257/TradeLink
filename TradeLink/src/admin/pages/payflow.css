@@ -37,3 +37,16 @@
 .admin-layout .pm .pf-confirm:disabled{opacity:.55;cursor:default}
 .admin-layout .pm .pf-link{justify-self:center;border:0;background:none;color:#1479c2;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;text-decoration:underline;display:inline-flex;align-items:center;gap:6px}
 @media (max-width:899px){.admin-layout .pm .pf-split{grid-template-columns:1fr}.admin-layout .pm .pf-pane{position:static;max-height:none}}
+
+/* Phones: order details and amount on top, driver picker and button on their own full-width row */
+@media (max-width:899px){
+.admin-layout .pm .pm-card.static.aq{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px 12px}
+.admin-layout .pm .pm-card.static.aq .pm-main{min-width:0}
+.admin-layout .pm .pm-card.static.aq .pm-end{white-space:nowrap;text-align:right}
+.admin-layout .pm .pm-card.static.aq .pm-end b{white-space:nowrap}
+.admin-layout .pm .pm-card.static.aq .aq-act{grid-column:1/-1;width:100%;display:flex;gap:8px;flex-wrap:nowrap}
+.admin-layout .pm .pm-card.static.aq .aq-act .ord-asg{flex:1;min-width:0;display:flex;gap:8px;width:100%}
+.admin-layout .pm .pm-card.static.aq .aq-act .ord-asg select{flex:1;min-width:0;width:auto}
+.admin-layout .pm .pm-card.static.aq .aq-act .btn{flex:1;justify-content:center}
+.admin-layout .pm .pm-card.static.aq .aq-act .ord-asg .ord-b{flex:0 0 auto}
+}
