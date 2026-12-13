@@ -242,7 +242,7 @@ function Detail({ row, onClose, onDone, onRefresh, inline = false, onVerified, o
         {row.review_note && <small>Note: {row.review_note}</small>}
       </div>
       {paidNow && <div className="pv-done" role="status"><CheckCircle2 size={20} /><div><b>Payment verified</b><small>The order is finished. Pick a driver in Assign driver.</small></div></div>}
-      <OrderItems orderNumber={row.order_number} />
+      {row.method !== "cod" && <p className="pv-lab">The customer's receipt</p>}
       {row.proof_path && proof === undefined && <div className="pv-rc load" role="status">Loading receipt…</div>}
       {row.proof_path && proof && proof.kind === "image" && <button type="button" className="pv-rc" onClick={() => setZoom(true)} aria-label="Enlarge the receipt"><img src={proof.url} alt="Receipt the customer sent" decoding="async" /></button>}
       {row.proof_path && proof && proof.kind === "file" && (
@@ -252,6 +252,9 @@ function Detail({ row, onClose, onDone, onRefresh, inline = false, onVerified, o
         </div>
       )}
       {row.proof_path && proof === null && <p className="pv-none">The receipt could not be loaded. Check the amount in your bank app.</p>}
+      {row.method !== "cod" && !row.proof_path && <p className="pv-none">The customer has not uploaded a receipt yet.</p>}
+      <OrderItems orderNumber={row.order_number} />
+      {isPaid && <p className="pv-lab">TradeLink order receipt</p>}
       {isPaid && <button type="button" className="btn pv-dl" disabled={dl} onClick={() => void download()}><Download size={16} /> {dl ? "Preparing PDF…" : "Download order receipt (PDF)"}</button>}
       {paidNow && onGoAssign && <button type="button" className="btn green" onClick={onGoAssign}>Assign a driver to this order</button>}
       {paidNow && <button type="button" className="btn outline" onClick={onDone}>Done</button>}
