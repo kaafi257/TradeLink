@@ -36,16 +36,15 @@ function EmailLinkGate() {
 }
 
 /** On phones and tablets the shop is always laid out as a 500 px wide screen, then scaled to fit: smaller than 500 shrinks it, wider zooms it up, so it looks the same on every device.
- *  (Desktop browsers ignore this and keep the full-width layout.) Staff, supplier and sign-in pages keep the normal size. Set SHOP_WIDTH to 0 to turn this off. */
-const SHOP_WIDTH = 500;
+ *  (Desktop browsers ignore this and keep the full-width layout.) Staff, supplier and sign-in pages keep the normal size. The width (500) is set in index.html. */
 function ShopScale() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const meta = document.querySelector('meta[name="viewport"]');
-    if (!meta) return;
     const staff = /^\/(admin|supplier|login|set-password)(\/|$)/.test(pathname);
-    const base = "initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover";
-    meta.setAttribute("content", SHOP_WIDTH && !staff ? `width=${SHOP_WIDTH}, ${base}` : `width=device-width, ${base}`);
+    const want = !staff;
+    const w = window as unknown as { __shopScaled?: boolean };
+    // The page opened in the other mode (for example shop, then sign in): a browser only applies a new viewport cleanly on a fresh load.
+    if (w.__shopScaled !== undefined && w.__shopScaled !== want) window.location.reload();
   }, [pathname]);
   return null;
 }
