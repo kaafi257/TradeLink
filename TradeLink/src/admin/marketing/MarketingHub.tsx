@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowUpRight, BarChart3, CalendarClock, Gauge, Plus, PenLine, Settings2, Megaphone, MessageCircle, Send, Share2, Star, Ticket, Users, Zap } from "lucide-react";
+import { ArrowUpRight, BarChart3, CalendarClock, Gauge, Image as ImageIcon, Plus, PenLine, Settings2, Megaphone, MessageCircle, Send, Share2, Star, Ticket, Users, Zap } from "lucide-react";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { useLoad } from "../suite";
 import Marketing from "../pages/Marketing";
 import Communication from "../pages/Communication";
+import CampaignScenes from "../pages/CampaignScenes";
 import SocialMedia from "./SocialMedia";
 import ReviewsPage from "../pages/ReviewsPage";
 import Audience from "./Audience";
@@ -17,10 +18,11 @@ import "../pages/orders.css";
 import "../pages/marketing.css";
 import "./marketingHub.css";
 
-type View = "overview" | "campaigns" | "flash" | "results" | "audience" | "broadcast" | "social" | "reviews" | "messages";
+type View = "overview" | "banner" | "campaigns" | "flash" | "results" | "audience" | "broadcast" | "social" | "reviews" | "messages";
 const VIEWS: { id: View; label: string; icon: typeof Gauge; manage?: boolean }[] = [
   { id: "overview", label: "Overview", icon: Gauge },
   { id: "campaigns", label: "Campaigns & coupons", icon: Ticket },
+  { id: "banner", label: "Homepage banner", icon: ImageIcon },
   { id: "flash", label: "Flash sales", icon: Zap },
   { id: "results", label: "Results", icon: BarChart3, manage: true },
   { id: "audience", label: "Audience", icon: Users, manage: true },
@@ -32,7 +34,7 @@ const VIEWS: { id: View; label: string; icon: typeof Gauge; manage?: boolean }[]
 
 const SECTIONS: { title: string; ids: View[] }[] = [
   { title: "Start", ids: ["overview"] },
-  { title: "Promote", ids: ["campaigns", "flash", "broadcast"] },
+  { title: "Promote", ids: ["campaigns", "banner", "flash", "broadcast"] },
   { title: "Social", ids: ["social", "audience"] },
   { title: "Learn", ids: ["results", "reviews"] },
   { title: "Customers", ids: ["messages"] },
@@ -78,6 +80,7 @@ export default function MarketingHub() {
         <div className="mh-body">
           {view === "overview" && <Overview go={setView} edit={edit} />}
           {view === "campaigns" && <Marketing embedded />}
+          {view === "banner" && <CampaignScenes canEdit={edit} />}
           {view === "flash" && <FlashSales edit={edit} openCampaigns={() => setView("campaigns")} />}
           {view === "results" && edit && <Results />}
           {view === "audience" && edit && <Audience />}
