@@ -204,3 +204,10 @@
 .pv-lb{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:rgba(7,18,32,.88);padding:12px;cursor:zoom-out}
 .pv-lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
 .pv-hist{margin-top:14px}.pv-hist summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#51647a}
+
+/* Receipt PDF shown inside the payment window */
+.pv-pdf{display:grid;gap:8px}.pv-pdf iframe{width:100%;height:46vh;min-height:300px;border:1px solid #d6dfea;border-radius:14px;background:#f3f6f9}
+.pv-pdf .pv-file{height:42px}
+
+.pv-done{display:flex;gap:10px;align-items:center;background:#e6f6ee;border:1px solid #bfe6d2;color:#0c7a4d;border-radius:14px;padding:12px 14px}.pv-done b{display:block;font-size:14px}.pv-done small{color:#2c6a50;font-weight:600}
+.pv-dl{width:100%;justify-content:center;gap:8px;background:#0b2a4a;color:#fff}
