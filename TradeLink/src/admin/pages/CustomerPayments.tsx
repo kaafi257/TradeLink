@@ -10,6 +10,15 @@ import OrderItems from "../OrderItems";
 import HubQueue from "../ops/HubQueue";
 import AssignQueue, { finishPaidOrder, type ToAssign } from "./AssignQueue";
 import { ErrorNote, Form, Modal, callRpc, dateOf, dayRange, useAction, useLoad } from "../suite";
+import "./payflow.css";
+
+/** True on screens wide enough to show the list and the working panel side by side. */
+function useWide(px = 900) {
+  const q = () => typeof window !== "undefined" && window.matchMedia(`(min-width: ${px}px)`).matches;
+  const [wide, setWide] = useState(q);
+  useEffect(() => { const m = window.matchMedia(`(min-width: ${px}px)`); const on = () => setWide(m.matches); m.addEventListener("change", on); return () => m.removeEventListener("change", on); }, [px]);
+  return wide;
+}
 
 type Row = {
   id: string; order_number: string; customer_name: string; phone: string; method: PayMethod; amount: number; status: PayStatus; reference: string; customer_txn_ref: string | null;
@@ -77,6 +86,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
     .filter(o => (o.status === "confirmed" || o.status === "ready") && Number(o.amount_paid) > 0 && !allDeliveries.some(d => d.order_id === o.id && d.status !== "failed"))
     .map(o => ({ order_id: o.id, order_number: o.order_number, customer_name: o.customer_name, delivery_location: o.delivery_location, total_amount: Number(o.total_amount), amount_paid: Number(o.amount_paid), status: o.status, held_reason: null }))), [allOrders.map(o => `${o.id}${o.status}${o.amount_paid}`).join("|"), allDeliveries.length]);
   const [assignOn, setAssignOn] = useState(false);
+  const wide = useWide();
   const refresh = () => { list.reload(); stats.reload(); recon.reload(); queue.reload(); onChanged?.(); };
   const rows = list.data ?? [];
   // A notification link `?order=ORD-123` finds that payment and opens it.
@@ -115,13 +125,42 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
         <button className={`${assignOn ? "on" : ""}${(queue.data ?? []).length > 0 ? " hot" : ""}`} onClick={() => setAssignOn(true)} aria-pressed={assignOn}>Assign driver<i>{(queue.data ?? []).length}</i></button>
       </div>
 
-      {assignOn ? <><HubQueue onChanged={queue.reload} /><AssignQueue rows={queue.data ?? []} loading={queue.loading} reload={queue.reload} /></> : <>
+      {assignOn ? <><HubQueue onChanged={queue.reload} /><AssignQueue rows={queue.data ?? []} loading={queue.loading} reload={queue.reload} split={wide} /></> : <>
       <div className="pm-toolbar" role="search">
         <label className="pm-search"><Search size={17} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Order number, reference, name or phone" aria-label="Search payments" /></label>
         <select value={method} onChange={e => setMethod(e.target.value)} aria-label="Method"><option value="">All methods</option><option value="bank_transfer">Bank transfer</option><option value="telebirr">Telebirr</option><option value="ebirr">eBirr</option><option value="cod">Cash on Delivery</option></select>
         <select value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Period"><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={365}>Last 12 months</option></select>
       </div>
 
+      {wide ? (
+        <div className="pf-split">
+          <section className="pf-list" aria-label="Customer payments">
+            <header><h2>Payments</h2><small>{rows.length} shown</small></header>
+            <div className="pf-scroll">
+      <div className="pm-list">
+        {rows.map(r => (
+          <button key={r.id} className={`pm-card ${r.status === "submitted" ? "attn" : ""}${wide && open?.id === r.id ? " sel" : ""}`} onClick={() => setOpen(r)} onPointerEnter={() => void loadProof(r)} onTouchStart={() => void loadProof(r)}>
+            <span className={`pm-ic ${r.method}`}><MethodIcon m={r.method} /></span>
+            <span className="pm-main">
+              <b>{r.order_number} <em>{r.customer_name}</em></b>
+              <small>{METHOD_LABEL[r.method]} · {dateOf(r.created_at)}{r.customer_txn_ref ? ` · ${r.customer_txn_ref}` : ""}</small>
+            </span>
+            <span className="pm-end">
+              <b>{etb(r.amount)}</b>
+              <span className={`pm-pill ${tone(r.status)}`}>{STATUS_LABEL[r.status]}</span>
+              {Number(r.refunded) > 0 && <small>refunded {etb(r.refunded)}</small>}
+            </span>
+            {r.status === "submitted" && can("payments.verify") ? <span className="pm-go hot">Verify</span> : <ChevronRight className="pm-chev" size={18} />}
+          </button>
+        ))}
+        {!rows.length && <div className="pm-empty"><Inbox /><b>{list.loading ? "Loading…" : "No customer payments here"}</b><small>{list.loading ? "" : "Orders placed at checkout appear here, with the payment method and status."}</small></div>}
+      </div>
+            </div>
+          </section>
+          {open ? <Detail key={open.id} inline row={open} onClose={() => setOpen(null)} onDone={() => { setOpen(null); refresh(); }} onRefresh={refresh} />
+            : <section className="pf-pane empty"><p className="pf-hint">Pick a payment on the left to check it.</p></section>}
+        </div>
+      ) : (
       <div className="pm-list">
         {rows.map(r => (
           <button key={r.id} className={`pm-card ${r.status === "submitted" ? "attn" : ""}`} onClick={() => setOpen(r)} onPointerEnter={() => void loadProof(r)} onTouchStart={() => void loadProof(r)}>
@@ -140,6 +179,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
         ))}
         {!rows.length && <div className="pm-empty"><Inbox /><b>{list.loading ? "Loading…" : "No customer payments here"}</b><small>{list.loading ? "" : "Orders placed at checkout appear here, with the payment method and status."}</small></div>}
       </div>
+      )}
       </>}
 
       <section className="pm-panel" aria-label="Reconciliation">
@@ -152,13 +192,13 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
                 <span className="pm-end"><b>{etb(r.difference)}</b><span className="pm-pill warn">Difference</span></span></div>))}</div>}
       </section>
 
-      {open && <Detail row={open} onClose={() => setOpen(null)} onDone={() => { setOpen(null); refresh(); }} onRefresh={refresh} />}
+      {open && !wide && <Detail row={open} onClose={() => setOpen(null)} onDone={() => { setOpen(null); refresh(); }} onRefresh={refresh} />}
       {settings && <SettingsModal onClose={() => setSettings(false)} onSaved={() => { setSettings(false); prov.reload(); onChanged?.(); }} />}
     </>
   );
 }
 
-function Detail({ row, onClose, onDone, onRefresh }: { row: Row; onClose: () => void; onDone: () => void; onRefresh: () => void }) {
+function Detail({ row, onClose, onDone, onRefresh, inline = false }: { row: Row; onClose: () => void; onDone: () => void; onRefresh: () => void; inline?: boolean }) {
   const { can, orders, notify, reload: reloadAdmin } = useAdmin();
   const { busy, run } = useAction();
   const [note, setNote] = useState("");
@@ -194,7 +234,7 @@ function Detail({ row, onClose, onDone, onRefresh }: { row: Row; onClose: () => 
   });
 
   return (
-    <Modal title={`${row.order_number} · ${etb(row.amount)}`} kicker={METHOD_LABEL[row.method].toUpperCase()} onClose={onClose}>
+    <Shell inline={inline} title={`${row.order_number} · ${etb(row.amount)}`} kicker={METHOD_LABEL[row.method].toUpperCase()} onClose={onClose}>
       <div className="pv-head">
         <div className="who"><b>{row.customer_name}</b><a href={`tel:${row.phone.replace(/[^\d+]/g, "")}`}><Phone size={13} /> {row.phone}</a></div>
         <small><span className={`pm-pill ${tone(row.status)}`}>{STATUS_LABEL[row.status]}</span> {row.reference}{row.customer_txn_ref ? ` · ref ${row.customer_txn_ref}` : ""}</small>
@@ -246,7 +286,18 @@ function Detail({ row, onClose, onDone, onRefresh }: { row: Row; onClose: () => 
           {!audit.loading && !(audit.data ?? []).length && <li>No history yet.</li>}
         </ul>
       </details>
-    </Modal>
+    </Shell>
+  );
+}
+
+/** The payment details as a pop-up on phones, or as the right-hand panel on wide screens. */
+function Shell({ inline, title, kicker, onClose, children }: { inline: boolean; title: string; kicker: string; onClose: () => void; children: React.ReactNode }) {
+  if (!inline) return <Modal title={title} kicker={kicker} onClose={onClose}>{children}</Modal>;
+  return (
+    <section className="pf-pane" aria-label={title}>
+      <header><div><small className="kicker">{kicker}</small><h2>{title}</h2></div><button type="button" className="pf-x" aria-label="Close" onClick={onClose}>×</button></header>
+      {children}
+    </section>
   );
 }
 

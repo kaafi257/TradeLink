@@ -1,0 +1,39 @@
+/* Payments: list on the left, the working panel on the right (wide screens). Phones keep the single column + pop-up. */
+.admin-layout .pm .pf-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.admin-layout .pm .pf-list,.admin-layout .pm .pf-pane{background:#fff;border:1px solid var(--pm-line,#e3e9ef);border-radius:18px;padding:16px;min-width:0}
+.admin-layout .pm .pf-list>header,.admin-layout .pm .pf-pane>header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px}
+.admin-layout .pm .pf-list h2,.admin-layout .pm .pf-pane h2{margin:0;font-size:16px;color:#0b2a4a}
+.admin-layout .pm .pf-list>header small,.admin-layout .pm .pf-pane>header>small{color:#5d6b7a;font-size:12.5px}
+.admin-layout .pm .pf-pane>header .kicker{display:block;color:#5d6b7a;letter-spacing:.06em;font-size:11px;margin-bottom:2px}
+.admin-layout .pm .pf-scroll{display:grid;gap:10px;max-height:calc(100vh - 330px);min-height:260px;overflow:auto;padding:2px}
+.admin-layout .pm .pf-pane{position:sticky;top:12px;max-height:calc(100vh - 120px);overflow:auto;display:grid;gap:12px;align-content:start}
+.admin-layout .pm .pf-pane.empty{min-height:260px;place-content:center;text-align:center}
+.admin-layout .pm .pf-x{border:0;background:#eef2f6;border-radius:50%;width:30px;height:30px;font-size:20px;line-height:1;cursor:pointer;color:#334}
+.admin-layout .pm .pf-hint{margin:0;color:#5d6b7a;font-size:14px}
+/* payment cards inside the list are a little tighter and show which one is open */
+.admin-layout .pm .pf-scroll .pm-card{padding:12px 14px;border-radius:14px}
+.admin-layout .pm .pf-scroll .pm-card.sel{border-color:#1479c2;background:#f3f8fd;box-shadow:0 0 0 1px #1479c2 inset}
+/* assign driver: order rows */
+.admin-layout .pm .pf-row{display:grid;gap:5px;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--pm-line,#e3e9ef);border-radius:14px;background:#fff;font:inherit;color:inherit;cursor:pointer}
+.admin-layout .pm .pf-row .top{display:flex;justify-content:space-between;gap:10px;color:#0b2a4a}
+.admin-layout .pm .pf-row small{color:#5d6b7a}
+.admin-layout .pm .pf-row .pm-pill{justify-self:start}
+.admin-layout .pm .pf-row.on{border-color:#1479c2;background:#f3f8fd;box-shadow:0 0 0 1px #1479c2 inset}
+.admin-layout .pm .pf-row:focus-visible,.admin-layout .pm .pf-drivers button:focus-visible{outline:2px solid #1479c2;outline-offset:2px}
+/* assign driver: driver rows */
+.admin-layout .pm .pf-drivers{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.admin-layout .pm .pf-drivers button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--pm-line,#e3e9ef);border-radius:14px;background:#fff;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.admin-layout .pm .pf-drivers li.on button{border-color:#1479c2;background:#f3f8fd;box-shadow:0 0 0 1px #1479c2 inset}
+.admin-layout .pm .pf-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0b2a4a;color:#fff;font-weight:800;font-size:13px}
+.admin-layout .pm .pf-nm{display:grid;gap:2px;min-width:0}
+.admin-layout .pm .pf-nm b{color:#0b2a4a;font-size:14px}
+.admin-layout .pm .pf-nm small{color:#5d6b7a;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.admin-layout .pm .pf-nm small i{width:8px;height:8px;border-radius:50%;background:#9aa7b4}
+.admin-layout .pm .pf-nm small i.on{background:#12a05c}
+.admin-layout .pm .pf-pick{font-size:13px;font-weight:700;padding:7px 14px;border-radius:10px;border:1px solid #c9d3de;color:#0b2a4a;background:#fff}
+.admin-layout .pm .pf-drivers li.on .pf-pick{background:#1479c2;border-color:#1479c2;color:#fff}
+.admin-layout .pm .pf-confirm{width:100%;border:0;border-radius:12px;padding:13px 16px;background:#12a05c;color:#fff;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.admin-layout .pm .pf-confirm:hover:not(:disabled){background:#0e8a4e}
+.admin-layout .pm .pf-confirm:disabled{opacity:.55;cursor:default}
+.admin-layout .pm .pf-link{justify-self:center;border:0;background:none;color:#1479c2;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer;text-decoration:underline;display:inline-flex;align-items:center;gap:6px}
+@media (max-width:899px){.admin-layout .pm .pf-split{grid-template-columns:1fr}.admin-layout .pm .pf-pane{position:static;max-height:none}}
