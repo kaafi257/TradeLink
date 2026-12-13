@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowDown, ArrowUp, Edit3, Eye, EyeOff, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { Zap, ArrowDown, ArrowUp, Edit3, Eye, EyeOff, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import Campaign, { ACTION_LABEL, DEFAULT_SLIDES, SCENE_LABEL } from "../../pages/market/Campaign";
 import { uploadProductImage } from "../../lib/upload";
 import { errorText, requireSupabase, supabase, type CampaignAction, type CampaignScene, type CampaignSlide } from "../../lib/supabase";
@@ -105,6 +105,12 @@ export default function CampaignScenes({ canEdit = true }: { canEdit?: boolean }
   const [missing, setMissing] = useState(false);
   const [modal, setModal] = useState<{ editing: CampaignSlide | null } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [autoOffers, setAutoOffers] = useState<{ id: string; name: string; kind: string; ends_at: string | null }[]>([]);
+  const [pv, setPv] = useState<"desktop" | "phone">("desktop");
+  useEffect(() => {
+    void requireSupabase().from("promotions").select("id,name,kind,ends_at").eq("status", "active").order("ends_at", { nullsFirst: false }).limit(6)
+      .then(r => { if (!r.error && r.data) setAutoOffers(r.data as { id: string; name: string; kind: string; ends_at: string | null }[]); });
+  }, []);
 
   const load = useCallback(async () => {
     const { data, error } = await requireSupabase().from("campaign_slides").select("*").order("sort_order").order("created_at");
@@ -139,12 +145,8 @@ export default function CampaignScenes({ canEdit = true }: { canEdit?: boolean }
         <div className="notice"><p><b>Campaign settings are not installed yet.</b> Run <code>supabase/migrations/0020_campaign_slides.sql</code> in the Supabase SQL Editor, then reload this page. Until then the website plays its four built-in scenes.</p></div>
       )}
       {!missing && rows && (
-        <>
-          <section className="table-panel" aria-label="Live preview">
-            <header className="industry-head"><div><h3>Live preview</h3><small>{live.length ? `${live.length} scene${live.length === 1 ? "" : "s"} on the website. Buttons are disabled here.` : "No scene is switched on, so the campaign is hidden on the website."}</small></div></header>
-            <div className="mk-preview">{live.length ? <Campaign slides={live} products={0} suppliers={0} industries={0} onShop={() => {}} onRegister={() => {}} onQuote={() => {}} preview /> : <div className="empty-state"><p>Campaign hidden</p></div>}</div>
-          </section>
-
+        <div className="bs-grid">
+          <div className="bs-main">
           <section className="table-panel" aria-label="Scenes">
             <header className="industry-head"><div><h3>Scenes</h3><small>Scenes play in this order, about 5 seconds each. Up to {MAX_SCENES}.</small></div></header>
             <div className="table-scroll"><table className="rt rt-s">
@@ -154,7 +156,7 @@ export default function CampaignScenes({ canEdit = true }: { canEdit?: boolean }
                   <tr key={r.id}>
                     <td data-label="Order"><button className="icon-action" aria-label="Move up" disabled={busy || i === 0 || !!q} onClick={() => void move(i, -1)}><ArrowUp size={15} /></button>{" "}
                       <button className="icon-action" aria-label="Move down" disabled={busy || i === rows.length - 1 || !!q} onClick={() => void move(i, 1)}><ArrowDown size={15} /></button></td>
-                    <td data-label="Scene"><b>{r.title}</b><br /><small>{r.tag} · {SCENE_LABEL[r.scene]}</small></td>
+                    <td data-label="Scene"><div className="bs-row">{r.image_url ? <img className="bs-th" src={r.image_url} alt="" /> : <span className="bs-th none" />}<div><b>{r.title}</b><br /><small>{r.tag} · {SCENE_LABEL[r.scene]}</small></div></div></td>
                     <td data-label="Button">{r.cta_label}<br /><small>{ACTION_LABEL[r.cta_action]}</small></td>
                     <td data-label="Status">{(() => { const s = stateOf(r); return <><span className={`status ${s.k}`}>{s.t}</span>{(r.starts_at || r.ends_at) && <><br /><small>{r.starts_at ? new Date(r.starts_at).toLocaleDateString() : "now"} → {r.ends_at ? new Date(r.ends_at).toLocaleDateString() : "no end"}</small></>}</>; })()}</td>
                     <td data-label="Action" data-actions>
@@ -169,7 +171,22 @@ export default function CampaignScenes({ canEdit = true }: { canEdit?: boolean }
             {rows.length === 0 && <div className="empty-state"><p>No scenes yet</p><button className="btn outline" disabled={busy} onClick={() => void restore()}><RotateCcw size={15} /> Add the four default scenes</button></div>}
             </div>
           </section>
-        </>
+          </div>
+          <aside className="bs-side">
+            <section className="table-panel" aria-label="Live preview">
+              <header className="industry-head"><div><h3>Live preview</h3><small>{live.length ? `${live.length} slide${live.length === 1 ? "" : "s"} live on the website` : "No slide is live, so the banner is hidden"}</small></div>
+                <div className="mk-pv-tabs" role="tablist"><button type="button" className={pv === "desktop" ? "on" : ""} onClick={() => setPv("desktop")}>Desktop</button><button type="button" className={pv === "phone" ? "on" : ""} onClick={() => setPv("phone")}>Phone</button></div></header>
+              <div className={`mk-preview bs-pv ${pv}`}>{live.length ? <Campaign slides={live} products={0} suppliers={0} industries={0} onShop={() => {}} onRegister={() => {}} onQuote={() => {}} preview /> : <div className="empty-state"><p>Banner hidden</p></div>}</div>
+            </section>
+            <section className="table-panel" aria-label="Offers shown automatically">
+              <header className="industry-head"><div><h3>Offers shown automatically</h3><small>Live campaigns and flash sales appear on the homepage by themselves.</small></div></header>
+              <ul className="bs-auto">
+                {autoOffers.map(o => <li key={o.id}><span className={`chip ${o.kind === "flash" ? "flash" : "live"}`}>{o.kind === "flash" ? <><Zap size={12} /> Flash</> : "Offer"}</span><b>{o.name}</b><small>{o.ends_at ? `Ends ${new Date(o.ends_at).toLocaleDateString()}` : "No end date"}</small></li>)}
+                {autoOffers.length === 0 && <li className="bs-none">No live offers right now.</li>}
+              </ul>
+            </section>
+          </aside>
+        </div>
       )}
       {modal && <SceneModal editing={modal.editing} order={(Math.max(0, ...(rows ?? []).map(r => r.sort_order))) + 10} onClose={() => setModal(null)} onSaved={() => void load()} />}
     </>
