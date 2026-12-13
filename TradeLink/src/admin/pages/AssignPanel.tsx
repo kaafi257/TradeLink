@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import OrderItems from "../OrderItems";
 import { Truck } from "lucide-react";
 import { errorText, type OrderRow } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
@@ -29,6 +30,7 @@ export default function AssignPanel({ order, onDone, onMore }: { order: OrderRow
   return (
     <section className="pf-pane" aria-label={`Assign ${order.order_number}`}>
       <header><h2>Assign {order.order_number}</h2><small>{order.delivery_location || "No address"}</small></header>
+      <OrderItems orderNumber={order.order_number} />
       {cands.loading && <p className="pf-hint" role="status">Loading drivers…</p>}
       {several && !cands.data?.needsCity ? (
         <>
