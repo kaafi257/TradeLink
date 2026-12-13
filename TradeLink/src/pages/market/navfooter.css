@@ -409,3 +409,16 @@ html .public-site .lp-deals>.lp-deal:not(.nopic) .badge{left:10px;top:10px}
 html .public-site .lp-deals>.lp-deal,html .public-site .lp-deals>.lp-deal:last-child:nth-child(odd),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2)~.lp-deal{flex:0 0 min(76%,300px);width:min(76%,300px);height:260px}
 html .public-site .lp-deals>.lp-deal:only-child{flex:1 1 100%;width:100%;max-width:100%;height:260px}
 @media(min-width:901px){html .public-site .lp-deals>.lp-deal,html .public-site .lp-deals>.lp-deal:last-child:nth-child(odd),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2)~.lp-deal{flex-basis:320px;width:320px;height:280px}html .public-site .lp-deals>.lp-deal:only-child{flex-basis:100%;width:100%;max-width:520px;height:280px}}
+
+/* ---- Explore more deals, larger and cleaner: white picture stage, navy info strip ---- */
+html .public-site .lp-deals>.lp-deal,html .public-site .lp-deals>.lp-deal:last-child:nth-child(odd),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2)~.lp-deal{flex:0 0 min(84%,340px);width:min(84%,340px);height:380px;border-radius:22px;box-shadow:0 1px 2px #0b1f3a14,0 14px 30px -16px #0b1f3a55;border:1px solid #dbe5f3}
+html .public-site .lp-deals>.lp-deal:only-child{flex:1 1 100%;width:100%;max-width:100%;height:380px}
+@media(min-width:901px){html .public-site .lp-deals>.lp-deal,html .public-site .lp-deals>.lp-deal:last-child:nth-child(odd),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2),html .public-site .lp-deals>.lp-deal:first-child:nth-last-child(2)~.lp-deal{flex-basis:380px;width:380px;height:420px}html .public-site .lp-deals>.lp-deal:only-child{flex-basis:100%;width:100%;max-width:560px;height:440px}}
+html .public-site .lp-deals>.lp-deal:not(.nopic){background:#fff}
+html .public-site .lp-deals>.lp-deal:not(.nopic) img{padding:30px 22px 84px;mix-blend-mode:multiply}
+html .public-site .lp-deals>.lp-deal:not(.nopic)::after{height:72px;background:linear-gradient(120deg,#0a2c52,#1479c2)}
+html .public-site .lp-deals>.lp-deal:not(.nopic) .cap{left:18px;bottom:0;height:72px;max-width:56%;align-content:center}
+html .public-site .lp-deals>.lp-deal:not(.nopic) .cap b{font-size:18px;letter-spacing:-.01em}
+html .public-site .lp-deals>.lp-deal:not(.nopic) .left{right:16px;bottom:21px;padding:6px 12px;font-size:12.5px;font-weight:800;background:#fff;color:#0a2c52;box-shadow:0 2px 8px #0b1f3a33}
+html .public-site .lp-deals>.lp-deal:not(.nopic) .left.hot{background:#fde6e3;color:#b3261e}
+html .public-site .lp-deals>.lp-deal:not(.nopic) .badge{left:14px;top:14px;padding:7px 13px;font-size:13.5px;letter-spacing:.01em;background:#d0463a;box-shadow:0 6px 14px -6px #d0463a99}
