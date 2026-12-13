@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Boxes, CheckCircle2, PackageX, RotateCcw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { errorText } from "../../lib/supabase";
@@ -23,12 +23,17 @@ export async function finishPaidOrder(orderId: string, paid: number, total: numb
 }
 
 /** Paid orders waiting for a driver. Orders held for stock can be retried; ready orders get a driver picker. */
-export default function AssignQueue({ rows, loading, reload, split = false }: { rows: ToAssign[]; loading: boolean; reload: () => void; split?: boolean }) {
+export default function AssignQueue({ rows: raw, loading, reload, split = false, focus }: { rows: ToAssign[]; loading: boolean; reload: () => void; split?: boolean; focus?: string }) {
   const { orders, notify, reload: reloadAdmin } = useAdmin();
   const navigate = useNavigate();
   const [busy, setBusy] = useState("");
   const [more, setMore] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
+  // Newest order first, so the order you just confirmed is on top (the list used to start with the oldest).
+  const when = (id: string) => { const o = orders.find(x => x.id === id) as { created_at?: string } | undefined; return o?.created_at ? Date.parse(o.created_at) : 0; };
+  const rows = [...raw].sort((a, b) => when(b.order_id) - when(a.order_id));
+  // The order whose payment was just verified is picked for you.
+  useEffect(() => { const hit = focus ? raw.find(r => r.order_number === focus) : undefined; if (hit) setSel(hit.order_id); }, [focus, raw]); // eslint-disable-line react-hooks/exhaustive-deps
   const done = () => { reload(); void reloadAdmin(); };
 
   const finish = async (r: ToAssign) => {

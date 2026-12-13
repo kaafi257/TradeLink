@@ -87,6 +87,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
     .map(o => ({ order_id: o.id, order_number: o.order_number, customer_name: o.customer_name, delivery_location: o.delivery_location, total_amount: Number(o.total_amount), amount_paid: Number(o.amount_paid), status: o.status, held_reason: null }))), [allOrders.map(o => `${o.id}${o.status}${o.amount_paid}`).join("|"), allDeliveries.length]);
   const [assignOn, setAssignOn] = useState(false);
   const wide = useWide();
+  const [lastVerified, setLastVerified] = useState<string | undefined>();
   const refresh = () => { list.reload(); stats.reload(); recon.reload(); queue.reload(); onChanged?.(); };
   const rows = list.data ?? [];
   // A notification link `?order=ORD-123` finds that payment and opens it.
@@ -125,7 +126,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
         <button className={`${assignOn ? "on" : ""}${(queue.data ?? []).length > 0 ? " hot" : ""}`} onClick={() => setAssignOn(true)} aria-pressed={assignOn}>Assign driver<i>{(queue.data ?? []).length}</i></button>
       </div>
 
-      {assignOn ? <><HubQueue onChanged={queue.reload} /><AssignQueue rows={queue.data ?? []} loading={queue.loading} reload={queue.reload} split={wide} /></> : <>
+      {assignOn ? <><HubQueue onChanged={queue.reload} /><AssignQueue rows={queue.data ?? []} loading={queue.loading} reload={queue.reload} split={wide} focus={lastVerified} /></> : <>
       <div className="pm-toolbar" role="search">
         <label className="pm-search"><Search size={17} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Order number, reference, name or phone" aria-label="Search payments" /></label>
         <select value={method} onChange={e => setMethod(e.target.value)} aria-label="Method"><option value="">All methods</option><option value="bank_transfer">Bank transfer</option><option value="telebirr">Telebirr</option><option value="ebirr">eBirr</option><option value="cod">Cash on Delivery</option></select>
@@ -157,7 +158,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
       </div>
             </div>
           </section>
-          {open ? <Detail key={open.id} inline row={open} onClose={() => setOpen(null)} onDone={() => { setOpen(null); refresh(); }} onRefresh={refresh} />
+          {open ? <Detail key={open.id} inline row={open} onVerified={n => setLastVerified(n)} onGoAssign={() => { setOpen(null); setAssignOn(true); }} onClose={() => setOpen(null)} onDone={() => { setOpen(null); refresh(); }} onRefresh={refresh} />
             : <section className="pf-pane empty"><p className="pf-hint">Pick a payment on the left to check it.</p></section>}
         </div>
       ) : (
@@ -192,13 +193,13 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
                 <span className="pm-end"><b>{etb(r.difference)}</b><span className="pm-pill warn">Difference</span></span></div>))}</div>}
       </section>
 
-      {open && !wide && <Detail row={open} onClose={() => setOpen(null)} onDone={() => { setOpen(null); refresh(); }} onRefresh={refresh} />}
+      {open && !wide && <Detail row={open} onVerified={n => setLastVerified(n)} onGoAssign={() => { setOpen(null); setAssignOn(true); }} onClose={() => setOpen(null)} onDone={() => { setOpen(null); refresh(); }} onRefresh={refresh} />}
       {settings && <SettingsModal onClose={() => setSettings(false)} onSaved={() => { setSettings(false); prov.reload(); onChanged?.(); }} />}
     </>
   );
 }
 
-function Detail({ row, onClose, onDone, onRefresh, inline = false }: { row: Row; onClose: () => void; onDone: () => void; onRefresh: () => void; inline?: boolean }) {
+function Detail({ row, onClose, onDone, onRefresh, inline = false, onVerified, onGoAssign }: { row: Row; onClose: () => void; onDone: () => void; onRefresh: () => void; inline?: boolean; onVerified?: (orderNumber: string) => void; onGoAssign?: () => void }) {
   const { can, orders, notify, reload: reloadAdmin } = useAdmin();
   const { busy, run } = useAction();
   const [note, setNote] = useState("");
@@ -230,7 +231,7 @@ function Detail({ row, onClose, onDone, onRefresh, inline = false }: { row: Row;
     if (!ok) return;
     if (wasSubmitted) await finishOrder();
     // A fully paid order stays open so the receipt can be downloaded; everything else closes as before.
-    if (/^Transfer verified|^Cash collection confirmed/.test(msg)) { setPaidNow(true); onRefresh(); } else onDone();
+    if (/^Transfer verified|^Cash collection confirmed/.test(msg)) { setPaidNow(true); onVerified?.(row.order_number); onRefresh(); if (/^Transfer verified/.test(msg)) onGoAssign?.(); } else onDone();
   });
 
   return (
@@ -252,6 +253,7 @@ function Detail({ row, onClose, onDone, onRefresh, inline = false }: { row: Row;
       )}
       {row.proof_path && proof === null && <p className="pv-none">The receipt could not be loaded. Check the amount in your bank app.</p>}
       {isPaid && <button type="button" className="btn pv-dl" disabled={dl} onClick={() => void download()}><Download size={16} /> {dl ? "Preparing PDF…" : "Download order receipt (PDF)"}</button>}
+      {paidNow && onGoAssign && <button type="button" className="btn green" onClick={onGoAssign}>Assign a driver to this order</button>}
       {paidNow && <button type="button" className="btn outline" onClick={onDone}>Done</button>}
       {zoom && proof && <div className="pv-lb" role="dialog" aria-label="Receipt" onClick={() => setZoom(false)}><img src={proof.url} alt="Receipt the customer sent" /></div>}
 
