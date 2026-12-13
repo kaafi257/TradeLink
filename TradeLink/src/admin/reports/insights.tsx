@@ -78,12 +78,12 @@ export function Panel({ title, sub, icon, children, wide, right }: { title: stri
 }
 
 /** Loads one insight function; if the SQL file has not been run yet, shows a calm hint instead of an error. */
-function useInsight<T>(fn: string, args: Record<string, unknown>) {
+export function useInsight<T>(fn: string, args: Record<string, unknown>) {
   const q = useRpc<T>(fn, args);
   const missing = /could not find|does not exist|schema cache/i.test(q.error);
   return { ...q, missing };
 }
-function Soft({ q, children }: { q: { data: unknown; error: string; loading: boolean; missing: boolean }; children: ReactNode }) {
+export function Soft({ q, children }: { q: { data: unknown; error: string; loading: boolean; missing: boolean }; children: ReactNode }) {
   if (q.missing) return <p className="ix-soft">This report turns on after the latest database update (0093) is run.</p>;
   if (q.loading && !q.data) return <Spin />;
   if (q.error) return <Err msg={q.error} />;
@@ -165,5 +165,54 @@ export function Payments({ args }: { args: Args }) {
         <div className="ix-stack">{rows.map((r, i) => <u key={r.name} style={{ width: `${total ? (num(r.value) / total) * 100 : 0}%`, background: cols[i % cols.length] }} />)}</div>
         <ul className="ix-legend">{rows.map((r, i) => <li key={r.name}><i style={{ background: cols[i % cols.length] }} /><span>{r.name.replace(/_/g, " ")}</span><b>{fmtMoney(r.value)}</b><small>{total ? Math.round((num(r.value) / total) * 100) : 0}%</small></li>)}</ul></> : <p className="ix-soft">No payments in this period.</p>}</Soft>
     </Panel>
+  );
+}
+
+function RankList({ rows, money = true, sub }: { rows: { name: string; v: number; note: string }[]; money?: boolean; sub?: string }) {
+  const max = Math.max(1, ...rows.map(r => r.v));
+  return <ol className="ix-rank">{rows.map((r, i) => <li key={r.name + i}><i>{i + 1}</i><div><span>{r.name}</span><u style={{ width: `${(r.v / max) * 100}%` }} /></div><b>{money ? fmtMoney(r.v) : fmtN(r.v)}<small>{r.note}{sub}</small></b></li>)}</ol>;
+}
+
+export function TopCustomers({ args }: { args: Args }) {
+  const q = useInsight<{ name: string; orders: number; inquiries: number; spent: number }[]>("report_top_customers", { ...args, p_limit: 8 });
+  const rows = q.data || [];
+  return <Panel title="Best customers" sub="By amount ordered"><Soft q={q}>{rows.length ? <RankList rows={rows.map(r => ({ name: r.name, v: num(r.spent), note: `${fmtN(r.orders)} orders · ${fmtN(r.inquiries)} inquiries` }))} /> : <p className="ix-soft">No customer activity in this period.</p>}</Soft></Panel>;
+}
+
+export function StockAlerts() {
+  const q = useInsight<{ name: string; stock: number; reorder: number; unit: string; status: string }[]>("report_stock_alerts", { p_limit: 8 });
+  const rows = q.data || [];
+  return (
+    <Panel title="Needs restocking" sub="Out of stock and below reorder level">
+      <Soft q={q}>{rows.length ? <ul className="ix-alerts">{rows.map(r => <li key={r.name}><span className={`ix-dot ${r.status}`} /><span>{r.name}</span><b>{fmtN(r.stock)} {r.unit}</b><small>{r.status === "out" ? "Out" : `reorder at ${fmtN(r.reorder)}`}</small></li>)}</ul> : <p className="ix-soft">Everything is stocked above its reorder level.</p>}</Soft>
+    </Panel>
+  );
+}
+
+export function Receivables({ args }: { args: Args }) {
+  const q = useInsight<{ name: string; orders: number; owed: number }[]>("report_receivables", { ...args, p_limit: 8 });
+  const rows = q.data || [];
+  return <Panel title="Money still owed" sub="Unpaid balance on orders in the period"><Soft q={q}>{rows.length ? <RankList rows={rows.map(r => ({ name: r.name, v: num(r.owed), note: `${fmtN(r.orders)} orders` }))} /> : <p className="ix-soft">No unpaid balances in this period.</p>}</Soft></Panel>;
+}
+
+export function OrderSizes({ args }: { args: Args }) {
+  const q = useInsight<{ label: string; value: number }[]>("report_order_sizes", args);
+  const rows = q.data || [], max = Math.max(1, ...rows.map(r => num(r.value)));
+  return (
+    <Panel title="Order sizes" sub="How big orders are (ETB)">
+      <Soft q={q}>{rows.length ? <div className="ix-cols">{rows.map(r => <div key={r.label}><b>{fmtN(r.value)}</b><u style={{ height: `${Math.max(6, (num(r.value) / max) * 100)}%` }} /><span>{r.label}</span></div>)}</div> : <p className="ix-soft">No orders in this period.</p>}</Soft>
+    </Panel>
+  );
+}
+
+/** Big trend chart (this period vs the previous one) for the top of a tab. */
+export function TrendHero({ title, sub, metric, r, args, money, icon }: { title: string; sub: string; metric: string; r: Range; args: Args; money?: boolean; icon?: ReactNode }) {
+  const m = useMetric(metric, r, args);
+  return (
+    <div className="ix-hero-wrap">
+      <Panel title={title} sub={sub} icon={icon} right={<span className="ix-key"><i />This period<i className="p" />Previous</span>}>
+        {m.cur.loading && !m.cv.length ? <Spin /> : <CompareChart cur={m.cv} prev={m.pv} labels={m.labels} fmt={money ? fmtMoney : fmtN} />}
+      </Panel>
+    </div>
   );
 }
