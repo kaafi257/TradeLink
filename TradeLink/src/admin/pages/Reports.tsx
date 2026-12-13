@@ -5,6 +5,7 @@ import { fmtDate, fmtDateTime, fmtMoney, fmtN, iso, num, rangeFor, TZ, useRpc, t
 import { Donut, HBars, LineChart, PALETTE } from "../reports/charts";
 import { Badge, Box, Cards, DataTable, DateBar, Err, Note, Select, Spin, type Card } from "../reports/parts";
 import { requireSupabase } from "../../lib/supabase";
+import { CompareChart, Delivery, Funnel, Heatmap, Kpi, Locations, Panel, Payments, TopProducts, useMetric } from "../reports/insights";
 import { Audit, Market, Products, Suppliers } from "../reports/more";
 import "../reports/reports.css";
 
@@ -40,26 +41,41 @@ function SeriesBox({ title, metric, c, money, bars, icon }: { title: string; met
 function Overview({ c }: { c: Ctx }) {
   const nav = useNavigate();
   const { data: o, error, loading } = useRpc<Record<string, number>>("report_overview", c.args);
+  const rev = useMetric("revenue", c.r, c.args), ord = useMetric("orders", c.r, c.args), qt = useMetric("quotes", c.r, c.args), cu = useMetric("new_customers", c.r, c.args);
   if (loading && !o) return <Spin />;
   if (!o) return <Err msg={error} />;
-  const cards: Card[] = [
-    { key: "cu", icon: <Users />, label: "Customers", value: fmtN(o.customers_total), note: `${fmtN(o.customers_active)} active · ${fmtN(o.customers_new)} new`, cur: o.customers_new, prev: o.customers_new_prev, onClick: () => c.go("customers") },
+  const avg = num(o.orders_total) ? num(o.revenue) / num(o.orders_total) : 0;
+  const mini: Card[] = [
     { key: "su", icon: <Building2 />, label: "Suppliers", value: fmtN(o.suppliers_total), note: `${fmtN(o.suppliers_verified)} verified · ${fmtN(o.suppliers_pending)} pending`, onClick: () => nav("/admin/suppliers") },
     { key: "pr", icon: <Package />, label: "Products", value: fmtN(o.products_total), note: `${fmtN(o.products_active)} active · ${fmtN(o.products_out)} out of stock`, onClick: () => c.go("inventory") },
-    { key: "or", icon: <ShoppingCart />, label: "Orders", value: fmtN(o.orders_total), note: `${fmtN(o.orders_all)} all-time`, cur: o.orders_total, prev: o.orders_prev, onClick: () => c.go("orders") },
-    { key: "rv", icon: <Banknote />, label: "Revenue", value: fmtMoney(o.revenue), cur: num(o.revenue), prev: num(o.revenue_prev), onClick: () => c.go("financial") },
-    { key: "qt", icon: <FileQuestion />, label: "Inquiries", value: fmtN(o.quotes_total), cur: o.quotes_total, prev: o.quotes_prev, onClick: () => c.go("inquiries") },
+    { key: "cs", icon: <Users />, label: "Customers", value: fmtN(o.customers_total), note: `${fmtN(o.customers_active)} active in period`, onClick: () => c.go("customers") },
+    { key: "av", icon: <Receipt />, label: "Avg. order value", value: fmtMoney(avg), note: `${fmtN(o.orders_all)} orders all-time`, onClick: () => c.go("orders") },
     { key: "st", icon: <ShieldCheck />, label: "Staff", value: fmtN(o.staff_total), note: `${fmtN(o.staff_active)} active in period`, onClick: () => nav("/admin/staff") },
     { key: "ac", icon: <Activity />, label: "Activity", value: fmtN(o.activity), cur: o.activity, prev: o.activity_prev, onClick: () => nav("/admin/activity") },
   ];
   return (
     <>
-      <Cards cards={cards} />
-      <div className="rp-grid2">
-        <SeriesBox title="Revenue" metric="revenue" c={c} money icon={<Banknote />} />
-        <SeriesBox title="Orders" metric="orders" c={c} bars icon={<ShoppingCart />} />
-        <SeriesBox title="Inquiries" metric="quotes" c={c} bars icon={<FileQuestion />} />
-        <SeriesBox title="New customers" metric="new_customers" c={c} bars icon={<UserPlus />} />
+      <div className="ix-kpis">
+        <Kpi label="Revenue" icon={<Banknote />} value={fmtMoney(o.revenue)} cur={num(o.revenue)} prev={num(o.revenue_prev)} spark={rev.cv} color="#1479c2" onClick={() => c.go("financial")} />
+        <Kpi label="Orders" icon={<ShoppingCart />} value={fmtN(o.orders_total)} cur={num(o.orders_total)} prev={num(o.orders_prev)} spark={ord.cv} color="#12935f" onClick={() => c.go("orders")} />
+        <Kpi label="Inquiries" icon={<FileQuestion />} value={fmtN(o.quotes_total)} cur={num(o.quotes_total)} prev={num(o.quotes_prev)} spark={qt.cv} color="#d98a00" onClick={() => c.go("inquiries")} />
+        <Kpi label="New customers" icon={<UserPlus />} value={fmtN(o.customers_new)} cur={num(o.customers_new)} prev={num(o.customers_new_prev)} spark={cu.cv} color="#6b4fd8" onClick={() => c.go("customers")} />
+      </div>
+      <div className="ix-row">
+        <Panel title="Revenue" sub={`${c.r.label} compared with the previous period`} icon={<Banknote />} wide right={<span className="ix-key"><i />This period<i className="p" />Previous</span>}>
+          {rev.cur.loading && !rev.cv.length ? <Spin /> : <CompareChart cur={rev.cv} prev={rev.pv} labels={rev.labels} />}
+        </Panel>
+        <Funnel args={c.args} />
+      </div>
+      <Cards cards={mini} />
+      <div className="ix-row three">
+        <TopProducts args={c.args} />
+        <Locations args={c.args} />
+        <Payments args={c.args} />
+      </div>
+      <div className="ix-row">
+        <Heatmap args={c.args} />
+        <Delivery args={c.args} />
       </div>
     </>
   );
