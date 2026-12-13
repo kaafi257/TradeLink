@@ -2,25 +2,44 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { ArrowDown, ArrowUp, Edit3, Eye, EyeOff, Plus, RotateCcw, Trash2, X } from "lucide-react";
 import Campaign, { ACTION_LABEL, DEFAULT_SLIDES, SCENE_LABEL } from "../../pages/market/Campaign";
 import { uploadProductImage } from "../../lib/upload";
-import { errorText, requireSupabase, type CampaignAction, type CampaignScene, type CampaignSlide } from "../../lib/supabase";
+import { errorText, requireSupabase, supabase, type CampaignAction, type CampaignScene, type CampaignSlide } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 
 const MAX_SCENES = 8;
+const toLocal = (iso?: string | null) => { if (!iso) return ""; const d = new Date(iso); return Number.isNaN(+d) ? "" : new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+const fromLocal = (v: string) => (v ? new Date(v).toISOString() : null);
+const stateOf = (r: CampaignSlide) => { const t = Date.now(); if (!r.active) return { k: "muted", t: "Off" }; if (r.starts_at && new Date(r.starts_at).getTime() > t) return { k: "warn", t: "Scheduled" }; if (r.ends_at && new Date(r.ends_at).getTime() <= t) return { k: "muted", t: "Ended" }; return { k: "good", t: "Live" }; };
 const blank = (order: number): CampaignSlide => ({ id: "", scene: "wholesale", tag: "", title: "", body: "", cta_label: "", cta_action: "shop_wholesale", sort_order: order, active: true });
 
 function SceneModal({ editing, order, onClose, onSaved }: { editing: CampaignSlide | null; order: number; onClose: () => void; onSaved: () => void }) {
   const { notify } = useAdmin();
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState<CampaignSlide>(editing ?? blank(order));
+  const [opts, setOpts] = useState<{ products: { id: string; name: string }[]; cats: { id: string; name: string }[] }>({ products: [], cats: [] });
+  useEffect(() => {
+    if (!supabase) return;
+    void supabase.from("public_products").select("id,name").order("name").limit(500).then(r => { if (r.data) setOpts(o => ({ ...o, products: r.data as { id: string; name: string }[] })); });
+    void supabase.from("public_categories").select("id,name").order("name").then(r => { if (r.data) setOpts(o => ({ ...o, cats: r.data as { id: string; name: string }[] })); });
+  }, []);
+  const [pv, setPv] = useState<"desktop" | "phone">("desktop");
   const set = <K extends keyof CampaignSlide>(k: K, v: CampaignSlide[K]) => setF(x => ({ ...x, [k]: v }));
   const pick = async (file?: File) => {
     if (!file) return;
     setBusy(true);
     try { set("image_url", await uploadProductImage(file)); } catch (err) { notify(errorText(err, "Could not upload the image")); } finally { setBusy(false); }
   };
+  const pickMobile = async (file?: File) => {
+    if (!file) return;
+    setBusy(true);
+    try { set("mobile_image_url", await uploadProductImage(file)); } catch (err) { notify(errorText(err, "Could not upload the image")); } finally { setBusy(false); }
+  };
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    const row = { scene: f.scene, tag: f.tag.trim(), title: f.title.trim(), body: f.body.trim(), cta_label: f.cta_label.trim(), cta_action: f.cta_action, sort_order: f.sort_order, active: f.active ?? true, image_url: f.image_url || null };
+    if (f.starts_at && f.ends_at && new Date(f.ends_at) <= new Date(f.starts_at)) { notify("The end date must be after the start date."); return; }
+    if ((f.link_kind === "product" || f.link_kind === "category") && !f.link_id) { notify("Choose which product or category the button opens."); return; }
+    const extra = { starts_at: f.starts_at || null, ends_at: f.ends_at || null, mobile_image_url: f.mobile_image_url || null, link_kind: f.link_kind ?? "action", link_id: f.link_kind === "action" || !f.link_kind ? null : f.link_id ?? null };
+    const useExtra = !!(extra.starts_at || extra.ends_at || extra.mobile_image_url || extra.link_kind !== "action" || (!!editing && "link_kind" in editing));
+    const row = { ...(useExtra ? extra : {}), scene: f.scene, tag: f.tag.trim(), title: f.title.trim(), body: f.body.trim(), cta_label: f.cta_label.trim(), cta_action: f.cta_action, sort_order: f.sort_order, active: f.active ?? true, image_url: f.image_url || null };
     setBusy(true);
     try {
       const t = requireSupabase().from("campaign_slides");
@@ -44,13 +63,33 @@ function SceneModal({ editing, order, onClose, onSaved }: { editing: CampaignSli
             <div><label className="btn outline mk-up">{f.image_url ? "Change picture" : "Upload picture"}<input type="file" accept="image/*" hidden onChange={e => void pick(e.target.files?.[0])} /></label>
               {f.image_url && <button type="button" className="btn outline" onClick={() => set("image_url", null)}>Remove</button>}</div>
           </div>
+          <div className="full mk-img">
+            <span>Phone picture <small>(optional. A tall or square crop for small screens)</small></span>
+            {f.mobile_image_url && <img src={f.mobile_image_url} alt="" />}
+            <div><label className="btn outline mk-up">{f.mobile_image_url ? "Change phone picture" : "Upload phone picture"}<input type="file" accept="image/*" hidden onChange={e => void pickMobile(e.target.files?.[0])} /></label>
+              {f.mobile_image_url && <button type="button" className="btn outline" onClick={() => set("mobile_image_url", null)}>Remove</button>}</div>
+          </div>
           <label>Label <input required maxLength={24} value={f.tag} onChange={e => set("tag", e.target.value)} placeholder="e.g. Wholesale" /><small>Small tag above the headline.</small></label>
           <label className="full">Headline <input required maxLength={70} value={f.title} onChange={e => set("title", e.target.value)} placeholder="e.g. Buy in bulk, straight from suppliers" /><small>{f.title.length}/70</small></label>
           <label className="full">Text <textarea maxLength={160} rows={3} value={f.body} onChange={e => set("body", e.target.value)} placeholder="One or two short sentences" /><small>{f.body.length}/160</small></label>
           <label>Button text <input required maxLength={28} value={f.cta_label} onChange={e => set("cta_label", e.target.value)} placeholder="e.g. Shop wholesale" /></label>
           <label>Button opens
-            <select value={f.cta_action} onChange={e => set("cta_action", e.target.value as CampaignAction)}>{Object.entries(ACTION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+            <select value={f.link_kind === "product" || f.link_kind === "category" ? f.link_kind : f.cta_action} onChange={e => { const v = e.target.value; if (v === "product" || v === "category") setF(x => ({ ...x, link_kind: v, link_id: null })); else setF(x => ({ ...x, link_kind: "action", link_id: null, cta_action: v as CampaignAction })); }}>{Object.entries(ACTION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}<option value="product">A specific product</option><option value="category">A category</option></select>
           </label>
+          {(f.link_kind === "product" || f.link_kind === "category") && (
+            <label>{f.link_kind === "product" ? "Product" : "Category"}
+              <select required value={f.link_id ?? ""} onChange={e => set("link_id", e.target.value || null)}><option value="">Choose…</option>
+                {(f.link_kind === "product" ? opts.products : opts.cats).map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
+            </label>
+          )}
+          <label>Starts <input type="datetime-local" value={toLocal(f.starts_at)} onChange={e => set("starts_at", fromLocal(e.target.value))} /><small>Empty = now</small></label>
+          <label>Ends <input type="datetime-local" value={toLocal(f.ends_at)} onChange={e => set("ends_at", fromLocal(e.target.value))} /><small>Empty = never</small></label>
+          <div className="full mk-pv">
+            <div className="mk-pv-tabs" role="tablist"><button type="button" className={pv === "desktop" ? "on" : ""} onClick={() => setPv("desktop")}>Desktop</button><button type="button" className={pv === "phone" ? "on" : ""} onClick={() => setPv("phone")}>Phone</button></div>
+            <div className={`mk-pv-box ${pv}`} style={{ backgroundImage: `url(${(pv === "phone" ? f.mobile_image_url || f.image_url : f.image_url) || ""})` }}>
+              <span>{f.tag || "Label"}</span><b>{f.title || "Headline"}</b><i>{f.cta_label || "Button"}</i>
+            </div>
+          </div>
           <label className="checkbox-label"><input type="checkbox" checked={f.active ?? true} onChange={e => set("active", e.target.checked)} /> Show on the website</label>
           <button className="btn green full" type="submit" disabled={busy}>{busy ? "Saving…" : editing ? "Save changes" : "Add scene"}</button>
         </form>
@@ -91,7 +130,7 @@ export default function CampaignScenes({ canEdit = true }: { canEdit?: boolean }
 
   const q = search.trim().toLowerCase();
   const shown = useMemo(() => (rows ?? []).filter(r => !q || `${r.tag} ${r.title} ${r.body}`.toLowerCase().includes(q)), [rows, q]);
-  const live = (rows ?? []).filter(r => r.active);
+  const live = (rows ?? []).filter(r => stateOf(r).t === "Live");
 
   return (
     <>
@@ -117,7 +156,7 @@ export default function CampaignScenes({ canEdit = true }: { canEdit?: boolean }
                       <button className="icon-action" aria-label="Move down" disabled={busy || i === rows.length - 1 || !!q} onClick={() => void move(i, 1)}><ArrowDown size={15} /></button></td>
                     <td data-label="Scene"><b>{r.title}</b><br /><small>{r.tag} · {SCENE_LABEL[r.scene]}</small></td>
                     <td data-label="Button">{r.cta_label}<br /><small>{ACTION_LABEL[r.cta_action]}</small></td>
-                    <td data-label="Status"><span className={`status ${r.active ? "good" : "muted"}`}>{r.active ? "On" : "Off"}</span></td>
+                    <td data-label="Status">{(() => { const s = stateOf(r); return <><span className={`status ${s.k}`}>{s.t}</span>{(r.starts_at || r.ends_at) && <><br /><small>{r.starts_at ? new Date(r.starts_at).toLocaleDateString() : "now"} → {r.ends_at ? new Date(r.ends_at).toLocaleDateString() : "no end"}</small></>}</>; })()}</td>
                     <td data-label="Action" data-actions>
                       <button className="icon-action" aria-label={r.active ? "Switch off" : "Switch on"} title={r.active ? "Switch off" : "Switch on"} disabled={busy} onClick={() => void toggle(r)}>{r.active ? <EyeOff size={16} /> : <Eye size={16} />}</button>{" "}
                       <button className="icon-action" aria-label={`Edit ${r.title}`} onClick={() => setModal({ editing: r })}><Edit3 size={16} /></button>{" "}
