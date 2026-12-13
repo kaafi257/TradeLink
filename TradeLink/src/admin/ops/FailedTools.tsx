@@ -3,7 +3,7 @@ import { Camera, KeyRound, RefreshCw, ShieldAlert, Truck } from "lucide-react";
 import { imageToDataUrl } from "../../lib/photo";
 import type { DeliveryRow } from "../../lib/supabase";
 import { Form, Modal, callRpc, useAction, useLoad } from "../suite";
-import { byAvailability, type Candidates } from "./cities";
+import { byAvailability, type Candidates, assignable } from "./cities";
 
 export const FAIL_KINDS: [string, string][] = [["customer_unreachable", "Customer not answering"], ["wrong_address", "Wrong or unclear address"], ["customer_refused", "Customer refused the order"], ["driver_problem", "Driver problem"], ["other", "Something else"]];
 export const failLabel = (k?: string | null) => FAIL_KINDS.find(f => f[0] === k)?.[1] ?? "";
@@ -84,7 +84,7 @@ export function ReassignModal({ d, onClose, onDone }: { d: DeliveryRow; onClose:
   const [who, setWho] = useState("");
   const [notes, setNotes] = useState("");
   const cands = useLoad(() => callRpc<Candidates>("ops_assign_candidates", { p_order: d.order_id }), [d.order_id]);
-  const rows = [...(cands.data?.drivers ?? [])].filter(x => x.profileId !== d.assigned_to || d.status === "failed").sort(byAvailability);
+  const rows = [...assignable(cands.data?.drivers ?? [])].filter(x => x.profileId !== d.assigned_to || d.status === "failed").sort(byAvailability);
   return (
     <Modal title={ref(d)} kicker={d.status === "failed" ? "RETRY DELIVERY" : "REASSIGN"} onClose={onClose}>
       <div className="su-form">

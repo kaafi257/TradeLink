@@ -3,7 +3,7 @@ import { AlertTriangle, MapPinOff, Route, Store, Truck, Users } from "lucide-rea
 import { errorText, type OrderRow } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { Modal, callRpc, useLoad } from "../suite";
-import { byAvailability, type Candidates } from "./cities";
+import { byAvailability, type Candidates, assignable } from "./cities";
 import { useHubs } from "./HubsPanel";
 import "./splitAssign.css";
 
@@ -23,7 +23,7 @@ export function useOrderParts(orderId: string) {
 export default function SplitAssign({ order, parts, onClose, onDone }: { order: OrderRow; parts: OrderParts; onClose: () => void; onDone: () => void }) {
   const { notify } = useAdmin();
   const cands = useLoad(() => callRpc<Candidates>("ops_assign_candidates", { p_order: order.id }), [order.id]);
-  const drivers = useMemo(() => [...(cands.data?.drivers ?? [])].sort(byAvailability), [cands.data]);
+  const drivers = useMemo(() => [...assignable(cands.data?.drivers ?? [])].sort(byAvailability), [cands.data]);
   const open = parts.fulfilments.filter(f => f.status !== "cancelled");
   const [pick, setPick] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);

@@ -17,6 +17,9 @@ export const ATTENTION: Record<string, string> = {
   many_failures: "3+ failed attempts",
 };
 
+/** Only real, verified drivers can be given a delivery: no managers, owners or other office staff, and no driver who has not been verified yet. */
+export const assignable = (list: Candidate[]): Candidate[] => list.filter(d => d.role === "delivery" && d.verified === true);
+
 /** Drivers before office staff; online first, then fewest open jobs. */
 export const byAvailability = (a: { role?: string; online: boolean; openJobs: number; name: string }, b: { role?: string; online: boolean; openJobs: number; name: string }) =>
   Number(a.role !== undefined && a.role !== "delivery") - Number(b.role !== undefined && b.role !== "delivery") || Number(b.online) - Number(a.online) || a.openJobs - b.openJobs || a.name.localeCompare(b.name);
