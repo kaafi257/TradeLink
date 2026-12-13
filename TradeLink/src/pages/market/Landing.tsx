@@ -12,7 +12,7 @@ const tone = (name: string) => { const l = lookFor(name); return { "--ta": l.a, 
 
 /** Reference-style hero: words on the left, real product photos on the right. Nothing here is invented: the discount badge only shows while a real sale price exists. */
 const BADGE_ICON: Record<string, typeof Truck> = { delivery: Truck, quotes: FileText, verified: ShieldCheck, phone: Phone, wholesale: Tag };
-export type HeroPromo = { id: string; src: string; tag: string; title: string; body: string; cta: string; run: () => void };
+export type HeroPromo = { id: string; src: string; srcMobile?: string | null; tag: string; title: string; body: string; cta: string; run: () => void };
 export function LandingHero({ photos, offerPct, promos = [], slides = [], loading = false, onShop, onQuote }: { loading?: boolean; photos: { id: string; src: string; name: string }[]; offerPct: number; promos?: HeroPromo[]; slides?: AdSlide[]; onShop: () => void; onQuote: () => void }) {
   const [pi, setPi] = useState(0);
   useEffect(() => { if (promos.length < 2) return; const t = window.setInterval(() => setPi(i => (i + 1) % promos.length), 6000); return () => window.clearInterval(t); }, [promos.length]);
@@ -156,7 +156,7 @@ export function CategoryDeals({ items, onOpen, imageOf }: { items: PublicPromo[]
 }
 
 /** Promotion pictures: one fixed-size banner at a time, sliding on its own (and by swipe) when there is more than one. */
-export function WideBanners({ items }: { items: { id: string; src: string; title: string; run: () => void }[] }) {
+export function WideBanners({ items }: { items: { id: string; src: string; srcMobile?: string | null; title: string; run: () => void }[] }) {
   const track = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const [hold, setHold] = useState(false);
@@ -172,7 +172,7 @@ export function WideBanners({ items }: { items: { id: string; src: string; title
     <Reveal className="lp-sec" as="section">
       <div className="lp-wrap lp-slider" onPointerDown={() => setHold(true)} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onPointerUp={() => window.setTimeout(() => setHold(false), 4000)}>
         <div className="lp-track" ref={track} onScroll={e => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); if (i !== at) setAt(i); }}>
-          {items.map(b => <button key={b.id} className="lp-slide" onClick={b.run} aria-label={b.title}><img src={b.src} alt="" loading="lazy" decoding="async" /><span>{b.title}</span></button>)}
+          {items.map(b => <button key={b.id} className="lp-slide" onClick={b.run} aria-label={b.title}><picture>{b.srcMobile && <source media="(max-width: 700px)" srcSet={b.srcMobile} />}<img src={b.src} alt="" loading="lazy" decoding="async" /></picture><span>{b.title}</span></button>)}
         </div>
         {n > 1 && <div className="lp-dots" role="tablist" aria-label="Promotions">{items.map((b, k) => <button key={b.id} role="tab" aria-selected={k === at} aria-label={`Promotion ${k + 1}`} className={k === at ? "on" : ""} onClick={() => go(k)} />)}</div>}
       </div>
@@ -304,6 +304,7 @@ export function AdStage({ slides }: { slides: AdSlide[] }) {
   return (
     <section className="ad" id="top" aria-label="Offers">
       <div className="lp-wrap">
+        <div className={`ad-grid${n > 1 ? " side" : ""}`}>
         <div className={`ad-stage${s.video || s.cover ? " media" : ""}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
           onTouchStart={e => { touch.current = e.touches[0].clientX; }} onTouchEnd={e => { const d = e.changedTouches[0].clientX - touch.current; if (n > 1 && Math.abs(d) > 50) go(d < 0 ? 1 : -1); }}>
           <div className="ad-bg" key={`b${s.id}`} aria-hidden="true">
@@ -336,6 +337,16 @@ export function AdStage({ slides }: { slides: AdSlide[] }) {
               </div>
             </>
           )}
+        </div>
+        {n > 1 && (
+          <aside className="ad-side" aria-label="More offers">
+            {[1, 2].filter(k => k < n).map(k => { const x = slides[(at + k) % n]; return (
+              <button key={x.id} className="ad-side-card" onClick={() => setI((at + k) % n)}>
+                <small>{x.tag}</small><b>{x.title}</b>{x.name && <span>{x.name}</span>}
+              </button>
+            ); })}
+          </aside>
+        )}
         </div>
         <div className="ad-strip">
           <ul className="lp-assure" aria-label="Why TradeLink">
