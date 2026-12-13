@@ -8,7 +8,7 @@ import PaymentVerify from "./PaymentVerify";
 import { downloadOrderReceipt } from "../orderReceipt";
 import OrderItems from "../OrderItems";
 import HubQueue from "../ops/HubQueue";
-import AssignQueue, { type ToAssign } from "./AssignQueue";
+import AssignQueue, { finishPaidOrder, type ToAssign } from "./AssignQueue";
 import { ErrorNote, Form, Modal, callRpc, dateOf, dayRange, useAction, useLoad } from "../suite";
 
 type Row = {
@@ -71,7 +71,11 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
   const stats = useLoad(() => callRpc<Stats>("payment_stats"), []);
   const prov = useLoad(() => callRpc<Provider[]>("payment_providers"), []);
   const recon = useLoad(() => callRpc<Recon[]>("payment_reconciliation"), []);
-  const queue = useLoad(() => callRpc<ToAssign[]>("payments_to_assign").catch(() => [] as ToAssign[]), []);
+  const { orders: allOrders, deliveries: allDeliveries } = useAdmin();
+  // If the newer list function is not installed yet, build the same list from the orders already loaded.
+  const queue = useLoad(() => callRpc<ToAssign[]>("payments_to_assign").catch((): ToAssign[] => allOrders
+    .filter(o => (o.status === "confirmed" || o.status === "ready") && Number(o.amount_paid) > 0 && !allDeliveries.some(d => d.order_id === o.id && d.status !== "failed"))
+    .map(o => ({ order_id: o.id, order_number: o.order_number, customer_name: o.customer_name, delivery_location: o.delivery_location, total_amount: Number(o.total_amount), amount_paid: Number(o.amount_paid), status: o.status, held_reason: null }))), [allOrders.map(o => `${o.id}${o.status}${o.amount_paid}`).join("|"), allDeliveries.length]);
   const [assignOn, setAssignOn] = useState(false);
   const refresh = () => { list.reload(); stats.reload(); recon.reload(); queue.reload(); onChanged?.(); };
   const rows = list.data ?? [];
@@ -155,7 +159,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
 }
 
 function Detail({ row, onClose, onDone, onRefresh }: { row: Row; onClose: () => void; onDone: () => void; onRefresh: () => void }) {
-  const { can, orders, notify } = useAdmin();
+  const { can, orders, notify, reload: reloadAdmin } = useAdmin();
   const { busy, run } = useAction();
   const [note, setNote] = useState("");
   const [refund, setRefund] = useState("");
@@ -171,7 +175,9 @@ function Detail({ row, onClose, onDone, onRefresh }: { row: Row; onClose: () => 
     const id = orders.find(o => o.order_number === row.order_number)?.id;
     if (!id) return;
     try {
-      const res = await callRpc<string>("complete_paid_order", { p_order: id });
+      const ord = orders.find(o => o.id === id);
+      const res = await finishPaidOrder(id, Math.max(Number(ord?.amount_paid ?? 0), Number(row.amount)), Number(ord?.total_amount ?? row.amount));
+      await reloadAdmin();
       if (res === "done") notify("Order is ready. Pick a driver in Assign driver.");
       else if (res === "low_stock") notify("Paid. Not enough stock yet, so the order waits in Assign driver.");
     } catch { /* the 0054 update may not be installed yet; the payment itself is already saved */ }
