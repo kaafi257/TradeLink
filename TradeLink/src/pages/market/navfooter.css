@@ -422,3 +422,8 @@ html .public-site .lp-deals>.lp-deal:not(.nopic) .cap b{font-size:18px;letter-sp
 html .public-site .lp-deals>.lp-deal:not(.nopic) .left{right:16px;bottom:21px;padding:6px 12px;font-size:12.5px;font-weight:800;background:#fff;color:#0a2c52;box-shadow:0 2px 8px #0b1f3a33}
 html .public-site .lp-deals>.lp-deal:not(.nopic) .left.hot{background:#fde6e3;color:#b3261e}
 html .public-site .lp-deals>.lp-deal:not(.nopic) .badge{left:14px;top:14px;padding:7px 13px;font-size:13.5px;letter-spacing:.01em;background:#d0463a;box-shadow:0 6px 14px -6px #d0463a99}
+
+/* Product cards: soft shadow around the border */
+html .public-site .tl-card.tl-card{box-shadow:0 1px 2px #0b1f3a14,0 8px 18px -10px #0b1f3a40;transition:box-shadow .2s,transform .2s}
+@media(hover:hover){html .public-site .tl-card.tl-card:hover{box-shadow:0 2px 4px #0b1f3a1a,0 16px 28px -12px #0b1f3a59;transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){html .public-site .tl-card.tl-card{transition:none}html .public-site .tl-card.tl-card:hover{transform:none}}
