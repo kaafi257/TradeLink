@@ -491,8 +491,6 @@ a.mk-add{display:inline-grid}
 .mk-facts .mk-sup:hover{border-color:#2f6df6;color:#2f6df6}
 
 /* Verified supplier mark (replaces the supplier's name on the product card) */
-.mk-facts .mk-vsup{display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 8px;border-radius:12px;border:1px solid #cfe0ff;background:linear-gradient(135deg,#f3f8ff,#e8f0ff);color:#0f2f7a;line-height:1.15}
-.mk-vsup .vseal{flex:none;filter:drop-shadow(0 3px 5px #1246c944)}
-.mk-vsup>span{display:grid;gap:1px}
-.mk-vsup b{font:800 13px/1.15 'Archivo',Arial,sans-serif;letter-spacing:.01em;color:#0f2f7a}
-.mk-vsup small{font-size:11px;font-weight:600;color:#4a68a8}
+.mk-facts .mk-vsup{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 6px;border-radius:10px;background:linear-gradient(135deg,#0f3a8a,#1d4ed8);color:#fff;box-shadow:0 8px 16px -10px #0f3a8a;line-height:1.1;cursor:default}
+.mk-vsup>i{flex:none;width:26px;height:26px;border-radius:8px;background:#ffffff26;display:grid;place-items:center;font-style:normal}
+.mk-vsup b{font:800 13px/1.1 'Archivo',Arial,sans-serif;letter-spacing:.02em;color:#fff;white-space:nowrap}

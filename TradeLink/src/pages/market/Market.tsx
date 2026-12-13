@@ -374,12 +374,12 @@ export function IndustryGrid({ items, onPick }: { items: { ind: PublicIndustry; 
 /* ------------------------------------------------------------------- cards */
 
 /** A scalloped seal with a check: the mark for a supplier TradeLink has checked. */
-export function VerifiedSeal({ size = 20 }: { size?: number }) {
+export function VerifiedSeal({ size = 20, tone = "blue" }: { size?: number; tone?: "blue" | "light" }) {
   return (
     <svg className="vseal" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <defs><linearGradient id="vseal-g" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#3b8bff" /><stop offset="1" stopColor="#1246c9" /></linearGradient></defs>
-      <path d="M12 1.6l2.3 1.9 3-.2 1 2.8 2.6 1.6-.8 2.9 1.2 2.8-2.1 2.2-.3 3-3 .8-1.9 2.4-2.8-1.2-2.8 1.2-1.9-2.4-3-.8-.3-3L1.6 12.4l1.2-2.8-.8-2.9 2.6-1.6 1-2.8 3 .2z" fill="url(#vseal-g)" />
-      <path d="M7.6 12.3l3 3 5.9-6.2" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 1.6l2.3 1.9 3-.2 1 2.8 2.6 1.6-.8 2.9 1.2 2.8-2.1 2.2-.3 3-3 .8-1.9 2.4-2.8-1.2-2.8 1.2-1.9-2.4-3-.8-.3-3L1.6 12.4l1.2-2.8-.8-2.9 2.6-1.6 1-2.8 3 .2z" fill={tone === "light" ? "#fff" : "url(#vseal-g)"} />
+      <path d="M7.6 12.3l3 3 5.9-6.2" fill="none" stroke={tone === "light" ? "#1246c9" : "#fff"} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -744,7 +744,7 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
           {p.description && <p className="mk-desc">{p.description}</p>}
           <RateBox key={p.id} p={p} shelf={shelf} />
           <div className="mk-facts">
-            {sup && <span className="mk-vsup" title="This supplier has been checked by TradeLink"><VerifiedSeal size={20} /><span><b>Verified supplier</b><small>Checked by TradeLink</small></span></span>}
+            {sup && <span className="mk-vsup" title="This supplier has been checked by TradeLink"><i><VerifiedSeal size={18} tone="light" /></i><b>Verified supplier</b></span>}
             <span><Package size={14} />{p.package_size || p.unit}</span>
             {shelf.mode === "business" && <span title={`Minimum order ${Number(p.min_order_quantity)} ${p.unit}`}><Layers size={14} />{Number(p.min_order_quantity)}</span>}
           </div>
