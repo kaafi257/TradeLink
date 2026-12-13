@@ -160,6 +160,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       {!error && !loading && jobs.length === 0 && agents.every(a => a.status === "offline") && pl.suppliers.every(x => x.lat == null) && (
         <div className="ops-banner" role="status">No active deliveries or online drivers right now.{unpinned.length > 0 && <> {unpinned.length} delivery{unpinned.length > 1 ? " needs" : "ies need"} map pins (open Deliveries).</>}</div>
       )}
+      <div className="lm-top">
       <CityBar extra={embedded ? <button type="button" className="lm-refresh" onClick={reload} aria-label="Refresh the map" title="Refresh"><RefreshCw size={16} /></button> : undefined} cities={cityRows} city={city} onCity={c => { setCity(c); setCityTouched(true); setSelection(null); }} suppliers={shownPlaces.filter(x => x.lat != null)} selectedShop={selection?.kind === "shop" ? selection.id : null} onShop={id => setSelection({ kind: "shop", id })}
         totals={{ suppliers: pl.suppliers.filter(x => x.lat != null).length, drivers: agents.filter(a => a.status !== "offline").length, open: jobs.filter(isOpen).length, late: jobs.filter(j => isLate(j, now)).length, noPin: pl.suppliers.filter(x => x.lat == null).length }} />
       {(() => {
@@ -173,6 +174,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
           </span>);
         return <MapSearch agents={agents} jobs={jobs} filters={filters} onFilters={setFilters} now={now} onPick={h => setSelection({ kind: h.kind, id: h.id })} extra={cancels || undefined} />;
       })()}
+      </div>
       <div className="lmb-wrap">
         <div className={`ops-stage lmb-stage${full ? " full" : ""}${clear ? " clear" : ""}`} ref={stage}>
           <OpsMap agents={shownAgents} jobs={shownJobs} notes={notes} soon={soon} zones={zones} night={night} replay={replayId && trail.pts && trail.pts.length > 1 ? { points: trail.pts, idx: replayIdx } : null} suggest={sugOn && selJobFull ? { from: selJobFull.supplier, items: sugItems.map(x => ({ id: x.agent.id, km: x.km })) } : null} layers={layers} selection={selection} now={now} places={shownPlaces} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} tilt={tilt} stops={stops} hubs={hubList} focus={cityFocus} />
