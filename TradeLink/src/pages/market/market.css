@@ -489,3 +489,10 @@ a.mk-add{display:inline-grid}
 @media(prefers-reduced-motion:reduce){.tl-gal .main img,.tl-viewer{animation:none}.tl-viewer .vstage img{transition:none!important}}
 .mk-facts .mk-sup{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--mk-line,#e3e9f3);background:var(--surface,#fff);border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--mk-ink);cursor:pointer;transition:.18s}
 .mk-facts .mk-sup:hover{border-color:#2f6df6;color:#2f6df6}
+
+/* Verified supplier mark (replaces the supplier's name on the product card) */
+.mk-facts .mk-vsup{display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 8px;border-radius:12px;border:1px solid #cfe0ff;background:linear-gradient(135deg,#f3f8ff,#e8f0ff);color:#0f2f7a;line-height:1.15}
+.mk-vsup .vseal{flex:none;filter:drop-shadow(0 3px 5px #1246c944)}
+.mk-vsup>span{display:grid;gap:1px}
+.mk-vsup b{font:800 13px/1.15 'Archivo',Arial,sans-serif;letter-spacing:.01em;color:#0f2f7a}
+.mk-vsup small{font-size:11px;font-weight:600;color:#4a68a8}
