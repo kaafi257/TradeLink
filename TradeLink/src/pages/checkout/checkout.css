@@ -202,3 +202,7 @@
 .co-thumbs>img,.co-thumbs>.np{width:36px;height:36px;border-radius:10px;border:2px solid #fff;background:#eaf3fb;object-fit:cover;display:grid;place-items:center;color:#0b6bb0;margin-left:-10px;box-shadow:0 0 0 1px #dbe5f0}
 .co-thumbs>:first-child{margin-left:0}
 .co-acct-act{display:flex;gap:8px;flex-wrap:wrap}.co-badge{min-width:18px;height:18px;border-radius:9px;background:#e5483a;color:#fff;font:800 11px/18px 'DM Sans',sans-serif;text-align:center;padding:0 5px;font-style:normal;margin-left:6px}
+
+/* The rounded field shows the focus ring; hide the square outline on the input inside it */
+html .co-fields .co-f input,html .co-fields .co-f input:focus,html .co-fields .co-f input:focus-visible,html .co-fields .co-f select,html .co-fields .co-f select:focus,html .co-fields .co-f select:focus-visible{outline:0!important;outline-offset:0;box-shadow:none;border-radius:inherit}
+html .co-fields .co-f:focus-within{border-color:#0b6bb0;box-shadow:0 0 0 3px #0b6bb01f}
