@@ -129,7 +129,7 @@ export default function Order() {
 }
 
 /** Pay → Confirm → Deliver, so the customer always sees where the order is. */
-const COURIER_STEPS: Record<string, string> = { to_hand_over: "We are preparing your order for the courier.", handed_over: "Handed to the courier company.", in_transit: "On its way to your city.", delivered: "Delivered." };
+const COURIER_STEPS: Record<string, string> = { to_hand_over: "We are collecting your order from the supplier.", collected: "Your order is ready and will be handed to the courier.", handed_over: "Handed to the courier company.", in_transit: "On its way to your city.", delivered: "Delivered." };
 /** Courier delivery: who has the parcel and the number to follow it with. */
 function CourierCard({ c }: { c: NonNullable<OrderCourier> }) {
   const [copied, setCopied] = useState(false);

@@ -3,23 +3,25 @@ import { Check, Package, PackageCheck, Plus, Settings2, Truck } from "lucide-rea
 import { Form, Modal, callRpc, useAction, useLoad } from "../suite";
 import "./courier.css";
 
-type Status = "to_hand_over" | "handed_over" | "in_transit" | "delivered";
-type Row = { id: string; order_number: string; customer_name: string; phone: string; address: string; city: string | null; total_amount: number; amount_paid: number; status: string; courier_id: string | null; courier_name: string | null; tracking: string | null; courier_status: Status | null; note: string | null; paid: boolean; created_at: string };
+type Status = "to_hand_over" | "collected" | "handed_over" | "in_transit" | "delivered";
+type Pickup = { supplier: string; location: string | null; lat: number | null; lng: number | null; items: { name: string; qty: number; unit: string }[] };
+type Row = { id: string; order_number: string; customer_name: string; phone: string; address: string; city: string | null; total_amount: number; amount_paid: number; status: string; courier_id: string | null; courier_name: string | null; tracking: string | null; courier_status: Status | null; note: string | null; paid: boolean; created_at: string; pickups?: Pickup[] };
 type CityRow = { id: string; name: string; mode: "own" | "courier"; fee: number; note: string | null };
 type Courier = { id: string; name: string; phone: string | null; note: string | null; active: boolean; cityIds?: string[] };
 const etb = (n: number) => `ETB ${Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
-const LABEL: Record<Status, string> = { to_hand_over: "To hand over", handed_over: "Handed over", in_transit: "In transit", delivered: "Delivered" };
+const LABEL: Record<Status, string> = { to_hand_over: "To collect", collected: "Ready to hand over", handed_over: "Handed over", in_transit: "In transit", delivered: "Delivered" };
 
 /** Orders going to cities we serve with partner courier companies: hand over, track, close. Plus the setup for cities and couriers. */
 export default function CourierTab() {
   const rows = useLoad(() => callRpc<Row[]>("ops_courier_orders"), []);
   const couriers = useLoad(() => callRpc<Courier[]>("ops_couriers").catch(() => [] as Courier[]), []);
-  const [tab, setTab] = useState<"to_hand_over" | "with" | "delivered">("to_hand_over");
+  const [tab, setTab] = useState<"to_collect" | "collected" | "with" | "delivered">("to_collect");
   const [open, setOpen] = useState<Row | null>(null);
   const [setup, setSetup] = useState(false);
   const all = rows.data ?? [];
-  const list = useMemo(() => all.filter(r => tab === "to_hand_over" ? (r.courier_status ?? "to_hand_over") === "to_hand_over" : tab === "delivered" ? r.courier_status === "delivered" : r.courier_status === "handed_over" || r.courier_status === "in_transit"), [all, tab]);
-  const n = (k: typeof tab) => all.filter(r => k === "to_hand_over" ? (r.courier_status ?? "to_hand_over") === "to_hand_over" : k === "delivered" ? r.courier_status === "delivered" : r.courier_status === "handed_over" || r.courier_status === "in_transit").length;
+  const inTab = (r: Row, k: typeof tab) => k === "to_collect" ? (r.courier_status ?? "to_hand_over") === "to_hand_over" : k === "collected" ? r.courier_status === "collected" : k === "delivered" ? r.courier_status === "delivered" : r.courier_status === "handed_over" || r.courier_status === "in_transit";
+  const list = useMemo(() => all.filter(r => inTab(r, tab)), [all, tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  const n = (k: typeof tab) => all.filter(r => inTab(r, k)).length;
   const reload = () => { rows.reload(); couriers.reload(); };
   return (
     <div className="cr">
@@ -28,7 +30,7 @@ export default function CourierTab() {
         <button type="button" className="btn outline" onClick={() => setSetup(true)}><Settings2 size={15} /> Cities and couriers</button>
       </header>
       <div className="cr-tabs" role="tablist">
-        {([["to_hand_over", "To hand over", <Package size={15} key="a" />], ["with", "With courier", <Truck size={15} key="b" />], ["delivered", "Delivered", <PackageCheck size={15} key="c" />]] as const).map(([k, l, ic]) => (
+        {([["to_collect", "To collect", <Package size={15} key="a" />], ["collected", "Ready to hand over", <Check size={15} key="d" />], ["with", "With courier", <Truck size={15} key="b" />], ["delivered", "Delivered", <PackageCheck size={15} key="c" />]] as const).map(([k, l, ic]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{ic}{l}<i>{n(k)}</i></button>))}
       </div>
       {rows.error && <p className="cr-err" role="alert">{/could not find|does not exist/i.test(rows.error) ? "Courier delivery turns on after the latest database update (0097) is run." : rows.error}</p>}
@@ -38,9 +40,9 @@ export default function CourierTab() {
             <span className="cr-ic"><Truck size={18} /></span>
             <span className="cr-main"><b>{r.order_number} <em>{r.customer_name}</em></b><small>{r.city ?? "—"} · {r.address}</small>
               {r.tracking && <small>{r.courier_name} · tracking {r.tracking}</small>}</span>
-            <span className="cr-end"><b>{etb(r.total_amount)}</b><span className={`cr-pill ${r.paid ? "ok" : "wait"}`}>{r.paid ? (r.courier_status ? LABEL[r.courier_status] : "Ready") : "Awaiting payment"}</span></span>
+            <span className="cr-end"><b>{etb(r.total_amount)}</b><span className={`cr-pill ${r.paid ? "ok" : "wait"}`}>{r.paid ? LABEL[r.courier_status ?? "to_hand_over"] : "Awaiting payment"}</span></span>
           </button>))}
-        {!list.length && !rows.error && <p className="cr-empty">{rows.loading ? "Loading…" : tab === "to_hand_over" ? "No courier orders waiting. Orders from courier cities appear here once they are paid." : "Nothing here."}</p>}
+        {!list.length && !rows.error && <p className="cr-empty">{rows.loading ? "Loading…" : tab === "to_collect" ? "No courier orders waiting. Orders from courier cities appear here once they are placed; collect the goods from the supplier, then hand them to the courier." : "Nothing here."}</p>}
       </div>
       {open && <HandOver row={open} couriers={(couriers.data ?? []).filter(c => c.active || c.id === open.courier_id)} onClose={() => setOpen(null)} onDone={() => { setOpen(null); reload(); }} />}
       {setup && <Setup onClose={() => setSetup(false)} onChanged={reload} />}
@@ -59,6 +61,15 @@ function HandOver({ row, couriers, onClose, onDone }: { row: Row; couriers: Cour
     <Modal title={`${row.order_number} · ${etb(row.total_amount)}`} kicker="COURIER DELIVERY" onClose={onClose}>
       <div className="su-form cr-form">
         <p className="cr-to"><b>{row.customer_name}</b> · <a href={`tel:${row.phone.replace(/[^\d+]/g, "")}`}>{row.phone}</a><br />{row.city ? `${row.city}: ` : ""}{row.address}</p>
+        {(row.pickups ?? []).length > 0 && (
+          <div className="cr-pick" aria-label="Collect from">
+            <b>Collect from</b>
+            {(row.pickups ?? []).map(g => (
+              <div key={g.supplier} className="cr-pg">
+                <p><b>{g.supplier}</b>{g.location ? <small> · {g.location}</small> : null}{g.lat != null && g.lng != null ? <> <a href={`https://www.google.com/maps?q=${g.lat},${g.lng}`} target="_blank" rel="noopener noreferrer">Open map</a></> : null}</p>
+                <ul>{g.items.map(i => <li key={i.name}>{Number(i.qty)} {i.unit} · {i.name}</li>)}</ul>
+              </div>))}
+          </div>)}
         {!row.paid && <p className="cr-warn">Not fully paid yet ({etb(row.amount_paid)} of {etb(row.total_amount)}). Verify the payment before handing it over.</p>}
         <label>Courier company
           <select value={courier} onChange={e => setCourier(e.target.value)}><option value="">Choose…</option>{couriers.map(c => <option key={c.id} value={c.id}>{c.name}{c.active ? "" : " (inactive)"}</option>)}</select>
@@ -67,10 +78,12 @@ function HandOver({ row, couriers, onClose, onDone }: { row: Row; couriers: Cour
         <label>Tracking or waybill number<input value={tracking} maxLength={60} onChange={e => setTracking(e.target.value)} placeholder="Given by the courier" /></label>
         <label>Note (optional)<input value={note} maxLength={300} onChange={e => setNote(e.target.value)} /></label>
         <div className="cr-actions">
-          {cur === "to_hand_over" && <button type="button" className="btn green" disabled={busy || !courier || !row.paid} onClick={() => save("handed_over", "Handed to the courier.")}><Check size={15} /> Handed to courier</button>}
+          {cur === "to_hand_over" && <button type="button" className="btn green" disabled={busy} onClick={() => save("collected", "Marked as collected.")}><Check size={15} /> Collected from supplier</button>}
+          {cur === "collected" && <button type="button" className="btn green" disabled={busy || !courier || !row.paid} onClick={() => save("handed_over", "Handed to the courier.")}><Check size={15} /> Handed to courier</button>}
+          {cur === "collected" && <button type="button" className="btn outline" disabled={busy} onClick={() => save("to_hand_over", "Moved back to To collect.")}>Not collected yet</button>}
           {cur === "handed_over" && <button type="button" className="btn green" disabled={busy} onClick={() => save("in_transit", "Marked in transit.")}>Mark in transit</button>}
           {(cur === "handed_over" || cur === "in_transit") && <button type="button" className="btn green" disabled={busy} onClick={() => save("delivered", "Marked delivered. The order is completed.")}><PackageCheck size={15} /> Delivered</button>}
-          {cur !== "to_hand_over" && cur !== "delivered" && <button type="button" className="btn outline" disabled={busy || !courier} onClick={() => save(cur, "Saved.")}>Save changes</button>}
+          {(cur === "handed_over" || cur === "in_transit") && <button type="button" className="btn outline" disabled={busy || !courier} onClick={() => save(cur, "Saved.")}>Save changes</button>}
         </div>
       </div>
     </Modal>
