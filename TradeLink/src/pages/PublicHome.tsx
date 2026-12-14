@@ -30,6 +30,7 @@ import "./market/storefront.css";
 import "./requestCard.css";
 import "./market/header.css";
 import "./market/banner.css";
+import { unitAt, useOfferExtras } from "../lib/offers";
 
 let payOpenCache: boolean | null = null;
 import "./market/product-grid.css";
@@ -88,8 +89,9 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
   const setLine = (key: string, patch: Partial<Line>) => setLines(ls => ls.map(l => (l.key === key ? { ...l, ...patch } : l)));
   const pickProduct = (key: string, id: string) => setLine(key, { productId: id, qty: defaultQty(byId.get(id), type) });
   const chosen = lines.filter(l => l.productId);
-  const unitOf = (id: string) => { const p = byId.get(id); const r = Number(p?.retail_price ?? 0); const sp = Number(p?.sale_price ?? 0); return sp > 0 && r > 0 && sp < r ? sp : r; };
-  const estimate = type === "individual" ? chosen.reduce((s, l) => s + Number(l.qty || 0) * unitOf(l.productId), 0) : 0;
+  const { tiers } = useOfferExtras();
+  const unitOf = (id: string, qty = 1) => { const p = byId.get(id); return p ? unitAt(p, qty, tiers) : 0; };
+  const estimate = type === "individual" ? chosen.reduce((s, l) => s + Number(l.qty || 0) * unitOf(l.productId, Number(l.qty || 0)), 0) : 0;
   const estimateComplete = type === "individual" && chosen.length > 0 && chosen.every(l => Number(byId.get(l.productId)?.retail_price ?? 0) > 0);
 
   const checkingPay = payOpen === null && type === "individual" && estimateComplete;
@@ -164,7 +166,8 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
               <div className="req-lines">
                 {lines.map(l => {
                   const p = byId.get(l.productId);
-                  const unit = p && type === "individual" && Number(p.retail_price) > 0 ? (Number(p.sale_price) > 0 && Number(p.sale_price) < Number(p.retail_price) ? Number(p.sale_price) : Number(p.retail_price)) : null;
+                  const q0 = Number(l.qty) || 0;
+                  const unit = p && type === "individual" && Number(p.retail_price) > 0 ? unitAt(p, q0, tiers) : null;
                   const min = type === "individual" ? 1 : Number(p?.min_order_quantity ?? 1);
                   const q = Number(l.qty) || 0;
                   if (p) return (
