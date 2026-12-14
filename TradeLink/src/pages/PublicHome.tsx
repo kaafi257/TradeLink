@@ -198,22 +198,6 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
                 <>
                   <button type="button" className="rq-pay" onClick={payNow}><Lock size={18} /> Pay now <b>{money(estimate)}</b> <ArrowRight size={18} /></button>
                   <p className="rq-secure">Secure checkout. Choose how to pay on the next step.</p>
-                  <details className="rq-alt">
-                    <summary><span>Prefer a price request? Send your details</span><ChevronDown size={18} /></summary>
-                    <div className="form-grid rq-fields">
-              <label>{type === "individual" ? "Your name" : "Business / contact name"}<input name="name" required maxLength={120} placeholder={type === "individual" ? "Your name" : "Your name or business"} /></label>
-              <label>Phone / WhatsApp<input name="phone" required maxLength={30} placeholder="+251 ..." /></label>
-              <label>Email (optional)<input name="email" type="email" maxLength={160} placeholder="name@email.com" /></label>
-              <label>Delivery location<input name="location" required maxLength={120} placeholder="City / town" /></label>
-              <label className="full">Additional details<textarea name="notes" rows={2} maxLength={1000} placeholder="Timing or other requirements" /></label>
-              <label className="full">Coupon code (optional)<input name="coupon" maxLength={20} autoComplete="off" autoCapitalize="characters" placeholder="e.g. WELCOME10" /></label>
-              <div className="honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-              {TURNSTILE_SITE_KEY && <Turnstile onToken={onToken} />}
-              {error && <p className="form-error full" role="alert">{error}</p>}
-              {products.length === 0 && <p className="form-error full" role="alert">No products are available right now. Please check back soon.</p>}
-              <button className="btn green full" type="submit" disabled={busy || products.length === 0}>{busy ? "Sending…" : "Send request"} <ArrowRight /></button>
-                    </div>
-                  </details>
                 </>
               ) : (
                 <section className="rq-details" aria-label="Your details">
