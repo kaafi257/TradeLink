@@ -19,6 +19,7 @@ import { useWishlist } from "../lib/wishlist";
 import { useRatings } from "../lib/ratings";
 import { AnnouncementBar, BottomNav, ModeToggle, RfqBanner, RfqModal, TrackModal, TradeHeader, TradeNav, TradeRow } from "./market/Trade";
 import { isVideoUrl } from "../lib/promoMedia";
+import { useBannerDisplay } from "../lib/bannerDisplay";
 import { BrowseCategories, LivePromos, LandingHero, type AdSlide, type HeroPromo, PromoBanners, TrustNewsletter, WideBanners, CategoryDeals } from "./market/Landing";
 import { KIND_LABEL, offerSub, offerText, type PublicPromo } from "../lib/promo";
 import { MarketFooter, MarketShop, ProductDialog, SupplierDialog, WishlistDrawer, type Shelf } from "./market/Market";
@@ -528,11 +529,12 @@ export default function PublicHome() {
     return hit?.image_url ?? undefined;
   };
   // Every picture promotion slides here: the admin's banner scenes, then live promotions that carry a picture.
+  const bannerLooks = useBannerDisplay();
   const wideBanners = useMemo(() => {
-    const out: { id: string; src: string; srcMobile?: string | null; title: string; name?: string; sub?: string; endsAt?: string | null; run: () => void }[] = heroPromos.filter(h => h.src).map(h => ({ id: h.id, src: h.src, srcMobile: h.srcMobile, title: h.title, run: h.run }));
-    for (const c of promos) if (c.media_url && !isVideoUrl(c.media_url) && !out.some(o => o.src === c.media_url)) out.push({ id: `pic-${c.id}`, src: c.media_url, title: c.banner_text || offerText(c), name: promoScope(c) || c.name, sub: offerSub(c), endsAt: c.ends_at, run: () => openPromo(c) });
+    const out: { id: string; src: string; srcMobile?: string | null; title: string; name?: string; sub?: string; endsAt?: string | null; look?: { size: string; fit: string }; run: () => void }[] = heroPromos.filter(h => h.src).map(h => ({ id: h.id, src: h.src, srcMobile: h.srcMobile, title: h.title, look: bannerLooks[`scene-${h.id}`], run: h.run }));
+    for (const c of promos) if (c.media_url && !isVideoUrl(c.media_url) && !out.some(o => o.src === c.media_url)) out.push({ id: `pic-${c.id}`, look: bannerLooks[`promo-${c.id}`], src: c.media_url, title: c.banner_text || offerText(c), name: promoScope(c) || c.name, sub: offerSub(c), endsAt: c.ends_at, run: () => openPromo(c) });
     return out.slice(0, 10);
-  }, [heroPromos, promos]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [heroPromos, promos, bannerLooks]); // eslint-disable-line react-hooks/exhaustive-deps
   const emptyMessage =
     status === "loading" ? "Loading our products…"
     : status === "offline" ? "The product catalogue is not connected yet."
