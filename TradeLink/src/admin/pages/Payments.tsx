@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, Banknote, HandCoins, Inbox, Package, Percent, Receipt, Wallet } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Banknote, CheckCircle2, Clock, HandCoins, Inbox, Package, Percent, Receipt, Truck, Wallet } from "lucide-react";
 import { money } from "../../lib/format";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
@@ -40,6 +40,7 @@ export default function Payments() {
   }, [days]);
   const cstats = useLoad(() => callRpc<{ awaiting_verification: number; cod_to_collect: number; refunded: number }>("payment_stats"), []);
   const [rcpt, setRcpt] = useState<PayoutRec | null>(null);
+  const toAssign = useLoad(() => callRpc<unknown[]>("payments_to_assign").then(r => r.length).catch(() => 0), []);
   const s = search.toLowerCase();
   const owed = (bal.data ?? []).reduce((a, b) => a + Number(b.balance), 0);
   const canPay = can("payments.manage");
@@ -56,31 +57,47 @@ export default function Payments() {
   return (
     <div className="pm pmx">
       <div className="pmx-head">
-        <div><h1>Payments &amp; Payouts</h1><p>Money coming in from customers, and money going out to suppliers.</p></div>
+        <div><h1>Payments &amp; Payouts</h1></div>
         <select aria-label="Period" value={days} onChange={e => setDays(Number(e.target.value))}>
           <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={365}>Last 12 months</option>
         </select>
       </div>
       <ErrorNote text={sum.error} />
 
-      <section className={`pmx-sides${showCom ? " three" : ""}`} role="tablist" aria-label="Money in or money out">
-        <button role="tab" aria-selected={side === "in"} className={`pmx-side in${side === "in" ? " on" : ""}`} onClick={() => setTab("customer")}>
-          <span className="pmx-ic"><ArrowDownToLine /></span>
-          <span><small>Money in · from customers</small><b>{money(Number(sum.data?.received ?? 0))}</b>
-            <i>{money(Number(sum.data?.outstanding ?? 0))} still owed{(need?.awaiting_verification ?? 0) > 0 && <em>{need?.awaiting_verification} to verify</em>}</i></span>
-        </button>
-        <button role="tab" aria-selected={side === "out"} className={`pmx-side out${side === "out" ? " on" : ""}`} onClick={() => setTab("balances")}>
-          <span className="pmx-ic"><ArrowUpFromLine /></span>
-          <span><small>Money out · to suppliers</small><b>{money(Number(sum.data?.paid_out ?? 0))}</b>
-            <i>{money(owed)} still to pay{dueSuppliers > 0 && <em>{dueSuppliers} {dueSuppliers === 1 ? "supplier" : "suppliers"} to pay</em>}</i></span>
-        </button>
-        {showCom && (
-          <button role="tab" aria-selected={side === "com"} className={`pmx-side com${side === "com" ? " on" : ""}`} onClick={() => setTab("commissions")}>
-            <span className="pmx-ic"><Percent /></span>
-            <span><small>TradeLink earnings</small><b>Commissions</b><i>Earned, delivery margin and rates</i></span>
-          </button>)}
+      <section className="pmx-steps" aria-label="Where money stands">
+        {([
+          { k: "verify", icon: <Clock />, n: need?.awaiting_verification ?? 0, l: "To verify", go: () => setTab("customer") },
+          { k: "paid", icon: <CheckCircle2 />, n: (rec.data ?? []).filter(r => Number(r.outstanding) <= 0).length, l: "Paid", go: () => setTab("received") },
+          { k: "assign", icon: <Truck />, n: toAssign.data ?? 0, l: "Assign", go: () => setTab("customer") },
+          { k: "due", icon: <Wallet />, n: dueSuppliers, l: "Payouts due", go: () => setTab("balances") },
+        ]).map((t, i) => (
+          <span key={t.k} className="pmx-stepwrap">
+            <button className={`pmx-step ${t.k}${t.n > 0 && t.k !== "paid" ? " hot" : ""}`} onClick={t.go}><span className="pmx-sic">{t.icon}</span><span><b>{t.n}</b><small>{t.l}</small></span></button>
+            {i < 3 && <span className="pmx-arrow" aria-hidden="true">›</span>}
+          </span>))}
       </section>
-      {side === "in" && <p className="pmx-chips">Cash to collect <b>{money(Number(need?.cod_to_collect ?? 0))}</b><span aria-hidden="true">·</span>Refunded <b>{money(Number(need?.refunded ?? 0))}</b></p>}
+
+      <section className="pmx-viz">
+        <div className="pmx-card">
+          <div className="pmx-ch"><span>Money in</span><small>{days === 365 ? "12 months" : `${days} days`}</small></div>
+          <div className="pmx-big"><b>{money(Number(sum.data?.received ?? 0))}</b></div>
+          <Spark rows={rec.data ?? []} from={range.p_from} to={range.p_to} />
+        </div>
+        <div className="pmx-card">
+          <div className="pmx-ch"><span>By method</span></div>
+          {mixTotal > 0 ? (
+            <div className="pmx-donutrow">
+              <Donut parts={mix.map(m => Number(m.amount))} />
+              <ul>{mix.map((m, i) => <li key={m.method}><i className={`c${i % 4}`} />{label(m.method)}</li>)}</ul>
+            </div>) : <div className="pmx-none"><Inbox /></div>}
+        </div>
+      </section>
+
+      <section className={`pmx-sides${showCom ? " three" : ""}`} role="tablist" aria-label="Money in or money out">
+        <button role="tab" aria-selected={side === "in"} className={`pmx-side in${side === "in" ? " on" : ""}`} onClick={() => setTab("customer")}><span className="pmx-ic"><ArrowDownToLine /></span><b>Money in</b></button>
+        <button role="tab" aria-selected={side === "out"} className={`pmx-side out${side === "out" ? " on" : ""}`} onClick={() => setTab("balances")}><span className="pmx-ic"><ArrowUpFromLine /></span><b>Money out</b></button>
+        {showCom && <button role="tab" aria-selected={side === "com"} className={`pmx-side com${side === "com" ? " on" : ""}`} onClick={() => setTab("commissions")}><span className="pmx-ic"><Percent /></span><b>Commissions</b></button>}
+      </section>
 
       {side === "com" ? null : side === "in" ? (
         <Tabs label="Money in views" value={tab} onChange={setTab} tabs={[
@@ -101,13 +118,6 @@ export default function Payments() {
 
       {tab === "received" && <>
         <ErrorNote text={rec.error} />
-        {mixTotal > 0 && (
-          <div className="pm-mix pmx-mix" aria-label="How customers paid">
-            <div className="pm-bar" role="img" aria-label={mix.map(m => `${label(m.method)} ${money(Number(m.amount))}`).join(", ")}>
-              {mix.map((m, i) => <i key={m.method} className={`c${i % 4}`} style={{ width: `${Math.max(3, (Number(m.amount) / mixTotal) * 100)}%` }} />)}
-            </div>
-            <ul>{mix.map((m, i) => <li key={m.method}><i className={`c${i % 4}`} />{label(m.method)} <b>{money(Number(m.amount))}</b></li>)}</ul>
-          </div>)}
         <div className="pm-list">
           {(rec.data ?? []).filter(r => `${r.receipt_number} ${r.customer_name}`.toLowerCase().includes(s)).map(r => {
             const pct = Number(r.total_amount) > 0 ? Math.min(100, (Number(r.amount_paid) / Number(r.total_amount)) * 100) : 100;
@@ -204,4 +214,29 @@ function PayModal({ b, onClose, onDone }: { b: Balance; onClose: () => void; onD
       </Form>
     </Modal>
   );
+}
+
+function Spark({ rows, from, to }: { rows: Received[]; from: string; to: string }) {
+  const N = 12, t0 = new Date(from).getTime(), t1 = new Date(to).getTime(), span = Math.max(1, t1 - t0);
+  const v = Array<number>(N).fill(0);
+  rows.forEach(r => { const i = Math.min(N - 1, Math.max(0, Math.floor(((new Date(r.sold_at).getTime() - t0) / span) * N))); v[i] += Number(r.amount_paid); });
+  const max = Math.max(...v, 1), W = 520, H = 90;
+  const pts = v.map((x, i) => `${i === 0 ? "M" : "L"}${(i * W) / (N - 1)},${H - 6 - (x / max) * (H - 14)}`).join(" ");
+  return (
+    <svg className="pmx-spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Money in over the period">
+      <path d={`${pts} L${W},${H} L0,${H} Z`} fill="#1479c21f" />
+      <path d={pts} fill="none" stroke="#1479c2" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </svg>);
+}
+
+function Donut({ parts }: { parts: number[] }) {
+  const total = parts.reduce((a, b) => a + b, 0) || 1, r = 56, c = 2 * Math.PI * r, cols = ["#1479c2", "#0b3a78", "#3b8fd6", "#7cc4f5"];
+  let off = 0;
+  return (
+    <svg width="140" height="140" viewBox="0 0 150 150" role="img" aria-label="Share by payment method">
+      <circle cx="75" cy="75" r={r} fill="none" stroke="#e6eefa" strokeWidth="22" />
+      <g transform="rotate(-90 75 75)">
+        {parts.map((p, i) => { const d = (p / total) * c, el = <circle key={i} cx="75" cy="75" r={r} fill="none" stroke={cols[i % 4]} strokeWidth="22" strokeDasharray={`${d} ${c - d}`} strokeDashoffset={-off} />; off += d; return el; })}
+      </g>
+    </svg>);
 }
