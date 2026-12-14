@@ -116,7 +116,7 @@ export async function uploadProof(original: File, orderNumber: string, phone: st
 }
 
 /** Cities (and optional areas) the customer can choose at checkout. Empty until the owner adds cities, and then checkout works as before. */
-export type CityOption = { id: string; name: string; zones: { id: string; name: string }[]; mode?: "own" | "courier"; courierFee?: number; courierNote?: string | null };
+export type CityOption = { id: string; name: string; zones: { id: string; name: string }[]; mode?: "own" | "courier"; courierFee?: number; courierNote?: string | null; couriers?: { id: string; name: string; phone: string | null; note: string | null }[] };
 export const fetchCities = () => rpc<CityOption[]>("public_cities").then(v => (Array.isArray(v) ? v : []));
 export const shareOrderCity = (number: string, phone: string, city: string, zone: string | null) =>
   rpc("set_order_city", { p_number: number, p_phone: phone, p_city: city, p_zone: zone });
@@ -128,3 +128,5 @@ export const saveOrderCode = (n: string, code: string) => { try { localStorage.s
 export const claimOrderCode = (number: string, phone: string) => rpc<string>("claim_order_code", { p_number: number, p_phone: phone });
 export type CodeView = { state: "none" | "device" | "show" | "locked" | "expired"; code?: string };
 export const trackOrderCode = (number: string, phone: string) => rpc<CodeView>("track_order_code", { p_number: number, p_phone: phone });
+
+export const shareOrderCourier = (number: string, phone: string, courier: string) => rpc("set_order_courier", { p_number: number, p_phone: phone, p_courier: courier });

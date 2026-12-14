@@ -24,3 +24,6 @@
 .admin-layout .cr-fee{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px}
 .admin-layout .cr-add{display:grid;grid-template-columns:auto minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center}
 @media(max-width:640px){.admin-layout .cr-card{grid-template-columns:40px minmax(0,1fr)}.admin-layout .cr-end{grid-column:2;justify-items:start;text-align:left}.admin-layout .cr-fee,.admin-layout .cr-add{grid-template-columns:1fr}.admin-layout .cr-add svg{display:none}}
+.admin-layout .cr-chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.admin-layout .cr-chips button{border:1px solid #d5dfef;background:#fff;border-radius:99px;padding:3px 11px;font:600 12.5px 'DM Sans',sans-serif;color:#6c8097;cursor:pointer}
+.admin-layout .cr-chips button.on{background:#e3f0fc;border-color:#9ec5ee;color:#0b5d99}

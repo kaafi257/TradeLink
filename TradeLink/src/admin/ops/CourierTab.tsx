@@ -6,7 +6,7 @@ import "./courier.css";
 type Status = "to_hand_over" | "handed_over" | "in_transit" | "delivered";
 type Row = { id: string; order_number: string; customer_name: string; phone: string; address: string; city: string | null; total_amount: number; amount_paid: number; status: string; courier_id: string | null; courier_name: string | null; tracking: string | null; courier_status: Status | null; note: string | null; paid: boolean; created_at: string };
 type CityRow = { id: string; name: string; mode: "own" | "courier"; fee: number; note: string | null };
-type Courier = { id: string; name: string; phone: string | null; note: string | null; active: boolean };
+type Courier = { id: string; name: string; phone: string | null; note: string | null; active: boolean; cityIds?: string[] };
 const etb = (n: number) => `ETB ${Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 const LABEL: Record<Status, string> = { to_hand_over: "To hand over", handed_over: "Handed over", in_transit: "In transit", delivered: "Delivered" };
 
@@ -83,6 +83,9 @@ function Setup({ onClose, onChanged }: { onClose: () => void; onChanged: () => v
   const { busy, run } = useAction();
   const [edit, setEdit] = useState<Record<string, { mode: "own" | "courier"; fee: string; note: string }>>({});
   const [nc, setNc] = useState({ name: "", phone: "", note: "" });
+  const courierCities = (cities.data ?? []).filter(c => c.mode === "courier");
+  // An empty list means "every courier city". Toggling one city off turns the list into the remaining ones.
+  const toggleCity = (c: Courier, id: string, all: string[]) => { const cur = (c.cityIds ?? []).length ? c.cityIds! : all; const next = cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]; if (next.length === 0) return cur; return next.length === all.length ? [] : next; };
   const val = (c: CityRow) => edit[c.id] ?? { mode: c.mode, fee: String(c.fee ?? 0), note: c.note ?? "" };
   const set = (c: CityRow, p: Partial<{ mode: "own" | "courier"; fee: string; note: string }>) => setEdit(e => ({ ...e, [c.id]: { ...val(c), ...p } }));
   return (
@@ -108,6 +111,9 @@ function Setup({ onClose, onChanged }: { onClose: () => void; onChanged: () => v
         <h3>Courier companies</h3>
         {(couriers.data ?? []).map(c => (
           <div key={c.id} className="cr-courier"><b>{c.name}</b><small>{c.phone ?? "No phone"}{c.note ? ` · ${c.note}` : ""}</small>
+            <div className="cr-chips" aria-label={`Cities served by ${c.name}`}>{courierCities.length === 0 ? <small>Set a city to Courier first.</small> : <>
+              <small>Serves:</small>
+              {courierCities.map(ct => { const on = (c.cityIds ?? []).length === 0 || (c.cityIds ?? []).includes(ct.id); return <button key={ct.id} type="button" disabled={busy} className={on ? "on" : ""} aria-pressed={on} onClick={() => void run(() => callRpc("ops_courier_save", { p_id: c.id, p_name: c.name, p_phone: c.phone, p_note: c.note, p_active: c.active, p_cities: toggleCity(c, ct.id, courierCities.map(x => x.id)) }), "Saved.").then(ok => { if (ok) { couriers.reload(); onChanged(); } })}>{ct.name}</button>; })}</>}</div>
             <button type="button" className="btn outline" disabled={busy} onClick={() => void run(() => callRpc("ops_courier_save", { p_id: c.id, p_name: c.name, p_phone: c.phone, p_note: c.note, p_active: !c.active }), c.active ? "Courier turned off." : "Courier turned on.").then(ok => { if (ok) { couriers.reload(); onChanged(); } })}>{c.active ? "Turn off" : "Turn on"}</button></div>))}
         <Form onSubmit={() => void run(() => callRpc("ops_courier_save", { p_id: null, p_name: nc.name, p_phone: nc.phone, p_note: nc.note, p_active: true }), "Courier added.").then(ok => { if (ok) { setNc({ name: "", phone: "", note: "" }); couriers.reload(); onChanged(); } })} busy={busy} submit="Add courier">
           <div className="cr-add"><Plus size={16} />
