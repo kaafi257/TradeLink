@@ -4,13 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <script>
-      /* Shop pages are laid out as a 500 px wide screen and scaled to fit. Decided here, before the page draws, so it never opens zoomed in. Keep in step with ShopScale in src/App.tsx. */
+      /* Every page (shop, admin, supplier, sign-in) is laid out as a 500 px wide screen and scaled to fit. Decided before the page draws, so it never opens zoomed in. */
       (function () {
-        try {
-          var staff = /^\/(admin|supplier|login|set-password)(\/|$)/.test(location.pathname);
-          window.__shopScaled = !staff;
-          if (!staff) document.querySelector('meta[name="viewport"]').setAttribute("content", "width=500, user-scalable=no, viewport-fit=cover");
-        } catch (e) {}
+        try { document.querySelector('meta[name="viewport"]').setAttribute("content", "width=500, user-scalable=no, viewport-fit=cover"); } catch (e) {}
       })();
     </script>
     <meta name="theme-color" content="#073256" />

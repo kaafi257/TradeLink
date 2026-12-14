@@ -35,24 +35,9 @@ function EmailLinkGate() {
   return null;
 }
 
-/** On phones and tablets the shop is always laid out as a 500 px wide screen, then scaled to fit: smaller than 500 shrinks it, wider zooms it up, so it looks the same on every device.
- *  (Desktop browsers ignore this and keep the full-width layout.) Staff, supplier and sign-in pages keep the normal size. The width (500) is set in index.html. */
-function ShopScale() {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    const staff = /^\/(admin|supplier|login|set-password)(\/|$)/.test(pathname);
-    const want = !staff;
-    const w = window as unknown as { __shopScaled?: boolean };
-    // The page opened in the other mode (for example shop, then sign in): a browser only applies a new viewport cleanly on a fresh load.
-    if (w.__shopScaled !== undefined && w.__shopScaled !== want) window.location.reload();
-  }, [pathname]);
-  return null;
-}
-
 export default function App() {
   return (
     <AuthProvider>
-      <ShopScale />
       <EmailLinkGate />
       <ActAsBanner />
       <Suspense fallback={<div className="loading-screen"><Brand /><p>Loading TradeLink…</p></div>}>
