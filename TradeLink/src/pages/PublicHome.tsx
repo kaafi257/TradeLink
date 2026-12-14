@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { BannerPopup } from "../components/BannerPopup";
 import { InstallPrompt } from "../components/InstallPrompt";
@@ -29,6 +30,8 @@ import "./market/storefront.css";
 import "./requestCard.css";
 import "./market/header.css";
 import "./market/banner.css";
+
+let payOpenCache: boolean | null = null;
 import "./market/product-grid.css";
 import "./market/navfooter.css";
 
@@ -60,8 +63,12 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
   const onToken = useCallback((t: string) => setToken(t), []);
   const navigate = useNavigate();
   // Paying online appears only when the owner has switched on a payment method (bank transfer or Cash on Delivery).
-  const [payOpen, setPayOpen] = useState(false);
-  useEffect(() => { if (!supabase) return; fetchCheckoutOptions().then(o => setPayOpen(!!(o.bank || o.cod || o.telebirr || o.ebirr))).catch(() => setPayOpen(false)); }, []);
+  // null = still checking which ways to pay are on. Until we know, the bottom of the card is a placeholder, so it does not open big and then shrink.
+  const [payOpen, setPayOpen] = useState<boolean | null>(payOpenCache);
+  useEffect(() => {
+    if (!supabase) { setPayOpen(false); return; }
+    fetchCheckoutOptions().then(o => { payOpenCache = !!(o.bank || o.cod || o.telebirr || o.ebirr); setPayOpen(payOpenCache); }).catch(() => setPayOpen(false));
+  }, []);
 
   // Keep the request list in sync, so products added here are still there if the window is closed.
   useEffect(() => { onLines(lines.filter(l => l.productId)); }, [lines]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -85,7 +92,8 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
   const estimate = type === "individual" ? chosen.reduce((s, l) => s + Number(l.qty || 0) * unitOf(l.productId), 0) : 0;
   const estimateComplete = type === "individual" && chosen.length > 0 && chosen.every(l => Number(byId.get(l.productId)?.retail_price ?? 0) > 0);
 
-  const canPayNow = payOpen && type === "individual" && estimateComplete && chosen.every(l => Number(l.qty) > 0 && !extraNotes?.[l.productId]);
+  const checkingPay = payOpen === null && type === "individual" && estimateComplete;
+  const canPayNow = payOpen === true && type === "individual" && estimateComplete && chosen.every(l => Number(l.qty) > 0 && !extraNotes?.[l.productId]);
   const payNow = () => {
     if (new Set(chosen.map(l => l.productId)).size !== chosen.length) { setError("A product is listed twice. Please combine the quantities."); return; }
     saveCheckoutCart(chosen.map(l => ({ product_id: l.productId, quantity: Number(l.qty) })));
@@ -194,7 +202,7 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
                   <small>{estimateComplete ? "" : "Some items need a price from us. "}Delivery is added at checkout.</small>
                 </div>)}
 
-              {canPayNow ? (
+              {checkingPay ? <div className="rq-skel" aria-hidden="true" /> : canPayNow ? (
                 <>
                   <button type="button" className="rq-pay" onClick={payNow}><Lock size={18} /> Pay now <b>{money(estimate)}</b> <ArrowRight size={18} /></button>
                   <p className="rq-secure">Secure checkout. Choose how to pay on the next step.</p>
