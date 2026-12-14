@@ -97,3 +97,12 @@
   .admin-layout .pmx-spark{height:64px}
   .admin-layout .pmx-card{padding:14px}
 }
+
+/* TL1 white step cards */
+.admin-layout .pmx-step{background:#fff!important;color:#0b2a4a!important;box-shadow:0 2px 12px #0b2a4a14;gap:14px;padding:16px}
+.admin-layout .pmx-step .pmx-sic{width:48px;height:48px;border-radius:15px;background:#eaf3ff;color:#1479c2}
+.admin-layout .pmx-step b{font:800 28px/1 Manrope,sans-serif;color:#0b2a4a}
+.admin-layout .pmx-step small{display:block;margin-top:4px;color:#6b7c9c;font:700 12.5px Manrope,sans-serif}
+.admin-layout .pmx-step em{color:#1479c2;opacity:1}
+.admin-layout .pmx-step.hot{box-shadow:0 2px 12px #0b2a4a14}
+.admin-layout .pmx-step.hot::after{top:12px;right:12px}
