@@ -6,9 +6,12 @@ import "./courier.css";
 type Status = "to_hand_over" | "collected" | "handed_over" | "in_transit" | "delivered";
 type Pickup = { supplier: string; location: string | null; lat: number | null; lng: number | null; items: { name: string; qty: number; unit: string }[] };
 type Perf = { name: string; orders: number; delivered: number; in_transit: number; avg_days: number; fees: number; cost: number };
-type Row = { id: string; order_number: string; customer_name: string; phone: string; address: string; city: string | null; total_amount: number; amount_paid: number; status: string; courier_id: string | null; courier_name: string | null; tracking: string | null; courier_status: Status | null; note: string | null; paid: boolean; created_at: string; pickups?: Pickup[] };
+type Row = { id: string; order_number: string; customer_name: string; phone: string; address: string; city: string | null; total_amount: number; amount_paid: number; status: string; courier_id: string | null; courier_name: string | null; courier_office?: string | null; driver_id?: string | null; driver_name?: string | null; tracking: string | null; courier_status: Status | null; note: string | null; paid: boolean; created_at: string; pickups?: Pickup[] };
 type CityRow = { id: string; name: string; mode: "own" | "courier"; fee: number; note: string | null };
-type Courier = { id: string; name: string; phone: string | null; note: string | null; active: boolean; cityIds?: string[] };
+type Courier = { id: string; name: string; phone: string | null; note: string | null; active: boolean; cityIds?: string[]; office?: string | null; officeLat?: number | null; officeLng?: number | null };
+type Driver = { id: string; name: string; role: string; runs: number };
+/** Reads a position from a Google Maps link or from "lat, lng" typed or pasted by staff. */
+const parsePos = (t: string): [number, number] | null => { const m = t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/) || t.match(/^\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*$/); return m ? [Number(m[1]), Number(m[2])] : null; };
 const etb = (n: number) => `ETB ${Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 const LABEL: Record<Status, string> = { to_hand_over: "To collect", collected: "Ready to hand over", handed_over: "Handed over", in_transit: "In transit", delivered: "Delivered" };
 
@@ -53,6 +56,7 @@ export default function CourierTab() {
           <button key={r.id} type="button" className="cr-card" onClick={() => setOpen(r)}>
             <span className="cr-ic"><Truck size={18} /></span>
             <span className="cr-main"><b>{r.order_number} <em>{r.customer_name}</em></b><small>{r.city ?? "—"} · {r.address}</small>
+              {r.driver_name && <small>Driver: {r.driver_name}</small>}
               {r.tracking && <small>{r.courier_name} · tracking {r.tracking}</small>}</span>
             <span className="cr-end"><b>{etb(r.total_amount)}</b><span className={`cr-pill ${r.paid ? "ok" : "wait"}`}>{r.paid ? LABEL[r.courier_status ?? "to_hand_over"] : "Awaiting payment"}</span></span>
           </button>))}
@@ -70,6 +74,8 @@ function HandOver({ row, couriers, onClose, onDone }: { row: Row; couriers: Cour
   const [tracking, setTracking] = useState(row.tracking ?? "");
   const [note, setNote] = useState(row.note ?? "");
   const [cost, setCost] = useState("");
+  const drivers = useLoad(() => callRpc<Driver[]>("ops_courier_drivers").catch(() => [] as Driver[]), []);
+  const [driver, setDriver] = useState(row.driver_id ?? "");
   const cur = row.courier_status ?? "to_hand_over";
   const save = (st: Status, msg: string) => void run(() => callRpc("ops_courier_update", { p_order: row.id, p_courier: courier || null, p_tracking: tracking, p_status: st, p_note: note, ...(cost.trim() === "" ? {} : { p_cost: Number(cost) }) }), msg).then(ok => { if (ok) onDone(); });
   return (
@@ -86,6 +92,15 @@ function HandOver({ row, couriers, onClose, onDone }: { row: Row; couriers: Cour
               </div>))}
           </div>)}
         {!row.paid && <p className="cr-warn">Not fully paid yet ({etb(row.amount_paid)} of {etb(row.total_amount)}). Verify the payment before handing it over.</p>}
+        {cur === "to_hand_over" && (
+          <div className="cr-drv">
+            <label>Driver who will carry it to the courier office
+              <select value={driver} onChange={e => setDriver(e.target.value)}><option value="">No driver yet</option>{(drivers.data ?? []).map(d => <option key={d.id} value={d.id}>{d.name}{d.runs ? ` · ${d.runs} courier run${d.runs > 1 ? "s" : ""}` : ""}</option>)}</select>
+            </label>
+            <button type="button" className="btn green" disabled={busy || (driver || "") === (row.driver_id ?? "") || (!!driver && (!courier || !row.paid))} onClick={() => void run(async () => { if (courier && courier !== row.courier_id) await callRpc("ops_courier_update", { p_order: row.id, p_courier: courier, p_tracking: tracking, p_status: cur, p_note: note }); await callRpc("ops_courier_assign", { p_order: row.id, p_driver: driver || null }); }, driver ? "Driver assigned. They will see it in their app." : "Driver removed.").then(ok => { if (ok) onDone(); })}>{driver ? (row.driver_id ? "Change driver" : "Assign driver") : "Remove driver"}</button>
+            {driver && (!courier || !row.paid) && <small className="cr-hint">Choose the courier company and verify the full payment first.</small>}
+          </div>)}
+        {cur !== "to_hand_over" && row.driver_name && <p className="cr-to">Driver: <b>{row.driver_name}</b>{row.courier_office ? <><br />Courier office: {row.courier_office}</> : null}</p>}
         <label>Courier company
           <select value={courier} onChange={e => setCourier(e.target.value)}><option value="">Choose…</option>{couriers.map(c => <option key={c.id} value={c.id}>{c.name}{c.active ? "" : " (inactive)"}</option>)}</select>
         </label>
@@ -112,6 +127,7 @@ function Setup({ onClose, onChanged }: { onClose: () => void; onChanged: () => v
   const { busy, run } = useAction();
   const [edit, setEdit] = useState<Record<string, { mode: "own" | "courier"; fee: string; note: string }>>({});
   const [nc, setNc] = useState({ name: "", phone: "", note: "" });
+  const [off, setOff] = useState<Record<string, { addr: string; pin: string }>>({});
   const courierCities = (cities.data ?? []).filter(c => c.mode === "courier");
   // An empty list means "every courier city". Toggling one city off turns the list into the remaining ones.
   const toggleCity = (c: Courier, id: string, all: string[]) => { const cur = (c.cityIds ?? []).length ? c.cityIds! : all; const next = cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]; if (next.length === 0) return cur; return next.length === all.length ? [] : next; };
@@ -143,6 +159,11 @@ function Setup({ onClose, onChanged }: { onClose: () => void; onChanged: () => v
             <div className="cr-chips" aria-label={`Cities served by ${c.name}`}>{courierCities.length === 0 ? <small>Set a city to Courier first.</small> : <>
               <small>Serves:</small>
               {courierCities.map(ct => { const on = (c.cityIds ?? []).length === 0 || (c.cityIds ?? []).includes(ct.id); return <button key={ct.id} type="button" disabled={busy} className={on ? "on" : ""} aria-pressed={on} onClick={() => void run(() => callRpc("ops_courier_save", { p_id: c.id, p_name: c.name, p_phone: c.phone, p_note: c.note, p_active: c.active, p_cities: toggleCity(c, ct.id, courierCities.map(x => x.id)) }), "Saved.").then(ok => { if (ok) { couriers.reload(); onChanged(); } })}>{ct.name}</button>; })}</>}</div>
+            <div className="cr-office">
+              <label>Office where our driver drops goods<input maxLength={300} value={(off[c.id] ?? { addr: c.office ?? "" }).addr} onChange={e => setOff(o => ({ ...o, [c.id]: { addr: e.target.value, pin: o[c.id]?.pin ?? "" } }))} placeholder="Street, area, landmark" /></label>
+              <label>Map link or “lat, lng” (optional)<input value={off[c.id]?.pin ?? (c.officeLat != null && c.officeLng != null ? `${c.officeLat}, ${c.officeLng}` : "")} onChange={e => setOff(o => ({ ...o, [c.id]: { addr: o[c.id]?.addr ?? c.office ?? "", pin: e.target.value } }))} placeholder="Paste a Google Maps link" /></label>
+              {off[c.id] && <button type="button" className="btn green" disabled={busy} onClick={() => { const v = off[c.id]; const pos = v.pin.trim() ? parsePos(v.pin) : null; if (v.pin.trim() && !pos) { void run(() => Promise.reject(new Error("That map link was not understood. Paste a Google Maps link with the position, or type lat, lng."))); return; } void run(() => callRpc("ops_courier_save", { p_id: c.id, p_name: c.name, p_phone: c.phone, p_note: c.note, p_active: c.active, p_office: v.addr, p_office_lat: pos ? pos[0] : null, p_office_lng: pos ? pos[1] : null }), "Office saved.").then(ok => { if (ok) { setOff(o => { const { [c.id]: _y, ...rest } = o; void _y; return rest; }); couriers.reload(); onChanged(); } }); }}>Save office</button>}
+            </div>
             <button type="button" className="btn outline" disabled={busy} onClick={() => void run(() => callRpc("ops_courier_save", { p_id: c.id, p_name: c.name, p_phone: c.phone, p_note: c.note, p_active: !c.active }), c.active ? "Courier turned off." : "Courier turned on.").then(ok => { if (ok) { couriers.reload(); onChanged(); } })}>{c.active ? "Turn off" : "Turn on"}</button></div>))}
         <Form onSubmit={() => void run(() => callRpc("ops_courier_save", { p_id: null, p_name: nc.name, p_phone: nc.phone, p_note: nc.note, p_active: true }), "Courier added.").then(ok => { if (ok) { setNc({ name: "", phone: "", note: "" }); couriers.reload(); onChanged(); } })} busy={busy} submit="Add courier">
           <div className="cr-add"><Plus size={16} />
