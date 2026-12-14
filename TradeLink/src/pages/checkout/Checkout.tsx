@@ -38,7 +38,6 @@ export default function Checkout() {
   const [cityPick, setCityPick] = useState<CityChoice>({ city: "", zone: "" });
   const cityTouched = useRef(false);
   const [autoCity, setAutoCity] = useState(false);
-  const [addr, setAddr] = useState("");
   const [courierId, setCourierId] = useState("");
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
   const [showSum, setShowSum] = useState(false);
@@ -114,11 +113,10 @@ export default function Checkout() {
     if (cities.length && (cities.find(c => c.id === cityPick.city)?.zones.length ?? 0) > 0 && !cityPick.zone) { setError("Please choose your area."); return; }
     const cityRow = cities.find(c => c.id === cityPick.city);
     const isCourier = cityRow?.mode === "courier";
-    if (isCourier && addr.trim().length < 6) { setError("Please write your full address or the courier branch where you will collect it."); return; }
     if (isCourier && cityRow?.couriers?.length && !courierId) { setError("Please choose a courier company."); return; }
     if (isCourier && method === "cod") { setError("Cash on delivery is not available for courier delivery."); return; }
     if (!isCourier && !where) { setError("Tap “Share my delivery location” so the driver can find you."); return; }
-    const addressText = isCourier ? [addr.trim(), cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") : ([cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") || "GPS pin");
+    const addressText = isCourier ? [cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") : ([cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") || "GPS pin");
     const f = new FormData(e.currentTarget);
     const phone = String(f.get("phone") ?? "");
     setBusy(true); setError("");
@@ -206,13 +204,12 @@ export default function Checkout() {
                           <span className="co-cour-dot" aria-hidden="true" />
                         </label>))}
                     </div>)}
-                  <div className="co-cour-addr"><MapPin size={18} aria-hidden="true" /><textarea aria-label="Full address or courier branch" placeholder="Your full address, or the courier branch you will collect from" rows={2} maxLength={300} required value={addr} onChange={e => setAddr(e.target.value)} /></div>
-                  <p className="co-cour-note">{cityRow0?.courierNote ? `${cityRow0.courierNote} · ` : ""}We message you the tracking number once it is handed over.</p>
+                  <p className="co-cour-note">{cityRow0?.courierNote ? `${cityRow0.courierNote} · ` : ""}The courier company will call you on your phone number to arrange delivery.</p>
                 </div>)}
               <div className="wide co-pin" hidden={courier}>
                 <ShareLocation compact fix={where} onFix={f => { setWhere(f); guessCity(f); }} onDraft={guessCity} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={60} center={townCenter(cities.find(c => c.id === cityPick.city)?.name)} />
               </div>
-              <div className="co-f wide"><MessageSquare size={20} aria-hidden="true" /><input name="notes" aria-label="Delivery note (optional)" placeholder="Note for the driver (landmark, gate, floor)" maxLength={500} /></div>
+              <div className="co-f wide" hidden={courier}><MessageSquare size={20} aria-hidden="true" /><input name="notes" aria-label="Delivery note (optional)" placeholder="Note for the driver (landmark, gate, floor)" maxLength={500} /></div>
               <div className="honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
             </div>
           </section>
