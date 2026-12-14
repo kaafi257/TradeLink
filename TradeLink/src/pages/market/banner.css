@@ -61,3 +61,6 @@ html .public-site .cp-sub:hover{background:#e3eefc}
 html .public-site .cp-sub:focus-visible,html .public-site .cp-go:focus-visible{outline:3px solid #7fb8f0;outline-offset:2px}
 html .public-site .cp-go{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;gap:6px;align-items:center;padding:7px 14px;border-radius:99px;background:#1479c2;color:#fff;font:700 13.5px 'Public Sans',system-ui,sans-serif}
 @media(max-width:640px){html .public-site .cp-panel{padding:14px}html .public-site .cp-pill{font-size:13.5px}}
+
+.rq-skel{height:150px;border-radius:16px;background:linear-gradient(90deg,#eef3fa,#f7faff,#eef3fa);background-size:200% 100%;animation:rqsk 1.2s linear infinite}
+@keyframes rqsk{to{background-position:-200% 0}}
