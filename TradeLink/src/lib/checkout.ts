@@ -56,7 +56,7 @@ const rpc = async <T,>(name: string, args?: Record<string, unknown>): Promise<T>
 };
 export const fetchCheckoutOptions = () => rpc<CheckoutOptions>("checkout_options");
 export type DeliveryQuote = { fee: number; source: "flat" | "distance" | "free"; distanceKm: number | null; needsLocation: boolean; subtotal: number; courier?: boolean };
-export type OrderCourier = { status: "to_hand_over" | "handed_over" | "in_transit" | "delivered" | null; tracking: string | null; courier: string | null; courierPhone: string | null } | null;
+export type OrderCourier = { status: "to_hand_over" | "collected" | "handed_over" | "in_transit" | "delivered" | null; tracking: string | null; courier: string | null; courierPhone: string | null } | null;
 export const fetchOrderCourier = (number: string, phone: string) => rpc<OrderCourier>("order_courier", { p_number: number, p_phone: phone });
 /** What delivery costs for this cart, city and position. The server works it out; the same number is charged when the order is placed. */
 export const quoteDeliveryFee = (items: CheckoutItem[], city: string | null, zone: string | null, fix: { lat: number; lng: number } | null) =>
