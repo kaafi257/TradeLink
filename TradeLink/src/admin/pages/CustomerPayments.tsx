@@ -56,7 +56,7 @@ function loadProof(row: Pick<Row, "id" | "proof_path">): Promise<Proof | null> {
   return p;
 }
 
-const etb = (n: number) => `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(Number(n) || 0)} ETB`;
+const etb = (n: number) => `${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0)} ETB`;
 const tone = (s: PayStatus) => (s === "paid" ? "good" : s === "failed" || s === "expired" || s === "cancelled" ? "bad" : s === "refunded" || s === "partially_refunded" ? "info" : "warn");
 const STATUSES: PayStatus[] = ["pending", "submitted", "processing", "paid", "failed", "expired", "cancelled", "refunded", "partially_refunded"];
 
@@ -66,9 +66,8 @@ const FILTERS: { id: string; label: string; hot?: boolean }[] = [
   { id: "paid", label: "Paid" }, { id: "failed", label: "Failed" }, { id: "refunded", label: "Refunded" },
 ];
 
-export default function CustomerPayments({ onChanged }: { onChanged?: () => void }) {
+export default function CustomerPayments({ onChanged, days = 30, assignSignal = 0 }: { onChanged?: () => void; days?: number; assignSignal?: number }) {
   const { can, search } = useAdmin();
-  const [days, setDays] = useState(30);
   const [method, setMethod] = useState("");
   const [status, setStatus] = useState("");
   const [q, setQ] = useState("");
@@ -86,6 +85,8 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
     .filter(o => (o.status === "confirmed" || o.status === "ready") && Number(o.amount_paid) > 0 && !allDeliveries.some(d => d.order_id === o.id && d.status !== "failed"))
     .map(o => ({ order_id: o.id, order_number: o.order_number, customer_name: o.customer_name, delivery_location: o.delivery_location, total_amount: Number(o.total_amount), amount_paid: Number(o.amount_paid), status: o.status, held_reason: null }))), [allOrders.map(o => `${o.id}${o.status}${o.amount_paid}`).join("|"), allDeliveries.length]);
   const [assignOn, setAssignOn] = useState(false);
+  const [showProv, setShowProv] = useState(false);
+  useEffect(() => { if (assignSignal > 0) setAssignOn(true); }, [assignSignal]);
   const wide = useWide();
   const [lastVerified, setLastVerified] = useState<string | undefined>();
   const refresh = () => { list.reload(); stats.reload(); recon.reload(); queue.reload(); onChanged?.(); };
@@ -104,8 +105,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
     <>
       <ErrorNote text={list.error || stats.error} />
 
-      <details className="pmx-prov"><summary>Ways customers can pay</summary>
-      <section className="pm-providers" aria-label="Ways customers can pay">
+      {showProv && <section className="pm-providers" aria-label="Ways customers can pay">
         {(prov.data ?? []).map(p => (
           <div key={p.key} className={`pm-prov ${p.state}`}>
             <span className="pm-prov-ic">{p.key === "cod" ? <Banknote /> : p.key === "bank_transfer" ? <Landmark /> : p.state === "not_configured" ? <Plug /> : <Smartphone />}</span>
@@ -114,8 +114,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
           </div>
         ))}
         {can("payments.manage") && <button className="pm-prov set" onClick={() => setSettings(true)}><span className="pm-prov-ic"><Settings /></span><div><b>Checkout settings</b><small>Accounts, fees, methods</small></div></button>}
-      </section>
-      </details>
+      </section>}
 
       <div className="pm-filters" role="group" aria-label="Filter by status">
         {FILTERS.map(f => (
@@ -130,7 +129,7 @@ export default function CustomerPayments({ onChanged }: { onChanged?: () => void
       <div className="pm-toolbar" role="search">
         <label className="pm-search"><Search size={17} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Order number, reference, name or phone" aria-label="Search payments" /></label>
         <select value={method} onChange={e => setMethod(e.target.value)} aria-label="Method"><option value="">All methods</option><option value="bank_transfer">Bank transfer</option><option value="telebirr">Telebirr</option><option value="ebirr">eBirr</option><option value="cod">Cash on Delivery</option></select>
-        <select value={days} onChange={e => setDays(Number(e.target.value))} aria-label="Period"><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={365}>Last 12 months</option></select>
+        <button type="button" className={`pm-gear${showProv ? " on" : ""}`} onClick={() => setShowProv(v => !v)} aria-label="Ways customers can pay" aria-pressed={showProv}><Settings size={18} /></button>
       </div>
 
       {wide ? (
