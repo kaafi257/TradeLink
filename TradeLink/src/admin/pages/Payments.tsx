@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, Banknote, CheckCircle2, Clock, HandCoins, Inbox, Package, Percent, Receipt, Truck, Wallet } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Banknote, CheckCircle2, Clock, HandCoins, Inbox, Package, Percent, Receipt, Truck, Wallet, ChevronRight } from "lucide-react";
 import { money } from "../../lib/format";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
@@ -11,6 +11,7 @@ import "./payments.css";
 import "./paymentsHub.css";
 import PayoutReceipt, { type PayoutRec } from "../../components/PayoutReceipt";
 
+const compact = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(2).replace(/\.?0+$/, "")}M` : n >= 1e4 ? `${(n / 1e3).toFixed(1).replace(/\.0$/, "")}K` : new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(n)) + " ETB";
 type Summary = { received: number; outstanding: number; sales: number; paid_out: number; by_method: { method: string; amount: number }[] };
 type Received = { sale_id: string; receipt_number: string; customer_name: string; total_amount: number; amount_paid: number; outstanding: number; payment_method: string | null; sold_at: string };
 type Balance = { supplier_id: string; supplier_name: string; earned: number; paid: number; balance: number; verified: boolean; last_paid: string | null };
@@ -23,6 +24,8 @@ export default function Payments() {
   const [params] = useSearchParams();
   const [tab, setTab] = useState<Tab>(params.get("side") === "commissions" && can("commissions.manage") ? "commissions" : params.get("side") === "out" ? "balances" : "customer");
   const [days, setDays] = useState(30);
+  const [assignSignal, setAssignSignal] = useState(0);
+  const goAssign = () => { setTab("customer"); setAssignSignal(n => n + 1); };
   const [pay, setPay] = useState<Balance | null>(null);
   const range = useMemo(() => dayRange(days), [days]);
   const sum = useLoad(() => callRpc<Summary>("payments_summary", range), [days]);
@@ -38,7 +41,7 @@ export default function Payments() {
     if (error) throw error;
     return (data ?? []) as unknown as SupplierSale[];
   }, [days]);
-  const cstats = useLoad(() => callRpc<{ awaiting_verification: number; cod_to_collect: number; refunded: number }>("payment_stats"), []);
+  const cstats = useLoad(() => callRpc<{ awaiting_verification: number; cod_to_collect: number; refunded: number; by_status?: Record<string, { count: number }> }>("payment_stats"), []);
   const [rcpt, setRcpt] = useState<PayoutRec | null>(null);
   const toAssign = useLoad(() => callRpc<unknown[]>("payments_to_assign").then(r => r.length).catch(() => 0), []);
   const s = search.toLowerCase();
@@ -52,12 +55,14 @@ export default function Payments() {
   const dueSuppliers = (bal.data ?? []).filter(b => Number(b.balance) > 0).length;
   const mix = sum.data?.by_method ?? [];
   const mixTotal = mix.reduce((a, m) => a + Number(m.amount), 0);
+  const today = new Date().toDateString();
+  const paidToday = (rec.data ?? []).filter(r => Number(r.outstanding) <= 0 && new Date(r.sold_at).toDateString() === today).length;
   const initial = (n: string) => (n.trim()[0] ?? "?").toUpperCase();
 
   return (
     <div className="pm pmx">
       <div className="pmx-head">
-        <div><h1>Payments &amp; Payouts</h1></div>
+        <span />
         <select aria-label="Period" value={days} onChange={e => setDays(Number(e.target.value))}>
           <option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={365}>Last 12 months</option>
         </select>
@@ -66,21 +71,24 @@ export default function Payments() {
 
       <section className="pmx-steps" aria-label="Where money stands">
         {([
-          { k: "verify", icon: <Clock />, n: need?.awaiting_verification ?? 0, l: "To verify", go: () => setTab("customer") },
-          { k: "paid", icon: <CheckCircle2 />, n: (rec.data ?? []).filter(r => Number(r.outstanding) <= 0).length, l: "Paid", go: () => setTab("received") },
-          { k: "assign", icon: <Truck />, n: toAssign.data ?? 0, l: "Assign", go: () => setTab("customer") },
-          { k: "due", icon: <Wallet />, n: dueSuppliers, l: "Payouts due", go: () => setTab("balances") },
+          { k: "verify", icon: <Clock />, n: need?.awaiting_verification ?? 0, l: "To verify", go: () => setTab("customer"), extra: "" },
+          { k: "paid", icon: <CheckCircle2 />, n: Number(need?.by_status?.paid?.count ?? 0), l: "Paid", go: () => setTab("customer"), extra: paidToday > 0 ? `+${paidToday} today` : "" },
+          { k: "assign", icon: <Truck />, n: toAssign.data ?? 0, l: "Assign", go: goAssign, extra: "" },
+          { k: "due", icon: <Wallet />, n: dueSuppliers, l: "Payouts due", go: () => setTab("balances"), extra: "" },
         ]).map((t, i) => (
           <span key={t.k} className="pmx-stepwrap">
-            <button className={`pmx-step ${t.k}${t.n > 0 && t.k !== "paid" ? " hot" : ""}`} onClick={t.go}><span className="pmx-sic">{t.icon}</span><span><b>{t.n}</b><small>{t.l}</small></span></button>
+            <button className={`pmx-step ${t.k}${t.n > 0 && t.k !== "paid" ? " hot" : ""}`} onClick={t.go}><span className="pmx-sic">{t.icon}</span><span><b>{t.n}</b><small>{t.l}</small>{t.extra && <em>{t.extra}</em>}</span></button>
             {i < 3 && <span className="pmx-arrow" aria-hidden="true">›</span>}
           </span>))}
       </section>
 
+      {(toAssign.data ?? 0) > 0 && (
+        <button className="pmx-now" onClick={goAssign}><span className="pmx-sic"><Truck /></span><b>{toAssign.data}</b><span className="pmx-go">Assign drivers<ChevronRight size={18} /></span></button>)}
+
       <section className="pmx-viz">
         <div className="pmx-card">
           <div className="pmx-ch"><span>Money in</span><small>{days === 365 ? "12 months" : `${days} days`}</small></div>
-          <div className="pmx-big"><b>{money(Number(sum.data?.received ?? 0))}</b></div>
+          <div className="pmx-big" title={money(Number(sum.data?.received ?? 0))}><b>{compact(Number(sum.data?.received ?? 0))}</b></div>
           <Spark rows={rec.data ?? []} from={range.p_from} to={range.p_to} />
         </div>
         <div className="pmx-card">
@@ -88,7 +96,7 @@ export default function Payments() {
           {mixTotal > 0 ? (
             <div className="pmx-donutrow">
               <Donut parts={mix.map(m => Number(m.amount))} />
-              <ul>{mix.map((m, i) => <li key={m.method}><i className={`c${i % 4}`} />{label(m.method)}</li>)}</ul>
+              <ul>{mix.map((m, i) => <li key={m.method}><i className={`c${i % 4}`} />{label(m.method)}<b>{Math.round((Number(m.amount) / mixTotal) * 100)}%</b></li>)}</ul>
             </div>) : <div className="pmx-none"><Inbox /></div>}
         </div>
       </section>
@@ -114,7 +122,7 @@ export default function Payments() {
 
       {tab === "commissions" && <CommissionRates embedded />}
 
-      {tab === "customer" && <CustomerPayments onChanged={cstats.reload} />}
+      {tab === "customer" && <CustomerPayments onChanged={cstats.reload} days={days} assignSignal={assignSignal} />}
 
       {tab === "received" && <>
         <ErrorNote text={rec.error} />
@@ -220,20 +228,26 @@ function Spark({ rows, from, to }: { rows: Received[]; from: string; to: string 
   const N = 12, t0 = new Date(from).getTime(), t1 = new Date(to).getTime(), span = Math.max(1, t1 - t0);
   const v = Array<number>(N).fill(0);
   rows.forEach(r => { const i = Math.min(N - 1, Math.max(0, Math.floor(((new Date(r.sold_at).getTime() - t0) / span) * N))); v[i] += Number(r.amount_paid); });
-  const max = Math.max(...v, 1), W = 520, H = 90;
+  const max = Math.max(...v, 1), W = 520, H = 90, peak = v.indexOf(Math.max(...v));
+  const when = (i: number) => new Date(t0 + (span * (i + 0.5)) / N).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const d = (t: number) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   const pts = v.map((x, i) => `${i === 0 ? "M" : "L"}${(i * W) / (N - 1)},${H - 6 - (x / max) * (H - 14)}`).join(" ");
   return (
-    <svg className="pmx-spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Money in over the period">
-      <path d={`${pts} L${W},${H} L0,${H} Z`} fill="#1479c21f" />
-      <path d={pts} fill="none" stroke="#1479c2" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-    </svg>);
+    <>
+      <svg className="pmx-spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Money in over the period">
+        <path d={`${pts} L${W},${H} L0,${H} Z`} fill="#1479c21f" />
+        <path d={pts} fill="none" stroke="#1479c2" strokeWidth="3" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        {v.map((x, i) => <rect key={i} x={(i * W) / (N - 1) - W / (N * 2)} y="0" width={W / N} height={H} fill="transparent"><title>{`${when(i)} · ${money(x)}`}</title></rect>)}
+      </svg>
+      <div className="pmx-axis"><span>{d(t0)}</span>{max > 1 && <em>Best: {compact(v[peak])} · {when(peak)}</em>}<span>{d(t1 - 1)}</span></div>
+    </>);
 }
 
 function Donut({ parts }: { parts: number[] }) {
-  const total = parts.reduce((a, b) => a + b, 0) || 1, r = 56, c = 2 * Math.PI * r, cols = ["#1479c2", "#0b3a78", "#3b8fd6", "#7cc4f5"];
+  const total = parts.reduce((a, b) => a + b, 0) || 1, r = 56, c = 2 * Math.PI * r, cols = ["#1479c2", "#0b2a4a", "#12a76a", "#7a5fd1"];
   let off = 0;
   return (
-    <svg width="140" height="140" viewBox="0 0 150 150" role="img" aria-label="Share by payment method">
+    <svg width="112" height="112" viewBox="0 0 150 150" role="img" aria-label="Share by payment method">
       <circle cx="75" cy="75" r={r} fill="none" stroke="#e6eefa" strokeWidth="22" />
       <g transform="rotate(-90 75 75)">
         {parts.map((p, i) => { const d = (p / total) * c, el = <circle key={i} cx="75" cy="75" r={r} fill="none" stroke={cols[i % 4]} strokeWidth="22" strokeDasharray={`${d} ${c - d}`} strokeDashoffset={-off} />; off += d; return el; })}
