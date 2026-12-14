@@ -1,0 +1,122 @@
+import { useMemo, useState } from "react";
+import { Check, Package, PackageCheck, Plus, Settings2, Truck } from "lucide-react";
+import { Form, Modal, callRpc, useAction, useLoad } from "../suite";
+import "./courier.css";
+
+type Status = "to_hand_over" | "handed_over" | "in_transit" | "delivered";
+type Row = { id: string; order_number: string; customer_name: string; phone: string; address: string; city: string | null; total_amount: number; amount_paid: number; status: string; courier_id: string | null; courier_name: string | null; tracking: string | null; courier_status: Status | null; note: string | null; paid: boolean; created_at: string };
+type CityRow = { id: string; name: string; mode: "own" | "courier"; fee: number; note: string | null };
+type Courier = { id: string; name: string; phone: string | null; note: string | null; active: boolean };
+const etb = (n: number) => `ETB ${Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+const LABEL: Record<Status, string> = { to_hand_over: "To hand over", handed_over: "Handed over", in_transit: "In transit", delivered: "Delivered" };
+
+/** Orders going to cities we serve with partner courier companies: hand over, track, close. Plus the setup for cities and couriers. */
+export default function CourierTab() {
+  const rows = useLoad(() => callRpc<Row[]>("ops_courier_orders"), []);
+  const couriers = useLoad(() => callRpc<Courier[]>("ops_couriers").catch(() => [] as Courier[]), []);
+  const [tab, setTab] = useState<"to_hand_over" | "with" | "delivered">("to_hand_over");
+  const [open, setOpen] = useState<Row | null>(null);
+  const [setup, setSetup] = useState(false);
+  const all = rows.data ?? [];
+  const list = useMemo(() => all.filter(r => tab === "to_hand_over" ? (r.courier_status ?? "to_hand_over") === "to_hand_over" : tab === "delivered" ? r.courier_status === "delivered" : r.courier_status === "handed_over" || r.courier_status === "in_transit"), [all, tab]);
+  const n = (k: typeof tab) => all.filter(r => k === "to_hand_over" ? (r.courier_status ?? "to_hand_over") === "to_hand_over" : k === "delivered" ? r.courier_status === "delivered" : r.courier_status === "handed_over" || r.courier_status === "in_transit").length;
+  const reload = () => { rows.reload(); couriers.reload(); };
+  return (
+    <div className="cr">
+      <header className="cr-head">
+        <div><b>Courier delivery</b><small>Orders for cities served by partner courier companies. The courier fee is already in the order total.</small></div>
+        <button type="button" className="btn outline" onClick={() => setSetup(true)}><Settings2 size={15} /> Cities and couriers</button>
+      </header>
+      <div className="cr-tabs" role="tablist">
+        {([["to_hand_over", "To hand over", <Package size={15} key="a" />], ["with", "With courier", <Truck size={15} key="b" />], ["delivered", "Delivered", <PackageCheck size={15} key="c" />]] as const).map(([k, l, ic]) => (
+          <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{ic}{l}<i>{n(k)}</i></button>))}
+      </div>
+      {rows.error && <p className="cr-err" role="alert">{/could not find|does not exist/i.test(rows.error) ? "Courier delivery turns on after the latest database update (0097) is run." : rows.error}</p>}
+      <div className="cr-list">
+        {list.map(r => (
+          <button key={r.id} type="button" className="cr-card" onClick={() => setOpen(r)}>
+            <span className="cr-ic"><Truck size={18} /></span>
+            <span className="cr-main"><b>{r.order_number} <em>{r.customer_name}</em></b><small>{r.city ?? "—"} · {r.address}</small>
+              {r.tracking && <small>{r.courier_name} · tracking {r.tracking}</small>}</span>
+            <span className="cr-end"><b>{etb(r.total_amount)}</b><span className={`cr-pill ${r.paid ? "ok" : "wait"}`}>{r.paid ? (r.courier_status ? LABEL[r.courier_status] : "Ready") : "Awaiting payment"}</span></span>
+          </button>))}
+        {!list.length && !rows.error && <p className="cr-empty">{rows.loading ? "Loading…" : tab === "to_hand_over" ? "No courier orders waiting. Orders from courier cities appear here once they are paid." : "Nothing here."}</p>}
+      </div>
+      {open && <HandOver row={open} couriers={(couriers.data ?? []).filter(c => c.active || c.id === open.courier_id)} onClose={() => setOpen(null)} onDone={() => { setOpen(null); reload(); }} />}
+      {setup && <Setup onClose={() => setSetup(false)} onChanged={reload} />}
+    </div>
+  );
+}
+
+function HandOver({ row, couriers, onClose, onDone }: { row: Row; couriers: Courier[]; onClose: () => void; onDone: () => void }) {
+  const { busy, run } = useAction();
+  const [courier, setCourier] = useState(row.courier_id ?? "");
+  const [tracking, setTracking] = useState(row.tracking ?? "");
+  const [note, setNote] = useState(row.note ?? "");
+  const cur = row.courier_status ?? "to_hand_over";
+  const save = (st: Status, msg: string) => void run(() => callRpc("ops_courier_update", { p_order: row.id, p_courier: courier || null, p_tracking: tracking, p_status: st, p_note: note }), msg).then(ok => { if (ok) onDone(); });
+  return (
+    <Modal title={`${row.order_number} · ${etb(row.total_amount)}`} kicker="COURIER DELIVERY" onClose={onClose}>
+      <div className="su-form cr-form">
+        <p className="cr-to"><b>{row.customer_name}</b> · <a href={`tel:${row.phone.replace(/[^\d+]/g, "")}`}>{row.phone}</a><br />{row.city ? `${row.city}: ` : ""}{row.address}</p>
+        {!row.paid && <p className="cr-warn">Not fully paid yet ({etb(row.amount_paid)} of {etb(row.total_amount)}). Verify the payment before handing it over.</p>}
+        <label>Courier company
+          <select value={courier} onChange={e => setCourier(e.target.value)}><option value="">Choose…</option>{couriers.map(c => <option key={c.id} value={c.id}>{c.name}{c.active ? "" : " (inactive)"}</option>)}</select>
+        </label>
+        {!couriers.length && <p className="cr-warn">Add a courier company first in “Cities and couriers”.</p>}
+        <label>Tracking or waybill number<input value={tracking} maxLength={60} onChange={e => setTracking(e.target.value)} placeholder="Given by the courier" /></label>
+        <label>Note (optional)<input value={note} maxLength={300} onChange={e => setNote(e.target.value)} /></label>
+        <div className="cr-actions">
+          {cur === "to_hand_over" && <button type="button" className="btn green" disabled={busy || !courier || !row.paid} onClick={() => save("handed_over", "Handed to the courier.")}><Check size={15} /> Handed to courier</button>}
+          {cur === "handed_over" && <button type="button" className="btn green" disabled={busy} onClick={() => save("in_transit", "Marked in transit.")}>Mark in transit</button>}
+          {(cur === "handed_over" || cur === "in_transit") && <button type="button" className="btn green" disabled={busy} onClick={() => save("delivered", "Marked delivered. The order is completed.")}><PackageCheck size={15} /> Delivered</button>}
+          {cur !== "to_hand_over" && cur !== "delivered" && <button type="button" className="btn outline" disabled={busy || !courier} onClick={() => save(cur, "Saved.")}>Save changes</button>}
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function Setup({ onClose, onChanged }: { onClose: () => void; onChanged: () => void }) {
+  const cities = useLoad(() => callRpc<CityRow[]>("ops_cities_delivery").catch(() => [] as CityRow[]), []);
+  const couriers = useLoad(() => callRpc<Courier[]>("ops_couriers").catch(() => [] as Courier[]), []);
+  const { busy, run } = useAction();
+  const [edit, setEdit] = useState<Record<string, { mode: "own" | "courier"; fee: string; note: string }>>({});
+  const [nc, setNc] = useState({ name: "", phone: "", note: "" });
+  const val = (c: CityRow) => edit[c.id] ?? { mode: c.mode, fee: String(c.fee ?? 0), note: c.note ?? "" };
+  const set = (c: CityRow, p: Partial<{ mode: "own" | "courier"; fee: string; note: string }>) => setEdit(e => ({ ...e, [c.id]: { ...val(c), ...p } }));
+  return (
+    <Modal title="Cities and couriers" kicker="COURIER DELIVERY" onClose={onClose}>
+      <div className="cr-setup">
+        <h3>How each city is delivered</h3>
+        <p className="cr-hint">“Own delivery” uses your drivers and the customer’s map pin. “Courier” asks the customer for an address and adds one courier fee to the order total.</p>
+        {(cities.data ?? []).map(c => {
+          const v = val(c);
+          return (
+            <div key={c.id} className="cr-city">
+              <b>{c.name}</b>
+              <div className="cr-seg" role="radiogroup" aria-label={`Delivery mode for ${c.name}`}>
+                <button type="button" className={v.mode === "own" ? "on" : ""} onClick={() => set(c, { mode: "own" })}>Own delivery</button>
+                <button type="button" className={v.mode === "courier" ? "on" : ""} onClick={() => set(c, { mode: "courier" })}>Courier</button>
+              </div>
+              {v.mode === "courier" && <div className="cr-fee"><label>Courier fee (ETB)<input type="number" min="0" step="1" value={v.fee} onChange={e => set(c, { fee: e.target.value })} /></label><label>Note for customers (optional)<input maxLength={160} value={v.note} onChange={e => set(c, { note: e.target.value })} placeholder="e.g. Delivery takes 2 to 4 days" /></label></div>}
+              {edit[c.id] && <button type="button" className="btn green" disabled={busy} onClick={() => void run(() => callRpc("ops_city_delivery_save", { p_city: c.id, p_mode: v.mode, p_fee: Number(v.fee || 0), p_note: v.note }), "Saved.").then(ok => { if (ok) { setEdit(e => { const { [c.id]: _x, ...rest } = e; void _x; return rest; }); cities.reload(); onChanged(); } })}>Save {c.name}</button>}
+            </div>);
+        })}
+        {!cities.loading && !(cities.data ?? []).length && <p className="cr-hint">No cities yet. Add cities under Settings first (or run the courier update 0097).</p>}
+
+        <h3>Courier companies</h3>
+        {(couriers.data ?? []).map(c => (
+          <div key={c.id} className="cr-courier"><b>{c.name}</b><small>{c.phone ?? "No phone"}{c.note ? ` · ${c.note}` : ""}</small>
+            <button type="button" className="btn outline" disabled={busy} onClick={() => void run(() => callRpc("ops_courier_save", { p_id: c.id, p_name: c.name, p_phone: c.phone, p_note: c.note, p_active: !c.active }), c.active ? "Courier turned off." : "Courier turned on.").then(ok => { if (ok) { couriers.reload(); onChanged(); } })}>{c.active ? "Turn off" : "Turn on"}</button></div>))}
+        <Form onSubmit={() => void run(() => callRpc("ops_courier_save", { p_id: null, p_name: nc.name, p_phone: nc.phone, p_note: nc.note, p_active: true }), "Courier added.").then(ok => { if (ok) { setNc({ name: "", phone: "", note: "" }); couriers.reload(); onChanged(); } })} busy={busy} submit="Add courier">
+          <div className="cr-add"><Plus size={16} />
+            <input required minLength={2} maxLength={80} placeholder="Courier company name" value={nc.name} onChange={e => setNc({ ...nc, name: e.target.value })} />
+            <input maxLength={40} placeholder="Phone" value={nc.phone} onChange={e => setNc({ ...nc, phone: e.target.value })} />
+            <input maxLength={300} placeholder="Note (optional)" value={nc.note} onChange={e => setNc({ ...nc, note: e.target.value })} />
+          </div>
+        </Form>
+      </div>
+    </Modal>
+  );
+}

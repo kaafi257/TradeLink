@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Banknote, ChevronDown, ChevronUp, Landmark, Loader2, Mail, MapPin, MessageSquare, Minus, Package, Phone, Plus, Smartphone, Trash2, ShoppingBag, User, Wallet } from "lucide-react";
+import { Banknote, ChevronDown, ChevronUp, Landmark, Loader2, Mail, MapPin, MessageSquare, Minus, Package, Phone, Plus, Smartphone, Trash2, Truck, ShoppingBag, User, Wallet } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { supabase, withPhoto, type PublicProduct } from "../../lib/supabase";
 import { checkoutKey, clearCheckoutCart, fetchCheckoutOptions, loadCheckoutCart, saveIdentity, placeOrder, resetCheckoutKey, saveCheckoutCart, shareOrderLocation, claimOrderCode, saveOrderCode, fetchCities, shareOrderCity, quoteDeliveryFee, type DeliveryQuote, type CityOption, type CheckoutItem, type CheckoutOptions, type PayMethod } from "../../lib/checkout";
@@ -38,6 +38,7 @@ export default function Checkout() {
   const [cityPick, setCityPick] = useState<CityChoice>({ city: "", zone: "" });
   const cityTouched = useRef(false);
   const [autoCity, setAutoCity] = useState(false);
+  const [addr, setAddr] = useState("");
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
   const [showSum, setShowSum] = useState(false);
   const [showItems, setShowItems] = useState(false);
@@ -83,6 +84,9 @@ export default function Checkout() {
   const flat = !opts ? 0 : opts.free_delivery_over !== null && sub >= opts.free_delivery_over ? 0 : opts.delivery_fee;
   const fee = quote ? quote.fee : flat;
   const cartKey = lines.map(l => `${l.product_id}:${l.quantity}`).join(",");
+  const cityRow0 = cities.find(c => c.id === cityPick.city);
+  const courier = cityRow0?.mode === "courier";
+  useEffect(() => { if (courier && method === "cod") setMethod(opts?.bank ? "bank_transfer" : opts?.telebirr ? "telebirr" : opts?.ebirr ? "ebirr" : ""); }, [courier]); // eslint-disable-line react-hooks/exhaustive-deps
   const needZone = (cities.find(c => c.id === cityPick.city)?.zones.length ?? 0) > 0;
   // Ask the server what delivery costs once the city (and area) is chosen. If it cannot answer, the usual flat fee is shown and charged.
   useEffect(() => {
@@ -103,11 +107,14 @@ export default function Checkout() {
     if (busy) return;
     if (!method) { setError("Choose how you want to pay."); return; }
     if (!lines.length) { setError("Your cart is empty."); return; }
-    if (!where) { setError("Tap “Share my delivery location” so the driver can find you."); return; }
     if (cities.length && !cityPick.city) { setError("Please choose your city."); return; }
     if (cities.length && (cities.find(c => c.id === cityPick.city)?.zones.length ?? 0) > 0 && !cityPick.zone) { setError("Please choose your area."); return; }
     const cityRow = cities.find(c => c.id === cityPick.city);
-    const addressText = [cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") || "GPS pin";
+    const isCourier = cityRow?.mode === "courier";
+    if (isCourier && addr.trim().length < 6) { setError("Please write your full address or the courier branch where you will collect it."); return; }
+    if (isCourier && method === "cod") { setError("Cash on delivery is not available for courier delivery."); return; }
+    if (!isCourier && !where) { setError("Tap “Share my delivery location” so the driver can find you."); return; }
+    const addressText = isCourier ? [addr.trim(), cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") : ([cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") || "GPS pin");
     const f = new FormData(e.currentTarget);
     const phone = String(f.get("phone") ?? "");
     setBusy(true); setError("");
@@ -115,10 +122,10 @@ export default function Checkout() {
       const r = await placeOrder({
         items: lines.map(l => ({ product_id: l.product_id, quantity: l.quantity })), name: String(f.get("name") ?? ""), phone, email: String(f.get("email") ?? ""),
         location: addressText, notes: String(f.get("notes") ?? ""), method, key: checkoutKey(), website: String(f.get("website") ?? ""),
-        city: cityPick.city || null, zone: cityPick.zone || null, fix: where,
+        city: cityPick.city || null, zone: cityPick.zone || null, fix: isCourier ? null : where,
       });
       // Best effort: the order is already placed, so a failed location save must not block the customer.
-      if (r.legacy) try { await shareOrderLocation(r.order_number, phone, where); } catch { /* the team can still pin the drop-off by hand */ }
+      if (r.legacy && where && !isCourier) try { await shareOrderLocation(r.order_number, phone, where); } catch { /* the team can still pin the drop-off by hand */ }
       if (r.legacy && cityPick.city) { try { await shareOrderCity(r.order_number, phone, cityPick.city, cityPick.zone || null); } catch { /* staff set the city before assigning a driver */ } }
       // The delivery code is created once and kept on this phone. If this step fails the order still works: the tracking page shows the code instead.
       try { saveOrderCode(r.order_number, await claimOrderCode(r.order_number, phone)); } catch { /* shown on the tracking page instead */ }
@@ -181,7 +188,11 @@ export default function Checkout() {
               <div className="co-f"><Mail size={20} aria-hidden="true" /><input name="email" aria-label="Email (optional)" placeholder="Email" type="email" maxLength={160} autoComplete="email" defaultValue={session?.user.email ?? ""} /></div>
               <CityPicker bare cities={cities} value={cityPick} onChange={v => { cityTouched.current = true; setAutoCity(false); setCityPick(v); }} />
               {autoCity && cityPick.city && <p className="co-note wide">City set from your location. Now choose your area.</p>}
-              <div className="wide co-pin">
+              {courier ? (
+                <div className="co-f wide co-addr"><MapPin size={20} aria-hidden="true" /><textarea aria-label="Full address or courier branch" placeholder="Full address, or the courier branch you will collect from" rows={2} maxLength={300} required value={addr} onChange={e => setAddr(e.target.value)} /></div>
+              ) : null}
+              {courier && <p className="co-note wide co-courier"><Truck size={15} aria-hidden="true" /> We send this order to {cityRow0?.name} with a partner courier company. The courier fee ({etb(Number(cityRow0?.courierFee ?? 0))}) is added to your total.{cityRow0?.courierNote ? ` ${cityRow0.courierNote}` : ""} We message you the tracking number once it is handed over.</p>}
+              <div className="wide co-pin" hidden={courier}>
                 <ShareLocation compact fix={where} onFix={f => { setWhere(f); guessCity(f); }} onDraft={guessCity} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={60} center={townCenter(cities.find(c => c.id === cityPick.city)?.name)} />
               </div>
               <div className="co-f wide"><MessageSquare size={20} aria-hidden="true" /><input name="notes" aria-label="Delivery note (optional)" placeholder="Note for the driver (landmark, gate, floor)" maxLength={500} /></div>
@@ -207,7 +218,7 @@ export default function Checkout() {
                   <input type="radio" name="method" aria-label="eBirr" checked={method === "ebirr"} onChange={() => setMethod("ebirr")} />
                   <span className="co-mi"><Wallet /></span><b>eBirr</b>
                 </label>)}
-              {opts?.cod && (
+              {opts?.cod && !courier && (
                 <label className={`co-method${method === "cod" ? " on" : ""}`}>
                   <input type="radio" name="method" aria-label="Cash on Delivery" checked={method === "cod"} onChange={() => setMethod("cod")} />
                   <span className="co-mi"><Banknote /></span><b>Cash</b>
@@ -224,7 +235,7 @@ export default function Checkout() {
             <dl>
               <div><dt>Items</dt><dd>{etb(sub + saved)}</dd></div>
               {saved > 0 && <div className="save"><dt>Discount</dt><dd>− {etb(saved)}</dd></div>}
-              <div><dt>Delivery{quote?.source === "distance" && quote.distanceKm ? <small className="co-km"> · {quote.distanceKm} km</small> : null}</dt><dd>{fee > 0 ? etb(fee) : "Free"}</dd></div>
+              <div><dt>{courier ? "Courier delivery" : "Delivery"}{quote?.source === "distance" && quote.distanceKm ? <small className="co-km"> · {quote.distanceKm} km</small> : null}</dt><dd>{fee > 0 ? etb(fee) : "Free"}</dd></div>
               {quote?.needsLocation && <p className="co-note co-hint">Share your location to see the exact delivery fee for your address.</p>}
               <div className="sum"><dt>Total</dt><dd>{etb(sub + fee)}</dd></div>
             </dl>
