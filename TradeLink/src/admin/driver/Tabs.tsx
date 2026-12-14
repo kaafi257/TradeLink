@@ -6,7 +6,6 @@ import { MENU_ON } from "../nav";
 import { useContact } from "../../lib/contact";
 import { imageToDataUrl } from "../../lib/photo";
 import DriverMap from "../ops/DriverMap";
-import CourierRuns from "./CourierRuns";
 import JobCard, { type CancelReq } from "./JobCard";
 import { ReportSheet } from "./Sheets";
 import DriverMoney, { type EarnPlus } from "./DriverMoney";
@@ -49,7 +48,6 @@ export function HomeTab({ c }: { c: Ctx }) {
   const { forJob, modal, reqOf } = useDue(c);
   useAlert(offers.length);
   const [tab, setTab] = useState<"active" | "new" | "done">("active");
-  const [cr, setCr] = useState(0);
   // New requests need an answer, so they are shown first whenever one arrives.
   const prevOffers = useRef(0);
   useEffect(() => { if (offers.length > prevOffers.current) setTab("new"); prevOffers.current = offers.length; }, [offers.length]);
@@ -76,10 +74,9 @@ export function HomeTab({ c }: { c: Ctx }) {
         <button type="button" role="tab" aria-selected={tab === "done"} className={tab === "done" ? "on" : ""} onClick={() => setTab("done")}>Done</button>
       </div>
       {tab === "active" && <>
-        <CourierRuns count={setCr} />
         {active.length > 0 && c.online && <div className="dv-mapbox"><DriverMap here={c.here} jobs={active} /></div>}
         {active.map(j => <JobCard key={j.id} j={j} c={c} due={forJob(j.ref)} req={reqOf(j.id)} />)}
-        {active.length === 0 && cr === 0 && <div className="dv-card dv-empty"><Truck size={34} />{c.online ? "No delivery in progress." : "You are offline. Go online to get requests."}</div>}
+        {active.length === 0 && <div className="dv-card dv-empty"><Truck size={34} />{c.online ? "No delivery in progress." : "You are offline. Go online to get requests."}</div>}
       </>}
       {tab === "new" && <>
         {offers.map(j => <JobCard key={j.id} j={j} c={c} />)}

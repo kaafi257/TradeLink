@@ -9,7 +9,6 @@ type Perf = { name: string; orders: number; delivered: number; in_transit: numbe
 type Row = { id: string; order_number: string; customer_name: string; phone: string; address: string; city: string | null; total_amount: number; amount_paid: number; status: string; courier_id: string | null; courier_name: string | null; courier_office?: string | null; driver_id?: string | null; driver_name?: string | null; tracking: string | null; courier_status: Status | null; note: string | null; paid: boolean; created_at: string; pickups?: Pickup[] };
 type CityRow = { id: string; name: string; mode: "own" | "courier"; fee: number; note: string | null };
 type Courier = { id: string; name: string; phone: string | null; note: string | null; active: boolean; cityIds?: string[]; office?: string | null; officeLat?: number | null; officeLng?: number | null };
-type Driver = { id: string; name: string; role: string; runs: number };
 /** Reads a position from a Google Maps link or from "lat, lng" typed or pasted by staff. */
 const parsePos = (t: string): [number, number] | null => { const m = t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/) || t.match(/^\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*$/); return m ? [Number(m[1]), Number(m[2])] : null; };
 const etb = (n: number) => `ETB ${Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
@@ -74,8 +73,6 @@ function HandOver({ row, couriers, onClose, onDone }: { row: Row; couriers: Cour
   const [tracking, setTracking] = useState(row.tracking ?? "");
   const [note, setNote] = useState(row.note ?? "");
   const [cost, setCost] = useState("");
-  const drivers = useLoad(() => callRpc<Driver[]>("ops_courier_drivers").catch(() => [] as Driver[]), []);
-  const [driver, setDriver] = useState(row.driver_id ?? "");
   const cur = row.courier_status ?? "to_hand_over";
   const save = (st: Status, msg: string) => void run(() => callRpc("ops_courier_update", { p_order: row.id, p_courier: courier || null, p_tracking: tracking, p_status: st, p_note: note, ...(cost.trim() === "" ? {} : { p_cost: Number(cost) }) }), msg).then(ok => { if (ok) onDone(); });
   return (
@@ -92,15 +89,7 @@ function HandOver({ row, couriers, onClose, onDone }: { row: Row; couriers: Cour
               </div>))}
           </div>)}
         {!row.paid && <p className="cr-warn">Not fully paid yet ({etb(row.amount_paid)} of {etb(row.total_amount)}). Verify the payment before handing it over.</p>}
-        {cur === "to_hand_over" && (
-          <div className="cr-drv">
-            <label>Driver who will carry it to the courier office
-              <select value={driver} onChange={e => setDriver(e.target.value)}><option value="">No driver yet</option>{(drivers.data ?? []).map(d => <option key={d.id} value={d.id}>{d.name}{d.runs ? ` · ${d.runs} courier run${d.runs > 1 ? "s" : ""}` : ""}</option>)}</select>
-            </label>
-            <button type="button" className="btn green" disabled={busy || (driver || "") === (row.driver_id ?? "") || (!!driver && (!courier || !row.paid))} onClick={() => void run(async () => { if (courier && courier !== row.courier_id) await callRpc("ops_courier_update", { p_order: row.id, p_courier: courier, p_tracking: tracking, p_status: cur, p_note: note }); await callRpc("ops_courier_assign", { p_order: row.id, p_driver: driver || null }); }, driver ? "Driver assigned. They will see it in their app." : "Driver removed.").then(ok => { if (ok) onDone(); })}>{driver ? (row.driver_id ? "Change driver" : "Assign driver") : "Remove driver"}</button>
-            {driver && (!courier || !row.paid) && <small className="cr-hint">Choose the courier company and verify the full payment first.</small>}
-          </div>)}
-        {cur !== "to_hand_over" && row.driver_name && <p className="cr-to">Driver: <b>{row.driver_name}</b>{row.courier_office ? <><br />Courier office: {row.courier_office}</> : null}</p>}
+        <p className="cr-to">{row.driver_name ? <>Driver: <b>{row.driver_name}</b></> : "No driver yet. Assign one in Assign driver, as for any delivery."}{row.courier_office ? <><br />Courier office: {row.courier_office}</> : null}</p>
         <label>Courier company
           <select value={courier} onChange={e => setCourier(e.target.value)}><option value="">Choose…</option>{couriers.map(c => <option key={c.id} value={c.id}>{c.name}{c.active ? "" : " (inactive)"}</option>)}</select>
         </label>
