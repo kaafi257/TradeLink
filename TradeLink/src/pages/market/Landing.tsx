@@ -164,7 +164,7 @@ export function CategoryDeals({ items, onOpen, imageOf }: { items: PublicPromo[]
 }
 
 /** Promotion pictures: one fixed-size banner at a time, sliding on its own (and by swipe) when there is more than one. */
-export function WideBanners({ items }: { items: { id: string; src: string; srcMobile?: string | null; title: string; run: () => void }[] }) {
+export function WideBanners({ items }: { items: { id: string; src: string; srcMobile?: string | null; title: string; name?: string; sub?: string; endsAt?: string | null; run: () => void }[] }) {
   const track = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const [hold, setHold] = useState(false);
@@ -180,7 +180,7 @@ export function WideBanners({ items }: { items: { id: string; src: string; srcMo
     <Reveal className="lp-sec" as="section">
       <div className="lp-wrap lp-slider" onPointerDown={() => setHold(true)} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onPointerUp={() => window.setTimeout(() => setHold(false), 4000)}>
         <div className="lp-track" ref={track} onScroll={e => { const el = e.currentTarget; const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth)); if (i !== at) setAt(i); }}>
-          {items.map(b => <button key={b.id} className="lp-slide" onClick={b.run} aria-label={b.title}><picture>{b.srcMobile && <source media="(max-width: 700px)" srcSet={b.srcMobile} />}<img src={b.src} alt="" loading="lazy" decoding="async" /></picture><span>{b.title}</span></button>)}
+          {items.map(b => <button key={b.id} className="lp-slide" onClick={b.run} aria-label={b.title}><picture>{b.srcMobile && <source media="(max-width: 700px)" srcSet={b.srcMobile} />}<img src={b.src} alt="" loading="lazy" decoding="async" /></picture><span className="lp-cap"><b className="t">{b.title}</b>{b.name && <i className="n">{b.name}</i>}{b.sub && <small>{b.sub}</small>}{b.endsAt && <u>{timeLeft(b.endsAt, Date.now())}</u>}<em>View deal →</em></span></button>)}
         </div>
         {n > 1 && <div className="lp-dots" role="tablist" aria-label="Promotions">{items.map((b, k) => <button key={b.id} role="tab" aria-selected={k === at} aria-label={`Promotion ${k + 1}`} className={k === at ? "on" : ""} onClick={() => go(k)} />)}</div>}
       </div>
