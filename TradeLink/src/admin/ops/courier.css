@@ -31,3 +31,6 @@
 .admin-layout .cr-pick>b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#6c8097}
 .admin-layout .cr-pg p{margin:0;font-size:14px}.admin-layout .cr-pg small{color:#6c8097;font-size:12.5px}.admin-layout .cr-pg a{font-size:12.5px;font-weight:700;color:#0b5d99}
 .admin-layout .cr-pg ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;color:#27405b}
+.admin-layout .cr-co{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:1px solid #e3ebf5;border-radius:16px;padding:12px 14px;color:#0b1f3a}
+.admin-layout .cr-co em{font-style:normal;font-weight:500;color:#c0392b}
+@media(max-width:640px){.admin-layout .cr-co{grid-template-columns:40px minmax(0,1fr)}.admin-layout .cr-co .cr-end{grid-column:2;justify-items:start;text-align:left}}
