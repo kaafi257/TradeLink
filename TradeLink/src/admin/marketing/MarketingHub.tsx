@@ -13,6 +13,7 @@ import Audience from "./Audience";
 import Broadcast from "./Broadcast";
 import FlashSales from "./FlashSales";
 import Results from "./Results";
+import Today from "./Today";
 import { STATUS, postWhen, type Post } from "./socialShared";
 import "../pages/orders.css";
 import "../pages/marketing.css";
@@ -121,17 +122,9 @@ function Overview({ go, edit }: { go: (v: View) => void; edit: boolean }) {
     newQuoteCount > 0 && { text: `${newQuoteCount} new customer ${newQuoteCount === 1 ? "request" : "requests"}`, view: "messages" as View },
     ideas > 0 && { text: `${ideas} post ${ideas === 1 ? "idea" : "ideas"} not planned yet`, view: "social" as View },
   ].filter(Boolean) as { text: string; view: View; hot?: boolean }[];
-  const tiles: [string, string | number, string, typeof Gauge, View][] = [
-    ["Live campaigns", x?.live ?? "–", `${x?.soon ?? 0} starting soon`, Megaphone, "campaigns"],
-    ["Waiting for approval", x?.pending ?? "–", "campaigns and coupons", CalendarClock, "campaigns"],
-    ["Posts this week", week.length, `${overdue.length} overdue`, Share2, "social"],
-    ["Followers", x ? x.followers.toLocaleString() : "–", "as entered on Social media", Users, "social"],
-  ];
   return (
     <div className="mh-stack">
-      <div className="mh-tiles">
-        {tiles.map(([label, value, sub, Icon, v]) => <button key={label} className="mh-tile" onClick={() => go(v)}><span><Icon size={18} /></span><small>{label}</small><b>{value}</b><em>{sub}</em></button>)}
-      </div>
+      <Today go={go} edit={edit} />
       <section className="mh-card mh-need">
         <header><div><h2>Needs you</h2><small>Tap to go straight there</small></div></header>
         {todo.length === 0 ? <p className="mh-note">{d.loading ? "Loading…" : "All caught up. Nothing is waiting."}</p> : <div className="mh-todo">{todo.map(t => <button key={t.text} className={t.hot ? "hot" : ""} onClick={() => go(t.view)}><i /><em>{t.text}</em><span>Open <ArrowUpRight size={14} /></span></button>)}</div>}
