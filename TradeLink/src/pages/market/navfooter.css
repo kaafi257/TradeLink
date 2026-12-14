@@ -433,3 +433,7 @@ html .public-site .tl-card.tl-card{box-shadow:0 1px 2px #0b1f3a14,0 8px 18px -10
   html .public-site .lp-slide{aspect-ratio:16/9;background:#0b3a63}
   html .public-site .lp-slide img{object-fit:contain;object-position:center}
 }
+
+/* Explore more deals cards: show the whole product on a soft backdrop instead of cropping it */
+html .public-site .lp-deals>.lp-deal{background:linear-gradient(180deg,#f3f7fb,#e4edf6)}
+html .public-site .lp-deals>.lp-deal>img{object-fit:contain;padding:10px 10px 64px;box-sizing:border-box}
