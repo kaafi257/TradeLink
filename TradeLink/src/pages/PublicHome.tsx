@@ -20,7 +20,7 @@ import { useRatings } from "../lib/ratings";
 import { AnnouncementBar, BottomNav, ModeToggle, RfqBanner, RfqModal, TrackModal, TradeHeader, TradeNav, TradeRow } from "./market/Trade";
 import { isVideoUrl } from "../lib/promoMedia";
 import { BrowseCategories, LivePromos, LandingHero, type AdSlide, type HeroPromo, PromoBanners, TrustNewsletter, WideBanners, CategoryDeals } from "./market/Landing";
-import { KIND_LABEL, offerText, type PublicPromo } from "../lib/promo";
+import { KIND_LABEL, offerSub, offerText, type PublicPromo } from "../lib/promo";
 import { MarketFooter, MarketShop, ProductDialog, SupplierDialog, WishlistDrawer, type Shelf } from "./market/Market";
 import { MODE_LOOK, lookFor, styleFor, type Look, type ShopStyle } from "../lib/theme";
 import { supabase, withPhoto, type CampaignSlide, type PublicCategory, type PublicIndustry, type PublicProduct, type PublicSupplier } from "../lib/supabase";
@@ -529,8 +529,8 @@ export default function PublicHome() {
   };
   // Every picture promotion slides here: the admin's banner scenes, then live promotions that carry a picture.
   const wideBanners = useMemo(() => {
-    const out: { id: string; src: string; srcMobile?: string | null; title: string; run: () => void }[] = heroPromos.filter(h => h.src).map(h => ({ id: h.id, src: h.src, srcMobile: h.srcMobile, title: h.title, run: h.run }));
-    for (const c of promos) if (c.media_url && !isVideoUrl(c.media_url) && !out.some(o => o.src === c.media_url)) out.push({ id: `pic-${c.id}`, src: c.media_url, title: c.banner_text || offerText(c), run: () => openPromo(c) });
+    const out: { id: string; src: string; srcMobile?: string | null; title: string; name?: string; sub?: string; endsAt?: string | null; run: () => void }[] = heroPromos.filter(h => h.src).map(h => ({ id: h.id, src: h.src, srcMobile: h.srcMobile, title: h.title, run: h.run }));
+    for (const c of promos) if (c.media_url && !isVideoUrl(c.media_url) && !out.some(o => o.src === c.media_url)) out.push({ id: `pic-${c.id}`, src: c.media_url, title: c.banner_text || offerText(c), name: promoScope(c) || c.name, sub: offerSub(c), endsAt: c.ends_at, run: () => openPromo(c) });
     return out.slice(0, 10);
   }, [heroPromos, promos]); // eslint-disable-line react-hooks/exhaustive-deps
   const emptyMessage =
