@@ -6,6 +6,7 @@ import { Donut, HBars, LineChart, PALETTE } from "../reports/charts";
 import { Badge, Box, Cards, DataTable, DateBar, Err, Note, Select, Spin, type Card } from "../reports/parts";
 import { requireSupabase } from "../../lib/supabase";
 import { OrderSizes, Receivables, StockAlerts, TopCustomers, TrendHero, CompareChart, Delivery, Funnel, Heatmap, Kpi, Locations, Panel, Payments, TopProducts, useMetric } from "../reports/insights";
+import { Couriers } from "../reports/couriers";
 import { Audit, Market, Products, Suppliers } from "../reports/more";
 import "../reports/reports.css";
 
@@ -19,6 +20,7 @@ const TABS: Tab[] = [
   { key: "inquiries", label: "Inquiries & RFQ", icon: <FileQuestion /> },
   { key: "inventory", label: "Inventory", icon: <Boxes /> },
   { key: "financial", label: "Financial", icon: <Banknote /> },
+  { key: "couriers", label: "Couriers", icon: <Truck /> },
   { key: "audit", label: "User Activity", icon: <ShieldCheck /> },
   { key: "market", label: "Marketplace", icon: <Store /> },
 ];
@@ -301,7 +303,7 @@ export default function Reports() {
     if (l < bar.scrollLeft) bar.scrollTo({ left: Math.max(0, l), behavior: "smooth" });
     else if (r > bar.scrollLeft + bar.clientWidth) bar.scrollTo({ left: r - bar.clientWidth, behavior: "smooth" });
   }, [tab]);
-  const body = cur.soon ? <Soon t={cur} /> : tab === "overview" ? <Overview c={c} /> : tab === "customers" ? <Customers c={c} /> : tab === "suppliers" ? <Suppliers c={c} /> : tab === "products" ? <Products c={c} /> : tab === "audit" ? <Audit c={c} /> : tab === "market" ? <Market c={c} /> : tab === "orders" ? <Orders c={c} /> : tab === "inquiries" ? <Inquiries c={c} /> : tab === "inventory" ? <Inventory c={c} /> : <Financial c={c} />;
+  const body = cur.soon ? <Soon t={cur} /> : tab === "overview" ? <Overview c={c} /> : tab === "customers" ? <Customers c={c} /> : tab === "suppliers" ? <Suppliers c={c} /> : tab === "products" ? <Products c={c} /> : tab === "couriers" ? <Couriers c={c} /> : tab === "audit" ? <Audit c={c} /> : tab === "market" ? <Market c={c} /> : tab === "orders" ? <Orders c={c} /> : tab === "inquiries" ? <Inquiries c={c} /> : tab === "inventory" ? <Inventory c={c} /> : <Financial c={c} />;
   return (
     <>
       <header className="rp-hero">

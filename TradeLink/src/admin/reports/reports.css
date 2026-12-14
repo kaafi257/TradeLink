@@ -178,3 +178,9 @@ html[data-theme=dark] .admin-layout .ix-ring{background:radial-gradient(var(--a-
 html[data-theme=dark] .admin-layout :is(.ix-alerts li>span:nth-child(2),.ix-alerts b,.ix-cols b){color:var(--a-ink)}
 html[data-theme=dark] .admin-layout :is(.ix-alerts small,.ix-cols>div){color:var(--a-muted)}
 html[data-theme=dark] .admin-layout .rp-table{border-color:var(--a-line)}
+.admin-layout .cx-money{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.admin-layout .cx-money li{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;padding:10px 12px;background:#f6f9fd;border-radius:12px;font-size:13.5px}
+.admin-layout .cx-money li>span{font-weight:700;color:#0b1f3a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-layout .cx-money b{display:grid;font-size:13.5px}.admin-layout .cx-money small{font-weight:500;color:#6c8097;font-size:11px}
+.admin-layout .cx-money .up{color:#12935f}.admin-layout .cx-money .down{color:#c0392b}
+@media(max-width:560px){.admin-layout .cx-money li{grid-template-columns:repeat(3,1fr)}.admin-layout .cx-money li>span{grid-column:1/-1}}
