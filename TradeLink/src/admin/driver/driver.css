@@ -280,3 +280,11 @@
 .dm.dm-night .dm-speed{background:#14202e;color:#fff;border-color:#5ba8ee}.dm.dm-night .dm-speed small{color:#9fb0c8}
 .dm.dm-night .dm-sky{background:linear-gradient(#1c2430 0,#1c2430e6 35%,#1c243000 100%)}
 .dm.dm-night .dm-stage{background:#1c2430}
+.admin-layout .dv-cr-box{display:grid;gap:8px;padding:12px;background:#f4f8fe;border-radius:14px}
+.admin-layout .dv-cr-box>b{font-size:15px;color:#0b1f3a}
+.admin-layout .dv-cr-box small{color:#5b6f86;font-size:13px}
+.admin-layout .dv-cr-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #dbe5f3;border-radius:12px;padding:10px 12px}
+.admin-layout .dv-cr-row span{display:grid;gap:2px;min-width:0}.admin-layout .dv-cr-row strong{font-size:16px;color:#0b1f3a;word-break:break-word}
+.admin-layout .dv-cr-row button{border:0;background:#e3f0fc;color:#0b5d99;border-radius:10px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex:none}
+.admin-layout .dv-cr-in{display:grid;gap:6px;font:600 13px 'DM Sans',sans-serif;color:#5b6f86}
+.admin-layout .dv-cr-in input{min-height:48px;border:1.5px solid #c9dcf6;border-radius:12px;padding:0 12px;font:500 16px 'DM Sans',sans-serif}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Camera, Check, ScanLine, PackageCheck, Clock, Home, MapPin, Car, Package, PhoneCall, Play, Store, Warehouse, X } from "lucide-react";
+import { Building2, Camera, Check, Copy, ScanLine, PackageCheck, Clock, Home, MapPin, Car, Package, PhoneCall, Play, Store, Warehouse, X } from "lucide-react";
 import { callRpc } from "../suite";
 import { distanceKm } from "../../lib/gps";
 import { useAdmin } from "../AdminData";
@@ -29,6 +29,8 @@ export type CancelReq = { status: string; decision_note: string | null };
 export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: ReactNode; req?: CancelReq }) {
   const [sheet, setSheet] = useState<"" | "reject" | "cancel" | "proof" | "scan">("");
   const [drive, setDrive] = useState(false);
+  const [track, setTrack] = useState("");
+  const cur = j.courier ?? null;
   const { notify, can } = useAdmin();
   const mayDrive = !can(MENU_ON) || can("driver.drive");
   const step = STEP(j);
@@ -60,6 +62,12 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
     return null;
   };
 
+  const copy = (t: string, what: string) => { try { void navigator.clipboard.writeText(t); notify(`${what} copied.`); } catch { notify(t); } };
+  const dropAtCourier = async () => {
+    const ok = await c.act(async () => { await callRpc("driver_courier_drop", { p_delivery: j.id, p_tracking: track.trim() || null }); c.reload(); });
+    if (ok) notify("Left at the courier office. Thank you!");
+  };
+
   const dropAtHub = async () => {
     const ok = await c.act(async () => { await callRpc("driver_hub_drop", { p_delivery: j.id, p_photo: null }); c.reload(); });
     if (ok) notify("Dropped at the hub. Thank you!");
@@ -84,7 +92,7 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
     return null;
   };
 
-  const main = step === 2 ? <button type="button" className="dv-big blue" disabled={c.busy} onClick={() => setSheet("scan")}><ScanLine size={18} /> {multi ? "Scan the next package" : "Scan the supplier's QR to pick up"}</button> : step === 3 ? <button type="button" className="dv-big" disabled={c.busy || needGps} onClick={() => void run(() => callRpc("driver_start", { p_delivery: j.id }), "Trip started.")}><Play size={18} /> {needGps ? "Go online with GPS to start" : (hub ? "Start trip to the hub" : "Start trip to customer")}</button> : step === 4 ? (hub ? <button type="button" className="dv-big" disabled={c.busy} onClick={() => void dropAtHub()}><Check size={18} /> I dropped it at the hub</button> : <button type="button" className="dv-big" disabled={c.busy} onClick={() => setSheet("proof")}><Camera size={18} /> Delivered · enter code</button>) : null;
+  const main = step === 2 ? <button type="button" className="dv-big blue" disabled={c.busy} onClick={() => setSheet("scan")}><ScanLine size={18} /> {multi ? "Scan the next package" : "Scan the supplier's QR to pick up"}</button> : step === 3 ? <button type="button" className="dv-big" disabled={c.busy || needGps} onClick={() => void run(() => callRpc("driver_start", { p_delivery: j.id }), "Trip started.")}><Play size={18} /> {needGps ? "Go online with GPS to start" : (hub ? "Start trip to the hub" : cur ? "Start trip to courier office" : "Start trip to customer")}</button> : step === 4 ? (cur ? <button type="button" className="dv-big" disabled={c.busy} onClick={() => void dropAtCourier()}><Check size={18} /> Dropped at courier office</button> : hub ? <button type="button" className="dv-big" disabled={c.busy} onClick={() => void dropAtHub()}><Check size={18} /> I dropped it at the hub</button> : <button type="button" className="dv-big" disabled={c.busy} onClick={() => setSheet("proof")}><Camera size={18} /> Delivered · enter code</button>) : null;
 
   return (
     <article className={`dv-card dv-job s${step}`}>
@@ -101,8 +109,17 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
         )}
         {hub
           ? <div className="dv-stop"><span className="ic c"><Warehouse size={17} /></span><div><b>{hub.label}</b><small>TradeLink hub · drop all packages here</small></div></div>
+          : cur ? <div className="dv-stop"><span className="ic c"><Building2 size={17} /></span><div><b>{cur.name} office</b><small>{j.address}{cur.phone ? ` · ${cur.phone}` : ""}{j.dropoff ? "" : " · no map pin"}</small></div></div>
           : <div className="dv-stop"><span className="ic c"><Home size={17} /></span><div><b>{j.customer}</b><small>{j.address}{j.notes ? ` · ${j.notes}` : ""}</small></div></div>}
       </div>
+      {cur && (
+        <div className="dv-cr-box">
+          <b>Register this customer at the courier</b>
+          <div className="dv-cr-row"><span><small>Full name</small><strong>{j.customer}</strong></span><button type="button" aria-label="Copy name" onClick={() => copy(j.customer, "Name")}><Copy size={16} /></button></div>
+          {j.phone && <div className="dv-cr-row"><span><small>Phone</small><strong>{j.phone}</strong></span><button type="button" aria-label="Copy phone" onClick={() => copy(j.phone as string, "Phone")}><Copy size={16} /></button></div>}
+          <small>{cur.city ? `Going to ${cur.city}. ` : ""}The courier calls the customer for the address.</small>
+          {step === 4 && <label className="dv-cr-in">Courier tracking number (optional)<input value={track} maxLength={60} onChange={e => setTrack(e.target.value)} placeholder="From the courier receipt" /></label>}
+        </div>)}
       <p className="dv-muted"><Package size={14} style={{ verticalAlign: -2 }} /> {j.items}</p>
       {step <= 2 && c.ready && (c.ready[j.id]
         ? <p className="dv-ready on" role="status"><PackageCheck size={16} /> <span><b>Ready at {c.ready[j.id].supplier ?? "the supplier"}</b>{c.ready[j.id].note ? ` · ${c.ready[j.id].note}` : ""}</span></p>
@@ -131,8 +148,8 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
       {step >= 2 && req?.status !== "pending" && <button type="button" className="dv-cannot" disabled={c.busy} onClick={() => setSheet("cancel")}><MapPin size={15} /> Cannot deliver</button>}
 
       {drive && target && (
-        <DriveMode target={target} stopInfo={toCustomer ? (hub ? "Hub drop" : "Delivery") : multi ? `Pickup ${pickups.filter(x => x.status === "done").length + 1} of ${pickups.length}` : undefined} ref_={j.ref} fee={j.fee} phone={j.phone} here={c.here} hidden={sheet !== ""}
-          label={toCustomer ? (hub ? hub.label : j.customer) : (multi ? (nextStop?.label ?? "Pickup") : (j.supplier?.name ?? "Pickup"))} sub={toCustomer ? (hub ? "TradeLink hub" : j.address) : "Pickup point"}
+        <DriveMode target={target} stopInfo={toCustomer ? (hub ? "Hub drop" : cur ? "Courier office" : "Delivery") : multi ? `Pickup ${pickups.filter(x => x.status === "done").length + 1} of ${pickups.length}` : undefined} ref_={j.ref} fee={j.fee} phone={j.phone} here={c.here} hidden={sheet !== ""}
+          label={toCustomer ? (hub ? hub.label : cur ? `${cur.name} office` : j.customer) : (multi ? (nextStop?.label ?? "Pickup") : (j.supplier?.name ?? "Pickup"))} sub={toCustomer ? (hub ? "TradeLink hub" : cur ? "Courier office" : j.address) : "Pickup point"}
           onClose={() => setDrive(false)} onCannot={() => setSheet("cancel")}>{main}</DriveMode>
       )}
       {sheet === "reject" && <ReasonSheet title="Decline this delivery" hint="Why can't you take it?" cta="Decline delivery" busy={c.busy} onClose={() => setSheet("")}

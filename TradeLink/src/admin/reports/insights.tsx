@@ -13,9 +13,10 @@ export function prevArgs(r: Range): Args {
   const len = +r.to - +r.from;
   return { p_from: iso(new Date(+r.from - len)), p_to: iso(r.from) };
 }
-export function useMetric(metric: string, r: Range, args: Args) {
-  const cur = useRpc<Series>("report_series", { p_metric: metric, ...args, p_bucket: r.bucket, p_tz: TZ });
-  const prv = useRpc<Series>("report_series", { p_metric: metric, ...prevArgs(r), p_bucket: r.bucket, p_tz: TZ });
+export function useMetric(metric: string, r: Range, args: Args, fn = "report_series") {
+  const extra = fn === "report_series" ? { p_metric: metric } : {};
+  const cur = useRpc<Series>(fn, { ...extra, ...args, p_bucket: r.bucket, p_tz: TZ });
+  const prv = useRpc<Series>(fn, { ...extra, ...prevArgs(r), p_bucket: r.bucket, p_tz: TZ });
   const cv = useMemo(() => (cur.data || []).map(d => num(d.value)), [cur.data]);
   const pv = useMemo(() => (prv.data || []).map(d => num(d.value)), [prv.data]);
   return { cur, cv, pv, labels: (cur.data || []).map(d => lbl(d.bucket, r.bucket)), sum: cv.reduce((a, b) => a + b, 0), psum: pv.reduce((a, b) => a + b, 0) };
@@ -83,8 +84,8 @@ export function useInsight<T>(fn: string, args: Record<string, unknown>) {
   const missing = /could not find|does not exist|schema cache/i.test(q.error);
   return { ...q, missing };
 }
-export function Soft({ q, children }: { q: { data: unknown; error: string; loading: boolean; missing: boolean }; children: ReactNode }) {
-  if (q.missing) return <p className="ix-soft">This report turns on after the latest database update (0093) is run.</p>;
+export function Soft({ q, children, upd = "0093" }: { q: { data: unknown; error: string; loading: boolean; missing: boolean }; children: ReactNode; upd?: string }) {
+  if (q.missing) return <p className="ix-soft">This report turns on after the latest database update ({upd}) is run.</p>;
   if (q.loading && !q.data) return <Spin />;
   if (q.error) return <Err msg={q.error} />;
   return <>{children}</>;
@@ -168,7 +169,7 @@ export function Payments({ args }: { args: Args }) {
   );
 }
 
-function RankList({ rows, money = true, sub }: { rows: { name: string; v: number; note: string }[]; money?: boolean; sub?: string }) {
+export function RankList({ rows, money = true, sub }: { rows: { name: string; v: number; note: string }[]; money?: boolean; sub?: string }) {
   const max = Math.max(1, ...rows.map(r => r.v));
   return <ol className="ix-rank">{rows.map((r, i) => <li key={r.name + i}><i>{i + 1}</i><div><span>{r.name}</span><u style={{ width: `${(r.v / max) * 100}%` }} /></div><b>{money ? fmtMoney(r.v) : fmtN(r.v)}<small>{r.note}{sub}</small></b></li>)}</ol>;
 }
@@ -206,8 +207,8 @@ export function OrderSizes({ args }: { args: Args }) {
 }
 
 /** Big trend chart (this period vs the previous one) for the top of a tab. */
-export function TrendHero({ title, sub, metric, r, args, money, icon }: { title: string; sub: string; metric: string; r: Range; args: Args; money?: boolean; icon?: ReactNode }) {
-  const m = useMetric(metric, r, args);
+export function TrendHero({ title, sub, metric, r, args, money, icon, fn }: { title: string; sub: string; metric: string; r: Range; args: Args; money?: boolean; icon?: ReactNode; fn?: string }) {
+  const m = useMetric(metric, r, args, fn);
   return (
     <div className="ix-hero-wrap">
       <Panel title={title} sub={sub} icon={icon} right={<span className="ix-key"><i />This period<i className="p" />Previous</span>}>
