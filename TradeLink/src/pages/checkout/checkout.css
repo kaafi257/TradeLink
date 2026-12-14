@@ -206,3 +206,13 @@
 /* The rounded field shows the focus ring; hide the square outline on the input inside it */
 html .co-fields .co-f input,html .co-fields .co-f input:focus,html .co-fields .co-f input:focus-visible,html .co-fields .co-f select,html .co-fields .co-f select:focus,html .co-fields .co-f select:focus-visible{outline:0!important;outline-offset:0;box-shadow:none;border-radius:inherit}
 html .co-fields .co-f:focus-within{border-color:#0b6bb0;box-shadow:0 0 0 3px #0b6bb01f}
+
+/* Courier delivery */
+.co-f.co-addr{align-items:flex-start;padding-top:12px}
+.co-f.co-addr textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;color:inherit;resize:none}
+.co-note.co-courier{display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+.co-note.co-courier svg{flex:none;margin-top:2px}
+.co-courier-card{display:grid;gap:8px}
+.co-courier-card h2{display:flex;align-items:center;gap:8px;margin:0;font-size:16px}
+.co-courier-card p{margin:0}
+.co-pin[hidden]{display:none}

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { Link, useParams } from "react-router-dom";
 import { Check, ChevronRight, Copy, FileUp, Hash, Landmark, Loader2, Printer, Search, Truck, Wallet, BadgeCheck, StickyNote } from "lucide-react";
 import { useAuth } from "../../lib/auth";
-import { METHOD_LABEL, isTransfer, loadIdentity, myOrders, submitProof, trackOrder, uploadProof, type OrderView } from "../../lib/checkout";
+import { METHOD_LABEL, fetchOrderCourier, isTransfer, loadIdentity, myOrders, submitProof, trackOrder, uploadProof, type OrderCourier, type OrderView } from "../../lib/checkout";
 import { CoShell, StatusBanner, StatusPill, etb, when } from "./parts";
 
 const phoneKey = (n: string) => `tl-order-phone-${n}`;
@@ -47,6 +47,9 @@ export default function Order() {
   }, [number]);
 
   useEffect(() => { if (!authLoading) void load(); }, [authLoading, load, userId]);
+  // Courier orders (cities we send to with a partner courier company) show the courier and tracking number instead of the driver code.
+  const [courier, setCourier] = useState<OrderCourier>(null);
+  useEffect(() => { if (order && phone) void fetchOrderCourier(order.order_number, phone).then(setCourier).catch(() => setCourier(null)); }, [order?.order_number, order?.status, phone]); // eslint-disable-line react-hooks/exhaustive-deps
   // While we wait for the bank or the delivery, the page refreshes itself so the customer sees the confirmation.
   const waiting = order?.payment && ["pending", "submitted", "processing"].includes(order.payment.status);
   useEffect(() => { if (!waiting) return; const t = window.setInterval(() => void load(true), 30000); return () => window.clearInterval(t); }, [waiting, load]);
@@ -114,8 +117,9 @@ export default function Order() {
 
       {tracked && <SupplierProgress t={tracked} />}
       {split && tracked && <SplitDrops t={tracked} />}
-      {!split && order.status !== "cancelled" && <OrderCode number={order.order_number} phone={phone} deliveryStatus={order.delivery_status} />}
-      {!split && order.delivery_status && phone && <DriverTracker number={order.order_number} phone={phone} />}
+      {courier && order.status !== "cancelled" && <CourierCard c={courier} />}
+      {!split && !courier && order.status !== "cancelled" && <OrderCode number={order.order_number} phone={phone} deliveryStatus={order.delivery_status} />}
+      {!split && !courier && order.delivery_status && phone && <DriverTracker number={order.order_number} phone={phone} />}
 
       {p?.status === "paid" && <button type="button" className="btn outline co-print" onClick={() => window.print()}><Printer size={16} /> Download receipt</button>}
       {p?.status === "paid" && <Receipt order={order} />}
@@ -125,6 +129,20 @@ export default function Order() {
 }
 
 /** Pay → Confirm → Deliver, so the customer always sees where the order is. */
+const COURIER_STEPS: Record<string, string> = { to_hand_over: "We are preparing your order for the courier.", handed_over: "Handed to the courier company.", in_transit: "On its way to your city.", delivered: "Delivered." };
+/** Courier delivery: who has the parcel and the number to follow it with. */
+function CourierCard({ c }: { c: NonNullable<OrderCourier> }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <section className="co-card co-courier-card" aria-label="Courier delivery">
+      <h2><Truck size={18} aria-hidden="true" /> Courier delivery</h2>
+      <p>{COURIER_STEPS[c.status ?? "to_hand_over"]}</p>
+      {c.courier && <p className="co-note">Courier: <b>{c.courier}</b>{c.courierPhone ? <> · <a href={`tel:${c.courierPhone.replace(/[^\d+]/g, "")}`}>{c.courierPhone}</a></> : null}</p>}
+      {c.tracking && <button type="button" className="btn outline" onClick={() => { void navigator.clipboard?.writeText(c.tracking ?? "").then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }).catch(() => undefined); }}><Hash size={15} /> Tracking number {c.tracking} {copied ? "· copied" : <Copy size={14} />}</button>}
+    </section>
+  );
+}
+
 function Steps({ payment, delivery }: { payment: NonNullable<OrderView["payment"]>; delivery: string | null }) {
   const at = delivery === "in_transit" || delivery === "delivered" || payment.status === "paid" ? 2 : ["submitted", "processing"].includes(payment.status) ? 1 : 0;
   const icons = [<Wallet key="a" size={16} />, <BadgeCheck key="b" size={16} />, <Truck key="c" size={16} />];
