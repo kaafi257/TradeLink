@@ -1,3 +1,4 @@
+import { baseUnit, tiersOf, unitAt, useOfferExtras } from "../../lib/offers";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PAGE_SLUGS, cleanUrl, useSiteSettings } from "../../lib/siteSettings";
 import { Mail, Phone, ArrowRight, Building2, Check, MapPin, ChevronRight, ClipboardList, Clock, Download, Eye, Flame, Headphones, Heart, LogIn, Menu, Package, Plus, Search, ShoppingBag, Store, Sparkles, Tag, Trash2, User, Briefcase, X, Layers, MessageCircle, ArrowUpDown, ChevronDown, ChevronUp, SlidersHorizontal, Star } from "lucide-react";
@@ -717,6 +718,8 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
   const moq = Math.max(1, Number(p.min_order_quantity) || 1);
   const startQty = shelf.mode === "business" ? moq : 1;
   const [qty, setQty] = useState(startQty);
+  const { tiers } = useOfferExtras();
+  const myTiers = shelf.mode === "individual" ? tiersOf(p.id, tiers) : [];
   const out = p.stock_status === "out";
   const more = shelf.products.filter(x => x.id !== p.id && x.category_id && x.category_id === p.category_id).slice(0, 8);
   const stockText = p.stock_status === "in" ? "In stock" : p.stock_status === "low" ? "Few left" : out ? "Out of stock" : "";
@@ -741,6 +744,15 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
           {p.brand && <p className="mk-brand">Brand: <b>{p.brand}</b></p>}
           {(() => { const { now, was } = priceOf(p); return shelf.mode === "individual" && now !== null && was !== null ? <p className="mk-save"><s>{money(was)}</s><b>-{Math.round((1 - now / was) * 100)}%</b> You save {money(was - now)}</p> : null; })()}
           <div className="mk-row"><Price p={p} mode={shelf.mode} />{shelf.mode === "individual" && <small className="mk-per">per {p.unit}</small>}</div>
+          {myTiers.length > 0 && baseUnit(p) > 0 && (
+            <div className="mk-tiers" role="group" aria-label="Buy more, save more">
+              <b>Buy more, save more</b>
+              {[{ min_qty: 1, unit_price: baseUnit(p), label: null as string | null }, ...myTiers].map((t, i, arr) => {
+                const next = arr[i + 1]; const on = unitAt(p, qty, tiers) === Math.min(baseUnit(p), t.unit_price) && qty >= t.min_qty && (!next || qty < next.min_qty);
+                return <button type="button" key={t.min_qty} className={on ? "on" : ""} onClick={() => setQty(Math.max(startQty, t.min_qty))}>
+                  <span>{t.label ? `${t.label} · ` : ""}{next ? `${t.min_qty} to ${next.min_qty - 1}` : `${t.min_qty}+`} {p.unit}</span><span>{money(t.unit_price)}</span></button>;
+              })}
+            </div>)}
           {p.description && <p className="mk-desc">{p.description}</p>}
           <RateBox key={p.id} p={p} shelf={shelf} />
           <div className="mk-facts">

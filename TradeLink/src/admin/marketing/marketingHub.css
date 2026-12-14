@@ -334,3 +334,18 @@ a.sm-page:hover{border-color:#b9c7d6;background:#f8fafc}.sm-page.off{opacity:.55
 .mt-guard p{margin:0;display:grid;gap:2px}.mt-guard p b{font:700 13.5px Manrope,sans-serif;color:#0b2a4a}.mt-guard small{color:#6b7c9c;font-weight:600;font-size:12.5px}
 .mt-guard.bad{background:#fff4f2;box-shadow:0 0 0 1px #f5cfc9 inset}.mt-guard.bad h3,.mt-guard.bad p b,.mt-guard.bad small{color:#9a2418}
 @media(max-width:900px){.mt-cards{grid-template-columns:1fr 1fr}.mt-three{grid-template-columns:1fr}}
+
+/* MR3 quantity prices + groups */
+.tr-list,.tr-pick{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tr-list li{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:#f5f9ff}
+.tr-ic{width:38px;height:38px;border-radius:12px;background:#eaf3ff;color:#1479c2;display:grid;place-items:center;flex:none}
+.tr-tx{display:grid;gap:2px;flex:1;min-width:0}.tr-tx b{font:800 14px Manrope,sans-serif;color:#0b2a4a}.tr-tx small{color:#6b7c9c;font-weight:600;font-size:12.5px}
+.tr-pick button{width:100%;display:flex;justify-content:space-between;gap:10px;padding:12px;border-radius:12px;border:1px solid #d5deeb;background:#fff;cursor:pointer;text-align:left}
+.tr-pick small{color:#6b7c9c}
+.tr-warn{display:flex;gap:8px;align-items:flex-start;background:#fff4f2;color:#9a2418;border-radius:12px;padding:10px;font-weight:700;font-size:13px;margin:0}
+.mt-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mt-group{background:#f5f9ff;border-radius:16px;padding:14px;display:grid;gap:4px;justify-items:start}
+.mt-group .gi{width:36px;height:36px;border-radius:11px;background:#eaf3ff;color:#1479c2;display:grid;place-items:center}
+.mt-group b{font:800 24px Manrope,sans-serif;color:#0b2a4a}.mt-group small{font-weight:700;color:#6b7c9c}
+.mt-group button{margin-top:6px;border:0;background:none;color:#1479c2;font:700 13px Manrope,sans-serif;cursor:pointer;padding:0}
+@media(max-width:700px){.mt-groups{grid-template-columns:1fr}}

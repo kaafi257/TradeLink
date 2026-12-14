@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowUpRight, BarChart3, CalendarClock, Gauge, Image as ImageIcon, Plus, PenLine, Settings2, Megaphone, MessageCircle, Send, Share2, Star, Ticket, Users, Zap } from "lucide-react";
+import { ArrowUpRight, BarChart3, Layers, CalendarClock, Gauge, Image as ImageIcon, Plus, PenLine, Settings2, Megaphone, MessageCircle, Send, Share2, Star, Ticket, Users, Zap } from "lucide-react";
 import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { useLoad } from "../suite";
@@ -14,17 +14,20 @@ import Broadcast from "./Broadcast";
 import FlashSales from "./FlashSales";
 import Results from "./Results";
 import Today from "./Today";
+import Tiers from "./Tiers";
+import { GROUPS, useCounts } from "./groups";
 import { STATUS, postWhen, type Post } from "./socialShared";
 import "../pages/orders.css";
 import "../pages/marketing.css";
 import "./marketingHub.css";
 
-type View = "overview" | "banner" | "campaigns" | "flash" | "results" | "audience" | "broadcast" | "social" | "reviews" | "messages";
+type View = "overview" | "banner" | "campaigns" | "flash" | "tiers" | "results" | "audience" | "broadcast" | "social" | "reviews" | "messages";
 const VIEWS: { id: View; label: string; icon: typeof Gauge; manage?: boolean }[] = [
   { id: "overview", label: "Overview", icon: Gauge },
   { id: "campaigns", label: "Campaigns & coupons", icon: Ticket },
   { id: "banner", label: "Homepage banner", icon: ImageIcon },
   { id: "flash", label: "Flash sales", icon: Zap },
+  { id: "tiers", label: "Quantity prices", icon: Layers },
   { id: "results", label: "Results", icon: BarChart3, manage: true },
   { id: "audience", label: "Audience", icon: Users, manage: true },
   { id: "broadcast", label: "Broadcast", icon: Send, manage: true },
@@ -35,7 +38,7 @@ const VIEWS: { id: View; label: string; icon: typeof Gauge; manage?: boolean }[]
 
 const SECTIONS: { title: string; ids: View[] }[] = [
   { title: "Start", ids: ["overview"] },
-  { title: "Promote", ids: ["campaigns", "banner", "flash", "broadcast"] },
+  { title: "Promote", ids: ["campaigns", "banner", "flash", "tiers", "broadcast"] },
   { title: "Social", ids: ["social", "audience"] },
   { title: "Learn", ids: ["results", "reviews"] },
   { title: "Customers", ids: ["messages"] },
@@ -83,6 +86,7 @@ export default function MarketingHub() {
           {view === "campaigns" && <Marketing embedded />}
           {view === "banner" && <CampaignScenes canEdit={edit} />}
           {view === "flash" && <FlashSales edit={edit} openCampaigns={() => setView("campaigns")} />}
+          {view === "tiers" && <Tiers edit={edit} />}
           {view === "results" && edit && <Results />}
           {view === "audience" && edit && <Audience />}
           {view === "broadcast" && edit && <Broadcast />}
@@ -135,6 +139,7 @@ function Overview({ go, edit }: { go: (v: View) => void; edit: boolean }) {
           {planned.slice(0, 5).map(p => <li key={p.id}><b>{p.title}</b><small>{postWhen(p.scheduled_at)}</small><span className={`chip ${STATUS[p.status].tone}`}>{STATUS[p.status].label}</span></li>)}
         </ul>}
       </section>
+      {edit && <GroupsStrip go={go} />}
       <div className="mh-quick"><span>Quick actions</span>
         <div className="mh-qgrid">
           {edit && <button onClick={() => go("campaigns")}><i style={{ background: "linear-gradient(135deg,#2970ff,#7a5af8)" }}><Plus size={18} /></i><b>New campaign</b><small>Offer or coupon</small></button>}
@@ -144,5 +149,20 @@ function Overview({ go, edit }: { go: (v: View) => void; edit: boolean }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** The customer groups, built from real orders, with a shortcut to message each one. */
+function GroupsStrip({ go }: { go: (v: View) => void }) {
+  const counts = useCounts();
+  return (
+    <section className="mh-card">
+      <header><div><h2>Customer groups</h2><small>Fill themselves from real orders</small></div><button className="mh-btn" onClick={() => go("audience")}>See people</button></header>
+      <div className="mt-groups">
+        {GROUPS.filter(g => g.key !== "all").map(g => (
+          <div key={g.key} className="mt-group"><span className="gi"><g.icon size={18} /></span><b>{counts.data ? counts.data[g.key] : "–"}</b><small>{g.label}</small>
+            <button onClick={() => go("broadcast")}>Message</button></div>))}
+      </div>
+    </section>
   );
 }

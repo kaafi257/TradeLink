@@ -427,3 +427,13 @@ html .public-site .lp-deals>.lp-deal:not(.nopic) .badge{left:14px;top:14px;paddi
 html .public-site .tl-card.tl-card{box-shadow:0 1px 2px #0b1f3a14,0 8px 18px -10px #0b1f3a40;transition:box-shadow .2s,transform .2s}
 @media(hover:hover){html .public-site .tl-card.tl-card:hover{box-shadow:0 2px 4px #0b1f3a1a,0 16px 28px -12px #0b1f3a59;transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){html .public-site .tl-card.tl-card{transition:none}html .public-site .tl-card.tl-card:hover{transform:none}}
+
+/* quantity prices + flash progress */
+.mk-tiers{display:grid;gap:6px;margin:10px 0}
+.mk-tiers>b{font:800 14px Manrope,sans-serif;color:#0b2a4a}
+.mk-tiers button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:0;background:#eaf3ff;color:#0b2a4a;font:700 13px Manrope,sans-serif;cursor:pointer}
+.mk-tiers button.on{background:#1479c2;color:#fff}
+html .public-site .lp-deals>.lp-deal .lp-sold{position:absolute;left:10px;right:10px;top:46px;display:grid;gap:3px;padding:0;z-index:2;text-shadow:0 1px 3px #0008}
+.lp-sold i{height:7px;border-radius:9px;background:#ffffff40;overflow:hidden;display:block}
+.lp-sold u{display:block;height:100%;background:#7cc4f5;border-radius:9px;text-decoration:none}
+.lp-sold em{font:700 11.5px Manrope,sans-serif;font-style:normal;color:#fff}

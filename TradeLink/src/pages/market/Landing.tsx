@@ -1,3 +1,4 @@
+import { useOfferExtras } from "../../lib/offers";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { ArrowRight, BadgePercent, Check, ChevronLeft, ChevronRight, FileText, Gift, Percent, Zap, Mail, Package, Send, ShieldCheck, Star, Store, Tag, Truck, Phone } from "lucide-react";
 import { IconFor } from "../../lib/icons";
@@ -117,6 +118,7 @@ export function PromoBanners({ offerCount, offerPct, onOffers, onQuote, onSuppli
 export function LivePromos({ items, supplierName, scopeText, onOpen, imageOf }: { items: PublicPromo[]; supplierName: (id: string | null) => string | undefined; scopeText: (p: PublicPromo) => string; onOpen: (p: PublicPromo) => void; imageOf?: (p: PublicPromo) => string | undefined }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(t); }, []);
+  const { flash } = useOfferExtras();
   const list = [...items].sort((a, b) => Number(b.show_banner) - Number(a.show_banner) || (a.ends_at ?? "9").localeCompare(b.ends_at ?? "9")).slice(0, 6);
   if (list.length === 0) return null;
   return (
@@ -133,6 +135,7 @@ export function LivePromos({ items, supplierName, scopeText, onOpen, imageOf }: 
                 <span className="badge">{offerText(p)}</span>
                 {left && <span className={`left${p.kind === "flash" ? " hot" : ""}`}>{left}</span>}
                 <span className="cap"><b>{scopeText(p) || p.name}</b></span>
+                {(() => { const f = flash.find(x => x.promotion_id === p.id); if (!f || f.stock_limit <= 0) return null; const sold = Math.min(f.sold, f.stock_limit); return <span className="lp-sold" role="img" aria-label={`Sold ${sold} of ${f.stock_limit}`}><i><u style={{ width: `${Math.max(4, (sold / f.stock_limit) * 100)}%` }} /></i><em>Sold {Math.round(sold)} of {f.stock_limit}</em></span>; })()}
               </button>
             );
           })}

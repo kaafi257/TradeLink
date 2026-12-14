@@ -1,3 +1,4 @@
+import { unitAt, useOfferExtras } from "../../lib/offers";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Banknote, ChevronDown, ChevronUp, Landmark, Loader2, Mail, MapPin, MessageSquare, Minus, Package, Phone, Plus, Smartphone, Trash2, Truck, ShoppingBag, User, Wallet } from "lucide-react";
@@ -18,12 +19,9 @@ const PAY_HINT: Record<PayMethod, string> = {
   cod: "Pay the driver in cash on arrival.",
 };
 
-const unitPrice = (p: PublicProduct) => {
-  const r = Number(p.retail_price ?? 0), s = Number(p.sale_price ?? 0);
-  return s > 0 && r > 0 && s < r ? s : r;
-};
 
 export default function Checkout() {
+  const { tiers } = useOfferExtras();
   const navigate = useNavigate();
   const { session } = useAuth();
   const [items, setItems] = useState<CheckoutItem[]>(() => loadCheckoutCart());
@@ -80,7 +78,8 @@ export default function Checkout() {
   const byId = useMemo(() => new Map(products.map(p => [p.id, p])), [products]);
   const lines = items.map(i => ({ ...i, p: byId.get(i.product_id) })).filter((l): l is typeof l & { p: PublicProduct } => !!l.p);
   const missing = items.length - lines.length;
-  const sub = lines.reduce((s, l) => s + unitPrice(l.p) * l.quantity, 0);
+  const unitPrice = (p: PublicProduct, q: number) => unitAt(p, q, tiers);
+  const sub = lines.reduce((s, l) => s + unitPrice(l.p, l.quantity) * l.quantity, 0);
   const flat = !opts ? 0 : opts.free_delivery_over !== null && sub >= opts.free_delivery_over ? 0 : opts.delivery_fee;
   const fee = quote ? quote.fee : flat;
   const cartKey = lines.map(l => `${l.product_id}:${l.quantity}`).join(",");
@@ -99,7 +98,7 @@ export default function Checkout() {
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartKey, cityPick.city, cityPick.zone, needZone, where?.lat, where?.lng]);
-  const saved = lines.reduce((s, l) => { const r = Number(l.p.retail_price ?? 0); return s + Math.max(0, r - unitPrice(l.p)) * l.quantity; }, 0);
+  const saved = lines.reduce((s, l) => { const r = Number(l.p.retail_price ?? 0); return s + Math.max(0, r - unitPrice(l.p, l.quantity)) * l.quantity; }, 0);
   const setQty = (id: string, q: number) => setItems(it => it.map(i => (i.product_id === id ? { ...i, quantity: Math.max(1, Math.min(99, q)) } : i)));
   const remove = (id: string) => setItems(it => it.filter(i => i.product_id !== id));
   const none = !opts || (!opts.bank && !opts.cod && !opts.telebirr && !opts.ebirr);
@@ -170,13 +169,13 @@ export default function Checkout() {
             {showItems && lines.map(l => (
               <div className="co-line" key={l.product_id}>
                 <span className="co-th">{l.p.image_url ? <img src={l.p.image_url} alt="" /> : <Package />}</span>
-                <div className="co-nm"><b>{l.p.name}</b><small>{etb(unitPrice(l.p))} / {l.p.unit}</small></div>
+                <div className="co-nm"><b>{l.p.name}</b><small>{etb(unitPrice(l.p, l.quantity))} / {l.p.unit}</small></div>
                 <div className="co-qty" role="group" aria-label={`Quantity of ${l.p.name}`}>
                   <button type="button" aria-label="Less" disabled={l.quantity <= 1} onClick={() => setQty(l.product_id, l.quantity - 1)}><Minus size={15} /></button>
                   <output>{l.quantity}</output>
                   <button type="button" aria-label="More" onClick={() => setQty(l.product_id, l.quantity + 1)}><Plus size={15} /></button>
                 </div>
-                <b className="co-sub">{etb(unitPrice(l.p) * l.quantity)}</b>
+                <b className="co-sub">{etb(unitPrice(l.p, l.quantity) * l.quantity)}</b>
                 <button type="button" className="co-x" aria-label={`Remove ${l.p.name}`} onClick={() => remove(l.product_id)}><Trash2 size={16} /></button>
               </div>
             ))}
