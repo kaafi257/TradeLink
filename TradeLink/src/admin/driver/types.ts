@@ -3,6 +3,7 @@ export type Job = {
   id: string; ref: string; status: "assigned" | "in_transit"; customer: string; phone: string | null; address: string; notes: string | null;
   accepted: boolean; pickedUp: boolean; fee: number | null; createdAt: string; items: string;
   supplier: (Pt & { name: string }) | null; dropoff: Pt | null;
+  courier?: { name: string; phone: string | null; office: string | null; tracking: string | null; city: string | null } | null;
 };
 export type Mine = { online: boolean; vehicle: string; jobs: Job[] };
 export type Earn = { today: { amount: number; count: number }; week: { amount: number; count: number }; month: { amount: number; count: number }; unpriced: number; days: { day: string; amount: number; count: number }[] };
