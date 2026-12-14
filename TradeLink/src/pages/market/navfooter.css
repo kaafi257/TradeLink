@@ -465,3 +465,8 @@ html .public-site .lp-slide{height:auto;min-height:0;aspect-ratio:auto;backgroun
 html .public-site .lp-slide picture{aspect-ratio:auto;background:transparent;width:100%}
 html .public-site .lp-slide img{width:100%;height:auto;max-height:340px;object-fit:cover;display:block}
 html .public-site .lp-slide .lp-cap{width:100%;box-sizing:border-box}
+
+/* Promotion panels: each one is its own card in a row, partly showing the next so it is clear you can swipe */
+html .public-site .lp-track{gap:12px;border-radius:0;scroll-padding-left:2px;padding:2px 2px 8px}
+html .public-site .lp-slide{flex:0 0 86%;scroll-snap-align:start;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 6px 18px -10px #0b1f3a66;align-self:flex-start}
+@media (min-width:700px){html .public-site .lp-slide{flex-basis:56%}}
