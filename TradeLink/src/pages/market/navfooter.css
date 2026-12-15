@@ -477,3 +477,8 @@ html .public-site .lp-slide[data-size="medium"] img{height:230px;max-height:none
 html .public-site .lp-slide[data-size="large"] img{height:340px;max-height:none}
 html .public-site .lp-slide[data-fit="whole"] img{object-fit:contain;background:#eef3f8}
 html .public-site .lp-slide[data-fit="fill"] img{object-fit:cover}
+
+/* Promotion panels show the picture only: no caption strip, no button */
+html .public-site .lp-slide .lp-cap{display:none}
+html .public-site .lp-slide img{max-height:none}
+html .public-site .lp-slide:not([data-size]) img{height:auto}
