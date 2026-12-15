@@ -1,4 +1,4 @@
-/* TradeLink marketplace homepage: white and soft grey, navy type, sky-blue accent. Scoped to .public-site. */
+/* SuqLink marketplace homepage: white and soft grey, navy type, sky-blue accent. Scoped to .public-site. */
 .public-site{--mk-ink:#0e2a40;--mk-mute:#5a6d80;--mk-line:#e3e9f0;--mk-soft:#f3f6f9;--mk-sky:#1479c2;--mk-sky2:#3aa0e6;background:#f7f9fb}
 .mk-wrap{max-width:1240px;margin:0 auto;padding-inline:clamp(14px,3.4vw,40px)}
 .mk-block{padding-block:clamp(18px,3vw,30px)}

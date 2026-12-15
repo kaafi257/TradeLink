@@ -27,7 +27,7 @@ export function useTrackOrder(number: string, phone: string, active: boolean) {
   return t;
 }
 
-const SUP: Record<string, string> = { preparing: "Preparing", ready: "Ready for the driver", picked_up: "Collected", at_hub: "At the TradeLink hub", delivered: "Delivered" };
+const SUP: Record<string, string> = { preparing: "Preparing", ready: "Ready for the driver", picked_up: "Collected", at_hub: "At the SuqLink hub", delivered: "Delivered" };
 const STAGE: Record<string, string> = { assigned: "Driver assigned", accepted: "Driver accepted", picked_up: "Collected, starting soon", on_the_way: "On the way", delivered: "Delivered" };
 
 /** Which supplier is where. Shown whenever an order has more than one supplier. */

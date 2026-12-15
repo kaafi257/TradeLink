@@ -3,7 +3,7 @@ import { Building2, MapPin, Plus, Power } from "lucide-react";
 import { callRpc, ErrorNote, useAction, useLoad } from "../suite";
 import type { City } from "./cities";
 
-/** Owner / manager: the cities TradeLink delivers in and the optional areas inside them. Nothing is ever deleted, only switched off. */
+/** Owner / manager: the cities SuqLink delivers in and the optional areas inside them. Nothing is ever deleted, only switched off. */
 export default function CitiesPanel({ onChanged }: { onChanged: () => void }) {
   const list = useLoad(() => callRpc<City[]>("ops_cities"), []);
   const { busy, run } = useAction();

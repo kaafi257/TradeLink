@@ -8,7 +8,7 @@ import { Spinner, dateOf, money, useLoad } from "./ops";
 type Row = { id: string; amount: number; method: string; reference: string | null; note: string | null; paid_at: string };
 const METHOD: Record<string, string> = { bank_transfer: "Bank transfer", mobile_money: "Mobile money", cash: "Cash" };
 
-/** Money TradeLink has paid to this supplier. Rows are visible to this supplier only (row-level security). */
+/** Money SuqLink has paid to this supplier. Rows are visible to this supplier only (row-level security). */
 export default function Payments() {
   const { supplier } = useSupplier();
   const [rc, setRc] = useState<PayoutRec | null>(null);
@@ -30,15 +30,15 @@ export default function Payments() {
   return (
     <div className="sp-dash">
       <section className="dh">
-        <div className="dh-top"><small>Payments from TradeLink</small><h2>{money(data.paid)}</h2></div>
+        <div className="dh-top"><small>Payments from SuqLink</small><h2>{money(data.paid)}</h2></div>
         <div className="dh-kpis">
-          {data.earned != null && <div><small>Total earned</small><b>{money(data.earned)}</b><em>After TradeLink commission</em></div>}
-          {owed != null && <div><small>Still to be paid</small><b>{money(owed)}</b><em>{owed > 0 ? "TradeLink pays after verification" : "Nothing owed"}</em></div>}
+          {data.earned != null && <div><small>Total earned</small><b>{money(data.earned)}</b><em>After SuqLink commission</em></div>}
+          {owed != null && <div><small>Still to be paid</small><b>{money(owed)}</b><em>{owed > 0 ? "SuqLink pays after verification" : "Nothing owed"}</em></div>}
           <div><small>Payments received</small><b>{data.rows.length}</b><em>Each has a receipt</em></div>
         </div>
       </section>
       <section className="sp-card"><div className="sp-card-head"><h3>Payment history</h3></div>
-        {data.rows.length === 0 ? <p className="sp-empty small"><Inbox size={20} /> No payments yet. When TradeLink pays you, it appears here with a receipt.</p> : (
+        {data.rows.length === 0 ? <p className="sp-empty small"><Inbox size={20} /> No payments yet. When SuqLink pays you, it appears here with a receipt.</p> : (
           <ul className="sp-rows pay">{data.rows.map(r => (
             <li key={r.id}><div className="pay-row">
               <span className="pay-ic"><ArrowUpFromLine size={18} /></span>

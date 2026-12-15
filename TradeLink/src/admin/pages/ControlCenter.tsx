@@ -62,7 +62,7 @@ function ActAs() {
   );
 }
 
-/** Super admin only: one place that shows every TradeLink site with its real, live numbers. */
+/** Super admin only: one place that shows every SuqLink site with its real, live numbers. */
 export default function ControlCenter(): ReactNode {
   const { products, industries, categories, orders, quotes, staff, deliveries, newQuoteCount, loading } = useAdmin();
   const L = <T,>(v: T): T | null => (loading ? null : v);   // show a dash while the data is still loading, never a false zero
@@ -122,7 +122,7 @@ export default function ControlCenter(): ReactNode {
     <div className="cc">
       <div className="cc-head">
         <span className="cc-ic big"><Box size={22} /></span>
-        <div><h2>Control Center</h2><p>Every TradeLink site, live. Open a site or jump into its settings.</p></div>
+        <div><h2>Control Center</h2><p>Every SuqLink site, live. Open a site or jump into its settings.</p></div>
       </div>
       <ActAs />
       <div className="cc-grid">{sites.map(s => <Card key={s.key} s={s} on={s.sw ? map[s.sw]?.enabled !== false : true} busy={busy === s.sw} toggle={() => s.sw && void flip(s.sw, s.name, map[s.sw]?.enabled !== false)} />)}</div>

@@ -57,12 +57,12 @@ export default function Promotions() {
   const cact = (id: string, action: string, done: string) => go(() => rpc("coupon_action", { p_id: id, p_action: action }), done);
 
   const promoActions = (r: Promo) => {
-    if (r.owner !== "supplier") return <small className="sp-muted">Run by TradeLink on your products</small>;
+    if (r.owner !== "supplier") return <small className="sp-muted">Run by SuqLink on your products</small>;
     return (
       <>
         {r.status === "draft" && <>
           <button className="sp-btn line" onClick={() => setPromoForm(r)}><Pencil size={14} /> Edit</button>
-          <button className="sp-btn primary" disabled={busy} onClick={() => void act(r.id, "submit", "Sent to TradeLink for approval.")}><Send size={14} /> Submit</button>
+          <button className="sp-btn primary" disabled={busy} onClick={() => void act(r.id, "submit", "Sent to SuqLink for approval.")}><Send size={14} /> Submit</button>
           <button className="sp-icon" aria-label="Delete draft" disabled={busy} onClick={() => void act(r.id, "delete", "Draft deleted.")}><Trash2 size={16} /></button>
         </>}
         {r.status === "pending" && <button className="sp-btn line" disabled={busy} onClick={() => void act(r.id, "withdraw", "Withdrawn. It is a draft again.")}><Undo2 size={14} /> Withdraw</button>}
@@ -72,7 +72,7 @@ export default function Promotions() {
           <button className="sp-btn line" disabled={busy} onClick={() => void act(r.id, "end", "Ended.")}><Square size={14} /> End</button>
         </>}
         {r.status === "paused" && (r.paused_by === "store"
-          ? <small className="sp-muted">Paused by TradeLink</small>
+          ? <small className="sp-muted">Paused by SuqLink</small>
           : <><button className="sp-btn primary" disabled={busy} onClick={() => void act(r.id, "resume", "Resumed.")}><Play size={14} /> Resume</button>
               <button className="sp-btn line" disabled={busy} onClick={() => void act(r.id, "end", "Ended.")}><Square size={14} /> End</button></>)}
       </>
@@ -82,7 +82,7 @@ export default function Promotions() {
     <>
       {c.approval === "draft" && <>
         <button className="sp-btn line" onClick={() => setCouponForm(c)}><Pencil size={14} /> Edit</button>
-        <button className="sp-btn primary" disabled={busy} onClick={() => void cact(c.id, "submit", "Sent to TradeLink for approval.")}><Send size={14} /> Submit</button>
+        <button className="sp-btn primary" disabled={busy} onClick={() => void cact(c.id, "submit", "Sent to SuqLink for approval.")}><Send size={14} /> Submit</button>
       </>}
       {c.approval === "pending" && <button className="sp-btn line" disabled={busy} onClick={() => void cact(c.id, "withdraw", "Withdrawn. It is a draft again.")}><Undo2 size={14} /> Withdraw</button>}
       {c.approval === "approved" && <button className="sp-btn line" disabled={busy} onClick={() => void cact(c.id, c.active ? "pause" : "resume", c.active ? "Coupon paused." : "Coupon is live again.")}><Power size={14} /> {c.active ? "Pause" : "Resume"}</button>}
@@ -109,9 +109,9 @@ export default function Promotions() {
             {STATUS_ORDER.filter(st => counts.get(st)).map(st => <button key={st} className={filter === st ? "on" : ""} onClick={() => setFilter(st)}>{STATUS_LABEL[st]} <i>{counts.get(st)}</i></button>)}
           </div>
         )}
-        {shown.length === 0 ? <div className="pm-empty"><Megaphone size={26} />{rows.length ? "No campaign has that status." : "No campaigns yet. Make a discount for your store or one product, then send it to TradeLink for approval."}</div>
+        {shown.length === 0 ? <div className="pm-empty"><Megaphone size={26} />{rows.length ? "No campaign has that status." : "No campaigns yet. Make a discount for your store or one product, then send it to SuqLink for approval."}</div>
           : <div className="pm-grid">{shown.map(r => <CampaignCard key={r.id} p={r} scopeText={scopeText(r)} result={pr.get(r.id)} actions={promoActions(r)} />)}</div>}
-        <p className="sp-muted" style={{ marginTop: 14 }}><CheckCircle2 size={13} style={{ verticalAlign: "-2px" }} /> Campaigns go live only after TradeLink approves them. Sales change the retail price shown on the marketplace; wholesale prices are never touched.</p>
+        <p className="sp-muted" style={{ marginTop: 14 }}><CheckCircle2 size={13} style={{ verticalAlign: "-2px" }} /> Campaigns go live only after SuqLink approves them. Sales change the retail price shown on the marketplace; wholesale prices are never touched.</p>
       </> : <>
         {crow.length === 0 ? <div className="pm-empty"><Ticket size={26} />No coupons yet. A coupon takes money off your items when a customer enters the code on a request.</div>
           : <div className="pm-grid">{crow.map(c => <CouponCard key={c.id} c={c} used={cr.get(c.id)?.uses} result={cr.get(c.id)} actions={couponActions(c)} />)}</div>}

@@ -36,7 +36,7 @@ export default function Dashboard() {
     const { data, error } = await requireSupabase().rpc("supplier_dashboard", { p_tz: TZ });
     if (error) throw error; return data as Dash;
   });
-  // Marketplace sales of this supplier's products with TradeLink's commission taken off, and what TradeLink has paid out (rows are visible to this supplier only).
+  // Marketplace sales of this supplier's products with SuqLink's commission taken off, and what SuqLink has paid out (rows are visible to this supplier only).
   const { data: earn } = useLoad(async () => {
     const db = requireSupabase();
     const [c, p] = await Promise.all([

@@ -138,7 +138,7 @@ export function TradeHeader({ shelf, suppliers, wishCount, requestCount, signedI
     <header className={`tl-head${solid ? " solid" : ""}`}>
       <div className="tl-wrap tl-head-in">
         <button className="tl-act tl-burger" onClick={openMenu} aria-label="Categories" aria-expanded={menuOpen}><Menu size={22} /></button>
-        <a href="#top" className="tl-logo" aria-label="TradeLink home" onClick={e => { e.preventDefault(); nav("top"); }}><Brand /></a>
+        <a href="#top" className="tl-logo" aria-label="SuqLink home" onClick={e => { e.preventDefault(); nav("top"); }}><Brand /></a>
         <div className="tl-search">
           <form role="search" onSubmit={submit}>
             <ScopeMenu value={scope} onChange={setScope} items={shelf.industries.map(i => ({ id: i.id, name: i.name }))} />
@@ -510,7 +510,7 @@ export function RfqModal({ products, industries, categories, catOf, onClose }: {
             <ul><li><Package size={16} />Pick a product</li><li><Tag size={16} />Enter quantity and details</li><li><Check size={16} />Get a price from the team</li></ul>
           </div>
           {done ? (
-            <div className="done"><Check size={44} /><h3>Request received</h3><p>Your reference is <b>{done}</b>. The TradeLink team will contact you shortly.</p>{couponMsg && <p role="status"><b>{couponMsg}</b></p>}<button onClick={() => { setDone(""); setPid(""); setQty(""); setCoupon(""); setCouponMsg(""); setF({ name: "", phone: "", email: "", location: "", notes: "", website: "" }); }}>New request</button></div>
+            <div className="done"><Check size={44} /><h3>Request received</h3><p>Your reference is <b>{done}</b>. The SuqLink team will contact you shortly.</p>{couponMsg && <p role="status"><b>{couponMsg}</b></p>}<button onClick={() => { setDone(""); setPid(""); setQty(""); setCoupon(""); setCouponMsg(""); setF({ name: "", phone: "", email: "", location: "", notes: "", website: "" }); }}>New request</button></div>
           ) : (
             <form onSubmit={submit}>
               <div className="g2">

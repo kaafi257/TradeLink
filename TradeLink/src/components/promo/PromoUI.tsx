@@ -104,7 +104,7 @@ export function PlacementPanel({ media, featured }: { media: string | null | und
 
 const BTN: Record<"admin" | "supplier", Btn> = { admin: { primary: "btn green", line: "btn outline" }, supplier: { primary: "sp-btn primary", line: "sp-btn line" } };
 
-/** The campaign form, shared by TradeLink staff and suppliers. A supplier can only cover its own store or one of its own products. */
+/** The campaign form, shared by SuqLink staff and suppliers. A supplier can only cover its own store or one of its own products. */
 export function CampaignForm({ role, initial, products, categories = [], suppliers = [], onDone, onCancel }: {
   role: "admin" | "supplier"; initial?: Promo | null; products: (Opt & { retail?: boolean })[]; categories?: Opt[]; suppliers?: Opt[]; onDone: (id: string) => void; onCancel: () => void;
 }) {
@@ -288,7 +288,7 @@ export function CouponForm({ role, initial, onDone, onCancel }: { role: "admin" 
         <label>Valid from<input type="datetime-local" value={f.starts} onChange={e => set("starts", e.target.value)} /></label>
         <label>Valid until<input type="datetime-local" value={f.ends} onChange={e => set("ends", e.target.value)} /></label>
       </div>
-      <p className="pm-hint">{role === "supplier" ? "A coupon from a supplier only takes money off that supplier's items, after TradeLink approves it. " : ""}A customer is a phone number. New customers have no earlier order; returning customers have at least one. The discount is applied automatically when the request is priced, and never on items that already have a Buy X Get Y offer.</p>
+      <p className="pm-hint">{role === "supplier" ? "A coupon from a supplier only takes money off that supplier's items, after SuqLink approves it. " : ""}A customer is a phone number. New customers have no earlier order; returning customers have at least one. The discount is applied automatically when the request is priced, and never on items that already have a Buy X Get Y offer.</p>
       {err && <p className="pm-err" role="alert">{err}</p>}
       <div className="pm-foot"><button type="button" className={BTN[role].line} onClick={onCancel}>Cancel</button><button className={BTN[role].primary} disabled={busy}>{busy ? "Saving…" : initial ? "Save changes" : "Save draft"}</button></div>
     </form>

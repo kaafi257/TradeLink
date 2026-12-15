@@ -63,13 +63,13 @@ function Attention({ d, cities }: { d: Pricing; cities: City[] }) {
     if (!p) items.push({ tone: "warn", text: `${c.name}: no driver pay rate, so finished deliveries show "pay not set" until someone types the pay.` });
     if (f && p) {
       const bad = KMS.filter(km => feeAt(f, km) < payAt(p, km, feeAt(f, km)));
-      if (bad.length) items.push({ tone: "warn", text: `${c.name}: the driver is paid more than the customer pays at ${bad.join(", ")} km, so TradeLink loses money.` });
+      if (bad.length) items.push({ tone: "warn", text: `${c.name}: the driver is paid more than the customer pays at ${bad.join(", ")} km, so SuqLink loses money.` });
     }
     for (const r of [f, p]) if (r && (r as PayRule).pct == null && r.perKm > 0 && r.road <= 1) { items.push({ tone: "info", text: `${c.name}: road factor is ${r.road}, so distance is a straight line. Real roads are usually 1.2 to 1.4 times longer.` }); break; }
   }
   const fixedPay = cities.filter(c => { const p = d.pay.find(r => r.cityId === c.id && r.zoneId === null && r.active); return p && p.pct == null; });
   if ((extra.data ?? 0) > 0 && fixedPay.length) items.push({ tone: "info", text: `Customers pay ${extra.data} ETB for each extra supplier. In ${fixedPay.map(c => c.name).join(", ")} the driver pay is not a % of the customer fee, so trips with several pickups do not pay the driver more.` });
-  if (!items.length) return <p className="prc-ok">Every city has a fee and a driver pay rate, and TradeLink keeps something at 1, 3 and 8 km.</p>;
+  if (!items.length) return <p className="prc-ok">Every city has a fee and a driver pay rate, and SuqLink keeps something at 1, 3 and 8 km.</p>;
   return (
     <ul className="prc-att" aria-label="Needs attention">
       {items.map((i, k) => <li key={k} className={i.tone}>{i.text}</li>)}
@@ -77,11 +77,11 @@ function Attention({ d, cities }: { d: Pricing; cities: City[] }) {
   );
 }
 
-/** The customer fee, the driver pay and what is left for TradeLink, side by side at three distances. */
+/** The customer fee, the driver pay and what is left for SuqLink, side by side at three distances. */
 function Compare({ fee, pay }: { fee?: FeeRule; pay?: PayRule }) {
   if (!fee || !pay) return null;
   return (
-    <div className="prc-cmp" aria-label="Fee, pay and what TradeLink keeps">
+    <div className="prc-cmp" aria-label="Fee, pay and what SuqLink keeps">
       {KMS.map(km => { const a = feeAt(fee, km), b = payAt(pay, km, feeAt(fee, km)), k = Math.round((a - b) * 100) / 100; return (
         <div key={km} className={k < 0 ? "neg" : ""}><span>{km} km</span><b>{etb(a)}</b><small>driver {etb(b)} · keeps <i>{etb(k)}</i></small></div>); })}
     </div>

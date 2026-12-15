@@ -253,7 +253,7 @@ function Detail({ row, onClose, onDone, onRefresh, inline = false, onVerified, o
       {row.proof_path && proof === null && <p className="pv-none">The receipt could not be loaded. Check the amount in your bank app.</p>}
       {row.method !== "cod" && !row.proof_path && <p className="pv-none">The customer has not uploaded a receipt yet.</p>}
       <OrderItems orderNumber={row.order_number} />
-      {isPaid && <p className="pv-lab">TradeLink order receipt</p>}
+      {isPaid && <p className="pv-lab">SuqLink order receipt</p>}
       {isPaid && <button type="button" className="btn pv-dl" disabled={dl} onClick={() => void download()}><Download size={16} /> {dl ? "Preparing PDF…" : "Download order receipt (PDF)"}</button>}
       {paidNow && onGoAssign && <button type="button" className="btn green" onClick={onGoAssign}>Assign a driver to this order</button>}
       {paidNow && <button type="button" className="btn outline" onClick={onDone}>Done</button>}

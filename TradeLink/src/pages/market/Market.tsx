@@ -194,7 +194,7 @@ export function MarketHeader({ industries, wishCount, requestCount, signedIn, ca
     <header className={`mk-header${solid ? " solid" : ""}`}>
       <div className="mk-progress" ref={bar} aria-hidden="true" />
       <div className="mk-bar">
-        <a href="#top" className="mk-logo" aria-label="TradeLink home" onClick={e => { e.preventDefault(); onNav("top"); }}><Brand /></a>
+        <a href="#top" className="mk-logo" aria-label="SuqLink home" onClick={e => { e.preventDefault(); onNav("top"); }}><Brand /></a>
         <nav className="mk-nav" aria-label="Main">
           <a href="#industries" title="Industries" aria-label="Industries" onClick={e => { e.preventDefault(); onNav("industries"); }}><Layers size={19} /></a>
           <a href="#public-products" title="Shop" aria-label="Shop" onClick={e => { e.preventDefault(); onNav("public-products"); }}><Store size={19} /></a>
@@ -246,7 +246,7 @@ function Rotator({ items }: { items: PublicIndustry[] }) {
   );
 }
 
-/** Slow-turning ring of industry icons around the TradeLink mark. */
+/** Slow-turning ring of industry icons around the SuqLink mark. */
 function Orbit({ items }: { items: PublicIndustry[] }) {
   const ring = items.slice(0, 8);
   if (ring.length === 0) return null;
@@ -374,7 +374,7 @@ export function IndustryGrid({ items, onPick }: { items: { ind: PublicIndustry; 
 
 /* ------------------------------------------------------------------- cards */
 
-/** A scalloped seal with a check: the mark for a supplier TradeLink has checked. */
+/** A scalloped seal with a check: the mark for a supplier SuqLink has checked. */
 export function VerifiedSeal({ size = 20, tone = "blue" }: { size?: number; tone?: "blue" | "light" }) {
   return (
     <svg className="vseal" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -653,7 +653,7 @@ export function SupplierDialog({ s, industries, cats, promos = [], onClose }: { 
           {s.about && <p className="mk-desc">{s.about}</p>}
           {promos.length > 0 && <p className="mk-promos-chips" aria-label="Promotions">{promos.map(n => <span key={n}>{n}</span>)}</p>}
           {cats.length > 0 && <p className="tags">{cats.map(n => <span key={n}>{n}</span>)}</p>}
-          <ContactIcons message={`Hello TradeLink, I would like to connect with ${s.name}.`} />
+          <ContactIcons message={`Hello SuqLink, I would like to connect with ${s.name}.`} />
         </div>
       </div>
     </div>
@@ -756,7 +756,7 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
           {p.description && <p className="mk-desc">{p.description}</p>}
           <RateBox key={p.id} p={p} shelf={shelf} />
           <div className="mk-facts">
-            {sup && <span className="mk-vsup" title="This supplier has been checked by TradeLink"><i><VerifiedSeal size={18} tone="light" /></i><b>Verified supplier</b></span>}
+            {sup && <span className="mk-vsup" title="This supplier has been checked by SuqLink"><i><VerifiedSeal size={18} tone="light" /></i><b>Verified supplier</b></span>}
             <span><Package size={14} />{p.package_size || p.unit}</span>
             {shelf.mode === "business" && <span title={`Minimum order ${Number(p.min_order_quantity)} ${p.unit}`}><Layers size={14} />{Number(p.min_order_quantity)}</span>}
           </div>
@@ -891,7 +891,7 @@ export function MarketFooter({ industries, onIndustry, onRequest, onAccount, sig
         </div>
       </div>
       <div className="mk-wrap mk-copy">
-        <small>© {new Date().getFullYear()} TradeLink</small>
+        <small>© {new Date().getFullYear()} SuqLink</small>
         <button type="button" className="mk-top" onClick={() => go("top")} aria-label="Back to top"><ChevronUp size={16} />Top</button>
       </div>
     </footer>

@@ -117,8 +117,8 @@ function FoodStore({ status, industry, categories, products, variant }: { varian
     <div className={`fd fd-${variant}`} style={{ "--ha": heroLook.a, "--hb": heroLook.b } as CSSProperties}>
       <header className="fd-top">
         <div className="fd-bar">
-          <Link to="/" className="fd-back" aria-label="Back to TradeLink"><ArrowLeft size={19} /></Link>
-          <Link to="/" className="fd-logo" aria-label="TradeLink home"><Brand /></Link>
+          <Link to="/" className="fd-back" aria-label="Back to SuqLink"><ArrowLeft size={19} /></Link>
+          <Link to="/" className="fd-logo" aria-label="SuqLink home"><Brand /></Link>
           <div className="fd-tools">
             {searchOpen
               ? <form className="fd-search" role="search" onSubmit={e => e.preventDefault()}>

@@ -15,7 +15,7 @@ export type FooterSet = { hidden?: string[]; title?: string; custom?: MenuLink[]
 export type FaqItem = { q: string; a: string };
 export type Faq = { items?: FaqItem[] };
 export type Trust = { on?: string[] };
-/** Ready-made trust badges. Each one is tied to something TradeLink really does, so nothing can be claimed that is not true. */
+/** Ready-made trust badges. Each one is tied to something SuqLink really does, so nothing can be claimed that is not true. */
 export const TRUST_BADGES: { id: string; label: string; note: string }[] = [
   { id: "delivery", label: "Delivery", note: "We arrange delivery" },
   { id: "quotes", label: "Quotes", note: "Every order starts with a written quote" },
@@ -37,7 +37,7 @@ export const HOME_SECTIONS: { id: string; label: string; note: string; row?: { t
   { id: "promos", label: "Live promotions", note: "Current offers from suppliers" },
   { id: "banners", label: "Promo banners", note: "Wide banners and the three info boxes" },
   { id: "offers", label: "Best deals", note: "Lowest prices right now", row: { title: "Grab our best deals", sub: "Lowest prices right now" } },
-  { id: "featured", label: "Featured picks", note: "Products you starred", row: { title: "Featured picks", sub: "Chosen by TradeLink" } },
+  { id: "featured", label: "Featured picks", note: "Products you starred", row: { title: "Featured picks", sub: "Chosen by SuqLink" } },
   { id: "new-arrivals", label: "New arrivals", note: "Newest products", row: { title: "New arrivals", sub: "" } },
   { id: "wholesale", label: "Wholesale sourcing", note: "Bulk products for businesses", row: { title: "Wholesale sourcing", sub: "Buy in bulk. Minimum order shown." } },
   { id: "rfq", label: "Request a quote banner", note: "Call to action to ask for a quote" },

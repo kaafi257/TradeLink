@@ -215,7 +215,7 @@ function Receipt({ order }: { order: OrderView }) {
   const p = order.payment!;
   return (
     <section className="co-receipt" aria-hidden="true">
-      <h2>TradeLink — Payment receipt</h2>
+      <h2>SuqLink — Payment receipt</h2>
       <p>Order {order.order_number} · {order.customer_name}</p>
       <table><tbody>
         {order.items.map(i => <tr key={i.name}><td>{i.name} × {i.quantity} {i.unit}</td><td>{etb(i.line_total)}</td></tr>)}

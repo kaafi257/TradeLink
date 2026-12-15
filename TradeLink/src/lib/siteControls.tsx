@@ -33,7 +33,7 @@ export function SiteGate({ site, children }: { site: SiteKey; children: ReactNod
     <div className="loading-screen site-paused" role="status">
       <Brand />
       <Wrench size={28} aria-hidden="true" />
-      <p>{c.message || "This part of TradeLink is paused for a short while. Please check back soon."}</p>
+      <p>{c.message || "This part of SuqLink is paused for a short while. Please check back soon."}</p>
       <a href="/">Back to home</a>
     </div>
   );

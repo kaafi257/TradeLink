@@ -1,5 +1,5 @@
 @font-face{font-family:'Big Shoulders Display';font-weight:900;font-style:normal;font-display:swap;src:url(/fonts/big-shoulders-900.woff2) format('woff2')}
-/* TradeLink public homepage. Scoped to .public-site; admin and login are untouched. */
+/* SuqLink public homepage. Scoped to .public-site; admin and login are untouched. */
 .public-site{--hh:72px;--gutter:clamp(16px,4vw,56px);--ink:#0e2a40;--deep:#0b5d99;--deep-2:#08467a;--teal:#1479c2;--gold:#e9a71b;--gold-hi:#f4bc42;--gold-ink:#1b1405;--bg:#f4f8fb;--line:#d9e4ee;--muted:#52667a;--tint:#e1f0fb;background:var(--bg);color:var(--ink);font-family:'Public Sans','DM Sans',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
 .public-site :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
 .public-site h1,.public-site h2,.public-site h3{font-family:'Archivo','Bricolage Grotesque',Arial,sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}

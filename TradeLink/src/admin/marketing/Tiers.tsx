@@ -67,7 +67,7 @@ function Editor({ p, current, onClose, onSaved }: { p: Product; current: Tier[];
             <button type="button" className="mh-btn" aria-label="Remove this price" onClick={() => setRows(x => x.filter((_, j) => j !== i))}><Trash2 size={14} /></button>
           </div>))}
         {rows.length < 6 && <button type="button" className="mh-btn" onClick={() => setRows(x => [...x, { qty: "", price: "", label: "" }])}><Plus size={14} /> Add a quantity</button>}
-        {low.length > 0 && <p className="tr-warn"><AlertTriangle size={16} /> {low.length === 1 ? "One price is" : "Some prices are"} below the supplier price ({money(floor)}). You would lose TradeLink's margin on those orders.</p>}
+        {low.length > 0 && <p className="tr-warn"><AlertTriangle size={16} /> {low.length === 1 ? "One price is" : "Some prices are"} below the supplier price ({money(floor)}). You would lose SuqLink's margin on those orders.</p>}
         {current.length > 0 && <button type="button" className="mh-btn" onClick={() => setRows([])}>Remove all quantity prices</button>}
       </Form>
     </Modal>

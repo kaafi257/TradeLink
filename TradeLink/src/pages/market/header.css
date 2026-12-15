@@ -1,4 +1,4 @@
-/* TradeLink public header and search.
+/* SuqLink public header and search.
    One flat, white, compact bar: logo, a wide search field, and three labelled actions.
    This file is loaded after the other storefront styles on purpose, so it is the single source of truth for the header. */
 html{--hd-bg:#fff;--hd-ink:#0b1f3a;--hd-mute:#5b6b82;--hd-line:#e1e7f0;--hd-field:#c7d1e0;--hd-soft:#f3f6fb}

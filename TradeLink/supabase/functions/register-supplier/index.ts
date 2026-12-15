@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
       if ((count ?? 0) >= 3) throw new Error("Too many applications from this connection. Please try again later.");
     }
     const { data: dup } = await admin.from("suppliers").select("id").ilike("name", business).maybeSingle();
-    if (dup) throw new Error("A business with that name is already registered. If it is yours, please contact TradeLink.");
+    if (dup) throw new Error("A business with that name is already registered. If it is yours, please contact SuqLink.");
 
     const { data: created, error: userError } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: owner } });
     if (userError) throw new Error(/already|registered|exists/i.test(userError.message) ? "That email address already has an account. Please sign in instead." : userError.message);
