@@ -135,9 +135,9 @@ function CourierCard({ c }: { c: NonNullable<OrderCourier> }) {
   const [copied, setCopied] = useState(false);
   return (
     <section className="co-card co-courier-card" aria-label="Courier delivery">
-      <h2><Truck size={18} aria-hidden="true" /> Courier delivery</h2>
+      <h2><Truck size={18} aria-hidden="true" /> {c.kind === "bus" ? "Sent by bus / transport" : "Courier delivery"}</h2>
       <p>{COURIER_STEPS[c.status ?? "to_hand_over"]}</p>
-      {c.courier && <p className="co-note">Courier: <b>{c.courier}</b>{c.courierPhone ? <> · <a href={`tel:${c.courierPhone.replace(/[^\d+]/g, "")}`}>{c.courierPhone}</a></> : null}</p>}
+      {c.courier && <p className="co-note">{c.kind === "bus" ? "Transport company" : "Courier"}: <b>{c.courier}</b>{c.courierPhone ? <> · <a href={`tel:${c.courierPhone.replace(/[^\d+]/g, "")}`}>{c.courierPhone}</a></> : null}</p>}
       {c.tracking && <button type="button" className="btn outline" onClick={() => { void navigator.clipboard?.writeText(c.tracking ?? "").then(() => { setCopied(true); window.setTimeout(() => setCopied(false), 1500); }).catch(() => undefined); }}><Hash size={15} /> Tracking number {c.tracking} {copied ? "· copied" : <Copy size={14} />}</button>}
     </section>
   );

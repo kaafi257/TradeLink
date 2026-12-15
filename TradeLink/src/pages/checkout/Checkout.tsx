@@ -87,6 +87,7 @@ export default function Checkout() {
   const courier = cityRow0?.mode === "courier";
   useEffect(() => { if (courier && method === "cod") setMethod(opts?.bank ? "bank_transfer" : opts?.telebirr ? "telebirr" : opts?.ebirr ? "ebirr" : ""); }, [courier]); // eslint-disable-line react-hooks/exhaustive-deps
   const couriers = cityRow0?.couriers ?? [];
+  const bus = couriers.length > 0 && couriers.every(k => k.kind === "bus");
   useEffect(() => { if (!courier) { setCourierId(""); return; } setCourierId(c => (couriers.some(x => x.id === c) ? c : couriers.length === 1 ? couriers[0].id : "")); }, [courier, cityPick.city, couriers.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const needZone = (cities.find(c => c.id === cityPick.city)?.zones.length ?? 0) > 0;
   // Ask the server what delivery costs once the city (and area) is chosen. If it cannot answer, the usual flat fee is shown and charged.
@@ -112,7 +113,7 @@ export default function Checkout() {
     if (cities.length && (cities.find(c => c.id === cityPick.city)?.zones.length ?? 0) > 0 && !cityPick.zone) { setError("Please choose your area."); return; }
     const cityRow = cities.find(c => c.id === cityPick.city);
     const isCourier = cityRow?.mode === "courier";
-    if (isCourier && cityRow?.couriers?.length && !courierId) { setError("Please choose a courier company."); return; }
+    if (isCourier && cityRow?.couriers?.length && !courierId) { setError(bus ? "Please choose a transport company." : "Please choose a courier company."); return; }
     if (isCourier && method === "cod") { setError("Cash on delivery is not available for courier delivery."); return; }
     if (!isCourier && !where) { setError("Tap “Share my delivery location” so the driver can find you."); return; }
     const addressText = isCourier ? [cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") : ([cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") || "GPS pin");
@@ -192,9 +193,9 @@ export default function Checkout() {
               {autoCity && cityPick.city && <p className="co-note wide">City set from your location. Now choose your area.</p>}
               {courier && (
                 <div className="wide co-cour">
-                  <p className="co-cour-h"><Truck size={16} aria-hidden="true" /> <b>Delivered by courier</b><span>{etb(Number(cityRow0?.courierFee ?? 0))} added to your total</span></p>
+                  <p className="co-cour-h"><Truck size={16} aria-hidden="true" /> <b>{bus ? "Sent by bus / transport" : "Delivered by courier"}</b><span>{etb(Number(cityRow0?.courierFee ?? 0))} added to your total</span></p>
                   {couriers.length > 0 && (
-                    <div className="co-cour-list" role="radiogroup" aria-label="Courier company">
+                    <div className="co-cour-list" role="radiogroup" aria-label={bus ? "Transport company" : "Courier company"}>
                       {couriers.map(k => (
                         <label key={k.id} className={`co-cour-opt${courierId === k.id ? " on" : ""}`}>
                           <input type="radio" name="courier" checked={courierId === k.id} onChange={() => setCourierId(k.id)} />
@@ -203,7 +204,7 @@ export default function Checkout() {
                           <span className="co-cour-dot" aria-hidden="true" />
                         </label>))}
                     </div>)}
-                  <p className="co-cour-note">{cityRow0?.courierNote ? `${cityRow0.courierNote} · ` : ""}The courier company will call you on your phone number to arrange delivery.</p>
+                  <p className="co-cour-note">{cityRow0?.courierNote ? `${cityRow0.courierNote} · ` : ""}{bus ? "We send your order with the transport company. They call you on your phone number when it arrives, and you collect it at their station." : "The courier company will call you on your phone number to arrange delivery."}</p>
                 </div>)}
               <div className="wide co-pin" hidden={courier}>
                 <ShareLocation compact fix={where} onFix={f => { setWhere(f); guessCity(f); }} onDraft={guessCity} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={60} center={townCenter(cities.find(c => c.id === cityPick.city)?.name)} />
@@ -248,7 +249,7 @@ export default function Checkout() {
             <dl>
               <div><dt>Items</dt><dd>{etb(sub + saved)}</dd></div>
               {saved > 0 && <div className="save"><dt>Discount</dt><dd>− {etb(saved)}</dd></div>}
-              <div><dt>{courier ? "Courier delivery" : "Delivery"}{quote?.source === "distance" && quote.distanceKm ? <small className="co-km"> · {quote.distanceKm} km</small> : null}</dt><dd>{fee > 0 ? etb(fee) : "Free"}</dd></div>
+              <div><dt>{courier ? (bus ? "Bus transport" : "Courier delivery") : "Delivery"}{quote?.source === "distance" && quote.distanceKm ? <small className="co-km"> · {quote.distanceKm} km</small> : null}</dt><dd>{fee > 0 ? etb(fee) : "Free"}</dd></div>
               {quote?.needsLocation && <p className="co-note co-hint">Share your location to see the exact delivery fee for your address.</p>}
               <div className="sum"><dt>Total</dt><dd>{etb(sub + fee)}</dd></div>
             </dl>
