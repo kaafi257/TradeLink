@@ -8,7 +8,7 @@ type Pickup = { supplier: string; location: string | null; lat: number | null; l
 type Perf = { name: string; orders: number; delivered: number; in_transit: number; avg_days: number; fees: number; cost: number };
 type Row = { id: string; order_number: string; customer_name: string; phone: string; address: string; city: string | null; total_amount: number; amount_paid: number; status: string; courier_id: string | null; courier_name: string | null; courier_office?: string | null; driver_id?: string | null; driver_name?: string | null; tracking: string | null; courier_status: Status | null; note: string | null; paid: boolean; created_at: string; pickups?: Pickup[] };
 type CityRow = { id: string; name: string; mode: "own" | "courier"; fee: number; note: string | null };
-type Courier = { id: string; name: string; phone: string | null; note: string | null; active: boolean; cityIds?: string[]; office?: string | null; officeLat?: number | null; officeLng?: number | null };
+type Courier = { id: string; name: string; phone: string | null; note: string | null; active: boolean; cityIds?: string[]; office?: string | null; officeLat?: number | null; officeLng?: number | null; kind?: "courier" | "bus" };
 /** Reads a position from a Google Maps link or from "lat, lng" typed or pasted by staff. */
 const parsePos = (t: string): [number, number] | null => { const m = t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/) || t.match(/^\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*$/); return m ? [Number(m[1]), Number(m[2])] : null; };
 const etb = (n: number) => `ETB ${Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
@@ -115,7 +115,7 @@ function Setup({ onClose, onChanged }: { onClose: () => void; onChanged: () => v
   const couriers = useLoad(() => callRpc<Courier[]>("ops_couriers").catch(() => [] as Courier[]), []);
   const { busy, run } = useAction();
   const [edit, setEdit] = useState<Record<string, { mode: "own" | "courier"; fee: string; note: string }>>({});
-  const [nc, setNc] = useState({ name: "", phone: "", note: "" });
+  const [nc, setNc] = useState({ name: "", phone: "", note: "", kind: "courier" });
   const [off, setOff] = useState<Record<string, { addr: string; pin: string }>>({});
   const courierCities = (cities.data ?? []).filter(c => c.mode === "courier");
   // An empty list means "every courier city". Toggling one city off turns the list into the remaining ones.
@@ -154,9 +154,10 @@ function Setup({ onClose, onChanged }: { onClose: () => void; onChanged: () => v
               {off[c.id] && <button type="button" className="btn green" disabled={busy} onClick={() => { const v = off[c.id]; const pos = v.pin.trim() ? parsePos(v.pin) : null; if (v.pin.trim() && !pos) { void run(() => Promise.reject(new Error("That map link was not understood. Paste a Google Maps link with the position, or type lat, lng."))); return; } void run(() => callRpc("ops_courier_save", { p_id: c.id, p_name: c.name, p_phone: c.phone, p_note: c.note, p_active: c.active, p_office: v.addr, p_office_lat: pos ? pos[0] : null, p_office_lng: pos ? pos[1] : null }), "Office saved.").then(ok => { if (ok) { setOff(o => { const { [c.id]: _y, ...rest } = o; void _y; return rest; }); couriers.reload(); onChanged(); } }); }}>Save office</button>}
             </div>
             <button type="button" className="btn outline" disabled={busy} onClick={() => void run(() => callRpc("ops_courier_save", { p_id: c.id, p_name: c.name, p_phone: c.phone, p_note: c.note, p_active: !c.active }), c.active ? "Courier turned off." : "Courier turned on.").then(ok => { if (ok) { couriers.reload(); onChanged(); } })}>{c.active ? "Turn off" : "Turn on"}</button></div>))}
-        <Form onSubmit={() => void run(() => callRpc("ops_courier_save", { p_id: null, p_name: nc.name, p_phone: nc.phone, p_note: nc.note, p_active: true }), "Courier added.").then(ok => { if (ok) { setNc({ name: "", phone: "", note: "" }); couriers.reload(); onChanged(); } })} busy={busy} submit="Add courier">
+        <Form onSubmit={() => void run(() => callRpc("ops_courier_save", { p_id: null, p_name: nc.name, p_phone: nc.phone, p_note: nc.note, p_active: true, ...(nc.kind === "bus" ? { p_kind: "bus" } : {}) }), "Courier added.").then(ok => { if (ok) { setNc({ name: "", phone: "", note: "", kind: "courier" }); couriers.reload(); onChanged(); } })} busy={busy} submit="Add courier">
           <div className="cr-add"><Plus size={16} />
-            <input required minLength={2} maxLength={80} placeholder="Courier company name" value={nc.name} onChange={e => setNc({ ...nc, name: e.target.value })} />
+            <select value={nc.kind} onChange={e => setNc({ ...nc, kind: e.target.value })} aria-label="Type"><option value="courier">Courier company</option><option value="bus">Bus / transport company</option></select>
+            <input required minLength={2} maxLength={80} placeholder="Company name" value={nc.name} onChange={e => setNc({ ...nc, name: e.target.value })} />
             <input maxLength={40} placeholder="Phone" value={nc.phone} onChange={e => setNc({ ...nc, phone: e.target.value })} />
             <input maxLength={300} placeholder="Note (optional)" value={nc.note} onChange={e => setNc({ ...nc, note: e.target.value })} />
           </div>

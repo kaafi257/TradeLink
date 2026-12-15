@@ -56,7 +56,7 @@ const rpc = async <T,>(name: string, args?: Record<string, unknown>): Promise<T>
 };
 export const fetchCheckoutOptions = () => rpc<CheckoutOptions>("checkout_options");
 export type DeliveryQuote = { fee: number; source: "flat" | "distance" | "free"; distanceKm: number | null; needsLocation: boolean; subtotal: number; courier?: boolean };
-export type OrderCourier = { status: "to_hand_over" | "collected" | "handed_over" | "in_transit" | "delivered" | null; tracking: string | null; courier: string | null; courierPhone: string | null } | null;
+export type OrderCourier = { status: "to_hand_over" | "collected" | "handed_over" | "in_transit" | "delivered" | null; tracking: string | null; courier: string | null; courierPhone: string | null; kind?: "courier" | "bus" | null } | null;
 export const fetchOrderCourier = (number: string, phone: string) => rpc<OrderCourier>("order_courier", { p_number: number, p_phone: phone });
 /** What delivery costs for this cart, city and position. The server works it out; the same number is charged when the order is placed. */
 export const quoteDeliveryFee = (items: CheckoutItem[], city: string | null, zone: string | null, fix: { lat: number; lng: number } | null) =>
@@ -116,7 +116,7 @@ export async function uploadProof(original: File, orderNumber: string, phone: st
 }
 
 /** Cities (and optional areas) the customer can choose at checkout. Empty until the owner adds cities, and then checkout works as before. */
-export type CityOption = { id: string; name: string; zones: { id: string; name: string }[]; mode?: "own" | "courier"; courierFee?: number; courierNote?: string | null; couriers?: { id: string; name: string; phone: string | null; note: string | null }[] };
+export type CityOption = { id: string; name: string; zones: { id: string; name: string }[]; mode?: "own" | "courier"; courierFee?: number; courierNote?: string | null; couriers?: { id: string; name: string; phone: string | null; note: string | null; kind?: "courier" | "bus" }[] };
 export const fetchCities = () => rpc<CityOption[]>("public_cities").then(v => (Array.isArray(v) ? v : []));
 export const shareOrderCity = (number: string, phone: string, city: string, zone: string | null) =>
   rpc("set_order_city", { p_number: number, p_phone: phone, p_city: city, p_zone: zone });
