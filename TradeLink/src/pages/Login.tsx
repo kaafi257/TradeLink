@@ -95,7 +95,7 @@ export default function Login() {
           <circle cx="620" cy="90" r="190" fill="#0f55b3" opacity=".35" /><circle cx="40" cy="330" r="150" fill="#0f55b3" opacity=".22" />
         </svg>
         <div className="lg-side-in">
-          <Link to="/" className="lg-logo" aria-label="SuqLink home"><img src="/brand/logo-full-light.png" width="460" height="114" alt="SuqLink — Wholesale and retail in one place" /></Link>
+          <Link to="/" className="lg-logo" aria-label="SuqLink home"><img src="/brand/logo-full-light.png?v=suq" width="460" height="114" alt="SuqLink — Wholesale and retail in one place" /></Link>
           <h1 className="lg-hello">{t.welcome} <span>{t.back}</span></h1>
           <p className="lg-tag">{t.tagline}</p>
           <p className="lg-lead">{t.lead}</p>
