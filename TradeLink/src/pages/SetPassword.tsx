@@ -39,7 +39,7 @@ export default function SetPassword() {
               <button className="btn green wide" onClick={() => navigate("/login")}>Go to login</button>
             </>
           : <>
-              <div className="login-heading"><h1>Choose your password</h1><p>You will use it, with {session.user.email}, to sign in to TradeLink.</p></div>
+              <div className="login-heading"><h1>Choose your password</h1><p>You will use it, with {session.user.email}, to sign in to SuqLink.</p></div>
               <form onSubmit={submit}>
                 <label>New password<input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" /></label>
                 <label>Repeat password<input type="password" value={again} onChange={e => setAgain(e.target.value)} required minLength={8} autoComplete="new-password" /></label>

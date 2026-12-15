@@ -55,7 +55,7 @@ export default function App() {
       <ShopScale />
       <EmailLinkGate />
       <ActAsBanner />
-      <Suspense fallback={<div className="loading-screen"><Brand /><p>Loading TradeLink…</p></div>}>
+      <Suspense fallback={<div className="loading-screen"><Brand /><p>Loading SuqLink…</p></div>}>
         <SeoHead />
         <MaintenanceGate>
         <Routes>

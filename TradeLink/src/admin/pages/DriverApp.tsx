@@ -17,7 +17,7 @@ export default function DriverApp() {
   const mine = useLoad(() => callRpc<Mine>("driver_my_jobs"), []);
   // Which of my deliveries the supplier has marked ready. Stays empty until migration 0045 is run; nothing else depends on it.
   const readyMap = useLoad(() => callRpc<{ id: string; note: string | null; supplier: string | null }[]>("delivery_ready_map").catch(() => null), []);
-  // A supplier marking an order ready buzzes the phone. Messages from TradeLink buzz through NotifyWatcher in the layout.
+  // A supplier marking an order ready buzzes the phone. Messages from SuqLink buzz through NotifyWatcher in the layout.
   useBuzzOnIncrease(readyMap.data?.length ?? 0);
   const { busy, run } = useAction();
   const [tab, setTab] = useState<Tab>("home");

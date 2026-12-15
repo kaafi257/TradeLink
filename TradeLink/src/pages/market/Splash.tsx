@@ -13,7 +13,7 @@ export function Splash({ show }: { show: boolean }) {
   useEffect(() => { if (!fade) return; const t = window.setTimeout(() => setGone(true), 450); return () => window.clearTimeout(t); }, [fade]);
   if (gone) return null;
   return (
-    <div className={`tl-splash${fade ? " out" : ""}`} role="status" aria-label="Loading TradeLink">
+    <div className={`tl-splash${fade ? " out" : ""}`} role="status" aria-label="Loading SuqLink">
       <div className="tl-splash-in">
         <Brand />
         <p>Wholesale and retail, one marketplace</p>

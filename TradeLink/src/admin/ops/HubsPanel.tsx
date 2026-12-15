@@ -46,7 +46,7 @@ export default function HubsPanel() {
   const [edit, setEdit] = useState<Hub | "new" | null>(null);
   return (
     <section className="cty" aria-label="Collection hubs">
-      <p className="ops-empty">A hub is a TradeLink place where several suppliers drop their goods. One driver then takes everything to the customer.</p>
+      <p className="ops-empty">A hub is a SuqLink place where several suppliers drop their goods. One driver then takes everything to the customer.</p>
       {!loading && hubs.length === 0 && <p className="ops-empty">No hubs yet. If you just ran migration 0073, add the first one.</p>}
       {hubs.map(h => (
         <article key={h.id} className="cty-card">

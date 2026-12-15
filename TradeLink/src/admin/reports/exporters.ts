@@ -54,7 +54,7 @@ export function exportXLSX(title: string, cols: Col[], rows: Record<string, unkn
 export async function exportPDF(title: string, subtitle: string, cols: Col[], rows: Record<string, unknown>[]) {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
   const doc = new jsPDF({ orientation: cols.length > 6 ? "landscape" : "portrait", unit: "pt", format: "a4" });
-  doc.setFontSize(16); doc.setTextColor(11, 31, 58); doc.text(`TradeLink — ${title}`, 40, 42);
+  doc.setFontSize(16); doc.setTextColor(11, 31, 58); doc.text(`SuqLink — ${title}`, 40, 42);
   doc.setFontSize(9); doc.setTextColor(110, 120, 140); doc.text(`${subtitle}  ·  Generated ${new Date().toLocaleString()}  ·  ${rows.length} rows`, 40, 58);
   autoTable(doc, {
     startY: 72, head: [cols.map(c => c.label)], body: toMatrix(cols, rows).map(r => r.map(String)),

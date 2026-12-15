@@ -37,10 +37,10 @@ export function SeoTab({ edit }: { edit: boolean }) {
     <div className="su-card"><h3><span>Search and sharing</span></h3>
       <p>This is what Google shows, and what appears when someone shares your link in WhatsApp, Telegram or Facebook.</p>
       <form className="su-form" onSubmit={e => { e.preventDefault(); void save("seo", { title: title.trim(), description: desc.trim(), image: img.trim() }, "Saved."); }}>
-        <label>Site title <small className="su-muted">{title.length}/60</small><input disabled={!edit} maxLength={70} value={title} onChange={e => setTitle(e.target.value)} placeholder="TradeLink · Wholesale and retail marketplace" /></label>
+        <label>Site title <small className="su-muted">{title.length}/60</small><input disabled={!edit} maxLength={70} value={title} onChange={e => setTitle(e.target.value)} placeholder="SuqLink · Wholesale and retail marketplace" /></label>
         <label>Description <small className="su-muted">{desc.length}/160</small><textarea disabled={!edit} rows={3} maxLength={200} value={desc} onChange={e => setDesc(e.target.value)} placeholder="Buy food, clothing and more in bulk or single units, delivered across Ethiopia." style={{ border: "1px solid var(--line)", borderRadius: 10, padding: 10, font: "inherit" }} /></label>
         <label>Share image address (optional)<input disabled={!edit} pattern="https://.*" title="Start with https://" value={img} onChange={e => setImg(e.target.value)} placeholder="https://…" /></label>
-        <div className="seo-prev"><small>{(typeof window !== "undefined" ? window.location.host : "")}</small><b>{title || "TradeLink"}</b><span>{desc || "Your description appears here."}</span></div>
+        <div className="seo-prev"><small>{(typeof window !== "undefined" ? window.location.host : "")}</small><b>{title || "SuqLink"}</b><span>{desc || "Your description appears here."}</span></div>
         {edit && <div className="su-row end"><button className="btn green" disabled={busy}>{busy ? "Saving…" : "Save"}</button></div>}
       </form>
     </div>

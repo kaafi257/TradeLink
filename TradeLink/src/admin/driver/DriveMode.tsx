@@ -75,7 +75,7 @@ const SAVED = "tl-drive-route";
 const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const fmtKm = (km: number) => (km < 1 ? `${Math.max(10, Math.round(km * 100) * 10)} m` : `${km.toFixed(1)} km`);
 
-/** Full-screen drive view: live map, road route, next turn, and the next-step button. Stays inside TradeLink: no Google Maps needed. */
+/** Full-screen drive view: live map, road route, next turn, and the next-step button. Stays inside SuqLink: no Google Maps needed. */
 export default function DriveMode({ target, stopInfo, label, sub, ref_, fee, phone, here, hidden, onClose, onCannot, children }: {
   target: Pt; stopInfo?: string; label: string; sub: string; ref_: string; fee: number | null; phone: string | null; here: Ll | null; hidden: boolean;
   onClose: () => void; onCannot: () => void; children: ReactNode;

@@ -1,4 +1,4 @@
-/* Homepage advertising campaign (TradeLink navy + blue only) */
+/* Homepage advertising campaign (SuqLink navy + blue only) */
 .cmp{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:20px;min-height:250px;padding:30px 36px 44px;border-radius:20px;overflow:hidden;color:#fff;
   background:linear-gradient(120deg,#073256 0%,#0a4aa8 62%,#1b6ac0 100%);box-shadow:0 22px 44px -26px #073256}
 .cmp:before,.cmp:after{content:"";position:absolute;border-radius:50%;background:#4aa3ff;opacity:.16;pointer-events:none}

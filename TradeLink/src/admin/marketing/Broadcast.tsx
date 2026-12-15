@@ -31,7 +31,7 @@ export default function Broadcast() {
   const pickOffer = (id: string) => {
     setOffer(id);
     const o = offers.data?.find(x => x.id === id);
-    if (o) setMessage(`${o.name} is on now at TradeLink. Order today: ${window.location.origin}`);
+    if (o) setMessage(`${o.name} is on now at SuqLink. Order today: ${window.location.origin}`);
   };
   const copy = () => { try { void navigator.clipboard.writeText(message); notify("Message copied."); } catch { notify("Could not copy."); } };
   const save = () => void run(async () => {

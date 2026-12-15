@@ -1,4 +1,4 @@
-/* TradeLink marketplace chrome (Alibaba-style structure, original look). Blue #2563EB, navy #111827, bg #F8FAFC, border #E5E7EB, green #16A34A. */
+/* SuqLink marketplace chrome (Alibaba-style structure, original look). Blue #2563EB, navy #111827, bg #F8FAFC, border #E5E7EB, green #16A34A. */
 .public-site{--tl-blue:#2563eb;--tl-blue2:#1d4ed8;--tl-navy:#172b4d;--tl-text:#202b3c;--tl-mute:#7b8494;--tl-line:#e8ecf2;--tl-bg:#f5f7fa;--tl-green:#16a34a;background:var(--tl-bg);font-family:'Public Sans',system-ui,sans-serif;color:var(--tl-navy)}
 .tl-wrap{max-width:1320px;margin:0 auto;padding-inline:clamp(12px,2.4vw,32px)}
 /* announcement */
