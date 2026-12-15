@@ -533,7 +533,10 @@ export default function PublicHome() {
   const wideBanners = useMemo(() => {
     const out: { id: string; src: string; srcMobile?: string | null; title: string; name?: string; sub?: string; endsAt?: string | null; look?: { size: string; fit: string }; run: () => void }[] = heroPromos.filter(h => h.src).map(h => ({ id: h.id, src: h.src, srcMobile: h.srcMobile, title: h.title, look: bannerLooks[`scene-${h.id}`], run: h.run }));
     for (const c of promos) if (c.media_url && !isVideoUrl(c.media_url) && !out.some(o => o.src === c.media_url)) out.push({ id: `pic-${c.id}`, look: bannerLooks[`promo-${c.id}`], src: c.media_url, title: c.banner_text || offerText(c), name: promoScope(c) || c.name, sub: offerSub(c), endsAt: c.ends_at, run: () => openPromo(c) });
-    return out.slice(0, 10);
+    const key = (id: string) => (id.startsWith("pic-") ? `promo-${id.slice(4)}` : `scene-${id}`);
+    const ranked = out.map((o, i) => ({ o, i, l: bannerLooks[key(o.id)] })).filter(x => !x.l?.hidden)
+      .sort((a, b) => (a.l?.sort ?? 0) - (b.l?.sort ?? 0) || a.i - b.i);
+    return ranked.map(x => x.o).slice(0, 10);
   }, [heroPromos, promos, bannerLooks]); // eslint-disable-line react-hooks/exhaustive-deps
   const emptyMessage =
     status === "loading" ? "Loading our products…"

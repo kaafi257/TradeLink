@@ -39,7 +39,6 @@ export const NAV: NavItem[] = [
   { path: "/admin/payments", label: "Payments & Payouts", icon: Wallet, group: "Money", roles: [], perm: "payments.view" },
   { path: "/admin/commissions", label: "Commissions", icon: Percent, group: "Money", roles: [], perm: "commissions.manage", hideWith: "payments.view" },
 
-  { path: "/admin/banners", label: "Banner sizes", icon: Layers, group: "Website", roles: ["marketing"], perm: "marketing.manage" },
   { path: "/admin/marketing", label: "Marketing & Promotion", icon: Megaphone, group: "Website", roles: ["marketing"], perm: "marketing.manage" },
   { path: "/admin/customers", label: "Customers", icon: Users, group: "Customers", roles: ["owner", "manager", "sales"] },
   { path: "/admin/communication", label: "Communication", icon: MessageCircle, group: "Customers", roles: ["owner", "manager", "sales"], hideWith: "marketing.manage" },
