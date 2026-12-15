@@ -167,7 +167,7 @@ export function CategoryDeals({ items, onOpen, imageOf }: { items: PublicPromo[]
 }
 
 /** Promotion pictures: one fixed-size banner at a time, sliding on its own (and by swipe) when there is more than one. */
-export function WideBanners({ items }: { items: { id: string; src: string; srcMobile?: string | null; title: string; name?: string; sub?: string; endsAt?: string | null; look?: { size: string; fit: string }; run: () => void }[] }) {
+export function WideBanners({ items }: { items: { id: string; src: string; srcMobile?: string | null; title: string; name?: string; sub?: string; endsAt?: string | null; look?: { size: string; fit: string; height?: number | null }; run: () => void }[] }) {
   const track = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const [hold, setHold] = useState(false);
@@ -183,7 +183,7 @@ export function WideBanners({ items }: { items: { id: string; src: string; srcMo
     <Reveal className="lp-sec" as="section">
       <div className="lp-wrap lp-slider" onPointerDown={() => setHold(true)} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onPointerUp={() => window.setTimeout(() => setHold(false), 4000)}>
         <div className="lp-track" ref={track} onScroll={e => { const el = e.currentTarget; const kids = Array.from(el.children) as HTMLElement[]; let i = 0, best = Infinity; kids.forEach((c, k) => { const d = Math.abs(c.offsetLeft - el.offsetLeft - el.scrollLeft); if (d < best) { best = d; i = k; } }); if (i !== at) setAt(i); }}>
-          {items.map(b => <button key={b.id} className="lp-slide" data-size={b.look?.size} data-fit={b.look?.fit} onClick={b.run} aria-label={b.title}><picture>{b.srcMobile && <source media="(max-width: 700px)" srcSet={b.srcMobile} />}<img src={b.src} alt="" loading="lazy" decoding="async" /></picture></button>)}
+          {items.map(b => <button key={b.id} className="lp-slide" data-size={b.look?.size} data-fit={b.look?.fit} onClick={b.run} aria-label={b.title}><picture>{b.srcMobile && <source media="(max-width: 700px)" srcSet={b.srcMobile} />}<img src={b.src} alt="" loading="lazy" decoding="async" style={b.look?.size === "custom" && b.look.height ? { height: Math.min(600, Math.max(100, b.look.height)) } : undefined} /></picture></button>)}
         </div>
         {n > 1 && <div className="lp-dots" role="tablist" aria-label="Promotions">{items.map((b, k) => <button key={b.id} role="tab" aria-selected={k === at} aria-label={`Promotion ${k + 1}`} className={k === at ? "on" : ""} onClick={() => go(k)} />)}</div>}
       </div>
