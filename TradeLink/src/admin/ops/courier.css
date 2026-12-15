@@ -38,3 +38,5 @@
 .admin-layout .cr-drv .btn{justify-self:start}
 .admin-layout .cr-hint{color:#6c8097;font-size:12.5px}
 .admin-layout .cr-office{grid-column:1/-1;display:grid;gap:8px}
+.admin-layout .cr-addr{display:grid;gap:6px;margin:10px 0;font:600 13px 'DM Sans',sans-serif;color:#5b6f86}
+.admin-layout .cr-addr input{min-height:46px;border:1.5px solid #c9dcf6;border-radius:12px;padding:0 12px;font:500 15px 'DM Sans',sans-serif}
