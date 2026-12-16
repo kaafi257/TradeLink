@@ -23,18 +23,19 @@ const flag: Record<string, string> = { ET: "🇪🇹", DJ: "🇩🇯", SO: "🇸
 
 /** <LocationPicker onChange={(loc) => ...} />
  *  loc = { city, region, country, lat, lon, source: "auto" | "manual" | "custom" } */
-export default function LocationPicker({ onChange }: { onChange?: (loc: PickedLocation) => void }) {
+export default function LocationPicker({ onChange, remember = true }: { onChange?: (loc: PickedLocation) => void; remember?: boolean }) {
   const [country, setCountry] = useState("ALL");
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [custom, setCustom] = useState(false);
   const [selected, setSelected] = useState<PickedLocation | null>(() => {
+    if (!remember) return null;
     try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; }
   });
 
   const choose = (loc: PickedLocation) => {
     setSelected(loc);
-    try { localStorage.setItem(KEY, JSON.stringify(loc)); } catch {}
+    if (remember) try { localStorage.setItem(KEY, JSON.stringify(loc)); } catch {}
     onChange?.(loc);
   };
   const toLoc = (c: City, source: PickedLocation["source"]): PickedLocation => ({ city: c.n, region: c.r, country: c.c, lat: c.lat, lon: c.lon, source });

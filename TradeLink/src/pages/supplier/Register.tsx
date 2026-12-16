@@ -5,6 +5,7 @@ import { Brand } from "../../components/Brand";
 import { TURNSTILE_SITE_KEY, Turnstile } from "../../components/Turnstile";
 import { isSupabaseConfigured, requireSupabase, supabase, type BusinessType, type PublicIndustry, type SupplierDocument } from "../../lib/supabase";
 import ShareLocation from "../../components/ShareLocation";
+import LocationField from "../../components/location/LocationField";
 import type { Fix } from "../../lib/gps";
 import { DOC_ACCEPT, LOGO_ACCEPT, MAX_DOCS, checkDoc, checkLogo, uploadDocument, uploadLogo } from "./files";
 import "./supplier.css";
@@ -189,7 +190,7 @@ export default function SupplierRegister() {
               </label>
             </div>
             <div className="row">
-              <label>City<input name="location" required minLength={2} maxLength={80} placeholder="e.g. Dire Dawa" /></label>
+              <LocationField name="location" label="City" />
               <label>Street<input name="address" maxLength={200} autoComplete="street-address" placeholder="Optional" /></label>
             </div>
             <label>About<textarea name="about" required minLength={10} maxLength={300} rows={3} placeholder="What you sell and who you serve" /></label>

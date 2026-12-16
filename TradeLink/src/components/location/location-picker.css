@@ -18,3 +18,10 @@
 .lp-custom{display:flex;gap:6px;margin-top:10px}.lp-custom input{flex:1;padding:10px;border:1px solid #dde5ec;border-radius:10px}
 .lp-custom button{padding:0 16px;border:0;border-radius:10px;background:var(--amber);font-weight:700}
 .lp-sel{margin-top:12px;font-size:14px}
+
+/* LocationField: bottom sheet around the picker */
+.lf-sheet{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,37,64,.55)}
+.lf-card{position:relative;width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:16px 0 8px;color:#0A2540}
+.lf-card h3{margin:0 16px;font-size:16px;display:flex;align-items:center;gap:6px}
+.lf-x{position:absolute;top:10px;right:10px;border:0;background:#f0f3f6;border-radius:999px;width:32px;height:32px;display:grid;place-items:center;cursor:pointer}
+@media(min-width:600px){.lf-sheet{align-items:center}.lf-card{border-radius:20px}}
