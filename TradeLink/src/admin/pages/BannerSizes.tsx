@@ -5,6 +5,30 @@ import { heightOf, type BannerFit, type BannerLook, type BannerSize } from "../.
 import { ErrorNote, useAction, useLoad } from "../suite";
 import "./bannerSizes.css";
 
+type Ticker = { moving: boolean; speed: "slow" | "normal" | "fast" };
+
+/** The top announcement bar: scroll it like a ticker, on or off, and how fast. Saves as soon as it is changed. */
+function TickerCard({ canEdit }: { canEdit: boolean }) {
+  const q = useLoad(async () => {
+    const r = await requireSupabase().from("announcement_bar").select("moving,speed").eq("id", 1).maybeSingle();
+    return { t: (r.data ?? { moving: false, speed: "normal" }) as Ticker, missing: !!r.error };
+  }, []);
+  const { busy, run } = useAction();
+  const [t, setT] = useState<Ticker | null>(null);
+  const cur = t ?? q.data?.t ?? { moving: false, speed: "normal" as const };
+  const put = (next: Ticker) => { setT(next); void run(async () => { const { error } = await requireSupabase().from("announcement_bar").upsert({ id: 1, moving: next.moving, speed: next.speed, updated_at: new Date().toISOString() }); if (error) throw error; }, next.moving ? "The announcement bar now moves." : "The announcement bar is still."); };
+  return (
+    <section className="bs-ann" aria-label="Announcement bar">
+      <div><b>Moving announcement bar</b><p>The strip at the very top of the website scrolls its message like a ticker. It pauses when someone touches it.</p></div>
+      {q.data?.missing && <ErrorNote text="The database update 0105 has not been run yet, so this cannot be saved." />}
+      {canEdit && <div className="bs-ann-ct">
+        <div className="bs-seg" role="radiogroup" aria-label="Moving"><button type="button" role="radio" aria-checked={cur.moving} className={cur.moving ? "on" : ""} disabled={!!busy || !!q.data?.missing} onClick={() => put({ ...cur, moving: true })}>On</button><button type="button" role="radio" aria-checked={!cur.moving} className={!cur.moving ? "on" : ""} disabled={!!busy || !!q.data?.missing} onClick={() => put({ ...cur, moving: false })}>Off</button></div>
+        {cur.moving && <div className="bs-seg" role="radiogroup" aria-label="Speed">{(["slow", "normal", "fast"] as const).map(sp => <button key={sp} type="button" role="radio" aria-checked={cur.speed === sp} className={cur.speed === sp ? "on" : ""} disabled={!!busy} onClick={() => put({ ...cur, speed: sp })}>{sp[0].toUpperCase() + sp.slice(1)}</button>)}</div>}
+      </div>}
+    </section>
+  );
+}
+
 type Item = { key: string; title: string; kind: string; src: string | null };
 type Row = { banner_key: string; size: BannerSize; fit: BannerFit; hidden?: boolean; sort?: number; height?: number | null };
 const DEFAULT: BannerLook = { size: "medium", fit: "whole", hidden: false, height: null };
@@ -62,6 +86,7 @@ export default function BannerSizes({ canEdit = true }: { canEdit?: boolean }) {
           <button className="btn" disabled={!dirty || !!busy || blocked} onClick={() => void save()}><Save size={15} /> Save changes</button>
         </div>}
       </header>
+      <TickerCard canEdit={canEdit} />
       {data.tableMissing && <ErrorNote text="The database update 0103 has not been run yet, so changes cannot be saved." />}
       {data.extraMissing && <ErrorNote text="The database update 0104 has not been run yet. Size and fit save, but hiding, order and custom height need it." />}
       {data.items.length === 0 && <p>No promotion panels with a picture yet. Add a picture to a promotion or a banner scene first.</p>}

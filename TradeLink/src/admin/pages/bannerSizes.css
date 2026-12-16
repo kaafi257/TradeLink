@@ -24,3 +24,6 @@
 .admin-layout .bs-scr{zoom:.5;width:500px;max-height:900px;overflow-y:auto;padding:12px;display:grid;gap:12px;box-sizing:border-box}
 .admin-layout .bs-card{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 6px 18px -10px #0b1f3a66}
 .admin-layout .bs-card img{width:100%;height:100%;display:block}
+.admin-layout .bs-ann{display:grid;gap:10px;margin:14px 0 4px;padding:14px;border:1px solid #e3e9ef;border-radius:14px;background:#fff}
+.admin-layout .bs-ann p{margin:3px 0 0;color:#5d6b7a}
+.admin-layout .bs-ann-ct{display:flex;flex-wrap:wrap;gap:10px}
