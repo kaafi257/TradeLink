@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { useTicker } from "../../lib/announcementBar";
 import { LANGS, setLang, useLang } from "../../lib/i18n";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, Briefcase, MoreHorizontal, PackageSearch, Phone, Building2, Check, ChevronDown, ChevronRight, ClipboardList, Clock, Flame, Grid3x3, Headphones, Heart, Home, LogIn, MapPin, Menu, MessageCircle, Package, Percent, Search, ShoppingBag, ShieldCheck, Sparkles, Star, Store, Tag, Truck, User, X } from "lucide-react";
@@ -82,13 +83,21 @@ export function AnnouncementBar({ products, wishCount = 0, onWishlist, onTrack }
         if (!old.error && old.data) setBanners(old.data);
       });
   }, []);
-  return (
-    <div className="tl-ann" role="region" aria-label="Marketplace information">
-      <div className="tl-wrap">
+  const ticker = useTicker();
+  const items = (<>
         {banners.map(b => b.link
           ? <a key={b.id} href={b.link} onClick={() => { void supabase?.rpc("banner_hit", { p_id: b.id, p_kind: "click" }).then(() => undefined, () => undefined); }} style={{ color: "inherit", fontWeight: 700 }}>{b.message}</a>
           : <span key={b.id} style={{ fontWeight: 700 }}>{b.message}</span>)}
         {banners.length === 0 && <span>Wholesale and retail, one marketplace{products > 0 ? ` · ${products} products` : ""}</span>}
+  </>);
+  return (
+    <div className="tl-ann" role="region" aria-label="Marketplace information">
+      <div className="tl-wrap">
+        {ticker.moving ? (
+          <div className={`tl-ann-mv ${ticker.speed}`} aria-label="Announcements">
+            <div className="tl-ann-track">{[0, 1].map(n => <span className="tl-ann-set" key={n} aria-hidden={n === 1}>{items}</span>)}</div>
+          </div>
+        ) : items}
         <span className="tl-util" role="navigation" aria-label="Quick links">
           {onWishlist && <button type="button" onClick={onWishlist} aria-label={`Wishlist${wishCount > 0 ? `, ${wishCount} saved` : ""}`} title="Wishlist"><Heart size={16} /><span className="lbl">Wishlist</span>{wishCount > 0 && <i>{wishCount}</i>}</button>}
           {onTrack && <button type="button" onClick={onTrack} aria-label="Track order" title="Track order"><PackageSearch size={16} /><span className="lbl">Track order</span></button>}
