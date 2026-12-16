@@ -124,7 +124,6 @@ export const ROWS: [string, string, string][] = [
   ["Thank you! Your rating will show once our team approves it.", "Mahadsanid! Qiimeyntaada waa la muujin doonaa marka kooxdayadu ogolaato.", "እናመሰግናለን! ደረጃዎ በቡድናችን ከተፈቀደ በኋላ ይታያል።"],
   ["Industries", "Warshadaha", "ዘርፎች"],
   ["Shop", "Dukaan", "ሱቅ"],
-  ["Buy", "Iibso", "ይግዙ"],
   ["Contact", "Xiriir", "ያግኙን"],
   ["Install app", "Ku rakib app-ka", "መተግበሪያውን ይጫኑ"],
   ["Discover Everything.", "Soo hel wax walba.", "ሁሉንም ያግኙ።"],
