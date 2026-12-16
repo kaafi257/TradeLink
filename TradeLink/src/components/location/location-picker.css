@@ -1,0 +1,20 @@
+.lp{--navy:#0A2540;--teal:#0E7C86;--amber:#FFB627;font-family:Inter,system-ui,sans-serif;max-width:440px;margin:auto;padding:16px;color:var(--navy)}
+.lp button{font:inherit;cursor:pointer}
+.lp-auto{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--teal),var(--navy));color:#fff;font-weight:700;font-size:16px}
+.lp-status{font-size:13px;color:#5B6B7C;margin:8px 2px}
+.lp-or{display:flex;align-items:center;gap:10px;color:#8896a5;font-size:12px;margin:14px 0}
+.lp-or:before,.lp-or:after{content:"";flex:1;height:1px;background:#dde5ec}
+.lp-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.lp-tabs button{white-space:nowrap;padding:8px 12px;border:1px solid #dde5ec;border-radius:999px;background:#fff;font-size:13px}
+.lp-tabs .on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.lp-search{width:100%;box-sizing:border-box;margin:10px 0;padding:12px 14px;border:1px solid #dde5ec;border-radius:12px;font-size:15px}
+.lp-pop{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.lp-pop button{padding:6px 12px;border:0;border-radius:999px;background:#FFF3D6;color:#8a5a00;font-size:13px;font-weight:600}
+.lp-list{max-height:320px;overflow:auto;border:1px solid #eef2f5;border-radius:12px}
+.lp-region{position:sticky;top:0;background:#f4f8fa;padding:6px 12px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+.lp-item{display:flex;justify-content:space-between;width:100%;padding:12px;border:0;border-bottom:1px solid #f0f3f6;background:#fff;text-align:left;font-size:15px}
+.lp-item small{color:#8896a5}.lp-item.sel{background:#E6F4F5;font-weight:700}
+.lp-link{margin-top:10px;background:none;border:0;color:var(--teal);font-weight:600;text-decoration:underline}
+.lp-custom{display:flex;gap:6px;margin-top:10px}.lp-custom input{flex:1;padding:10px;border:1px solid #dde5ec;border-radius:10px}
+.lp-custom button{padding:0 16px;border:0;border-radius:10px;background:var(--amber);font-weight:700}
+.lp-sel{margin-top:12px;font-size:14px}
