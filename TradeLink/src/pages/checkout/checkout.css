@@ -235,3 +235,11 @@ html .co-fields .co-f:focus-within{border-color:#0b6bb0;box-shadow:0 0 0 3px #0b
 .co-cour .co-cour-opt{display:grid!important;grid-template-columns:40px minmax(0,1fr) 20px!important;align-items:center!important;text-align:left!important;justify-items:start!important}
 .co-cour .co-cour-opt .co-cour-dot{justify-self:end}
 .co-cour .co-cour-t{text-align:left}
+
+/* City button + chooser sheet (new location picker) */
+.co-cityf{padding:0}.co-citybtn{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:0 12px 0 0;border:0;background:none;font:inherit;font-size:16px;color:#0f3a5c;cursor:pointer;text-align:left}
+.co-citybtn .ph{color:#5b7890}.co-cityf svg:first-child{margin-left:12px}
+.co-sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.lf-serve{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 16px 0}.lf-serve small{width:100%;color:#5b7890;font-weight:700}
+.lf-serve button{padding:7px 13px;border:0;border-radius:999px;background:#E6F1FA;color:#0b4f7e;font-weight:700;font-size:13px;cursor:pointer}.lf-serve .on{background:#0b4f7e;color:#fff}
+.lf-miss{margin:10px 16px 0;padding:10px 12px;border-radius:10px;background:#FFF3D6;color:#8a5a00;font-size:13px;font-weight:600}
