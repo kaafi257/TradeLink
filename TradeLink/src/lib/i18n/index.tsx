@@ -24,6 +24,7 @@ export function getLang(): Lang {
 const listeners = new Set<() => void>();
 export function setLang(l: Lang) {
   try { localStorage.setItem(KEY, l); } catch { /* ignore */ }
+  startI18n();
   apply(l);
   listeners.forEach((f) => f());
 }
@@ -56,7 +57,7 @@ function walk(el: Element, l: Lang) {
     const cur = n.nodeValue || "";
     const known = orig.get(n);
     // if React changed the text since we translated it, treat the new value as the original
-    const base = known !== undefined && (l === "en" ? true : cur === (lastOut.get(n) ?? "")) ? known : cur;
+    const base = known !== undefined && cur === lastOut.get(n) ? known : cur;
     if (known === undefined || base !== known) orig.set(n, base);
     const out = l === "en" ? base : tr(base, l) ?? base;
     if (out !== cur) { n.nodeValue = out; }
@@ -85,13 +86,14 @@ function apply(l: Lang) {
   const r = root();
   if (!r) return;
   busy = true;
-  try { walk(r, l); } finally { busy = false; }
+  try { walk(r, l); } catch { /* never break the page */ } finally { busy = false; }
 }
 
 /** Start translating the public site. Safe to call more than once. */
 export function startI18n() {
   const r = root();
   if (!r || obs) return;
+  if (getLang() === "en") return; // English: do nothing at all
   let t: number | undefined;
   obs = new MutationObserver(() => {
     if (busy) return;
