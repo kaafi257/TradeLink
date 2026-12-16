@@ -74,7 +74,7 @@ function BrandPart({ edit }: { edit: boolean }) {
       <div className="su-card">
         <h3><span>Logo and favicon</span></h3>
         <div className="wd-two">
-          <div className="wd-drop"><div className="wd-prev">{logo ? <img src={logo} alt="Logo" /> : <img src="/brand/logo-full.png" alt="SuqLink logo" />}</div>
+          <div className="wd-drop"><div className="wd-prev">{logo ? <img src={logo} alt="Logo" /> : <img src="/brand/logo-full.png?v=suq" alt="SuqLink logo" />}</div>
             {edit && <div className="su-row"><label className="btn ghost wd-file"><Upload size={15} />{logo ? "Replace" : "Upload logo"}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={up.busy} onChange={pickFile(setLogo, logo)} /></label>{logo && <button className="su-ico-btn" onClick={() => setLogo("")}>Use default</button>}</div>}</div>
           <div className="wd-drop"><div className="wd-prev sm">{fav ? <img src={fav} alt="Favicon" /> : <img src="/favicon.png" alt="Favicon" />}</div>
             {edit && <div className="su-row"><label className="btn ghost wd-file"><Upload size={15} />{fav ? "Replace" : "Upload favicon"}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={up.busy} onChange={pickFile(setFav, fav)} /></label>{fav && <button className="su-ico-btn" onClick={() => setFav("")}>Use default</button>}</div>}</div>
