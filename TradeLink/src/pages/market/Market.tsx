@@ -1,3 +1,4 @@
+import { useLang } from "../../lib/i18n";
 import { baseUnit, tiersOf, unitAt, useOfferExtras } from "../../lib/offers";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PAGE_SLUGS, cleanUrl, useSiteSettings } from "../../lib/siteSettings";
@@ -440,6 +441,7 @@ export function CleanCard({ p, shelf, mode }: { p: PublicProduct; shelf: Shelf; 
   const isNew = !!p.created_at && Date.now() - new Date(p.created_at).getTime() < 30 * 864e5;
   const added = shelf.inRequest(p.id);
   const fashion = shelf.isFashion(p);
+  const lang = useLang(); // the button says Shop in English, Buy in Somali (Iibso) and Amharic (ይግዙ)
   return (
     <article className="tl-card">
       <div className="media">
@@ -461,7 +463,7 @@ export function CleanCard({ p, shelf, mode }: { p: PublicProduct; shelf: Shelf; 
         {(m === "business" && moq > 1) || p.package_size
           ? <p className={`moq${m === "business" && moq > 1 ? " biz" : ""}`}>{m === "business" && moq > 1 ? `Min. order ${moq} ${p.unit}` : p.package_size}</p> : null}
         {!fashion && p.stock_status !== "out" && <button className={`shop${added ? " done" : ""}`} aria-label={added ? `${p.name} is in your request` : `Add ${p.name} to request`}
-          onClick={e => { if (!added) flyToBag(e.currentTarget); shelf.addToRequest(p); }}>{added ? <><Check size={14} /><span className="t"> Added</span></> : <><ShoppingBag size={14} /><span className="t"> Shop</span></>}</button>}
+          onClick={e => { if (!added) flyToBag(e.currentTarget); shelf.addToRequest(p); }}>{added ? <><Check size={14} /><span className="t"> Added</span></> : <><ShoppingBag size={14} /><span className="t"> {lang === "so" ? "Iibso" : lang === "am" ? "ይግዙ" : "Shop"}</span></>}</button>}
       </div>
       <button className="cover" aria-label={`Details: ${p.name}`} onClick={() => shelf.open(p)} />
       <button className={`heart${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={16} /></button>
