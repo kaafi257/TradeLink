@@ -461,7 +461,7 @@ export function CleanCard({ p, shelf, mode }: { p: PublicProduct; shelf: Shelf; 
         {(m === "business" && moq > 1) || p.package_size
           ? <p className={`moq${m === "business" && moq > 1 ? " biz" : ""}`}>{m === "business" && moq > 1 ? `Min. order ${moq} ${p.unit}` : p.package_size}</p> : null}
         {!fashion && p.stock_status !== "out" && <button className={`shop${added ? " done" : ""}`} aria-label={added ? `${p.name} is in your request` : `Add ${p.name} to request`}
-          onClick={e => { if (!added) flyToBag(e.currentTarget); shelf.addToRequest(p); }}>{added ? <><Check size={14} /><span className="t"> Added</span></> : <><ShoppingBag size={14} /><span className="t"> Shop</span></>}</button>}
+          onClick={e => { if (!added) flyToBag(e.currentTarget); shelf.addToRequest(p); }}>{added ? <><Check size={14} /><span className="t"> Added</span></> : <><ShoppingBag size={14} /><span className="t"> Buy</span></>}</button>}
       </div>
       <button className="cover" aria-label={`Details: ${p.name}`} onClick={() => shelf.open(p)} />
       <button className={`heart${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={16} /></button>
