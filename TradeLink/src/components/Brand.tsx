@@ -12,7 +12,7 @@ export function Brand({ light = false }: { light?: boolean }) {
   return (
     <div className={`brand ${light ? "brand-light" : ""}`}>
       <img className="brand-full" src={`/brand/logo-full${v}.png?v=suq2`} width="180" height="45" alt="SuqLink — Wholesale and retail in one place" decoding="async" />
-      <img className="brand-mark brand-mark-only" src={`/brand/logo-mark${v}.png`} width="46" height="39" alt="" aria-hidden="true" decoding="async" />
+      <img className="brand-mark brand-mark-only" src={`/brand/logo-mark${v}.png?v=suq2`} width="46" height="39" alt="" aria-hidden="true" decoding="async" />
     </div>
   );
 }
