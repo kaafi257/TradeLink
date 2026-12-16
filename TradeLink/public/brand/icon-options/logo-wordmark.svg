@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+<rect width="1600" height="560" fill="#fff"/>
+<g transform="translate(60,60) scale(0.4297)">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0E7C86"/><stop offset="1" stop-color="#0A2540"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC247"/><stop offset="1" stop-color="#FF9A1F"/>
+    </linearGradient>
+    <clipPath id="lower"><rect x="440" y="660" width="140" height="120"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <!-- awning -->
+  <path d="M312 232 H712 L792 320 H232 Z" fill="#fff"/>
+  <path d="M232 320 H372 V372 A70 70 0 0 1 232 372 Z" fill="#fff"/>
+  <path d="M372 320 H512 V372 A70 70 0 0 1 372 372 Z" fill="url(#amber)"/>
+  <path d="M512 320 H652 V372 A70 70 0 0 1 512 372 Z" fill="#fff"/>
+  <path d="M652 320 H792 V372 A70 70 0 0 1 652 372 Z" fill="url(#amber)"/>
+  <!-- interlocked links -->
+  <g fill="none" stroke-width="50">
+    <rect x="262" y="590" width="300" height="160" rx="80" stroke="#fff"/>
+    <rect x="462" y="590" width="300" height="160" rx="80" stroke="url(#amber)"/>
+    <g clip-path="url(#lower)"><rect x="262" y="590" width="300" height="160" rx="80" stroke="#fff"/></g>
+  </g>
+</g>
+<text x="560" y="300" font-family="Inter,'Helvetica Neue',Arial,sans-serif" font-size="200" font-weight="800" fill="#0A2540" letter-spacing="-4">Suq<tspan fill="#0E7C86">Link</tspan></text>
+<text x="566" y="380" font-family="Inter,'Helvetica Neue',Arial,sans-serif" font-size="46" font-weight="500" fill="#5B6B7C" letter-spacing="10">BUY · SELL · CONNECT</text>
+</svg>
