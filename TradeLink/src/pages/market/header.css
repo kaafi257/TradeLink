@@ -80,3 +80,11 @@ html .public-site header.tl-head.solid,html[data-theme] .public-site header.tl-h
 @media(prefers-reduced-motion:reduce){.public-site .tl-head *{transition:none!important}}
 .public-site .tl-head .tl-search input[type=search]{-webkit-appearance:none;appearance:none}
 .public-site .tl-head .tl-search input[type=search]::-webkit-search-cancel-button,.public-site .tl-head .tl-search input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+
+/* Language strip */
+.lang-switch{display:flex;justify-content:flex-end;gap:2px;padding:4px 12px;background:#0f172a;font-size:12px}
+.lang-switch button{background:transparent;border:0;color:#cbd5e1;padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit;font-weight:600}
+.lang-switch button.on{background:#fff;color:#0f172a}
+.lang-switch button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+html.lang-am .public-site, html.lang-am .public-site *{font-family:"Noto Sans Ethiopic","Nyala","Abyssinica SIL",system-ui,sans-serif}
+.lang-switch.footer{background:transparent;justify-content:flex-start;padding:8px 0}
