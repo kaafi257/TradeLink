@@ -1,7 +1,7 @@
 import { createPortal } from "react-dom";
 import { LANGS, setLang, useLang } from "../../lib/i18n";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, Briefcase, Settings, PackageSearch, Phone, Building2, Check, ChevronDown, ChevronRight, ClipboardList, Clock, Flame, Grid3x3, Headphones, Heart, Home, LogIn, MapPin, Menu, MessageCircle, Package, Percent, Search, ShoppingBag, ShieldCheck, Sparkles, Star, Store, Tag, Truck, User, X } from "lucide-react";
+import { ArrowRight, Briefcase, MoreHorizontal, PackageSearch, Phone, Building2, Check, ChevronDown, ChevronRight, ClipboardList, Clock, Flame, Grid3x3, Headphones, Heart, Home, LogIn, MapPin, Menu, MessageCircle, Package, Percent, Search, ShoppingBag, ShieldCheck, Sparkles, Star, Store, Tag, Truck, User, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cleanUrl, useSiteSettings } from "../../lib/siteSettings";
 import { Brand } from "../../components/Brand";
@@ -47,7 +47,7 @@ function OptionsMenu() {
   }, [open]);
   return (
     <div className="tl-opt" ref={box}>
-      <button type="button" className="tl-opt-btn" aria-label="Options" title="Options" aria-haspopup="dialog" aria-expanded={open} onClick={toggle}><Settings size={18} /><span className="lbl">Options</span></button>
+      <button type="button" className="tl-opt-btn" aria-label="Options" title="Options" aria-haspopup="dialog" aria-expanded={open} onClick={toggle}><MoreHorizontal size={18} /><span className="lbl">Options</span></button>
       {open && createPortal(
         <div className="tl-opt-panel" ref={panel} role="dialog" aria-label="Options" style={{ top: pos.top, left: pos.left, width: pos.width }}>
           <b className="tl-opt-h">Language</b>
