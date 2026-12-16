@@ -196,6 +196,10 @@ export const ROWS: [string, string, string][] = [
   ["Sign up", "Isdiiwaangeli", "ተመዝገብ"],
   ["Account", "Akoon", "መለያ"],
   ["Language", "Luqad", "ቋንቋ"],
+  ["Options", "Doorashooyin", "አማራጮች"],
+  ["Comfort", "Raaxo", "ምቹ"],
+  ["Calm", "Degan", "የተረጋጋ"],
+  ["Light", "Iftiin", "ብሩህ"],
 ];
 
 /** Patterns for text that contains a number or another changing word. $1 is that part. */

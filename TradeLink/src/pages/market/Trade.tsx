@@ -1,5 +1,7 @@
+import { createPortal } from "react-dom";
+import { LANGS, setLang, useLang } from "../../lib/i18n";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, Briefcase, PackageSearch, Phone, Building2, Check, ChevronDown, ChevronRight, ClipboardList, Clock, Flame, Grid3x3, Headphones, Heart, Home, LogIn, MapPin, Menu, MessageCircle, Package, Percent, Search, ShoppingBag, ShieldCheck, Sparkles, Star, Store, Tag, Truck, User, X } from "lucide-react";
+import { ArrowRight, Briefcase, Settings, PackageSearch, Phone, Building2, Check, ChevronDown, ChevronRight, ClipboardList, Clock, Flame, Grid3x3, Headphones, Heart, Home, LogIn, MapPin, Menu, MessageCircle, Package, Percent, Search, ShoppingBag, ShieldCheck, Sparkles, Star, Store, Tag, Truck, User, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cleanUrl, useSiteSettings } from "../../lib/siteSettings";
 import { Brand } from "../../components/Brand";
@@ -21,14 +23,45 @@ const nav = (id: string) => document.getElementById(id)?.scrollIntoView({ behavi
 /* ---------------------------------------------------------- announcement bar */
 
 /** Only facts we really have: catalogue size and the contact details saved in Admin. */
-/** Website colour theme: Comfort (default), Calm or Light. Remembered on this device. */
-function ThemeSwitch() {
+/** Options: the language and the page colour, in one small panel. The choices are remembered on this device. */
+function OptionsMenu() {
   const { theme, setTheme } = useTheme();
+  const lang = useLang();
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number; width: number }>({ top: 64, left: 12, width: 290 });
+  const box = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const toggle = () => {
+    if (!open && box.current) {
+      const r = box.current.getBoundingClientRect(), width = Math.min(290, window.innerWidth - 24);
+      setPos({ top: r.bottom + 8, left: Math.min(Math.max(12, r.right - width), window.innerWidth - width - 12), width });
+    }
+    setOpen(o => !o);
+  };
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => { const t = e.target as Node; if (!box.current?.contains(t) && !panel.current?.contains(t)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
   return (
-    <div className="tl-theme" role="group" aria-label="Page colour">
-      {PUBLIC_THEMES.map(t => (
-        <button key={t.id} type="button" className={theme === t.id ? "on" : ""} aria-pressed={theme === t.id} aria-label={t.label} title={t.label} onClick={() => setTheme(t.id)} style={{ background: t.swatch }} />
-      ))}
+    <div className="tl-opt" ref={box}>
+      <button type="button" className="tl-opt-btn" aria-label="Options" title="Options" aria-haspopup="dialog" aria-expanded={open} onClick={toggle}><Settings size={18} /><span className="lbl">Options</span></button>
+      {open && createPortal(
+        <div className="tl-opt-panel" ref={panel} role="dialog" aria-label="Options" style={{ top: pos.top, left: pos.left, width: pos.width }}>
+          <b className="tl-opt-h">Language</b>
+          <div className="tl-opt-lang" role="group" aria-label="Language" translate="no">
+            {LANGS.map(x => <button key={x.code} type="button" className={x.code === lang ? "on" : ""} aria-pressed={x.code === lang} onClick={() => setLang(x.code)}>{x.label}</button>)}
+          </div>
+          <b className="tl-opt-h">Page colour</b>
+          <div className="tl-opt-theme" role="group" aria-label="Page colour">
+            {PUBLIC_THEMES.map(t => (
+              <button key={t.id} type="button" className={theme === t.id ? "on" : ""} aria-pressed={theme === t.id} aria-label={t.label} title={t.label} onClick={() => setTheme(t.id)}>
+                <i style={{ background: t.swatch }} /><span>{t.label.split(" (")[0]}</span>
+              </button>))}
+          </div>
+        </div>, document.querySelector(".public-site") ?? document.body)}
     </div>
   );
 }
@@ -61,7 +94,7 @@ export function AnnouncementBar({ products, wishCount = 0, onWishlist, onTrack }
           {onTrack && <button type="button" onClick={onTrack} aria-label="Track order" title="Track order"><PackageSearch size={16} /><span className="lbl">Track order</span></button>}
           <a href="#contact" onClick={e => { e.preventDefault(); nav("contact"); }} aria-label="Contact us" title="Contact us"><Phone size={16} /><span className="lbl">Contact us</span></a>
         </span>
-        <ThemeSwitch />
+        <OptionsMenu />
       </div>
     </div>
   );
