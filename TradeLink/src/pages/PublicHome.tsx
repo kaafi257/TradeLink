@@ -34,7 +34,7 @@ import "./market/banner.css";
 import { unitAt, useOfferExtras } from "../lib/offers";
 
 let payOpenCache: boolean | null = null;
-import { LangSwitcher, startI18n, stopI18n } from "../lib/i18n";
+import { startI18n, stopI18n } from "../lib/i18n";
 import "./market/product-grid.css";
 import "./market/navfooter.css";
 
@@ -556,7 +556,6 @@ export default function PublicHome() {
   return (
     <div className={`public-site${hasCart ? " has-cart" : ""}`} style={brandVars(site.brand)}>
       <Splash show={status === "loading"} />
-      <LangSwitcher />
       <AnnouncementBar products={products.length} industries={mInds.filter(i => (indCount.get(i.id) ?? 0) > 0).length} wishCount={wishCount} onWishlist={() => setWishOpen(true)} onTrack={() => setTrackOpen(true)} />
       <TradeHeader shelf={shelf} suppliers={suppliers} wishCount={wishCount} requestCount={cart.length} signedIn={!!session}
         onWishlist={() => setWishOpen(true)} onRequest={() => setQuoteOpen(true)} onAccount={() => navigate(session ? "/admin" : "/login")}

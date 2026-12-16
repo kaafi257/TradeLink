@@ -88,3 +88,19 @@ html .public-site header.tl-head.solid,html[data-theme] .public-site header.tl-h
 .lang-switch button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 html.lang-am .public-site, html.lang-am .public-site *{font-family:"Noto Sans Ethiopic","Nyala","Abyssinica SIL",system-ui,sans-serif}
 .lang-switch.footer{background:transparent;justify-content:flex-start;padding:8px 0}
+
+/* Options: language + page colour in one panel */
+.public-site .tl-opt{position:relative;display:flex}
+.public-site .tl-opt-panel{position:fixed;z-index:500;box-sizing:border-box;background:#fff;color:#0b2a4a;border-radius:16px;padding:14px;display:grid;gap:10px;box-shadow:0 16px 40px #0b1f3a33,0 0 0 1px #0b1f3a14}
+.public-site .tl-opt-h{font:800 12px 'Public Sans',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b7c9c}
+.public-site .tl-opt-lang{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.public-site .tl-opt-lang button{padding:10px 6px;border-radius:12px;border:1px solid #d5deeb;background:#fff;color:#0b2a4a;font:700 13px 'Public Sans',system-ui,sans-serif;cursor:pointer}
+.public-site .tl-opt-lang button.on{background:#0b2a4a;border-color:#0b2a4a;color:#fff}
+.public-site .tl-opt-theme{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.public-site .tl-opt-theme button{display:grid;justify-items:center;gap:6px;padding:10px 4px;border-radius:12px;border:1px solid #d5deeb;background:#fff;color:#0b2a4a;font:700 12.5px 'Public Sans',system-ui,sans-serif;cursor:pointer}
+.public-site .tl-opt-theme button.on{border-color:#1479c2;box-shadow:0 0 0 2px #1479c233}
+.public-site .tl-opt-theme i{width:26px;height:26px;border-radius:50%;border:1.5px solid #0b1f3a26;display:block}
+.public-site .tl-opt-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:40px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#d6e4f7;font:600 12.5px 'Public Sans',system-ui,sans-serif;cursor:pointer}
+.public-site .tl-opt-btn:hover{background:#ffffff14;color:#fff}
+.public-site .tl-opt-btn .lbl{display:none}
+@media(min-width:900px){.public-site .tl-opt-btn{padding:0 10px}.public-site .tl-opt-btn .lbl{display:inline}}
