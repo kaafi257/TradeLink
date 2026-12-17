@@ -10,6 +10,7 @@ import SetPassword from "./pages/SetPassword";
 import { SiteGate } from "./lib/siteControls";
 import { ActAsBanner } from "./lib/viewAs";
 import { MaintenanceGate, SeoHead } from "./lib/SiteChrome";
+import WideFrame, { FrameEscape } from "./components/WideFrame";
 
 // The admin workspace (and its charts) is only downloaded by people who sign in.
 const AdminLayout = lazy(() => import("./admin/AdminLayout"));
@@ -53,13 +54,14 @@ export default function App() {
   return (
     <AuthProvider>
       <ShopScale />
+      <FrameEscape />
       <EmailLinkGate />
       <ActAsBanner />
       <Suspense fallback={<div className="loading-screen"><Brand /><p>Loading SuqLink…</p></div>}>
         <SeoHead />
         <MaintenanceGate>
         <Routes>
-          <Route path="/" element={<SiteGate site="marketplace"><PublicHome /></SiteGate>} />
+          <Route path="/" element={<WideFrame><SiteGate site="marketplace"><PublicHome /></SiteGate></WideFrame>} />
           <Route path="/clothing/*" element={<SiteGate site="clothing"><Clothing /></SiteGate>} />
           <Route path="/industry/:id" element={<IndustryStore />} />
           <Route path="/supplier/register" element={<SiteGate site="supplier"><SupplierRegister /></SiteGate>} />
