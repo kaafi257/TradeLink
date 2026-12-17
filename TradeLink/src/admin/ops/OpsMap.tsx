@@ -51,6 +51,8 @@ type Props = {
   onSelect: (s: Selection) => void;
   /** Tilted 3D-style view. */
   tilt?: boolean;
+  /** Courier and bus company offices to draw (drop-off points of courier orders). */
+  couriers?: { id: string; name: string; lat: number; lng: number; bus?: boolean }[];
   /** Collection hubs to draw. */
   hubs?: HubPoint[];
   /** Stops of every open delivery (several suppliers on one trip are drawn as numbered pickups). */
@@ -89,7 +91,7 @@ type RoadState = { jobId: string; legs: { to: "sup" | "cus"; line: LL[] | null }
 /** A real street map (OpenStreetMap tiles) with every driver, supplier pickup and waiting customer on it.
  *  Pins are updated in place (no redraw every second), drivers glide and show their heading and a short trail, nearby pins group into counts,
  *  the selected shipment is drawn on real roads with distance and time, and the base map is muted so the pins stand out. */
-export default function OpsMap({ agents, jobs, layers, selection, now, places, driverInfo, photos, onSelect, tilt = false, stops = {}, hubs = [], notes = {}, soon = {}, suggest = null, focus = null, zones = [], night = false, replay = null }: Props) {
+export default function OpsMap({ agents, jobs, layers, selection, now, places, driverInfo, photos, onSelect, tilt = false, stops = {}, hubs = [], couriers = [], notes = {}, soon = {}, suggest = null, focus = null, zones = [], night = false, replay = null }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const group = useRef<any>(null);      // routes, stop badges, hubs (rebuilt only when the data really changes)
@@ -106,8 +108,8 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
   const trails = useRef(new Map<string, { pts: LL[]; line: any }>());
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
-  const live = useRef({ agents, jobs, layers, selection, now, places, driverInfo, photos, stops, hubs, notes, soon });
-  live.current = { agents, jobs, layers, selection, now, places, driverInfo, photos, stops, hubs, notes, soon };
+  const live = useRef({ agents, jobs, layers, selection, now, places, driverInfo, photos, stops, hubs, couriers, notes, soon });
+  live.current = { agents, jobs, layers, selection, now, places, driverInfo, photos, stops, hubs, couriers, notes, soon };
   const [road, setRoad] = useState<RoadState>(null);
   const [tileState, setTileState] = useState<"backup" | "down" | null>(null);
   const [look, setLook] = useState<MapStyleKey>(() => { try { const v = localStorage.getItem("tl-map-style") as MapStyleKey | null; return v && MAP_STYLES.some(x => x.key === v) ? v : "streets"; } catch { return "streets"; } });
@@ -201,12 +203,13 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
     open.map(j => [j.id, j.status, j.agentId, isLate(j, now), soon[j.id] ?? 0, j.supplier.lat, j.supplier.lng, j.customer.lat, j.customer.lng, j.supplier.name, j.customer.name, j.customer.area, (stops[j.id] ?? []).map(x => [x.kind, x.status, x.lat, x.lng])]),
     places.map(x => [x.id, x.lat, x.lng, x.status, x.active, x.name, x.logo]),
     hubs.map(h => [h.id, h.lat, h.lng, h.active, h.waiting, h.name]),
+    couriers.map(c => [c.id, c.lat, c.lng, c.name, c.bus]),
     open.filter(j => j.agentId).map(j => { const a = agents.find(x => x.id === j.agentId); return [j.id, r4(a?.lat ?? null), r4(a?.lng ?? null), a ? effectiveStatus(a, now) === "paused" : false]; }),
   ]);
   useEffect(() => {
     const m = map.current, g = group.current;
     if (!m || !g) return;
-    const { agents, jobs, layers, selection, now, places, stops, hubs, soon } = live.current;
+    const { agents, jobs, layers, selection, now, places, stops, hubs, couriers, soon } = live.current;
     g.clearLayers();
     const pts: LL[] = [];
     const its: Item[] = [];
@@ -264,6 +267,14 @@ export default function OpsMap({ agents, jobs, layers, selection, now, places, d
         if (h.lat == null || h.lng == null || !h.active) continue;
         const mk = L.marker([h.lat, h.lng], { icon: badgeIcon({ img: null, text: "H", label: h.waiting > 0 ? `${h.name} · ${h.waiting} waiting` : h.name, ring: "#0c7a4d", selected: false, square: true }), title: `Hub: ${h.name}`, keyboard: true, zIndexOffset: 300 }).addTo(g);
         void mk; pts.push([h.lat, h.lng]);
+      }
+    }
+
+    // Courier and bus company offices.
+    if (layers.hubs !== false) {
+      for (const c of couriers) {
+        L.marker([c.lat, c.lng], { icon: badgeIcon({ img: null, text: c.bus ? "B" : "C", label: c.name, ring: "#b45309", selected: false, square: true }), title: `${c.bus ? "Bus company" : "Courier"} office: ${c.name}`, keyboard: true, zIndexOffset: 300 }).addTo(g);
+        pts.push([c.lat, c.lng]);
       }
     }
 
