@@ -7,6 +7,7 @@ import { usePlaces, useOpsData, effectiveStatus, isLate, isOpen, secondsSince, A
 import OpsMap, { type Layers, type Selection } from "../ops/OpsMap";
 import { DetailPanel } from "../ops/parts";
 import { useHubs } from "../ops/HubsPanel";
+
 import SupplierLocationModal from "../ops/SupplierLocationModal";
 import LogisticsBoard from "../ops/LogisticsBoard";
 import { AssignOrderModal, BulkCancelModal, MapSearch, NO_FILTER, SuggestPanel, type Filters } from "../ops/MapDispatch";
@@ -15,7 +16,7 @@ import { dwellText, isOrderJob, likelyLate, nearestDrivers, orderAsJob, useDwell
 import { ReassignModal } from "../ops/FailedTools";
 import { useAdmin } from "../AdminData";
 import type { DeliveryRow } from "../../lib/supabase";
-import { Modal, callRpc, useAction } from "../suite";
+import { Modal, callRpc, useAction, useLoad } from "../suite";
 import type { Job, SupplierPlace } from "../ops/ops";
 const ORDER_ID = (id: string) => id.slice(2);
 import "../ops/ops.css";
@@ -56,6 +57,8 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const assign = (j: { id: string }) => { if (isOrderJob(j.id)) { const jj = jobs.find(x => x.id === j.id); if (jj) setAssignOrder(jj); return; } const d = deliveries.find(x => x.id === j.id); if (d) setAssignRow(d); else notify("Could not find that delivery. Refresh and try again."); };
   const pl = usePlaces();
   const hubList = useHubs().hubs;
+  const courierRows = useLoad(() => callRpc<{ id: string; name: string; active: boolean; kind?: string; officeLat: number | null; officeLng: number | null }[]>("ops_couriers").catch(() => []), []).data;
+  const courierPts = useMemo(() => (Array.isArray(courierRows) ? courierRows : []).filter(c => c.active && c.officeLat != null && c.officeLng != null).map(c => ({ id: c.id, name: c.name, lat: c.officeLat as number, lng: c.officeLng as number, bus: c.kind === "bus" })), [courierRows]);
   const [editShop, setEditShop] = useState<SupplierPlace | null>(null);
   const { agents } = snapshot;
   // Ready orders that have no delivery yet appear as "Needs a driver" shipments, so they can be given a driver from the map.
@@ -177,7 +180,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       </div>
       <div className="lmb-wrap">
         <div className={`ops-stage lmb-stage${full ? " full" : ""}${clear ? " clear" : ""}`} ref={stage}>
-          <OpsMap agents={shownAgents} jobs={shownJobs} notes={notes} soon={soon} zones={zones} night={night} replay={replayId && trail.pts && trail.pts.length > 1 ? { points: trail.pts, idx: replayIdx } : null} suggest={sugOn && selJobFull ? { from: selJobFull.supplier, items: sugItems.map(x => ({ id: x.agent.id, km: x.km })) } : null} layers={layers} selection={selection} now={now} places={shownPlaces} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} tilt={tilt} stops={stops} hubs={hubList} focus={cityFocus} />
+          <OpsMap agents={shownAgents} jobs={shownJobs} notes={notes} soon={soon} zones={zones} night={night} replay={replayId && trail.pts && trail.pts.length > 1 ? { points: trail.pts, idx: replayIdx } : null} suggest={sugOn && selJobFull ? { from: selJobFull.supplier, items: sugItems.map(x => ({ id: x.agent.id, km: x.km })) } : null} layers={layers} selection={selection} now={now} places={shownPlaces} driverInfo={pl.drivers} photos={pl.photos} onSelect={setSelection} tilt={tilt} stops={stops} hubs={hubList} couriers={courierPts} focus={cityFocus} />
           <div className="lmb-tiles">
         <span className="lmb-title">Live map</span>
         <span className="lmb-live" role="status"><i />{`Updated ${age} s ago`}{counts.paused > 0 && <b> · {counts.paused} paused</b>}</span>
