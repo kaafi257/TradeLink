@@ -64,3 +64,21 @@ html .public-site .cp-go{all:unset;box-sizing:border-box;cursor:pointer;display:
 
 .rq-skel{height:150px;border-radius:16px;background:linear-gradient(90deg,#eef3fa,#f7faff,#eef3fa);background-size:200% 100%;animation:rqsk 1.2s linear infinite}
 @keyframes rqsk{to{background-position:-200% 0}}
+
+/* Shop by category, organised: every category visible in an even grid (no hidden sideways scrolling), sub-categories in a clear panel */
+html .public-site .cp-line{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;overflow:visible;padding:2px 0 0;scroll-snap-type:none}
+html .public-site .cp-pill{width:100%;min-height:64px;padding:9px 12px 9px 9px;border-radius:18px;white-space:normal;gap:10px;align-items:center;text-align:left}
+html .public-site .cp-pill .ic{flex:none}
+html .public-site .cp-pill .nm{display:flex;flex-direction:column;gap:2px;min-width:0}
+html .public-site .cp-pill .nm b{font:700 14px/1.2 'Public Sans',system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html .public-site .cp-pill .nm small{font:600 11.5px/1.2 'Public Sans',system-ui,sans-serif;color:#5a6e82}
+html .public-site .cp-pill.on .nm small{color:#c5d7ee}
+html .public-site .cp-panel{display:block;margin-top:14px;padding:16px;border-radius:20px}
+html .public-site .cp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #e6edf7}
+html .public-site .cp-top .cp-go{flex:none}
+html .public-site .cp-subs{display:flex;flex-wrap:wrap;gap:8px}
+html .public-site .cp-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:12px;padding:10px 12px;min-width:0}
+html .public-site .cp-sub span{min-width:0;overflow-wrap:anywhere}
+html .public-site .cp-sub small{flex:none;background:#fff;border-radius:99px;padding:1px 8px}
+html .public-site .cp-none{margin:0;color:#5a6e82;font-size:13.5px}
+@media(max-width:640px){html .public-site .cp-line{grid-template-columns:repeat(2,minmax(0,1fr))}html .public-site .cp-subs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
