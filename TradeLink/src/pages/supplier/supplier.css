@@ -55,6 +55,7 @@
 .sp-auth-card legend{display:flex;align-items:center;gap:8px;padding:0 0 4px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--deep)}
 .sp-auth-card legend em{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)}
 .sp-foot{font-size:13px;color:var(--muted);text-align:center}
+.sp-foot a{display:inline-block;padding:13px 6px}
 .sp-done{margin:auto;text-align:center;justify-items:center;width:min(100%,480px)}
 .sp-done h1{font:800 1.5rem 'Manrope','DM Sans',sans-serif}.sp-done p{color:var(--muted)}.sp-done .ok{color:var(--good)}
 .sp-auth:has(.sp-done:only-child){grid-template-columns:minmax(0,1fr);place-items:center;padding:20px}
