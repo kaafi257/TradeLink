@@ -83,7 +83,7 @@
 
 /* tablet + phone: one column, compact brand band on top, card overlapping it */
 @media(max-width:1000px){
-  .tl-login{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .tl-login{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
   .lg-side{min-height:0;margin-right:0;clip-path:none;border-radius:0 0 34px 34px}
   .lg-side-in{padding:26px clamp(20px,5vw,48px) 96px;min-height:0;display:block}
   .lg-logo{width:min(70%,360px);margin-bottom:22px}
@@ -108,6 +108,15 @@
   .lg-submit{height:56px;font-size:17px}
   .lg-row{margin-top:14px}.lg-check,.lg-link{font-size:15px}
   .lg-outline{font-size:15px;min-height:54px}
-  .lg-back{font-size:16px}.lg-foot{font-size:13.5px;gap:10px}
+  .lg-back{font-size:16px}.lg-foot{font-size:13.5px;gap:10px;white-space:normal;flex-wrap:wrap}
 }
-@media(max-width:360px){.lg-tabs>*{font-size:12.5px}.lg-hello{font-size:27px}}
+@media(max-width:360px){.lg-tabs>*{font-size:12.5px}.lg-hello{font-size:27px}
+  /* the language button no longer sits on top of the logo */
+  .lg-logo{width:min(56%,200px)}
+  .lg-lang{top:10px;right:10px}.lg-lang>button{height:36px;padding:0 10px}
+}
+/* 44px touch area for the two text controls, same look */
+@media(pointer:coarse),(max-width:1000px){
+  .lg-link{display:inline-flex;align-items:center;min-height:44px}
+  .lg-back{min-height:44px}
+}
