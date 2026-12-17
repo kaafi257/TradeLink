@@ -68,18 +68,23 @@ export function BrowseCategories({ items, onPick, onPickCategory, onMore }: { it
       <div className="lp-wrap" id="categories">
         <div className="lp-head"><h2>Shop by category</h2><button className="lp-all" onClick={onMore}>View all <ArrowRight size={15} /></button></div>
         <div className="cp-line" role="tablist" aria-label="Categories">
-          {items.map(({ ind }) => (
+          {items.map(({ ind, count }) => (
             <button key={ind.id} role="tab" aria-selected={ind.id === cur.ind.id} className={`cp-pill${ind.id === cur.ind.id ? " on" : ""}`} style={tone(ind.name)} onClick={() => setSel(ind.id)}>
-              <span className="ic"><IconFor name={ind.icon} size={20} /></span>{ind.name}
+              <span className="ic"><IconFor name={ind.icon} size={20} /></span>
+              <span className="nm"><b>{ind.name}</b><small>{count} {count === 1 ? "product" : "products"}</small></span>
             </button>
           ))}
         </div>
-        <div className="cp-panel" role="tabpanel">
-          <div className="cp-head"><b>{cur.ind.name}</b><span>{cur.count} {cur.count === 1 ? "product" : "products"}</span></div>
-          <div className="cp-subs">
-            {cur.subs.slice(0, 8).map(({ cat, count }) => <button key={cat.id} className="cp-sub" onClick={() => onPickCategory(cat)}>{cat.name}<small>{count}</small></button>)}
-            <button className="cp-go" onClick={() => onPick(cur.ind)}>See all {cur.ind.name} <ArrowRight size={15} /></button>
+        <div className="cp-panel" role="tabpanel" aria-label={cur.ind.name}>
+          <div className="cp-top">
+            <div className="cp-head"><b>{cur.ind.name}</b><span>{cur.subs.length} {cur.subs.length === 1 ? "category" : "categories"}</span></div>
+            <button className="cp-go" onClick={() => onPick(cur.ind)}>See all <ArrowRight size={15} /></button>
           </div>
+          {cur.subs.length > 0 ? (
+            <div className="cp-subs">
+              {cur.subs.slice(0, 8).map(({ cat, count }) => <button key={cat.id} className="cp-sub" onClick={() => onPickCategory(cat)}><span>{cat.name}</span><small>{count}</small></button>)}
+            </div>
+          ) : <p className="cp-none">Browse everything in {cur.ind.name}.</p>}
         </div>
       </div>
     </Reveal>
