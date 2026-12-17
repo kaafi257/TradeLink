@@ -46,7 +46,7 @@ const origAttr = new WeakMap<Element, Record<string, string>>();
 let obs: MutationObserver | null = null;
 let busy = false;
 
-function root(): Element | null { return document.querySelector(".public-site"); }
+function root(): Element | null { return document.querySelector(".public-site, .co-page"); }
 
 function walk(el: Element, l: Lang) {
   const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);

@@ -1,14 +1,16 @@
-import { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Ban, CheckCircle2, Clock, Hourglass, Lock, RotateCcw, ShieldAlert, Undo2, XCircle } from "lucide-react";
 import { Brand } from "../../components/Brand";
 import { STATUS_HINT, STATUS_LABEL, STATUS_TONE, type OrderPayment, type PayStatus } from "../../lib/checkout";
+import { startI18n, stopI18n } from "../../lib/i18n";
 import "./checkout.css";
 
 export const etb = (n: number) => `${new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(n) || 0)} ETB`;
 export const when = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
 
 export function CoShell({ children, back }: { children: ReactNode; back?: { to: string; label: string } }) {
+  useEffect(() => { startI18n(); return () => stopI18n(); }, []);
   return (
     <div className="co-page">
       <header className="co-top">
@@ -34,7 +36,7 @@ export function StatusBanner({ payment }: { payment: OrderPayment }) {
   return (
     <div className={`co-banner ${STATUS_TONE(payment.status)}`} role="status">
       <span className="co-banner-ic">{ICON[payment.status]}</span>
-      <div><b>Payment {STATUS_LABEL[payment.status].toLowerCase()}</b><p>{STATUS_HINT(payment)}</p></div>
+      <div><b>{`Payment ${STATUS_LABEL[payment.status].toLowerCase()}`}</b><p>{STATUS_HINT(payment)}</p></div>
     </div>
   );
 }
