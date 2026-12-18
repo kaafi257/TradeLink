@@ -494,3 +494,16 @@ a.mk-add{display:inline-grid}
 .mk-facts .mk-vsup{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 6px;border-radius:10px;background:linear-gradient(135deg,#0f3a8a,#1d4ed8);color:#fff;box-shadow:0 8px 16px -10px #0f3a8a;line-height:1.1;cursor:default}
 .mk-vsup>i{flex:none;width:26px;height:26px;border-radius:8px;background:#ffffff26;display:grid;place-items:center;font-style:normal}
 .mk-vsup b{font:800 13px/1.1 'Archivo',Arial,sans-serif;letter-spacing:.02em;color:#fff;white-space:nowrap}
+
+/* ===== Responsive Stage 1: fluid layout. Everything below applies only when html has the class "fluid" (?fluid=1). ===== */
+@media(max-width:640px){
+  html.fluid .mk-dialog{grid-template-columns:minmax(0,1fr);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+  html.fluid .mk-dmedia,html.fluid .mk-dmedia.gal{min-height:0;aspect-ratio:4/3;max-height:36vh;max-height:36dvh}
+  html.fluid .mk-dbody{padding:14px 16px}
+  html.fluid .mk-dbody>*{min-width:0}
+}
+/* phone held sideways: image beside the details, not on top */
+@media(max-height:500px) and (orientation:landscape){
+  html.fluid .mk-dialog{grid-template-columns:minmax(0,2fr) minmax(0,3fr);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px)}
+  html.fluid .mk-dmedia,html.fluid .mk-dmedia.gal{aspect-ratio:auto;max-height:none}
+}

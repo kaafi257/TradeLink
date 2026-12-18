@@ -44,3 +44,9 @@
 .rq-keep{justify-self:center;border:0;background:none;color:#5b7890;font:700 13.5px 'Public Sans',system-ui,sans-serif;padding:8px 14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:520px){.modal.quote-modal.rq{padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0}.rq-head h2{font-size:20px!important}.rq-total b{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.rq-pay,.rq-alt summary svg{transition:none}}
+
+/* ===== Responsive Stage 1 (only with html.fluid): sheet fits a phone held sideways ===== */
+@media(max-height:500px) and (orientation:landscape){
+  html.fluid .modal.rq{max-height:calc(100vh - 8px);max-height:calc(100dvh - 8px);padding-block:12px}
+  html.fluid .rq .rq-head{margin-bottom:8px}
+}

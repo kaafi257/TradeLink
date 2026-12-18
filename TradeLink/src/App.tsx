@@ -41,8 +41,10 @@ function ShopScale() {
   const { pathname } = useLocation();
   useEffect(() => {
     const staff = /^\/(admin|supplier|login|set-password)(\/|$)/.test(pathname);
-    const want = !staff;
-    const w = window as unknown as { __shopScaled?: boolean };
+    const w = window as unknown as { __shopScaled?: boolean; __shopFluid?: boolean };
+    const fluid = !!w.__shopFluid;
+    const want = !staff && !fluid;
+    document.documentElement.classList.toggle("fluid", !staff && fluid);
     // The page opened in the other mode (for example shop, then sign in): a browser only applies a new viewport cleanly on a fresh load.
     if (w.__shopScaled !== undefined && w.__shopScaled !== want) window.location.reload();
   }, [pathname]);

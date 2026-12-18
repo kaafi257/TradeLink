@@ -510,3 +510,17 @@ html .public-site .tl-card.tl-card .shop{order:5;margin:12px 14px 14px;height:42
 html .public-site .tl-card.tl-card .shop:hover,html .public-site .tl-card.tl-card .shop:active{background:#2a2a2a;color:#fff}
 html .public-site .tl-card.tl-card .shop.done{background:#e8f3ec;color:#18803a;border:0}
 @media(max-width:560px){html .public-site .tl-card.tl-card .pbar{min-height:0}html .public-site .tl-card.tl-card .pbar .price{flex-direction:row}html .public-site .tl-card.tl-card .pbar .price s{display:inline}}
+
+/* ===== Responsive Stage 1 (only with html.fluid) ===== */
+/* 44px touch area for the top-bar icons; the icons keep their size */
+@media(pointer:coarse){
+  html.fluid .public-site .tl-util button,html.fluid .public-site .tl-util a{min-width:44px;min-height:44px;height:44px}
+}
+/* card labels never below 11px */
+html.fluid .public-site .tl-card.tl-card .cat,html.fluid .public-site .tl-card.tl-card .new{font-size:11px}
+/* phone held sideways: no bottom bar on very short screens, drawers use the full height */
+@media(max-height:359px) and (orientation:landscape){html.fluid .public-site .tl-bottom{display:none}}
+@media(max-height:500px) and (orientation:landscape){
+  html.fluid .mk-layer.side .mk-drawer{height:100vh;height:100dvh}
+  html.fluid .mk-drawer header{padding:8px 14px}
+}
