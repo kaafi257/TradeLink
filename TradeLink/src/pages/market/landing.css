@@ -274,3 +274,8 @@
 .public-site .ad-bg{overflow:hidden}
 
 .mk-soon-tag{position:absolute;left:10px;bottom:10px;z-index:2;padding:4px 9px;border-radius:999px;background:#fff;color:#a73a2f;border:1px solid #f0c9c4;font:700 11px 'Public Sans',system-ui,sans-serif;box-shadow:0 6px 14px -8px rgba(0,0,0,.35)}
+
+/* ===== Responsive Stage 1 (only with html.fluid) ===== */
+html.fluid .lp-badge span{font-size:11px}
+/* short phones: leave room on the right so the contact bubble never sits on a hero button */
+@media(max-width:480px) and (max-height:700px){html.fluid .lp-cta{padding-inline-end:52px}}

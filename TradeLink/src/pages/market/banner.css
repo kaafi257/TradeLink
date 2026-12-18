@@ -64,3 +64,6 @@ html .public-site .cp-go{all:unset;box-sizing:border-box;cursor:pointer;display:
 
 .rq-skel{height:150px;border-radius:16px;background:linear-gradient(90deg,#eef3fa,#f7faff,#eef3fa);background-size:200% 100%;animation:rqsk 1.2s linear infinite}
 @keyframes rqsk{to{background-position:-200% 0}}
+
+/* ===== Responsive Stage 1 (only with html.fluid) ===== */
+@media(pointer:coarse){html.fluid .public-site .cp-sub{min-height:40px}}

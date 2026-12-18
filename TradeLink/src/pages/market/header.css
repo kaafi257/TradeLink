@@ -104,3 +104,11 @@ html.lang-am .public-site, html.lang-am .public-site *{font-family:"Noto Sans Et
 .public-site .tl-opt-btn:hover{background:#ffffff14;color:#fff}
 .public-site .tl-opt-btn .lbl{display:none}
 @media(min-width:900px){.public-site .tl-opt-btn{padding:0 10px}.public-site .tl-opt-btn .lbl{display:inline}}
+
+/* ===== Responsive Stage 1 (only with html.fluid): 320 px header stays on two rows. Wishlist stays in the top bar and the bottom navigation. ===== */
+@media(max-width:389px){html.fluid .public-site .tl-head .tl-logo .brand-full{height:38px}}
+@media(max-width:359px){
+  html.fluid .public-site .tl-head .tl-logo .brand-full{height:34px}
+  html.fluid .public-site .tl-head .tl-acts .tl-act:first-child{display:none}
+}
+@media(pointer:coarse){html.fluid .public-site .tl-opt-btn{min-width:44px;height:44px}}

@@ -8,8 +8,17 @@
       (function () {
         try {
           var staff = /^\/(admin|supplier|login|set-password)(\/|$)/.test(location.pathname);
-          window.__shopScaled = !staff;
-          if (!staff) document.querySelector('meta[name="viewport"]').setAttribute("content", "width=500, viewport-fit=cover");
+          /* Stage 1 preview: ?fluid=1 turns on the layout that uses the phone's real width (remembered on this phone), ?fluid=0 turns it off. Off by default. */
+          var fluid = false;
+          try {
+            var q = /[?&]fluid=([01])(&|$)/.exec(location.search);
+            if (q) { if (q[1] === "1") localStorage.setItem("sl-fluid", "1"); else localStorage.removeItem("sl-fluid"); }
+            fluid = localStorage.getItem("sl-fluid") === "1";
+          } catch (e2) {}
+          window.__shopFluid = fluid;
+          window.__shopScaled = !staff && !fluid;
+          if (!staff && fluid) document.documentElement.classList.add("fluid");
+          if (!staff && !fluid) document.querySelector('meta[name="viewport"]').setAttribute("content", "width=500, viewport-fit=cover");
         } catch (e) {}
       })();
     </script>
