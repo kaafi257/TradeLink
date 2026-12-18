@@ -50,7 +50,7 @@ export function HomeTab({ c }: { c: Ctx }) {
   const [tab, setTab] = useState<"active" | "new" | "done">("active");
   // New requests need an answer, so they are shown first whenever one arrives.
   const prevOffers = useRef(0);
-  useEffect(() => { if (offers.length > prevOffers.current) setTab("new"); prevOffers.current = offers.length; }, [offers.length]);
+  useEffect(() => { if (offers.length > prevOffers.current) setTab("new"); else if (offers.length < prevOffers.current && active.length > 0) setTab("active"); prevOffers.current = offers.length; }, [offers.length]);
   const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" });
   const doneToday = (hist.data ?? []).filter(h => h.status === "delivered" && new Date(h.at).toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" }) === todayKey);
   return (
