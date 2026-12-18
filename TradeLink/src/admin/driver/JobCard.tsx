@@ -22,6 +22,7 @@ function useStops(id: string, version: string) {
 
 const STEP = (j: Job) => (j.status === "in_transit" ? 4 : j.pickedUp ? 3 : j.accepted ? 2 : 1);
 const AUTO = "sl-auto-drive:";
+let autoDriving = false; // only one card opens drive mode on its own at a time
 const LABEL = ["", "New request", "Accepted", "Picked up", "On the way"];
 
 /** One delivery with its next step as a big button. New requests are answered with Accept or Decline. */
@@ -51,8 +52,14 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
     if (step < 2 || !target || !mayDrive) return;
     let on = false;
     try { on = sessionStorage.getItem(AUTO + j.id) === "1"; if (on) sessionStorage.removeItem(AUTO + j.id); } catch { /* optional */ }
-    if (on) setDrive(true);
-  }, [step, !!target, mayDrive, j.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Heading to a supplier (accepted, not picked up yet): open drive mode once per pickup point in this session, also for jobs assigned straight to the driver and after a refresh. Closing it keeps it closed.
+    if (!on && step === 2 && !toCustomer && !autoDriving) {
+      const key = `sl-drove:${j.id}:${multi ? (nextStop?.seq ?? 0) : 0}`;
+      try { if (sessionStorage.getItem(key) !== "1") { sessionStorage.setItem(key, "1"); on = true; } } catch { /* optional */ }
+    }
+    if (on) { autoDriving = true; setDrive(true); }
+  }, [step, !!target, mayDrive, j.id, toCustomer, multi, nextStop?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!drive) return; return () => { autoDriving = false; }; }, [drive]);
   const km = c.here && target ? distanceKm(c.here[0], c.here[1], target.lat, target.lng) : null;
   const needGps = !c.online || !c.here;
   const run = (fn: () => Promise<unknown>, done: string) => c.act(() => fn().then(() => c.reload()), done);
@@ -158,7 +165,7 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
       {drive && target && (
         <DriveMode target={target} stopInfo={toCustomer ? (hub ? "Hub drop" : cur ? "Courier office" : "Delivery") : multi ? `Pickup ${pickups.filter(x => x.status === "done").length + 1} of ${pickups.length}` : undefined} ref_={j.ref} fee={j.fee} phone={j.phone} here={c.here} hidden={sheet !== ""}
           label={toCustomer ? (hub ? hub.label : cur ? `${cur.name} office` : j.customer) : (multi ? (nextStop?.label ?? "Pickup") : (j.supplier?.name ?? "Pickup"))} sub={toCustomer ? (hub ? "SuqLink hub" : cur ? "Courier office" : j.address) : "Pickup point"}
-          onClose={() => setDrive(false)} onCannot={() => setSheet("cancel")}>{main}</DriveMode>
+          onClose={() => { autoDriving = false; setDrive(false); }} onCannot={() => setSheet("cancel")}>{main}</DriveMode>
       )}
       {sheet === "reject" && <ReasonSheet title="Decline this delivery" hint="Why can't you take it?" cta="Decline delivery" busy={c.busy} onClose={() => setSheet("")}
         onSubmit={r => void run(() => callRpc("driver_respond", { p_delivery: j.id, p_accept: false, p_reason: r }), "Declined. The team will reassign it.").then(() => setSheet(""))} />}
