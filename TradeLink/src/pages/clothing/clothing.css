@@ -349,3 +349,8 @@
   .fx *,.fx *::before,.fx *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   .fx [data-rv],.fx-rise,.fx-hero-collage img{opacity:1!important;transform:none!important}
 }
+
+/* Responsive small fixes: bigger touch area for the logo, 11px label */
+.fx-logo{position:relative}
+.fx-logo::after{content:"";position:absolute;inset:-12px -6px}
+@media(max-width:1000px){.fx-logo span{font-size:11px}}
