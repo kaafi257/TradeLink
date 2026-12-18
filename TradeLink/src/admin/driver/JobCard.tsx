@@ -21,6 +21,7 @@ function useStops(id: string, version: string) {
 }
 
 const STEP = (j: Job) => (j.status === "in_transit" ? 4 : j.pickedUp ? 3 : j.accepted ? 2 : 1);
+const AUTO = "sl-auto-drive:";
 const LABEL = ["", "New request", "Accepted", "Picked up", "On the way"];
 
 /** One delivery with its next step as a big button. New requests are answered with Accept or Decline. */
@@ -45,6 +46,13 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
   const hub = stops.find(x => x.kind === "hub");
   const hubPt = hub && hub.lat != null && hub.lng != null ? { lat: hub.lat, lng: hub.lng, name: hub.label } : null;
   const target = toCustomer ? (hub ? (hubPt ?? j.dropoff) : j.dropoff) : (multi ? (nextPt ?? j.supplier) : j.supplier);
+  // Right after Accept the driver goes straight to the drive-mode map (the flag survives the card moving to "In progress").
+  useEffect(() => {
+    if (step < 2 || !target || !mayDrive) return;
+    let on = false;
+    try { on = sessionStorage.getItem(AUTO + j.id) === "1"; if (on) sessionStorage.removeItem(AUTO + j.id); } catch { /* optional */ }
+    if (on) setDrive(true);
+  }, [step, !!target, mayDrive, j.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const km = c.here && target ? distanceKm(c.here[0], c.here[1], target.lat, target.lng) : null;
   const needGps = !c.online || !c.here;
   const run = (fn: () => Promise<unknown>, done: string) => c.act(() => fn().then(() => c.reload()), done);
@@ -133,7 +141,7 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
       {step === 1 && (
         <div className="dv-row">
           <button type="button" className="dv-big danger" disabled={c.busy} onClick={() => setSheet("reject")}><X size={18} /> Decline</button>
-          <button type="button" className="dv-big" disabled={c.busy} onClick={() => void run(() => callRpc("driver_respond", { p_delivery: j.id, p_accept: true }), "Delivery accepted.")}><Check size={18} /> Accept</button>
+          <button type="button" className="dv-big" disabled={c.busy} onClick={() => { try { sessionStorage.setItem(AUTO + j.id, "1"); } catch { /* optional */ } void run(() => callRpc("driver_respond", { p_delivery: j.id, p_accept: true }), "Delivery accepted."); }}><Check size={18} /> Accept</button>
         </div>
       )}
       {step >= 2 && (
