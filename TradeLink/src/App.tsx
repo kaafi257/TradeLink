@@ -35,18 +35,12 @@ function EmailLinkGate() {
   return null;
 }
 
-/** On phones and tablets the shop is always laid out as a 500 px wide screen, then scaled to fit: smaller than 500 shrinks it, wider zooms it up, so it looks the same on every device.
- *  (Desktop browsers ignore this and keep the full-width layout.) Staff, supplier and sign-in pages keep the normal size. The width (500) is set in index.html. */
-function ShopScale() {
+/** The shop uses the phone's real width. Marks shop pages with the "fluid" class (set before the page draws in index.html, kept right here when moving between shop and staff pages without a reload). Staff, supplier and sign-in pages do not get it. */
+function ShopLayout() {
   const { pathname } = useLocation();
   useEffect(() => {
     const staff = /^\/(admin|supplier|login|set-password)(\/|$)/.test(pathname);
-    const w = window as unknown as { __shopScaled?: boolean; __shopFluid?: boolean };
-    const fluid = !!w.__shopFluid;
-    const want = !staff && !fluid;
-    document.documentElement.classList.toggle("fluid", !staff && fluid);
-    // The page opened in the other mode (for example shop, then sign in): a browser only applies a new viewport cleanly on a fresh load.
-    if (w.__shopScaled !== undefined && w.__shopScaled !== want) window.location.reload();
+    document.documentElement.classList.toggle("fluid", !staff);
   }, [pathname]);
   return null;
 }
@@ -54,7 +48,7 @@ function ShopScale() {
 export default function App() {
   return (
     <AuthProvider>
-      <ShopScale />
+      <ShopLayout />
       <EmailLinkGate />
       <ActAsBanner />
       <Suspense fallback={<div className="loading-screen"><Brand /><p>Loading SuqLink…</p></div>}>

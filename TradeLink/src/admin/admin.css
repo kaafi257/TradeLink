@@ -1196,3 +1196,13 @@
 .bs-auto{list-style:none;margin:0;padding:6px 16px 14px;display:grid;gap:8px}.bs-auto li{display:flex;align-items:center;gap:10px;font-size:13px}.bs-auto li small{margin-left:auto;color:#4a5a7d;font-weight:600}.bs-none{color:#7886a6;font-weight:600}
 .bs-auto .chip{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800}.bs-auto .chip.live{background:#dff5ea;color:#0c7a4d}.bs-auto .chip.flash{background:#fde6e3;color:#c9372b}
 .industry-head .mk-pv-tabs{margin-left:auto}
+
+/* ===== Responsive Stage 3: admin touch targets on touch screens ===== */
+@media(pointer:coarse){
+  .admin-layout .status-tabs button{min-height:40px}
+  .admin-layout .range-tabs button,.admin-layout .rp-tabs button{min-height:40px}
+}
+@media(max-width:600px){
+  .admin-layout .range-tabs,.admin-layout .rp-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .admin-layout .range-tabs::-webkit-scrollbar,.admin-layout .rp-tabs::-webkit-scrollbar{display:none}
+}
