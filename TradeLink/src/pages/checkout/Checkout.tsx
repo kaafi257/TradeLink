@@ -116,7 +116,7 @@ export default function Checkout() {
     if (isCourier && cityRow?.couriers?.length && !courierId) { setError(bus ? "Please choose a transport company." : "Please choose a courier company."); return; }
     if (isCourier && method === "cod") { setError("Cash on delivery is not available for courier delivery."); return; }
     if (!isCourier && !where) { setError("Tap “Share my delivery location” so the driver can find you."); return; }
-    const addressText = isCourier ? [cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") : ([cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") || "GPS pin");
+    const addressText = isCourier ? (cityPick.place || [cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ")) : ([cityRow?.zones.find(z => z.id === cityPick.zone)?.name, cityRow?.name].filter(Boolean).join(", ") || "GPS pin");
     const f = new FormData(e.currentTarget);
     const phone = String(f.get("phone") ?? "");
     setBusy(true); setError("");
