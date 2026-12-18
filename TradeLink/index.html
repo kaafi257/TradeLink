@@ -8,12 +8,15 @@
       (function () {
         try {
           var staff = /^\/(admin|supplier|login|set-password)(\/|$)/.test(location.pathname);
-          /* Stage 1 preview: ?fluid=1 turns on the layout that uses the phone's real width (remembered on this phone), ?fluid=0 turns it off. Off by default. */
-          var fluid = false;
+          /* Stage 2: the shop uses the phone's real width by default. Escape hatch: ?scaled=1 (or ?fluid=0) goes back to the old 500 px scaled layout on this phone, ?scaled=0 (or ?fluid=1) returns. */
+          var fluid = true;
           try {
-            var q = /[?&]fluid=([01])(&|$)/.exec(location.search);
-            if (q) { if (q[1] === "1") localStorage.setItem("sl-fluid", "1"); else localStorage.removeItem("sl-fluid"); }
-            fluid = localStorage.getItem("sl-fluid") === "1";
+            var q = /[?&](?:fluid=([01])|scaled=([01]))(&|$)/.exec(location.search);
+            if (q) {
+              var wantFluid = q[1] !== undefined ? q[1] === "1" : q[2] === "0";
+              if (wantFluid) localStorage.removeItem("sl-fluid"); else localStorage.setItem("sl-fluid", "0");
+            }
+            fluid = localStorage.getItem("sl-fluid") !== "0";
           } catch (e2) {}
           window.__shopFluid = fluid;
           window.__shopScaled = !staff && !fluid;
