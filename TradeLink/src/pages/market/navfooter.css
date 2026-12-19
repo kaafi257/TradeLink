@@ -525,15 +525,15 @@ html.fluid .public-site .tl-card.tl-card .cat,html.fluid .public-site .tl-card.t
   html.fluid .mk-drawer header{padding:8px 14px}
 }
 
-/* ===== Promo banners (Delivery / Special offers / Member benefits): clearer text, more room ===== */
-html .public-site .lp-pcs{gap:16px;align-items:stretch}
-html .public-site .lp-pc{align-items:flex-start;gap:16px;padding:24px;border-radius:18px;min-height:0}
-html .public-site .lp-pc .ico{width:52px;height:52px;aspect-ratio:auto}
-html .public-site .lp-pc>div{display:flex;flex-direction:column;align-self:stretch;min-width:0}
-html .public-site .lp-pc h3{margin:2px 0 8px;font-size:1.125rem;line-height:1.25;letter-spacing:-.01em}
-html .public-site .lp-pc p{margin:0 0 18px;font-size:.9375rem;line-height:1.55;display:block;overflow:visible;-webkit-line-clamp:unset}
-html .public-site .lp-pc button{margin-top:auto;min-height:44px;font-size:.9375rem;letter-spacing:.005em}
+/* ===== Promo banners (Delivery / Special offers / Member benefits): compact horizontal cards, tight spacing, full text ===== */
+html .public-site .lp-pcs{gap:10px;align-items:stretch}
+html .public-site .lp-pc{align-items:flex-start;gap:12px;padding:12px 16px;border-radius:14px;min-height:0}
+html .public-site .lp-pc .ico{width:40px;height:40px;aspect-ratio:auto}
+html .public-site .lp-pc>div{display:flex;flex-direction:column;align-self:stretch;justify-content:center;min-width:0}
+html .public-site .lp-pc h3{margin:0 0 2px;font-size:.98rem;line-height:1.25;letter-spacing:-.005em}
+html .public-site .lp-pc p{margin:0 0 6px;font-size:.8125rem;line-height:1.4;display:block;overflow:visible;-webkit-line-clamp:unset}
+html .public-site .lp-pc button{margin-top:auto;min-height:0;font-size:.84rem;position:relative}
+html .public-site .lp-pc button::after{content:"";position:absolute;inset:-12px -6px}
 @media(max-width:640px){
-  html .public-site .lp-pc{flex:0 0 min(88%,360px);padding:20px;gap:14px}
-  html .public-site .lp-pc .ico{width:48px;height:48px}
+  html .public-site .lp-pc{flex:0 0 min(84%,320px);padding:12px 14px;gap:12px}
 }
