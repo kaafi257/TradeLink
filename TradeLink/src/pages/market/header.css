@@ -113,3 +113,12 @@ html.lang-am .public-site, html.lang-am .public-site *{font-family:"Noto Sans Et
   html.fluid .public-site .tl-head .tl-acts .tl-act:first-child{display:none}
 }
 @media(pointer:coarse){html.fluid .public-site .tl-opt-btn{min-width:44px;height:44px}}
+
+/* phones: header hugs the logo — no spare space above or below it */
+@media(max-width:900px){
+  html .public-site .tl-head .tl-head-in,html .public-site .tl-head.solid .tl-head-in{min-height:0;padding-block:0 4px;gap:2px}
+  html .public-site .tl-head .tl-logo{padding-block:0;margin-block:0}
+  html .public-site .tl-head .tl-logo .brand{padding:0;margin:0;line-height:0}
+  html .public-site .tl-head .tl-logo .brand-full,html .public-site .tl-head .tl-logo img{display:block}
+  html .public-site .tl-head .tl-burger{margin-block:0}
+}
