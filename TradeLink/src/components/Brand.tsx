@@ -8,7 +8,7 @@ export function Brand({ light = false }: { light?: boolean }) {
   const v = light ? "-light" : "";
   const { settings } = useSiteSettings();
   const custom = !light ? settings.brand.logo : undefined;
-  if (custom) return <div className="brand"><img className="brand-full brand-custom" src={custom} height="45" alt="Ashawa Online" decoding="async" style={{ height: 45, width: "auto", maxWidth: 200, objectFit: "contain" }} /></div>;
+  if (custom) return <div className="brand"><img className="brand-full brand-custom" src={custom} alt="Ashawa Online" decoding="async" style={{ objectFit: "contain" }} /></div>;
   return (
     <div className={`brand ${light ? "brand-light" : ""}`}>
       <img className="brand-full" src={`/brand/logo-full${v}.png?v=ash2`} width="240" height="43" alt="Ashawa Online — Wholesale and retail in one place" decoding="async" />
