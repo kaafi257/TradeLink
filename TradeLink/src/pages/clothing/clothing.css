@@ -1,4 +1,4 @@
-/* SuqLink Fashion storefront (/clothing). Everything is scoped under .fx so Food and the admin are untouched. */
+/* Ashawa Online Fashion storefront (/clothing). Everything is scoped under .fx so Food and the admin are untouched. */
 .fx{--cream:#f8f4ed;--beige:#ece3d4;--sand:#d9cbb4;--ink:#12151c;--navy:#15233f;--muted:#6f6a60;--line:#e3dac9;--sale:#a8402f;--ease:cubic-bezier(.2,.8,.2,1);
   min-height:100vh;background:var(--cream);color:var(--ink);font-family:Jost,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.5;overflow-x:clip}
 .fx *,.fx *::before,.fx *::after{box-sizing:border-box}

@@ -5,7 +5,7 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 const isInstalled = () =>
   window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
 
-/** Lets the user install SuqLink as a real app. `canInstall` is true on Android Chrome; `isIos` needs manual steps. */
+/** Lets the user install Ashawa Online as a real app. `canInstall` is true on Android Chrome; `isIos` needs manual steps. */
 export function useInstall() {
   const [evt, setEvt] = useState<InstallEvent | null>(null);
   const [installed, setInstalled] = useState(() => (typeof window === "undefined" ? false : isInstalled()));

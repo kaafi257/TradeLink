@@ -150,7 +150,7 @@ export default function Checkout() {
   );
   if (none) return (
     <CoShell back={{ to: "/", label: "Back to shop" }}>
-      <div className="co-empty"><Landmark /><h1>Online payment is not open yet</h1><p>Paying online is not switched on at the moment. Send a price request instead and the SuqLink team will contact you.</p><Link className="btn green" to="/">Back to shop</Link></div>
+      <div className="co-empty"><Landmark /><h1>Online payment is not open yet</h1><p>Paying online is not switched on at the moment. Send a price request instead and the Ashawa Online team will contact you.</p><Link className="btn green" to="/">Back to shop</Link></div>
     </CoShell>
   );
 
@@ -253,7 +253,7 @@ export default function Checkout() {
               {quote?.needsLocation && <p className="co-note co-hint">Share your location to see the exact delivery fee for your address.</p>}
               <div className="sum"><dt>Total</dt><dd>{etb(sub + fee)}</dd></div>
             </dl>
-            <p className="co-note co-final">The final total is confirmed by SuqLink when you place the order.</p>
+            <p className="co-note co-final">The final total is confirmed by Ashawa Online when you place the order.</p>
             {error && <p className="co-err" role="alert">{error}</p>}
             <button className="btn green co-confirm" type="submit" disabled={busy || !method}>{busy ? <><Loader2 className="co-spin" /> Placing order…</> : "Confirm order"}</button>
           </section>

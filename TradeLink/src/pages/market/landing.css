@@ -110,7 +110,7 @@
 .mk-search-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #b9d2ea;border-radius:999px;background:#eaf2fb;color:#0e2a40;font:600 .88rem 'Public Sans',system-ui,sans-serif;cursor:pointer}
 .mk-search-chip:hover{background:#dcebf9}
 
-/* Live promotions (approved campaigns from SuqLink and suppliers) */
+/* Live promotions (approved campaigns from Ashawa Online and suppliers) */
 .lp-head{margin:0 0 clamp(16px,1.8vw,26px)}.lp-head h2{margin:0;font:800 clamp(1.25rem,1.1rem + .6vw,1.6rem)/1.2 'Public Sans',system-ui,sans-serif;color:var(--lp-navy)}
 .lp-live{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(14px,1.6vw,24px)}
 .lp-live-card{display:flex;flex-direction:column;gap:16px;padding:clamp(20px,2vw,28px);border-radius:20px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(135deg,#0b5d99,#2f8de0);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;box-shadow:0 14px 30px -20px #0b1f3a80}

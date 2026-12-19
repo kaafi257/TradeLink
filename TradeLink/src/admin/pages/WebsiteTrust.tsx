@@ -31,7 +31,7 @@ export function TrustFaqTab({ edit }: { edit: boolean }) {
         {TRUST_BADGES.map(b => (
           <label className="wd-sw row" key={b.id}><input type="checkbox" disabled={!edit} checked={on.includes(b.id)} onChange={e => setOn(e.target.checked ? [...on, b.id] : on.filter(x => x !== b.id))} /><span><b>{b.label}</b><br /><small className="su-muted">{b.note}</small></span></label>
         ))}
-        <p className="su-muted">Ready-made on purpose: each badge matches something SuqLink really does.</p>
+        <p className="su-muted">Ready-made on purpose: each badge matches something Ashawa Online really does.</p>
         {edit && <div className="su-row" style={{ justifyContent: "flex-end" }}>
           <button className="btn ghost" disabled={busy} onClick={() => setOn(DEFAULT_BADGES)}>Reset</button>
           <button className="btn ghost" disabled={busy} onClick={() => void save("trust", { on: TRUST_BADGES.map(b => b.id).filter(id => on.includes(id)) }, "Badges saved.", true)}>Save draft</button>

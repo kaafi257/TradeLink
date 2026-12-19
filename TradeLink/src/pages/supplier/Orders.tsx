@@ -61,7 +61,7 @@ function Detail({ po, onClose, onDone }: { po: PO; onClose: () => void; onDone: 
           </ul>
           {po.supplier_note && !["new"].includes(s) && <p className="sp-note"><b>Your note:</b> {po.supplier_note}</p>}
           {po.cancel_reason && <p className="sp-note err"><b>Reason:</b> {po.cancel_reason}</p>}
-          {["dispatched", "delivered"].includes(s) && <p className="sp-muted">This order has left your warehouse and can no longer be changed.{s === "dispatched" && " SuqLink marks it delivered."}</p>}
+          {["dispatched", "delivered"].includes(s) && <p className="sp-muted">This order has left your warehouse and can no longer be changed.{s === "dispatched" && " Ashawa Online marks it delivered."}</p>}
           {!["dispatched", "delivered", "rejected", "cancelled"].includes(s) && (
             <label>Note {s === "new" ? <em>(reason needed to reject)</em> : <em>(needed to cancel)</em>}<input value={note} onChange={e => setNote(e.target.value)} maxLength={300} /></label>)}
           {err && <p className="sp-note err" role="alert">{err}</p>}
@@ -90,7 +90,7 @@ export default function Orders() {
       <Pickups />
       <div className="sp-tabs" role="tablist">{FILTERS.map(([l], i) => <button key={l} role="tab" aria-selected={f === i} className={f === i ? "on" : ""} onClick={() => setF(i)}>{l}{l === "New" && (data ?? []).some(o => o.status === "new") && <i>{(data ?? []).filter(o => o.status === "new").length}</i>}</button>)}</div>
       {loading ? <Spinner /> : error ? <p className="sp-note err" role="alert">{error}</p> : shown.length === 0 ? (
-        <section className="sp-card"><p className="sp-empty"><PackageOpen size={24} />No orders here yet. Purchase orders from stores appear as soon as SuqLink receives them.</p></section>
+        <section className="sp-card"><p className="sp-empty"><PackageOpen size={24} />No orders here yet. Purchase orders from stores appear as soon as Ashawa Online receives them.</p></section>
       ) : (
         <section className="sp-card flush"><ul className="sp-rows orders">{shown.map(o => (
           <li key={o.id}><button onClick={() => setOpen(o)}><b>{o.po_number}</b><span>{o.store_name}</span><Pill s={o.status} /><em>{money(o.total_amount)}</em><small>{dateOf(o.created_at)}</small></button></li>))}</ul></section>)}

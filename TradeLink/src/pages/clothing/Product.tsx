@@ -13,7 +13,7 @@ export default function Product() {
   useEffect(() => {
     if (!p) return;
     const before = document.title;
-    document.title = `${p.name}${p.brand ? ` · ${p.brand}` : ""} | SuqLink Fashion`;
+    document.title = `${p.name}${p.brand ? ` · ${p.brand}` : ""} | Ashawa Online Fashion`;
     return () => { document.title = before; };
   }, [p]);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [id]);
@@ -33,7 +33,7 @@ export default function Product() {
   }
 
   const cartLine = f.cart.find(l => l.productId === p.id);
-  const ask = `Hello SuqLink, I am interested in ${p.name}${cartLine ? ` (${optionText(cartLine)})` : ""}.`;
+  const ask = `Hello Ashawa Online, I am interested in ${p.name}${cartLine ? ` (${optionText(cartLine)})` : ""}.`;
   return (
     <main className="fx-main fx-pdp">
       <nav className="fx-crumbs" aria-label="Breadcrumb">

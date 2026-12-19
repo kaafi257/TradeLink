@@ -308,7 +308,7 @@ export default function Reports() {
     <>
       <header className="rp-hero">
         <div className="rp-hero-top">
-          <div><small className="rp-eyebrow">Analytics</small><h1>Reports &amp; Analytics</h1><p>{r.label} · from your real SuqLink records</p></div>
+          <div><small className="rp-eyebrow">Analytics</small><h1>Reports &amp; Analytics</h1><p>{r.label} · from your real Ashawa Online records</p></div>
           {!cur.soon && <DateBar preset={preset} setPreset={setPreset} cf={cf} ct={ct} setCf={setCf} setCt={setCt} label={r.label} />}
         </div>
       <div className="rp-tabs" role="tablist" ref={tabsRef}><i className="rp-tab-pill" aria-hidden="true" />{TABS.map(t => <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? "on" : ""} onClick={() => setTab(t.key)}>{t.icon}<span>{t.label}</span></button>)}</div>

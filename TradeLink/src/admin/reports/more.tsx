@@ -46,7 +46,7 @@ export function Suppliers({ c }: { c: Ctx }) {
         <Box title="By status" icon={<Building2 />}>{s.by_status?.length ? <Donut data={pies(s.by_status)} /> : <Empty>No suppliers yet.</Empty>}</Box>
         <Box title="By business type" icon={<Store />}><Bars rows={s.by_type} /></Box>
       </div>}
-      <Note>Supplier contact details are masked unless you hold the sensitive-data permission. SuqLink does not yet link products or orders to a supplier, so per-supplier sales are not measured.</Note>
+      <Note>Supplier contact details are masked unless you hold the sensitive-data permission. Ashawa Online does not yet link products or orders to a supplier, so per-supplier sales are not measured.</Note>
       <DataTable anchor={ref} title="Suppliers" fn="report_suppliers" subtitle={c.r.label} searchHint="Name, location or owner" args={{ ...c.args, p_status: f.status || null, p_industry: f.industry || null }}
         filters={<>
           <Select label="Status" value={f.status} onChange={v => set("status", v)} options={[["", "All status"], ["approved", "Approved"], ["pending", "Pending"], ["suspended", "Suspended"], ["rejected", "Rejected"]]} />

@@ -31,7 +31,7 @@ export function LandingHero({ photos, offerPct, promos = [], slides = [], loadin
             <button className="lp-btn solid" onClick={onShop}>{ht.shop?.trim() || "Shop now"}</button>
             <button className="lp-btn line" onClick={onQuote}>{ht.quote?.trim() || "Request a quote"}</button>
           </div>
-          <ul className="lp-assure" aria-label="Why SuqLink">
+          <ul className="lp-assure" aria-label="Why Ashawa Online">
             {TRUST_BADGES.filter(x => (settings.trust.on ?? DEFAULT_BADGES).includes(x.id)).map(x => { const I = BADGE_ICON[x.id] ?? ShieldCheck; return <li key={x.id}><I size={22} /><span><b>{x.label}</b></span></li>; })}
           </ul>
         </div>
@@ -86,7 +86,7 @@ export function BrowseCategories({ items, onPick, onPickCategory, onMore }: { it
   );
 }
 
-/** Three wide promotional banners. Offer figures come from live sale prices; the others describe how SuqLink really works. */
+/** Three wide promotional banners. Offer figures come from live sale prices; the others describe how Ashawa Online really works. */
 export function PromoBanners({ offerCount, offerPct, onOffers, onQuote, onSupplier }: { offerCount: number; offerPct: number; onOffers: () => void; onQuote: () => void; onSupplier: () => void }) {
   return (
     <Reveal className="lp-sec lp-strip" as="section">
@@ -360,7 +360,7 @@ export function AdStage({ slides }: { slides: AdSlide[] }) {
         )}
         </div>
         <div className="ad-strip">
-          <ul className="lp-assure" aria-label="Why SuqLink">
+          <ul className="lp-assure" aria-label="Why Ashawa Online">
             <li><Truck size={22} /><span><b>Delivery</b></span></li>
             <li><FileText size={22} /><span><b>Quotes</b></span></li>
             <li><ShieldCheck size={22} /><span><b>Verified</b></span></li>

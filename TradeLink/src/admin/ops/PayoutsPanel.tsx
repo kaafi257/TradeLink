@@ -14,7 +14,7 @@ function PayModal({ row, from, to, onClose, onDone }: { row: Row; from: string; 
   const [f, setF] = useState({ amount: String(row.owed), method: "cash", reference: "", paidOn: iso(new Date()), note: "" });
   return (
     <Modal title={row.name} kicker="RECORD A PAYOUT" onClose={onClose}>
-      <p className="ops-empty">Still owed: {etb(row.owed)}. Record a payment only after you have actually paid it. SuqLink does not send money.</p>
+      <p className="ops-empty">Still owed: {etb(row.owed)}. Record a payment only after you have actually paid it. Ashawa Online does not send money.</p>
       <Form busy={busy} submit="Save payout" onSubmit={() => void run(() => callRpc("ops_record_payout", { p_driver: row.driver, p_amount: Number(f.amount), p_method: f.method, p_reference: f.reference, p_paid_on: f.paidOn, p_from: from, p_to: to, p_note: f.note }), "Payout recorded.").then(ok => { if (ok) onDone(); })}>
         <label>Amount paid (ETB)<input inputMode="decimal" required value={f.amount} onChange={e => setF({ ...f, amount: e.target.value.replace(/[^0-9.]/g, "") })} /></label>
         <label>How was it paid<select value={f.method} onChange={e => setF({ ...f, method: e.target.value })}>{METHODS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>

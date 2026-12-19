@@ -88,7 +88,7 @@ export default function Pickups() {
                   <div className="sp-pc2-qr"><Qr text={`TL:${p.code}`} /></div>
                   <code aria-label="Pickup number">{p.code.slice(0, 4)} {p.code.slice(4)}</code>
                 </>
-              ) : <p className="sp-pc2-wait">{p.driver ? "The code is not ready yet. Ask the SuqLink team." : "The code appears when a driver is assigned."}</p>}
+              ) : <p className="sp-pc2-wait">{p.driver ? "The code is not ready yet. Ask the Ashawa Online team." : "The code appears when a driver is assigned."}</p>}
               {(p.packages?.length || p.code) && <span className="sp-pc2-tip"><ScanLine size={15} /> The driver scans each label or types the number</span>}
             </div>
             <div className="sp-pc2-info">

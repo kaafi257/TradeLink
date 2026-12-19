@@ -8,7 +8,7 @@ import { useSupplier } from "./context";
 import Support from "./Support";
 import { DOC_ACCEPT, LOGO_ACCEPT, MAX_DOCS, documentLink, logoUrl, removeStored, uploadDocument, uploadLogo } from "./files";
 
-/** Business details, logo and documents. Name changes are only possible until the first approval; industry and fees are SuqLink's. */
+/** Business details, logo and documents. Name changes are only possible until the first approval; industry and fees are Ashawa Online's. */
 export default function Profile() {
   const { supplier, profile, refresh } = useSupplier();
   const [busy, setBusy] = useState(false);
@@ -86,7 +86,7 @@ export default function Profile() {
       <form className="sp-card sp-form" onSubmit={e => void save(e)}>
         <h3>Business details</h3>
         <label>Business name<input name="name" defaultValue={supplier.name} required minLength={2} maxLength={80} disabled={nameLocked} />
-          {nameLocked && <small>To change the name of an approved business, contact SuqLink.</small>}</label>
+          {nameLocked && <small>To change the name of an approved business, contact Ashawa Online.</small>}</label>
         <div className="row">
           <label>Business type
             <select name="business_type" defaultValue={supplier.business_type ?? ""}>
@@ -104,7 +104,7 @@ export default function Profile() {
           <label>Phone<input name="phone" type="tel" defaultValue={supplier.phone ?? ""} required minLength={6} maxLength={40} /></label>
           <label>Contact email<input name="email" type="email" defaultValue={supplier.email ?? ""} required maxLength={160} /></label>
         </div>
-        <p className="sp-muted">Your sign-in email is {profile.email}. Industry and fees can only be changed by SuqLink.</p>
+        <p className="sp-muted">Your sign-in email is {profile.email}. Industry and fees can only be changed by Ashawa Online.</p>
         {msg && <p className={`sp-note ${msg.ok ? "ok" : "err"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
         <button className="sp-btn primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button>
       </form>
@@ -113,9 +113,9 @@ export default function Profile() {
         <section className="sp-card">
           <h3><MapPin size={17} /> Shop location</h3>
           {shop
-            ? <p className="sp-muted">Your shop location is saved ({new Date(shop.capturedAt).toLocaleDateString()}) and locked. Drivers collect orders from this point. To change it, contact SuqLink.</p>
+            ? <p className="sp-muted">Your shop location is saved ({new Date(shop.capturedAt).toLocaleDateString()}) and locked. Drivers collect orders from this point. To change it, contact Ashawa Online.</p>
             : <>
-                <p className="sp-muted">Not saved yet. Drivers need it to find your shop. Do this while you are inside your shop. You can save it once, and only SuqLink can change it afterwards.</p>
+                <p className="sp-muted">Not saved yet. Drivers need it to find your shop. Do this while you are inside your shop. You can save it once, and only Ashawa Online can change it afterwards.</p>
                 <ShareLocation fix={null} onFix={() => {}} confirm={saveShop} label="Share my shop location" doneLabel="Saved" />
               </>}
         </section>
@@ -134,7 +134,7 @@ export default function Profile() {
           <div className="sp-card-head"><h3>Business documents</h3>
             <button className="sp-btn line sm" disabled={fileBusy === "docs" || docs.length >= MAX_DOCS} onClick={() => docInput.current?.click()}>{fileBusy === "docs" ? <Loader2 size={15} className="spin" /> : <Upload size={15} />} Add</button></div>
           <input ref={docInput} type="file" accept={DOC_ACCEPT} multiple hidden onChange={e => { void addDocs(e.target.files); e.target.value = ""; }} />
-          <p className="sp-muted">Private. Only SuqLink's owner and managers can open these. PDF, JPG or PNG, 5 MB each.</p>
+          <p className="sp-muted">Private. Only Ashawa Online's owner and managers can open these. PDF, JPG or PNG, 5 MB each.</p>
           {docs.length === 0 ? <p className="sp-empty small"><FileText size={20} /> No documents yet</p> : (
             <ul className="sp-doclist">{docs.map(d => (
               <li key={d.path}><FileText size={16} /><span>{d.name}</span>

@@ -33,11 +33,11 @@ export default function OrderCode({ number, phone, deliveryStatus }: { number: s
           <p className="co-note"><Lock size={14} aria-hidden="true" /> Give it to the driver only after you receive your order.</p>
         </>
       ) : view?.state === "locked" ? (
-        <p className="co-note"><Lock size={15} /> Too many wrong codes were entered for this delivery. Please call SuqLink and we will give you a new code.</p>
+        <p className="co-note"><Lock size={15} /> Too many wrong codes were entered for this delivery. Please call Ashawa Online and we will give you a new code.</p>
       ) : view?.state === "expired" ? (
-        <p className="co-note">This code has expired. Please call SuqLink and we will give you a new one.</p>
+        <p className="co-note">This code has expired. Please call Ashawa Online and we will give you a new one.</p>
       ) : (
-        <p className="co-note">Your code is saved on the phone you ordered from. Can't find it? Call SuqLink and we will give you a new one.</p>
+        <p className="co-note">Your code is saved on the phone you ordered from. Can't find it? Call Ashawa Online and we will give you a new one.</p>
       )}
     </section>
   );

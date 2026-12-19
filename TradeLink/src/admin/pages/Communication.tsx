@@ -10,9 +10,9 @@ import ContactTemplates from "./ContactTemplates";
 import { NETWORKS, SocialIcons, cleanSocial, type SocialKey } from "../../lib/socials";
 
 const TEMPLATES: { key: string; label: string; text: (name: string, ref: string) => string }[] = [
-  { key: "quoted", label: "Your quote is ready", text: (n, r) => `Hello ${n}, this is SuqLink. Your wholesale quotation ${r} is ready. Please reply to confirm your order.` },
-  { key: "details", label: "We need more details", text: (n, r) => `Hello ${n}, this is SuqLink about your quote request ${r}. Could you confirm the quantity and delivery location?` },
-  { key: "delivery", label: "Delivery update", text: (n, r) => `Hello ${n}, this is SuqLink with an update on your order for quote ${r}. Our driver will contact you shortly.` },
+  { key: "quoted", label: "Your quote is ready", text: (n, r) => `Hello ${n}, this is Ashawa Online. Your wholesale quotation ${r} is ready. Please reply to confirm your order.` },
+  { key: "details", label: "We need more details", text: (n, r) => `Hello ${n}, this is Ashawa Online about your quote request ${r}. Could you confirm the quantity and delivery location?` },
+  { key: "delivery", label: "Delivery update", text: (n, r) => `Hello ${n}, this is Ashawa Online with an update on your order for quote ${r}. Our driver will contact you shortly.` },
 ];
 const EMPTY: Contact = { phone: "", whatsapp: "", telegram: "", email: "", address: "", hours: "", socials: {} };
 const describe = (q: Quote) => q.quotation_items?.map(i => `${i.quantity} ${i.unit} ${i.product_name}`).join(", ") || "—";
@@ -107,7 +107,7 @@ export default function Communication() {
               actions={<>
                 <IconBtn tone="neutral" icon={<Phone size={17} />} label="Call" href={`tel:${tel}`} />
                 <IconBtn tone="wa" icon={<MessageCircle size={17} />} label="WhatsApp" external href={`https://wa.me/${waNumber(q.phone)}?text=${msg}`} />
-                {q.email && <IconBtn tone="tg" icon={<Mail size={17} />} label="Email" href={`mailto:${q.email}?subject=${encodeURIComponent(`SuqLink quotation ${q.quote_number}`)}&body=${msg}`} />}
+                {q.email && <IconBtn tone="tg" icon={<Mail size={17} />} label="Email" href={`mailto:${q.email}?subject=${encodeURIComponent(`Ashawa Online quotation ${q.quote_number}`)}&body=${msg}`} />}
               </>}
               details={[["Request", describe(q)], ["Received", shortDate(q.created_at)]]} />
           );

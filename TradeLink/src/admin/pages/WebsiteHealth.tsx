@@ -42,7 +42,7 @@ export function HealthTab({ go }: { go: (t: HealthTab) => void }) {
   const faqN = (settings.faq.items ?? []).filter(i => i.q.trim() && i.a.trim()).length;
   if (faqN === 0) items.push({ id: "faq", level: "warn", title: "FAQ is empty", note: "Answers save you phone calls.", fix: { label: "Fix", tab: "trust" } });
   else items.push({ id: "faq", level: "ok", title: `FAQ has ${faqN} question${faqN === 1 ? "" : "s"}`, note: "" });
-  items.push({ id: "brand", level: "ok", title: settings.brand.logo && settings.brand.favicon ? "Logo and favicon set" : "Standard SuqLink look in use", note: "" });
+  items.push({ id: "brand", level: "ok", title: settings.brand.logo && settings.brand.favicon ? "Logo and favicon set" : "Standard Ashawa Online look in use", note: "" });
 
   const todo = items.filter(i => i.level !== "ok").sort((a, b) => (a.level === "bad" ? 0 : 1) - (b.level === "bad" ? 0 : 1));
   const good = items.filter(i => i.level === "ok");

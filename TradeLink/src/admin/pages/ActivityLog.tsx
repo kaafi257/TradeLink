@@ -12,7 +12,7 @@ export default function ActivityLog() {
   }, []);
   return (
     <>
-      <PageHeading title="Activity Log" sub="Audit trail of changes and actions performed in SuqLink (latest 100)." />
+      <PageHeading title="Activity Log" sub="Audit trail of changes and actions performed in Ashawa Online (latest 100)." />
       <RecordList isEmpty={!items.length} empty="No activity yet" icon={<ActivityIcon />}>
         <div className="act-list glass-list">
           {items.map((a, i) => (

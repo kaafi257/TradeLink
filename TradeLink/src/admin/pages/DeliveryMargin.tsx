@@ -17,7 +17,7 @@ function Delta({ now, before }: { now: number; before: number | null }) {
   return <span className={`ce-d ${d >= 0 ? "up" : "down"}`}>{d >= 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{Math.abs(d).toFixed(0)}%</span>;
 }
 
-/** SuqLink's delivery margin: what the customer paid for delivery, minus what the driver earned. Deliveries with no driver fee set yet are listed but not counted as margin. */
+/** Ashawa Online's delivery margin: what the customer paid for delivery, minus what the driver earned. Deliveries with no driver fee set yet are listed but not counted as margin. */
 export default function DeliveryMargin() {
   const [period, setPeriod] = useState("all"), [view, setView] = useState<"driver" | "delivery">("driver"), [more, setMore] = useState(1);
   const [q, setQ] = useState(""), [hi, setHi] = useState<number | null>(null);
@@ -76,8 +76,8 @@ export default function DeliveryMargin() {
   const csv = () => {
     const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
     const lines = view === "delivery"
-      ? [["Date", "Order", "Driver", "Customer paid", "Driver earned", "SuqLink keeps"], ...rows.map(r => [r.delivered_at.slice(0, 10), r.order_number ?? "", r.driver_name ?? "", r.fee_charged, r.driver_fee ?? "not set", r.driver_fee == null ? "" : Number(r.fee_charged) - Number(r.driver_fee)])]
-      : [["Driver", "Deliveries", "Customers paid", "Driver earned", "SuqLink keeps"], ...shown.map(g => [g.name, g.n, g.charged, g.paid, g.kept])];
+      ? [["Date", "Order", "Driver", "Customer paid", "Driver earned", "Ashawa Online keeps"], ...rows.map(r => [r.delivered_at.slice(0, 10), r.order_number ?? "", r.driver_name ?? "", r.fee_charged, r.driver_fee ?? "not set", r.driver_fee == null ? "" : Number(r.fee_charged) - Number(r.driver_fee)])]
+      : [["Driver", "Deliveries", "Customers paid", "Driver earned", "Ashawa Online keeps"], ...shown.map(g => [g.name, g.n, g.charged, g.paid, g.kept])];
     const url = URL.createObjectURL(new Blob([lines.map(l => l.map(esc).join(",")).join("\n")], { type: "text/csv" }));
     const a = document.createElement("a"); a.href = url; a.download = `delivery-margin-${view}-${period}.csv`; a.click(); URL.revokeObjectURL(url);
   };
@@ -89,7 +89,7 @@ export default function DeliveryMargin() {
       <section className="ce-hero">
         <div className="ce-hero-top">
           <div>
-            <small><Truck size={14} /> SuqLink keeps from delivery</small>
+            <small><Truck size={14} /> Ashawa Online keeps from delivery</small>
             <b>{etb(kept)}</b>
             <p><Delta now={kept} before={prevKept} />{prevKept != null && <em>{prevKept !== 0 ? `vs ${etb(prevKept)} before` : "no priced deliveries in the period before"}</em>}</p>
           </div>
@@ -101,7 +101,7 @@ export default function DeliveryMargin() {
           <div><i><Truck size={16} /></i><small>Deliveries</small><b>{nf(ok.length, 0)}</b><Delta now={ok.length} before={prevOk ? prevOk.length : null} /></div>
           <div><i><Receipt size={16} /></i><small>Customers paid</small><b>{short(charged)} <u>ETB</u></b><Delta now={charged} before={prevOk ? prevOk.reduce((a, r) => a + Number(r.fee_charged), 0) : null} /></div>
           <div><i><UserRound size={16} /></i><small>Paid to drivers</small><b>{short(paid)} <u>ETB</u></b><Delta now={paid} before={prevOk ? prevOk.reduce((a, r) => a + Number(r.driver_fee), 0) : null} /></div>
-          <div><i><Percent size={16} /></i><small>SuqLink share</small><b>{charged > 0 ? `${keepPct.toFixed(0)}%` : "—"}</b><span style={{ fontSize: 11.5, color: "#b9cbef" }}>{ok.length ? `${short(perDelivery)} ETB per delivery` : ""}</span></div>
+          <div><i><Percent size={16} /></i><small>Ashawa Online share</small><b>{charged > 0 ? `${keepPct.toFixed(0)}%` : "—"}</b><span style={{ fontSize: 11.5, color: "#b9cbef" }}>{ok.length ? `${short(perDelivery)} ETB per delivery` : ""}</span></div>
         </div>
       </section>
 
@@ -124,7 +124,7 @@ export default function DeliveryMargin() {
           <div className="ce-insights">
             {best && <div><Trophy size={15} /><span>Best period<b>{best.label} · {etb(best.value)}</b></span></div>}
             <div><Wallet size={15} /><span>Average per delivery<b>{etb(perDelivery)}</b></span></div>
-            {drivers[0] && <div><UserRound size={15} /><span>Top earner for SuqLink<b>{drivers[0].name} · {etb(drivers[0].kept)}</b></span></div>}
+            {drivers[0] && <div><UserRound size={15} /><span>Top earner for Ashawa Online<b>{drivers[0].name} · {etb(drivers[0].kept)}</b></span></div>}
           </div>
         </section>)}
 

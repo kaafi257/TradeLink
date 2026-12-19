@@ -35,7 +35,7 @@ export function Hero() {
         </div>
       )}
       <div className="fx-hero-copy">
-        <small className="fx-rise" style={delay(0)}>SuqLink Fashion</small>
+        <small className="fx-rise" style={delay(0)}>Ashawa Online Fashion</small>
         <h1 className="fx-rise" style={delay(1)}>{f.industry?.name ?? "Clothing"}</h1>
         {f.industry?.description && <p className="fx-rise" style={delay(2)}>{f.industry.description}</p>}
         <div className="fx-hero-cta fx-rise" style={delay(3)}>
@@ -197,14 +197,14 @@ export function Footer() {
   return (
     <footer className="fx-footer">
       <div className="fx-footer-in">
-        <div><Link to="/clothing" className="fx-logo">SuqLink<span>Fashion</span></Link><ContactRow /></div>
+        <div><Link to="/clothing" className="fx-logo">Ashawa Online<span>Fashion</span></Link><ContactRow /></div>
         <nav aria-label="Footer">
           <Link to="/clothing#new">New Arrivals</Link>
           {cats.map(c => <Link key={c.id} to={`/clothing?cat=${c.id}#catalogue`}>{c.name}</Link>)}
-          <Link to="/">SuqLink home</Link>
+          <Link to="/">Ashawa Online home</Link>
         </nav>
       </div>
-      <small>© {new Date().getFullYear()} SuqLink</small>
+      <small>© {new Date().getFullYear()} Ashawa Online</small>
     </footer>
   );
 }
