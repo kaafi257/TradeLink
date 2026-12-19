@@ -59,35 +59,25 @@ export function LandingHero({ photos, offerPct, promos = [], slides = [], loadin
 }
 
 /** One line of category pills. The chosen one opens a panel with its sub-categories and product count. */
-export function BrowseCategories({ items, onPick, onPickCategory, onMore, loading = false }: { loading?: boolean; items: { ind: PublicIndustry; img: string | null; count: number; subs: { cat: PublicCategory; count: number }[] }[]; onPick: (i: PublicIndustry) => void; onPickCategory: (c: PublicCategory) => void; onMore: () => void }) {
-  const [sel, setSel] = useState<string | null>(null);
+export function BrowseCategories({ items, onPick, onMore, loading = false }: { loading?: boolean; items: { ind: PublicIndustry; img: string | null; count: number; subs: { cat: PublicCategory; count: number }[] }[]; onPick: (i: PublicIndustry) => void; onPickCategory: (c: PublicCategory) => void; onMore: () => void }) {
   if (items.length === 0 && !loading) return null;
   // While the shop is still loading, the section is already there as a grey placeholder, so nothing pops in a second later and pushes the page down.
   if (items.length === 0) return (
     <section className="lp-sec" aria-hidden="true"><div className="lp-wrap">
       <div className="lp-head"><h2>Shop by category</h2></div>
       <div className="cp-skel"><i /><i /><i /></div>
-      <div className="cp-skel-panel" />
     </div></section>
   );
-  const cur = items.find(x => x.ind.id === sel) ?? items[0];
   return (
     <section className="lp-sec">
       <div className="lp-wrap" id="categories">
         <div className="lp-head"><h2>Shop by category</h2><button className="lp-all" onClick={onMore}>View all <ArrowRight size={15} /></button></div>
-        <div className="cp-line" role="tablist" aria-label="Categories">
+        <div className="cp-line" aria-label="Categories">
           {items.map(({ ind }) => (
-            <button key={ind.id} role="tab" aria-selected={ind.id === cur.ind.id} className={`cp-pill${ind.id === cur.ind.id ? " on" : ""}`} style={tone(ind.name)} onClick={() => setSel(ind.id)}>
+            <button key={ind.id} className="cp-pill" style={tone(ind.name)} onClick={() => onPick(ind)}>
               <span className="ic"><IconFor name={ind.icon} size={20} /></span>{ind.name}
             </button>
           ))}
-        </div>
-        <div className="cp-panel" role="tabpanel">
-          <div className="cp-head"><b>{cur.ind.name}</b><span>{cur.count} {cur.count === 1 ? "product" : "products"}</span></div>
-          <div className="cp-subs">
-            {cur.subs.slice(0, 8).map(({ cat, count }) => <button key={cat.id} className="cp-sub" onClick={() => onPickCategory(cat)}>{cat.name}<small>{count}</small></button>)}
-            <button className="cp-go" onClick={() => onPick(cur.ind)}>See all {cur.ind.name} <ArrowRight size={15} /></button>
-          </div>
         </div>
       </div>
     </section>
