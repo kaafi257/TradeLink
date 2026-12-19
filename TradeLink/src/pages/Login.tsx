@@ -90,12 +90,12 @@ export default function Login() {
     <div className="tl-login" style={{ "--z": fit } as React.CSSProperties}>
       <aside className="lg-side">
         <svg className="lg-shape" viewBox="0 0 700 900" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M-40 560 C140 470 330 560 440 690 S640 900 740 880 V900 H-40Z" fill="#0e554d" opacity=".55" />
-          <path d="M-40 700 C160 640 360 760 480 860 L520 900 H-40Z" fill="#074640" opacity=".7" />
-          <circle cx="620" cy="90" r="190" fill="#135c54" opacity=".35" /><circle cx="40" cy="330" r="150" fill="#135c54" opacity=".22" />
+          <path d="M-40 560 C140 470 330 560 440 690 S640 900 740 880 V900 H-40Z" fill="#0d4aa3" opacity=".55" />
+          <path d="M-40 700 C160 640 360 760 480 860 L520 900 H-40Z" fill="#0a3a86" opacity=".7" />
+          <circle cx="620" cy="90" r="190" fill="#0f55b3" opacity=".35" /><circle cx="40" cy="330" r="150" fill="#0f55b3" opacity=".22" />
         </svg>
         <div className="lg-side-in">
-          <Link to="/" className="lg-logo" aria-label="Ashawa Online home"><img src="/brand/logo-full-light.png?v=ash2" width="460" height="80" alt="Ashawa Online — Wholesale and retail in one place" /></Link>
+          <Link to="/" className="lg-logo" aria-label="Ashawa Online home"><img src="/brand/logo-full-light.png?v=ash1" width="460" height="80" alt="Ashawa Online — Wholesale and retail in one place" /></Link>
           <h1 className="lg-hello">{t.welcome} <span>{t.back}</span></h1>
           <p className="lg-tag">{t.tagline}</p>
           <p className="lg-lead">{t.lead}</p>

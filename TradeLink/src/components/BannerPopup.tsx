@@ -34,17 +34,17 @@ export function BannerPopup() {
   const copy = async () => { try { await navigator.clipboard.writeText(pop.code ?? ""); setCopied(true); } catch { /* the code stays visible to copy by hand */ } };
   const use = () => { void supabase?.rpc("banner_hit", { p_id: pop.id, p_kind: "click" }).then(() => undefined, () => undefined); markSeen(pop.id); };
   return (
-    <div role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) close(); }} style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(10,17,19,.55)", display: "grid", placeItems: "center", padding: 16 }}>
-      <div role="dialog" aria-modal="true" aria-label="Special offer" style={{ position: "relative", width: "min(420px,100%)", background: "#ffffff", borderRadius: 18, padding: "28px 24px 24px", textAlign: "center", boxShadow: "0 24px 60px -20px rgba(0,0,0,.5)" }}>
-        <button type="button" onClick={close} aria-label="Close" style={{ position: "absolute", top: 10, right: 10, width: 34, height: 34, borderRadius: 99, border: 0, background: "#f1f6f3", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={18} /></button>
-        <p style={{ margin: "6px 0 14px", fontSize: 19, fontWeight: 700, lineHeight: 1.35, color: "#0c1517" }}>{pop.message}</p>
+    <div role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) close(); }} style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(10,25,45,.55)", display: "grid", placeItems: "center", padding: 16 }}>
+      <div role="dialog" aria-modal="true" aria-label="Special offer" style={{ position: "relative", width: "min(420px,100%)", background: "#fff", borderRadius: 18, padding: "28px 24px 24px", textAlign: "center", boxShadow: "0 24px 60px -20px rgba(0,0,0,.5)" }}>
+        <button type="button" onClick={close} aria-label="Close" style={{ position: "absolute", top: 10, right: 10, width: 34, height: 34, borderRadius: 99, border: 0, background: "#f1f3f6", cursor: "pointer", display: "grid", placeItems: "center" }}><X size={18} /></button>
+        <p style={{ margin: "6px 0 14px", fontSize: 19, fontWeight: 700, lineHeight: 1.35, color: "#0b2a4a" }}>{pop.message}</p>
         {pop.code && (
-          <button type="button" onClick={() => void copy()} aria-label={`Copy code ${pop.code}`} style={{ display: "inline-flex", alignItems: "center", gap: 10, margin: "0 auto 14px", padding: "10px 16px", border: "2px dashed #0c1517", borderRadius: 12, background: "#faf9ef", font: "700 18px ui-monospace,monospace", letterSpacing: ".08em", color: "#0c1517", cursor: "pointer" }}>
+          <button type="button" onClick={() => void copy()} aria-label={`Copy code ${pop.code}`} style={{ display: "inline-flex", alignItems: "center", gap: 10, margin: "0 auto 14px", padding: "10px 16px", border: "2px dashed #0b2a4a", borderRadius: 12, background: "#f6f8fb", font: "700 18px ui-monospace,monospace", letterSpacing: ".08em", color: "#0b2a4a", cursor: "pointer" }}>
             {pop.code}{copied ? <Check size={17} /> : <Copy size={17} />}
           </button>)}
         <div style={{ display: "grid", gap: 8 }}>
-          {pop.link && <a href={pop.link} onClick={use} style={{ display: "block", padding: "13px 16px", borderRadius: 12, background: "#0c1517", color: "#ffffff", fontWeight: 700, textDecoration: "none" }}>{pop.cta_label || "Shop now"}</a>}
-          <button type="button" onClick={close} style={{ border: 0, background: "none", color: "#62928c", font: "inherit", cursor: "pointer", padding: 6 }}>No thanks</button>
+          {pop.link && <a href={pop.link} onClick={use} style={{ display: "block", padding: "13px 16px", borderRadius: 12, background: "#0b2a4a", color: "#fff", fontWeight: 700, textDecoration: "none" }}>{pop.cta_label || "Shop now"}</a>}
+          <button type="button" onClick={close} style={{ border: 0, background: "none", color: "#68788c", font: "inherit", cursor: "pointer", padding: 6 }}>No thanks</button>
         </div>
       </div>
     </div>
