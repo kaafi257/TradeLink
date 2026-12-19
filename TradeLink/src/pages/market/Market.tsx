@@ -141,7 +141,7 @@ export function flyToBag(from: HTMLElement, target = '.mk-actions [aria-label^="
   const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
   const dot = document.createElement("i");
   dot.setAttribute("aria-hidden", "true");
-  Object.assign(dot.style, { position: "fixed", left: `${a.left + a.width / 2 - 9}px`, top: `${a.top + a.height / 2 - 9}px`, width: "18px", height: "18px", borderRadius: "50%", background: "linear-gradient(135deg,#3aa0e6,#0b5a96)", boxShadow: "0 6px 16px #0b5a9680", zIndex: "90", pointerEvents: "none" });
+  Object.assign(dot.style, { position: "fixed", left: `${a.left + a.width / 2 - 9}px`, top: `${a.top + a.height / 2 - 9}px`, width: "18px", height: "18px", borderRadius: "50%", background: "linear-gradient(135deg,#7aa6a0,#0a4e48)", boxShadow: "0 6px 16px #0a4e4880", zIndex: "90", pointerEvents: "none" });
   document.body.appendChild(dot);
   const anim = dot.animate([
     { transform: "translate(0,0) scale(1)", opacity: 1 },
@@ -379,9 +379,9 @@ export function IndustryGrid({ items, onPick }: { items: { ind: PublicIndustry; 
 export function VerifiedSeal({ size = 20, tone = "blue" }: { size?: number; tone?: "blue" | "light" }) {
   return (
     <svg className="vseal" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <defs><linearGradient id="vseal-g" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#3b8bff" /><stop offset="1" stopColor="#1246c9" /></linearGradient></defs>
-      <path d="M12 1.6l2.3 1.9 3-.2 1 2.8 2.6 1.6-.8 2.9 1.2 2.8-2.1 2.2-.3 3-3 .8-1.9 2.4-2.8-1.2-2.8 1.2-1.9-2.4-3-.8-.3-3L1.6 12.4l1.2-2.8-.8-2.9 2.6-1.6 1-2.8 3 .2z" fill={tone === "light" ? "#fff" : "url(#vseal-g)"} />
-      <path d="M7.6 12.3l3 3 5.9-6.2" fill="none" stroke={tone === "light" ? "#1246c9" : "#fff"} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <defs><linearGradient id="vseal-g" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#89b1ab" /><stop offset="1" stopColor="#1b655c" /></linearGradient></defs>
+      <path d="M12 1.6l2.3 1.9 3-.2 1 2.8 2.6 1.6-.8 2.9 1.2 2.8-2.1 2.2-.3 3-3 .8-1.9 2.4-2.8-1.2-2.8 1.2-1.9-2.4-3-.8-.3-3L1.6 12.4l1.2-2.8-.8-2.9 2.6-1.6 1-2.8 3 .2z" fill={tone === "light" ? "#ffffff" : "url(#vseal-g)"} />
+      <path d="M7.6 12.3l3 3 5.9-6.2" fill="none" stroke={tone === "light" ? "#1b655c" : "#ffffff"} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

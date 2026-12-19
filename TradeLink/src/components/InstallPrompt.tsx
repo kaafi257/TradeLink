@@ -25,7 +25,7 @@ export function InstallPrompt() {
   return (
     <aside className="tl-inst" role="dialog" aria-label="Install Ashawa Online">
       <div className="tl-inst-top">
-        <span className="tl-inst-ic"><img src="/brand/logo-mark.png?v=ash1" alt="" width={34} height={29} /></span>
+        <span className="tl-inst-ic"><img src="/brand/logo-mark.png?v=ash2" alt="" width={34} height={29} /></span>
         <div><b>Install Ashawa Online</b><small>{app.canInstall ? "Faster ordering, one tap from your home screen" : "Tap Share, then Add to Home Screen"}</small></div>
         <button type="button" className="tl-inst-x" aria-label="Close" onClick={close}><X size={18} /></button>
       </div>

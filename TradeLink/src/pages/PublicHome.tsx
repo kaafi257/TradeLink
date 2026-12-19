@@ -37,6 +37,7 @@ let payOpenCache: boolean | null = null;
 import { startI18n, stopI18n } from "../lib/i18n";
 import "./market/product-grid.css";
 import "./market/navfooter.css";
+import "./market/palette.css";
 
 export type Mode = "business" | "individual";
 export type Line = { key: string; productId: string; qty: string };
