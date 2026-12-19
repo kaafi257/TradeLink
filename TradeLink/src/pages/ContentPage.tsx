@@ -24,14 +24,14 @@ export default function ContentPage() {
   const title = doc?.title || PAGE_SLUGS.find(p => p.slug === slug)?.label || "Page";
   useEffect(() => { if (ok) document.title = `${title} · Ashawa Online`; }, [ok, title]);
   return (
-    <div style={{ minHeight: "100vh", background: "#f6f8fb" }}>
-      <header style={{ background: "#fff", borderBottom: "1px solid #e4e9f0" }}><div style={{ maxWidth: 820, margin: "0 auto", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}><Link to="/" aria-label="Ashawa Online home"><Brand /></Link><Link to="/" style={{ fontWeight: 600, color: "#0b2a4a" }}>Back to shop</Link></div></header>
+    <div style={{ minHeight: "100vh", background: "#faf9ef" }}>
+      <header style={{ background: "#ffffff", borderBottom: "1px solid #e6eee9" }}><div style={{ maxWidth: 820, margin: "0 auto", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}><Link to="/" aria-label="Ashawa Online home"><Brand /></Link><Link to="/" style={{ fontWeight: 600, color: "#0c1517" }}>Back to shop</Link></div></header>
       <main style={{ maxWidth: 820, margin: "0 auto", padding: "32px 20px 64px" }}>
         {!loaded ? <p>Loading…</p> : !ok ? (<><h1>Page not found</h1><p>This page is not available.</p></>) : (
-          <article className="cp" style={{ background: "#fff", border: "1px solid #e4e9f0", borderRadius: 16, padding: "28px 26px", lineHeight: 1.65, color: "#17263a" }}>
-            <h1 style={{ marginTop: 0, color: "#0b2a4a" }}>{title}</h1>
+          <article className="cp" style={{ background: "#ffffff", border: "1px solid #e6eee9", borderRadius: 16, padding: "28px 26px", lineHeight: 1.65, color: "#0c1416" }}>
+            <h1 style={{ marginTop: 0, color: "#0c1517" }}>{title}</h1>
             {doc?.published && doc.body?.trim() && <Body text={doc.body} />}
-            {faq.length > 0 && <div className="cp-faq">{faq.map((i, n) => <details key={n} style={{ borderTop: "1px solid #e4e9f0", padding: "10px 0" }}><summary style={{ cursor: "pointer", fontWeight: 700, minHeight: 44, display: "flex", alignItems: "center" }}>{i.q}</summary><p style={{ margin: "4px 0 8px", whiteSpace: "pre-line" }}>{i.a}</p></details>)}</div>}
+            {faq.length > 0 && <div className="cp-faq">{faq.map((i, n) => <details key={n} style={{ borderTop: "1px solid #e6eee9", padding: "10px 0" }}><summary style={{ cursor: "pointer", fontWeight: 700, minHeight: 44, display: "flex", alignItems: "center" }}>{i.q}</summary><p style={{ margin: "4px 0 8px", whiteSpace: "pre-line" }}>{i.a}</p></details>)}</div>}
           </article>)}
       </main>
     </div>

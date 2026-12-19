@@ -1,7 +1,7 @@
 // Ashawa Online service worker: makes the app installable and keeps the shell available offline.
 // It never touches Supabase or any other cross-origin request, so data and sign-in stay live.
 // v4: a new name clears every older copy, including any bad copy of a style or script file saved during a deploy.
-const CACHE = "ashawa-shell-v5";
+const CACHE = "ashawa-shell-v6";
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.add("/")).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

@@ -3,7 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { baseLayer, fetchRoad } from "../../lib/mapConfig";
 
-const dot = (c: string) => L.divIcon({ className: "", iconSize: [24, 24], iconAnchor: [12, 12], html: `<div style="width:24px;height:24px;border-radius:50%;background:${c};border:3px solid #fff;box-shadow:0 2px 8px #0b1f3a55"></div>` });
+const dot = (c: string) => L.divIcon({ className: "", iconSize: [24, 24], iconAnchor: [12, 12], html: `<div style="width:24px;height:24px;border-radius:50%;background:${c};border:3px solid #ffffff;box-shadow:0 2px 8px #0b131555"></div>` });
 type LL = [number, number];
 const straightKm = (a: LL, b: LL) => { const r = Math.PI / 180, h = Math.sin((b[0] - a[0]) * r / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 
@@ -22,7 +22,7 @@ export default function TrackMap({ driver, drop }: { driver: [number, number]; d
     const m = L.map(host.current, { center: driver, zoom: 15, zoomControl: true });
     baseLayer(L).addTo(m);
     routeG.current = L.layerGroup().addTo(m); map.current = m;
-    drv.current = L.marker(driver, { icon: dot("#0b1f3a"), zIndexOffset: 500 }).bindTooltip("Driver").addTo(m);
+    drv.current = L.marker(driver, { icon: dot("#0b1315"), zIndexOffset: 500 }).bindTooltip("Driver").addTo(m);
     setTimeout(() => m.invalidateSize(), 50);
     return () => { cancelAnimationFrame(raf.current); m.remove(); map.current = null; drv.current = null; fitted.current = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -45,17 +45,17 @@ export default function TrackMap({ driver, drop }: { driver: [number, number]; d
     const ac = new AbortController();
     g.clearLayers();
     if (!drop) { setEta(null); return; }
-    L.marker(drop, { icon: dot("#2f6fd6") }).bindTooltip("You").addTo(g);
+    L.marker(drop, { icon: dot("#6a9b95") }).bindTooltip("You").addTo(g);
     const fit = () => { if (!fitted.current) { fitted.current = true; m.fitBounds([driver, drop], { padding: [30, 30], maxZoom: 16 }); } };
     void fetchRoad(driver, drop, ac.signal).then(leg => {
       if (ac.signal.aborted) return;
       if (leg) {
-        L.polyline(leg.line, { color: "#fff", weight: 9, opacity: 0.9 }).addTo(g);
-        const pl = L.polyline(leg.line, { color: "#2f6fd6", weight: 5, opacity: 0.95 }).addTo(g);
+        L.polyline(leg.line, { color: "#ffffff", weight: 9, opacity: 0.9 }).addTo(g);
+        const pl = L.polyline(leg.line, { color: "#6a9b95", weight: 5, opacity: 0.95 }).addTo(g);
         setEta({ km: leg.km, min: leg.min });
         if (!fitted.current) { fitted.current = true; m.fitBounds(pl.getBounds().extend(driver).extend(drop), { padding: [30, 30], maxZoom: 16 }); }
       } else {
-        L.polyline([driver, drop], { color: "#2f6fd6", weight: 4, opacity: 0.7, dashArray: "2 8" }).addTo(g);
+        L.polyline([driver, drop], { color: "#6a9b95", weight: 4, opacity: 0.7, dashArray: "2 8" }).addTo(g);
         setEta({ km: straightKm(driver, drop) * 1.3, min: null }); fit();
       }
     });
@@ -65,9 +65,9 @@ export default function TrackMap({ driver, drop }: { driver: [number, number]; d
 
   return (
     <div style={{ position: "relative" }}>
-      <div ref={host} style={{ height: 280, borderRadius: 14, overflow: "hidden", border: "1px solid #dbe5f3" }} aria-label="Map showing your driver" />
+      <div ref={host} style={{ height: 280, borderRadius: 14, overflow: "hidden", border: "1px solid #e2ece5" }} aria-label="Map showing your driver" />
       {eta && (
-        <div role="status" style={{ position: "absolute", left: 10, bottom: 10, zIndex: 500, background: "#fff", borderRadius: 12, padding: "7px 12px", font: "700 13px 'DM Sans',sans-serif", color: "#0b1f3a", boxShadow: "0 2px 10px #0b1f3a40" }}>
+        <div role="status" style={{ position: "absolute", left: 10, bottom: 10, zIndex: 500, background: "#ffffff", borderRadius: 12, padding: "7px 12px", font: "700 13px 'DM Sans',sans-serif", color: "#0b1315", boxShadow: "0 2px 10px #0b131540" }}>
           {eta.min != null ? `About ${eta.min} min` : "Nearby"} · {eta.km < 1 ? `${Math.round(eta.km * 1000)} m` : `${eta.km.toFixed(1)} km`} away
         </div>)}
     </div>
