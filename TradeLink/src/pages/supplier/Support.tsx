@@ -3,17 +3,17 @@ import { useChannels, useContact } from "../../lib/contact";
 import { Icon } from "../../components/ContactActions";
 import { useSupplier } from "./context";
 
-/** Customer service: the fastest ways to reach SuqLink, shown under My profile. */
+/** Customer service: the fastest ways to reach Ashawa Online, shown under My profile. */
 export default function Support() {
   const { supplier } = useSupplier();
   const c = useContact();
-  const msg = `Hello SuqLink, this is ${supplier?.name ?? "a supplier"}. I need help with my supplier account.`;
+  const msg = `Hello Ashawa Online, this is ${supplier?.name ?? "a supplier"}. I need help with my supplier account.`;
   const list = useChannels(msg);
   return (
     <>
       <section className="sp-card">
         <h3>Customer service</h3>
-        <p className="sp-hint">Message SuqLink about orders, payments, product approvals or your account.</p>
+        <p className="sp-hint">Message Ashawa Online about orders, payments, product approvals or your account.</p>
         <div className="contact-pills">
           {list.map(ch => <a key={ch.key} className={`pill pill-${ch.key}`} href={ch.href} {...(ch.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}><Icon k={ch.key} size={16} />{ch.label}</a>)}
         </div>

@@ -4,7 +4,7 @@ import { buildChannels, useContact, waNumber } from "../lib/contact";
 import { DEFAULT_TEMPLATES, renderTemplate, useTemplates, valuesFor, type ProductFacts } from "../lib/messageTemplate";
 import { supabase, type PublicProduct } from "../lib/supabase";
 
-/** WhatsApp / Telegram / Call for the product popup. A tap opens the SuqLink chat directly (never the phone's share sheet) with the admin's
+/** WhatsApp / Telegram / Call for the product popup. A tap opens the Ashawa Online chat directly (never the phone's share sheet) with the admin's
  *  message template filled with this product's latest price, the selected quantity, the unit and the product link, plus the product picture's
  *  link so the chat shows the image. WhatsApp pre-fills the message; Telegram cannot, so the message is copied and the chat opens. */
 /** A chat link cannot attach a picture, but it can carry the picture's address: WhatsApp and Telegram show it as an image preview.

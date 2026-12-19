@@ -87,7 +87,7 @@ function ProductForm({ row, cats, supplierId, rates, ownRate, onClose, onDone }:
           <button type="button" className="sp-btn line sm" onClick={() => set("tiers", [...f.tiers, { min_qty: "", price: "" }])}><Plus size={15} /> Add a discount</button>
         </details>
         <label className="sp-check"><input type="checkbox" checked={f.active} onChange={e => set("active", e.target.checked)} /> In stock (stores can order it)</label>
-        {row && row.status !== "pending" && <p className="sp-note warn">Changing the name, description, brand, category or unit sends this product back to SuqLink for approval.</p>}
+        {row && row.status !== "pending" && <p className="sp-note warn">Changing the name, description, brand, category or unit sends this product back to Ashawa Online for approval.</p>}
         {err && <p className="sp-note err" role="alert">{err}</p>}
         <div className="sp-actions"><button type="button" className="sp-btn line" onClick={onClose}>Cancel</button><button className="sp-btn primary" disabled={busy || up}>{busy ? "Saving…" : row ? "Save changes" : "Add product"}</button></div>
       </form>
@@ -135,7 +135,7 @@ export default function Products() {
       </div>
       {msg && <p className="sp-note err" role="alert">{msg}</p>}
       {loading ? <Spinner /> : error ? <p className="sp-note err" role="alert">{error}</p> : shown.length === 0 ? (
-        <section className="sp-card"><p className="sp-empty"><Package size={24} />{data?.rows.length ? "No product matches." : "You have no products yet. Add your first product; SuqLink approves it before stores can order it."}</p></section>
+        <section className="sp-card"><p className="sp-empty"><Package size={24} />{data?.rows.length ? "No product matches." : "You have no products yet. Add your first product; Ashawa Online approves it before stores can order it."}</p></section>
       ) : (
         <ul className="sp-cards">{shown.map(p => (
           <li key={p.id} className={`sp-pcard${p.active ? "" : " off"}`}>
@@ -150,7 +150,7 @@ export default function Products() {
               </span>
               <span className="price">min {qty(p.min_order_qty)}{p.bulk_tiers.length > 0 && ` · ${p.bulk_tiers.length} bulk discount${p.bulk_tiers.length > 1 ? "s" : ""}`}</span>
               <span className="tags"><Pill s={p.status} label={p.status === "pending" ? "Awaiting approval" : p.status === "rejected" ? "Needs changes" : "Approved"} /><span className={`sp-pill ${p.active ? "good" : "hold"}`}>{p.active ? "In stock" : "Out of stock"}</span></span>
-              {p.status === "rejected" && p.review_note && <p className="sp-note err">SuqLink: {p.review_note}</p>}
+              {p.status === "rejected" && p.review_note && <p className="sp-note err">Ashawa Online: {p.review_note}</p>}
             </div>
             <div className="acts">
               <button className="sp-icon" aria-label={`Edit ${p.name}`} onClick={() => setEdit(p)}><Pencil size={17} /></button>

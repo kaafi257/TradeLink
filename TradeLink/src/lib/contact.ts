@@ -46,7 +46,7 @@ export function waNumber(v: string) {
 }
 
 /** Only configured channels are returned, so the website never shows dead buttons. */
-export function buildChannels(c: Contact, message = "Hello SuqLink, I would like a wholesale price."): Channel[] {
+export function buildChannels(c: Contact, message = "Hello Ashawa Online, I would like a wholesale price."): Channel[] {
   const out: Channel[] = [];
   if (c.whatsapp) out.push({ key: "whatsapp", label: "WhatsApp", detail: c.whatsapp, external: true, href: `https://wa.me/${waNumber(c.whatsapp)}?text=${encodeURIComponent(message)}` });
   if (c.telegram) out.push({ key: "telegram", label: "Telegram", detail: `@${username(c.telegram)}`, external: true, href: `https://t.me/${username(c.telegram)}` });

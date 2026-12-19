@@ -149,9 +149,9 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
         {quoteNumber ? (
           <div className="success-state">
             <Check size={48} /><h2>Request received</h2>
-            <p>Thank you. Your reference is <b>{quoteNumber}</b>. The SuqLink team will contact you shortly.</p>
+            <p>Thank you. Your reference is <b>{quoteNumber}</b>. The Ashawa Online team will contact you shortly.</p>
             {couponMsg && <p role="status"><b>{couponMsg}</b></p>}
-            <ContactPills title="Want a faster reply? Message us with your reference" message={`Hello SuqLink, my request reference is ${quoteNumber}.`} />
+            <ContactPills title="Want a faster reply? Message us with your reference" message={`Hello Ashawa Online, my request reference is ${quoteNumber}.`} />
             <button className="btn green" onClick={onClose}>Close</button>
           </div>
         ) : (
@@ -573,7 +573,7 @@ export default function PublicHome() {
       {on("promos") && <LivePromos items={promos} supplierName={supplierName} scopeText={promoScope} onOpen={openPromo} imageOf={promoImage} />}
       {on("banners") && (wideBanners.length > 0 ? <WideBanners items={wideBanners} /> : <PromoBanners offerCount={sale.length} offerPct={offerPct} onOffers={() => go("offers")} onQuote={() => setRfqOpen(true)} onSupplier={() => navigate("/supplier/register")} />)}
       {on("offers") && <TradeRow id="offers" title={rowT("offers", "Grab our best deals")} sub={rowS("offers", sale.length ? "Lowest prices right now" : "Popular right now")} shelf={shelf} items={bestDeals} max={10} rail onAll={() => go("public-products")} />}
-      {on("featured") && <TradeRow id="featured" title={rowT("featured", starList.length ? "Featured picks" : "Fresh savers")} sub={rowS("featured", starList.length ? "Chosen by SuqLink" : "Fresh finds from our suppliers")} shelf={shelf} items={starList.length ? starList : featured} max={10} rail onAll={() => go("public-products")} />}
+      {on("featured") && <TradeRow id="featured" title={rowT("featured", starList.length ? "Featured picks" : "Fresh savers")} sub={rowS("featured", starList.length ? "Chosen by Ashawa Online" : "Fresh finds from our suppliers")} shelf={shelf} items={starList.length ? starList : featured} max={10} rail onAll={() => go("public-products")} />}
       {on("new-arrivals") && <TradeRow id="new-arrivals" title={rowT("new-arrivals", "New arrivals")} sub={rowS("new-arrivals", "")} shelf={shelf} items={newest} max={8} onAll={() => go("public-products")} />}
       <CategoryDeals items={promos.filter(c => (effCategory !== "all" && c.scope === "category" && c.category_id === effCategory) || (effCategory === "all" && effIndustry !== "all" && c.scope === "category" && cats.find(x => x.id === c.category_id)?.industry_id === effIndustry))} onOpen={openPromo} imageOf={promoImage} />
       <MarketShop shelf={shelf} onMode={changeMode} industries={indTabs} categories={cats} counts={counts}

@@ -40,7 +40,7 @@ export async function downloadOrderReceipt(p: ReceiptPayment): Promise<void> {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
   doc.setFillColor(11, 42, 74); doc.rect(0, 0, W, 78, "F");
-  doc.setTextColor(255); doc.setFontSize(20); doc.setFont("helvetica", "bold"); doc.text("SuqLink", 40, 38);
+  doc.setTextColor(255); doc.setFontSize(20); doc.setFont("helvetica", "bold"); doc.text("Ashawa Online", 40, 38);
   doc.setFontSize(10); doc.setFont("helvetica", "normal"); doc.text("Order receipt", 40, 56);
   doc.setFontSize(10); doc.text(`Receipt ${p.reference}`, W - 40, 38, { align: "right" });
   const when = p.verified_at ?? p.collected_at ?? p.submitted_at ?? p.created_at;
@@ -70,6 +70,6 @@ export async function downloadOrderReceipt(p: ReceiptPayment): Promise<void> {
     },
   });
   doc.setFontSize(8); doc.setTextColor(120, 130, 150);
-  doc.text("Thank you for shopping with SuqLink. Keep this receipt as proof of payment.", 40, doc.internal.pageSize.getHeight() - 30);
-  doc.save(`SuqLink_receipt_${p.order_number}.pdf`);
+  doc.text("Thank you for shopping with Ashawa Online. Keep this receipt as proof of payment.", 40, doc.internal.pageSize.getHeight() - 30);
+  doc.save(`Ashawa_receipt_${p.order_number}.pdf`);
 }

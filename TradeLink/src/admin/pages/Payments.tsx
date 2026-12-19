@@ -144,14 +144,14 @@ export default function Payments() {
 
       {tab === "supsales" && <>
         <ErrorNote text={ssl.error} />
-        <p className="pm-note"><Package size={16} /> Every customer purchase of a supplier's item: who sold it, when, and what the supplier earns after SuqLink's commission.</p>
+        <p className="pm-note"><Package size={16} /> Every customer purchase of a supplier's item: who sold it, when, and what the supplier earns after Ashawa Online's commission.</p>
         <div className="pm-list">
           {(ssl.data ?? []).filter(r => `${r.suppliers?.name ?? ""} ${r.product_name} ${r.orders?.order_number ?? ""} ${r.orders?.customer_name ?? ""}`.toLowerCase().includes(s)).map(r => (
             <div key={r.id} className="pm-card static">
               <span className="pm-av">{initial(r.suppliers?.name ?? "?")}</span>
               <span className="pm-main"><b>{r.product_name} <em>× {Number(r.quantity)}</em></b>
                 <small>{r.suppliers?.name ?? "Supplier"} · {r.orders?.order_number ?? "Order"} · {r.orders?.customer_name ?? ""} · {dateOf(r.created_at)}</small>
-                <small>Sold for {money(Number(r.quantity) * Number(r.selling_unit_price))} · SuqLink {money(Number(r.commission))} ({Number(r.rate)}%)</small></span>
+                <small>Sold for {money(Number(r.quantity) * Number(r.selling_unit_price))} · Ashawa Online {money(Number(r.commission))} ({Number(r.rate)}%)</small></span>
               <span className="pm-end"><small>Supplier earns</small><b>{money(Number(r.supplier_earning))}</b></span>
             </div>))}
           {!(ssl.data ?? []).length && <div className="pm-empty"><Inbox /><b>{ssl.loading ? "Loading…" : "No supplier items sold in this period"}</b><small>{ssl.loading ? "" : "They appear here when you record the sale of an order."}</small></div>}
@@ -160,7 +160,7 @@ export default function Payments() {
 
       {tab === "balances" && <>
         <ErrorNote text={bal.error} />
-        <p className="pm-note"><Wallet size={16} /> A supplier earns the supplier price minus SuqLink's commission on each sale. Suppliers must be verified before they can be paid.</p>
+        <p className="pm-note"><Wallet size={16} /> A supplier earns the supplier price minus Ashawa Online's commission on each sale. Suppliers must be verified before they can be paid.</p>
         <div className="pm-list">
           {(bal.data ?? []).filter(b => b.supplier_name.toLowerCase().includes(s)).map(b => {
             const pct = Number(b.earned) > 0 ? Math.min(100, (Number(b.paid) / Number(b.earned)) * 100) : 0;

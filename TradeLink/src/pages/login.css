@@ -1,4 +1,4 @@
-/* SuqLink sign-in: split screen, navy brand panel + white card. Blue and white only. */
+/* Ashawa Online sign-in: split screen, navy brand panel + white card. Blue and white only. */
 .tl-login{--n1:#073256;--n2:#0a3a86;--n3:#06265c;--b:#0b5d99;--b2:#1d6fc2;--sky:#4aa3ff;--ice:#eaf3fc;--line:#cfe0f1;--mut:#566f89;
   min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);position:relative;overflow:hidden;
   background:linear-gradient(160deg,#f4f9ff 0%,#e4f0fc 60%,#f4f9ff 100%);color:var(--n1);font-family:"Public Sans",system-ui,sans-serif}

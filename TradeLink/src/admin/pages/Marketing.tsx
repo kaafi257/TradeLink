@@ -151,7 +151,7 @@ export default function Marketing({ embedded = false }: { embedded?: boolean }) 
   const campaignRow = (r: Promo) => {
     const res = pr.get(r.id), isOpen = open === r.id;
     const live = r.status === "active" || r.status === "expired" || r.status === "paused";
-    const owner = r.owner === "supplier" && r.scope !== "store" ? supName(r.supplier_id) ?? "Supplier" : "SuqLink";
+    const owner = r.owner === "supplier" && r.scope !== "store" ? supName(r.supplier_id) ?? "Supplier" : "Ashawa Online";
     const count = r.promotion_items?.length ?? 0;
     const prog = r.status === "active" ? pct(r.started_at ?? r.starts_at, r.ends_at) : null;
     const [big, small] = badgeOf(r.kind, r.discount_type, r.percent, r.amount, r.buy_qty, r.get_qty);
@@ -187,7 +187,7 @@ export default function Marketing({ embedded = false }: { embedded?: boolean }) 
   const couponRow = (c: Coupon) => {
     const x = cr.get(c.id), used = Number(x?.uses ?? 0), st = couponStatus(c, used), isOpen = open === c.id;
     const rules = [c.min_order ? `Min order ${etb(c.min_order)}` : "", c.max_discount ? `Max ${etb(c.max_discount)} off` : "", c.audience === "new" ? "New customers" : c.audience === "returning" ? "Returning customers" : "", (c.per_customer ?? 1) > 1 ? `${c.per_customer} uses each` : ""].filter(Boolean).join(" · ");
-    const owner = c.owner === "supplier" ? supName(c.supplier_id) ?? "Supplier" : "SuqLink";
+    const owner = c.owner === "supplier" ? supName(c.supplier_id) ?? "Supplier" : "Ashawa Online";
     const [big, small] = badgeOf("coupon", c.discount_type, c.percent, c.amount);
     return (
       <article key={c.id} className={`ob-card s-${st}`}>

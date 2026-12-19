@@ -253,7 +253,7 @@ function Shell() {
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes></Suspense></PageBoundary>
         </main>
-        <footer className="admin-footer"><small>© {new Date().getFullYear()} SuqLink Food Wholesale</small></footer>
+        <footer className="admin-footer"><small>© {new Date().getFullYear()} Ashawa Online Food Wholesale</small></footer>
       </div>
       {notice && <div className="toast" role="status"><Check size={17} />{notice}</div>}
     </div>
@@ -263,12 +263,12 @@ function Shell() {
 /** Signing in is not enough: the user must also have an active staff profile. */
 export default function AdminLayout() {
   const { loading, session, profile, profileError, signOut } = useAuth();
-  if (loading) return <div className="loading-screen"><Brand /><p>Loading SuqLink…</p></div>;
+  if (loading) return <div className="loading-screen"><Brand /><p>Loading Ashawa Online…</p></div>;
   if (!supabase || !session) return <Navigate to="/login" replace />;
   if (profile?.role === "supplier") return <Navigate to="/supplier" replace />;   // suppliers have their own portal
   if (!profile || !profile.active) {
     return (
-      <Screen title="No access yet" text="Your account is signed in, but it has not been activated for the SuqLink workspace. Ask the owner to give you access.">
+      <Screen title="No access yet" text="Your account is signed in, but it has not been activated for the Ashawa Online workspace. Ask the owner to give you access.">
         {profileError && <p className="form-error" role="alert">Technical detail: {profileError}</p>}
         <button className="btn green wide" onClick={() => void signOut()}>Sign out</button>
       </Screen>

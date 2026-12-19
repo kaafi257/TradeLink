@@ -1,4 +1,4 @@
-/* SuqLink Supplier Portal. Scoped to .sp so the public site and Admin are untouched. */
+/* Ashawa Online Supplier Portal. Scoped to .sp so the public site and Admin are untouched. */
 .sp{--deep:#093b64;--teal:#0d5b9b;--ink:#12314b;--muted:#5d726e;--line:#dfe3e6;--bg:#f1f3f4;--card:#fff;--good:#157347;--bad:#b42318;--warn:#a15c00;--gold:#e9a914;
   font-family:'DM Sans','Public Sans',system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.45}
 .sp *,.sp *::before,.sp *::after{box-sizing:border-box}
@@ -244,7 +244,7 @@
 .sp-bars-axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
 .meta .sp-pill{justify-self:start}
 
-/* ——— Blue dashboard theme (SuqLink navy + marketplace blue instead of near-black) ——— */
+/* ——— Blue dashboard theme (Ashawa Online navy + marketplace blue instead of near-black) ——— */
 .sp{--deep:#073256;--teal:#0b5d99;--ink:#0b2a4a;--muted:#4f6a85;--line:#d3e2f1;--bg:#e9f1fa;--accent:#1479c2}
 .sp-shell{background:linear-gradient(180deg,#e4effa 0%,#eef5fc 300px,#e9f1fa 100%)}
 .sp-side{background:linear-gradient(180deg,#0a3f73 0%,#073256 55%,#052a47 100%)}

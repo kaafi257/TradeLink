@@ -23,13 +23,13 @@ async function functionError(err: unknown): Promise<string> {
     try { const b = await ctx.json(); if (typeof b?.error === "string") return b.error; } catch { /* fall through */ }
   }
   const msg = (err as { message?: string } | null)?.message ?? "";
-  if (/failed to send|fetch|not found|404/i.test(msg)) return "Supplier registration is not available yet. Please contact SuqLink.";
+  if (/failed to send|fetch|not found|404/i.test(msg)) return "Supplier registration is not available yet. Please contact Ashawa Online.";
   return msg || "Registration failed. Please try again.";
 }
 
 const STEPS = [
   { Icon: ClipboardCheck, title: "Register", text: "Tell us about your business." },
-  { Icon: ShieldCheck, title: "We review", text: "SuqLink checks your application." },
+  { Icon: ShieldCheck, title: "We review", text: "Ashawa Online checks your application." },
   { Icon: Store, title: "Start selling", text: "Sign in once approved." },
 ];
 
@@ -146,7 +146,7 @@ export default function SupplierRegister() {
       <div className="sp sp-auth"><div className="sp-auth-card sp-done">
         <CheckCircle2 size={44} className="ok" />
         <h1>Application received</h1>
-        <p>Thank you. SuqLink will review your business. You can sign in at any time to see the status. You will be able to publish products once your account is approved.</p>
+        <p>Thank you. Ashawa Online will review your business. You can sign in at any time to see the status. You will be able to publish products once your account is approved.</p>
         {done.warnings.length > 0 && <ul className="sp-warn">{done.warnings.map(w => <li key={w}>{w}</li>)}</ul>}
         <button className="sp-btn primary" onClick={() => navigate("/supplier")}>Go to my portal</button>
       </div></div>
@@ -157,7 +157,7 @@ export default function SupplierRegister() {
     <div className="sp sp-auth sp-reg">
       <aside className="sp-auth-side">
         <Brand light />
-        <h1>Sell your products on SuqLink</h1>
+        <h1>Sell your products on Ashawa Online</h1>
         <p>Reach individual and business buyers across industries. Register your business and we will review it.</p>
         <ol>{STEPS.map(({ Icon, title, text }, i) => <li key={title}><span><Icon size={18} /></span><div><b>{i + 1}. {title}</b><small>{text}</small></div></li>)}</ol>
       </aside>
@@ -249,7 +249,7 @@ export default function SupplierRegister() {
               ? <button className="sp-btn primary wide sp-go" type="button" onClick={goNext}>Continue</button>
               : <button className="sp-btn primary wide sp-go" type="submit" disabled={busy || !isSupabaseConfigured}>{busy ? <><Loader2 size={16} className="spin" /> Submitting…</> : "Submit application"}</button>}
           </div>
-          <p className="sp-foot">Already registered? <Link to="/login">Sign in</Link> · <Link to="/">Back to SuqLink</Link></p>
+          <p className="sp-foot">Already registered? <Link to="/login">Sign in</Link> · <Link to="/">Back to Ashawa Online</Link></p>
         </form>
       </main>
     </div>

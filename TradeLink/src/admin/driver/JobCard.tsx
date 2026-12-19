@@ -123,7 +123,7 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
           <div className="dv-stop"><span className="ic"><Store size={17} /></span><div><b>{j.supplier?.name ?? "Pickup"}</b><small>{j.supplier ? "Pickup point" : "Pickup point not set yet"}</small></div></div>
         )}
         {hub
-          ? <div className="dv-stop"><span className="ic c"><Warehouse size={17} /></span><div><b>{hub.label}</b><small>SuqLink hub · drop all packages here</small></div></div>
+          ? <div className="dv-stop"><span className="ic c"><Warehouse size={17} /></span><div><b>{hub.label}</b><small>Ashawa Online hub · drop all packages here</small></div></div>
           : cur ? <div className="dv-stop"><span className="ic c"><Building2 size={17} /></span><div><b>{cur.name} office</b><small>{j.address}{cur.phone ? ` · ${cur.phone}` : ""}{j.dropoff ? "" : " · no map pin"}</small></div></div>
           : <div className="dv-stop"><span className="ic c"><Home size={17} /></span><div><b>{j.customer}</b><small>{j.address}{j.notes ? ` · ${j.notes}` : ""}</small></div></div>}
       </div>
@@ -164,7 +164,7 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
 
       {drive && target && (
         <DriveMode target={target} stopInfo={toCustomer ? (hub ? "Hub drop" : cur ? "Courier office" : "Delivery") : multi ? `Pickup ${pickups.filter(x => x.status === "done").length + 1} of ${pickups.length}` : undefined} ref_={j.ref} fee={j.fee} phone={j.phone} here={c.here} hidden={sheet !== ""}
-          label={toCustomer ? (hub ? hub.label : cur ? `${cur.name} office` : j.customer) : (multi ? (nextStop?.label ?? "Pickup") : (j.supplier?.name ?? "Pickup"))} sub={toCustomer ? (hub ? "SuqLink hub" : cur ? "Courier office" : j.address) : "Pickup point"}
+          label={toCustomer ? (hub ? hub.label : cur ? `${cur.name} office` : j.customer) : (multi ? (nextStop?.label ?? "Pickup") : (j.supplier?.name ?? "Pickup"))} sub={toCustomer ? (hub ? "Ashawa Online hub" : cur ? "Courier office" : j.address) : "Pickup point"}
           onClose={() => { autoDriving = false; setDrive(false); }} onCannot={() => setSheet("cancel")}>{main}</DriveMode>
       )}
       {sheet === "reject" && <ReasonSheet title="Decline this delivery" hint="Why can't you take it?" cta="Decline delivery" busy={c.busy} onClose={() => setSheet("")}

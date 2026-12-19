@@ -34,7 +34,7 @@ function Home() {
       : "The collection is being prepared. Please check back soon.";
     return (
       <main className="fx-main">
-        <section className="fx-hero no-photo short"><div className="fx-hero-copy"><small>SuqLink Fashion</small><h1>Coming soon</h1></div></section>
+        <section className="fx-hero no-photo short"><div className="fx-hero-copy"><small>Ashawa Online Fashion</small><h1>Coming soon</h1></div></section>
         <div className="fx-empty"><Shirt size={34} /><p>{msg}</p></div>
       </main>
     );

@@ -64,10 +64,10 @@ function Overview() {
     { done: !!supplier.address, text: "Add your street address" },
   ];
   const copy: Record<SupplierStatus, { head: string; text: string }> = {
-    pending: { head: "Your application is being reviewed", text: "SuqLink is checking your business details. You will get a notification here as soon as there is a decision." },
+    pending: { head: "Your application is being reviewed", text: "Ashawa Online is checking your business details. You will get a notification here as soon as there is a decision." },
     approved: { head: "Your supplier account is active", text: supplier.reviewed_at ? `Approved on ${when(supplier.reviewed_at)}.` : "Your business is approved." },
     rejected: { head: "Your application needs changes", text: "Please update your details below, then send it back for review." },
-    suspended: { head: "Your account is suspended", text: "Your business is hidden from the public site while the suspension is in place. Please contact SuqLink." },
+    suspended: { head: "Your account is suspended", text: "Your business is hidden from the public site while the suspension is in place. Please contact Ashawa Online." },
   };
   return (
     <div className="sp-grid">
@@ -77,7 +77,7 @@ function Overview() {
           <StatusPill status={status} />
           <h2>{copy[status].head}</h2>
           <p>{copy[status].text}</p>
-          {(status === "rejected" || status === "suspended") && supplier.status_note && <blockquote><b>Message from SuqLink</b>{supplier.status_note}</blockquote>}
+          {(status === "rejected" || status === "suspended") && supplier.status_note && <blockquote><b>Message from Ashawa Online</b>{supplier.status_note}</blockquote>}
           {status === "rejected" && (
             <div className="sp-actions">
               <button className="sp-btn line" onClick={() => navigate("/supplier/profile")}>Edit my details</button>
@@ -123,7 +123,7 @@ function Notifications() {
   return (
     <section className="sp-card">
       <div className="sp-card-head"><h3>Notifications</h3>{unread > 0 && <button className="sp-link" onClick={() => void markRead()}>Mark all as read</button>}</div>
-      {notifications.length === 0 ? <p className="sp-empty"><Bell size={22} /> Nothing yet. Approvals and messages from SuqLink appear here.</p> : (
+      {notifications.length === 0 ? <p className="sp-empty"><Bell size={22} /> Nothing yet. Approvals and messages from Ashawa Online appear here.</p> : (
         <ul className="sp-notes">
           {notifications.map(n => (
             <li key={n.id} className={n.read_at ? "" : "new"}>
@@ -166,7 +166,7 @@ function Shell() {
   if (loading) return <div className="loading-screen"><Brand /><p>Loading your portal…</p></div>;
   if (!supplier) {
     return (
-      <Screen title="No business found" text={loadError || "Your account is a supplier account, but no business is linked to it. Please contact SuqLink."}>
+      <Screen title="No business found" text={loadError || "Your account is a supplier account, but no business is linked to it. Please contact Ashawa Online."}>
         <button className="sp-btn primary" onClick={() => void signOut()}>Sign out</button>
       </Screen>
     );
@@ -246,12 +246,12 @@ function Shell() {
 /** Signed in AND a supplier account; staff are sent to Admin, visitors to sign in. */
 export default function SupplierPortal() {
   const { loading, session, profile, profileError, signOut } = useAuth();
-  if (loading) return <div className="loading-screen"><Brand /><p>Loading SuqLink…</p></div>;
+  if (loading) return <div className="loading-screen"><Brand /><p>Loading Ashawa Online…</p></div>;
   if (!supabase || !session) return <Navigate to="/login" replace />;
   if (profile && profile.role !== "supplier") return <Navigate to="/admin" replace />;
   if (!profile || !profile.active) {
     return (
-      <Screen title="No access yet" text="Your account is signed in, but it is not active for the supplier portal. Please contact SuqLink.">
+      <Screen title="No access yet" text="Your account is signed in, but it is not active for the supplier portal. Please contact Ashawa Online.">
         {profileError && <p className="sp-note err" role="alert">Technical detail: {profileError}</p>}
         <button className="sp-btn primary" onClick={() => void signOut()}>Sign out</button>
       </Screen>

@@ -1,5 +1,5 @@
 /**
- * One place for the map services SuqLink depends on.
+ * One place for the map services Ashawa Online depends on.
  * The public OpenStreetMap tile server and the public OSRM demo server have no uptime guarantee,
  * so both can be replaced WITHOUT touching code: set these in the Vercel project settings and redeploy.
  *   VITE_MAP_TILE_URL          e.g. https://tiles.example.com/{z}/{x}/{y}.png   (must contain {z}, {x}, {y})
@@ -21,7 +21,7 @@ export const TILE_URL = tileOk(clean(env.VITE_MAP_TILE_URL)) ? clean(env.VITE_MA
 export const TILE_ATTRIBUTION = tileOk(clean(env.VITE_MAP_TILE_URL)) && clean(env.VITE_MAP_TILE_ATTRIBUTION) ? clean(env.VITE_MAP_TILE_ATTRIBUTION) : OSM_CREDIT;
 export const ROUTING_URL = (hostOk(clean(env.VITE_ROUTING_URL)) ? clean(env.VITE_ROUTING_URL) : DEFAULT_ROUTING).replace(/\/+$/, "");
 
-/** The street-map layer every SuqLink map uses. */
+/** The street-map layer every Ashawa Online map uses. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function baseLayer(L: any, opts: Record<string, unknown> = {}) {
   return L.tileLayer(TILE_URL, { maxZoom: 19, attribution: TILE_ATTRIBUTION, ...opts });

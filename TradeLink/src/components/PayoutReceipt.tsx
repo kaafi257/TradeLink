@@ -13,7 +13,7 @@ function lines(r: PayoutRec): [string, string][] {
   return [["Receipt no.", payoutNo(r.id)], ["Date", when(r.paid_at)], ["Paid to", r.supplier_name], ["Method", METHOD[r.method] ?? r.method],
     ...(r.reference ? [["Reference", r.reference] as [string, string]] : []), ...(r.note ? [["Note", r.note] as [string, string]] : [])];
 }
-const text = (r: PayoutRec) => `SuqLink payment receipt ${payoutNo(r.id)}\nPaid to: ${r.supplier_name}\nAmount: ${etb(r.amount)}\nMethod: ${METHOD[r.method] ?? r.method}${r.reference ? `\nReference: ${r.reference}` : ""}\nDate: ${when(r.paid_at)}`;
+const text = (r: PayoutRec) => `Ashawa Online payment receipt ${payoutNo(r.id)}\nPaid to: ${r.supplier_name}\nAmount: ${etb(r.amount)}\nMethod: ${METHOD[r.method] ?? r.method}${r.reference ? `\nReference: ${r.reference}` : ""}\nDate: ${when(r.paid_at)}`;
 
 /** Prints only the receipt (works as "Save as PDF" too). */
 function print(r: PayoutRec) {
@@ -22,7 +22,7 @@ function print(r: PayoutRec) {
   document.body.appendChild(f);
   const d = f.contentDocument!;
   d.open();
-  d.write(`<!doctype html><title>${payoutNo(r.id)}</title><style>body{font:15px system-ui,sans-serif;color:#0f2c4c;margin:32px;max-width:520px}h1{font-size:20px;margin:0}.h{border-bottom:3px solid #0b4f86;padding-bottom:12px;margin-bottom:18px}.a{font-size:30px;font-weight:800;margin:14px 0}.r{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #e3ebf5}.r span{color:#5b7890}.f{margin-top:22px;color:#5b7890;font-size:12.5px}</style><div class="h"><h1>SuqLink</h1><div>Supplier payment receipt</div></div><div>Amount paid</div><div class="a">${esc(etb(r.amount))}</div>${lines(r).map(([k, v]) => `<div class="r"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}<p class="f">This receipt confirms SuqLink recorded this payment to the supplier above.</p>`);
+  d.write(`<!doctype html><title>${payoutNo(r.id)}</title><style>body{font:15px system-ui,sans-serif;color:#0f2c4c;margin:32px;max-width:520px}h1{font-size:20px;margin:0}.h{border-bottom:3px solid #0b4f86;padding-bottom:12px;margin-bottom:18px}.a{font-size:30px;font-weight:800;margin:14px 0}.r{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #e3ebf5}.r span{color:#5b7890}.f{margin-top:22px;color:#5b7890;font-size:12.5px}</style><div class="h"><h1>Ashawa Online</h1><div>Supplier payment receipt</div></div><div>Amount paid</div><div class="a">${esc(etb(r.amount))}</div>${lines(r).map(([k, v]) => `<div class="r"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}<p class="f">This receipt confirms Ashawa Online recorded this payment to the supplier above.</p>`);
   d.close();
   f.contentWindow!.focus();
   setTimeout(() => { f.contentWindow!.print(); setTimeout(() => f.remove(), 1500); }, 250);

@@ -32,8 +32,8 @@ export function ProductShowcase({ products, onQuote }: { products: PublicProduct
 
   const s = slides[index % count];
   const message = s.product
-    ? `Hello SuqLink, I would like a wholesale price for ${s.product}.`
-    : `Hello SuqLink, I would like a wholesale price for ${s.name}.`;
+    ? `Hello Ashawa Online, I would like a wholesale price for ${s.product}.`
+    : `Hello Ashawa Online, I would like a wholesale price for ${s.name}.`;
 
   return (
     <div className="showcase" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>

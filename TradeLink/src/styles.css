@@ -153,7 +153,7 @@ body:has(.modal-backdrop){overflow:hidden}
 .brand .brand-full{display:block;height:42px;width:auto;max-width:100%;object-fit:contain}
 .brand .brand-mark-only{display:none;height:38px;width:auto;border-radius:0;box-shadow:none}
 .brand .brand-mark{border-radius:0;box-shadow:none}
-.sidebar .brand .brand-full{height:40px}.admin-footer .brand .brand-full{height:34px}.sp-side-top .brand .brand-full{height:38px}
+.sidebar .brand .brand-full{height:34px}.admin-footer .brand .brand-full{height:34px}.sp-side-top .brand .brand-full{height:38px}
 .loading-screen .brand .brand-full{height:58px}
 .admin-layout.collapsed .sidebar-brand .brand .brand-full{display:none}
 .admin-layout.collapsed .sidebar-brand .brand .brand-mark-only{display:block;height:34px}

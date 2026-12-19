@@ -10,7 +10,7 @@ type Props = { slides: CampaignSlide[]; products: number; suppliers: number; ind
 export const DEFAULT_SLIDES: CampaignSlide[] = [
   { id: "d1", scene: "wholesale", tag: "Wholesale", title: "Buy in bulk, straight from suppliers", body: "Minimum orders shown up front. Compare suppliers and order in one place.", cta_label: "Shop wholesale", cta_action: "shop_wholesale", sort_order: 10 },
   { id: "d2", scene: "retail", tag: "Retail", title: "Just need a few? Shop retail too", body: "Switch between wholesale and retail in one tap. Same marketplace, same trusted suppliers.", cta_label: "Shop retail", cta_action: "shop_retail", sort_order: 20 },
-  { id: "d3", scene: "supplier", tag: "For suppliers", title: "Open your store on SuqLink", body: "Register your business, list your products and reach buyers across the marketplace.", cta_label: "Register your business", cta_action: "register", sort_order: 30 },
+  { id: "d3", scene: "supplier", tag: "For suppliers", title: "Open your store on Ashawa Online", body: "Register your business, list your products and reach buyers across the marketplace.", cta_label: "Register your business", cta_action: "register", sort_order: 30 },
   { id: "d4", scene: "quote", tag: "Bulk orders", title: "Need a price for a big order?", body: "Send your requirements and get a quote from the team.", cta_label: "Request a quote", cta_action: "quote", sort_order: 40 },
 ];
 export const SCENE_LABEL: Record<CampaignScene, string> = { wholesale: "Delivery truck", retail: "Wholesale / retail switch", supplier: "Store opening", quote: "Quote chat" };
@@ -39,7 +39,7 @@ export default function Campaign({ slides, products, suppliers, industries, onSh
   if (scenes.length === 0) return null;
   const s = scenes[Math.min(i, scenes.length - 1)];
   return (
-    <section className="tl-sec" aria-roledescription="carousel" aria-label="SuqLink campaign">
+    <section className="tl-sec" aria-roledescription="carousel" aria-label="Ashawa Online campaign">
       <div className="tl-wrap">
         <div className={`cmp cmp-${s.k}`} onMouseEnter={() => (hold.current = true)} onMouseLeave={() => (hold.current = false)} onFocusCapture={() => (hold.current = true)} onBlurCapture={() => (hold.current = false)}>
           <div className="cmp-copy" key={s.id} aria-live={paused || reduced ? "polite" : "off"}>

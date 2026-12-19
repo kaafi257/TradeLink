@@ -56,7 +56,7 @@ export default function PostEditor({ post, day, team, promos, studio, busy, onSa
           {post && studio && <Comments postId={post.id} />}
           <small>Preview</small>
           <div className="se-card">
-            <div className="se-head"><span className="av">{first?.icon ? first.icon(20) : initials("SuqLink")}</span><div><b>SuqLink</b><small>{d.networks.length ? d.networks.map(k => ALL_NETS.find(n => n.key === k)?.label).join(" · ") : "Pick a network"}</small></div></div>
+            <div className="se-head"><span className="av">{first?.icon ? first.icon(20) : initials("Ashawa Online")}</span><div><b>Ashawa Online</b><small>{d.networks.length ? d.networks.map(k => ALL_NETS.find(n => n.key === k)?.label).join(" · ") : "Pick a network"}</small></div></div>
             {d.image ? <img src={d.image} alt="" onError={e => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} /> : <div className="se-noimg"><ImageIcon size={22} /><small>No picture yet</small></div>}
             <p>{d.caption || <i>Your caption appears here.</i>}</p>
             {d.link && <small className="se-link">{d.link.replace(/^https?:\/\//, "")}</small>}

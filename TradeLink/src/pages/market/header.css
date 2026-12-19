@@ -1,4 +1,4 @@
-/* SuqLink public header and search.
+/* Ashawa Online public header and search.
    One flat, white, compact bar: logo, a wide search field, and three labelled actions.
    This file is loaded after the other storefront styles on purpose, so it is the single source of truth for the header. */
 html{--hd-bg:#fff;--hd-ink:#0b1f3a;--hd-mute:#5b6b82;--hd-line:#e1e7f0;--hd-field:#c7d1e0;--hd-soft:#f3f6fb}
@@ -14,7 +14,7 @@ html .public-site header.tl-head.solid,html[data-theme] .public-site header.tl-h
 .public-site .tl-head.solid .tl-head-in{min-height:76px}
 .public-site .tl-head .tl-logo{order:0;flex:none;margin:0;transform:none;align-items:center}
 .public-site .tl-head .tl-logo:hover{transform:none}
-.public-site .tl-head .tl-logo .brand-full{height:52px;width:auto}
+.public-site .tl-head .tl-logo .brand-full{height:52px;width:auto;max-width:none}
 .public-site .tl-head .tl-search{order:0;flex:1 1 auto;max-width:760px;margin:0 auto;min-width:0}
 .public-site .tl-head .tl-acts{order:0;flex:none;gap:2px;margin-left:0}
 
@@ -58,7 +58,7 @@ html .public-site header.tl-head.solid,html[data-theme] .public-site header.tl-h
   .public-site .tl-head .tl-head-in{flex-wrap:wrap;gap:4px 2px;min-height:0;padding-block:5px 8px}
   .public-site .tl-head .tl-burger{order:0;width:40px;min-width:40px;height:40px;margin:0 2px 0 -6px}
   .public-site .tl-head .tl-logo{order:1;margin-right:auto}
-  .public-site .tl-head .tl-logo .brand-full{height:44px}
+  .public-site .tl-head .tl-logo .brand-full{height:auto;width:188px;max-width:none}
   .public-site .tl-head .tl-acts{order:2;gap:0}
   .public-site .tl-head .tl-acts .tl-act{width:40px;min-width:40px;height:40px}
   .public-site .tl-head .tl-acts .tl-act:first-child{display:flex}
@@ -72,7 +72,7 @@ html .public-site header.tl-head.solid,html[data-theme] .public-site header.tl-h
   .public-site .tl-head .tl-search .go span{display:none}
 }
 @media(max-width:360px){
-  .public-site .tl-head .tl-logo .brand-full{height:38px}
+  .public-site .tl-head .tl-logo .brand-full{height:auto;width:176px;max-width:none}
   .public-site .tl-head .tl-acts .tl-act{width:36px;min-width:36px}
   .public-site .tl-head .tl-scope-btn{max-width:76px}
 }
@@ -106,7 +106,7 @@ html.lang-am .public-site, html.lang-am .public-site *{font-family:"Noto Sans Et
 @media(min-width:900px){.public-site .tl-opt-btn{padding:0 10px}.public-site .tl-opt-btn .lbl{display:inline}}
 
 /* ===== Responsive Stage 1 (only with html.fluid): 320 px header stays on two rows. Wishlist stays in the top bar and the bottom navigation. ===== */
-@media(max-width:389px){html.fluid .public-site .tl-head .tl-logo .brand-full{height:38px}}
+@media(max-width:389px){html.fluid .public-site .tl-head .tl-logo .brand-full{height:auto;width:176px;max-width:none}}
 @media(max-width:359px){
   html.fluid .public-site .tl-head .tl-logo .brand-full{height:34px}
   html.fluid .public-site .tl-head .tl-acts .tl-act:first-child{display:none}

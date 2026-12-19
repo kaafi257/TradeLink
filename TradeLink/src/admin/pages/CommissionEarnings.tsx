@@ -25,7 +25,7 @@ function Delta({ now, before, points }: { now: number; before: number | null; po
   return <span className={`ce-d ${d >= 0 ? "up" : "down"}`}>{d >= 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}{Math.abs(d).toFixed(0)}%</span>;
 }
 
-/** Where SuqLink's commission came from: a headline, a trend you can scrub, ranked sources and every sale. Read-only; staff see all rows through RLS. */
+/** Where Ashawa Online's commission came from: a headline, a trend you can scrub, ranked sources and every sale. Read-only; staff see all rows through RLS. */
 export default function CommissionEarnings() {
   const [period, setPeriod] = useState("all"), [view, setView] = useState<View>("supplier"), [more, setMore] = useState(1);
   const [sort, setSort] = useState<Sort>("commission"), [q, setQ] = useState(""), [hi, setHi] = useState<number | null>(null);
@@ -114,7 +114,7 @@ export default function CommissionEarnings() {
       <section className="ce-hero">
         <div className="ce-hero-top">
           <div>
-            <small><Wallet size={14} /> SuqLink commission earned</small>
+            <small><Wallet size={14} /> Ashawa Online commission earned</small>
             <b>{etb(total)}</b>
             <p><Delta now={total} before={prevTotal} />{prevTotal != null && <em>{prevTotal > 0 ? `vs ${etb(prevTotal)} before` : "no sales in the period before"}</em>}</p>
           </div>

@@ -130,7 +130,7 @@ export default function SettingsPage() {
 
       {tab === "general" && (
         <div className="settings-grid">
-          <div className="setting-card"><span className="sc-ico"><Building2 /></span><div><h3>Business</h3><p>SuqLink Food Wholesale</p></div></div>
+          <div className="setting-card"><span className="sc-ico"><Building2 /></span><div><h3>Business</h3><p>Ashawa Online Food Wholesale</p></div></div>
           <div className="setting-card"><span className="sc-ico"><Globe /></span><div><h3>Region</h3><p>ETB · English</p></div></div>
           <div className="setting-card"><span className="sc-ico"><Warehouse /></span><div><h3>Warehouse</h3><p>Central</p></div></div>
           <div className="setting-card"><span className="sc-ico"><ShieldCheck /></span><div><h3>Security</h3><p>Role-based access</p></div></div>

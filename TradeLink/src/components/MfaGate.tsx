@@ -26,7 +26,7 @@ export default function MfaGate({ children }: { children: ReactNode }) {
     // Remove any half-finished setup from an earlier try so the QR code is always fresh.
     const list = await supabase.auth.mfa.listFactors();
     for (const f of list.data?.all ?? []) if (f.factor_type === "totp" && f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
-    const { data, error: e } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `SuqLink ${new Date().toISOString().slice(0, 10)}` });
+    const { data, error: e } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `Ashawa Online ${new Date().toISOString().slice(0, 10)}` });
     if (e || !data) { setError((e?.message ?? "Could not start two-factor setup") + ". In Supabase open Authentication, then Multi-Factor, set TOTP to \"Enroll Enabled and Verify Enabled\", save, then press Try again."); return; }
     setEnrol({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
     setFactor(data.id);
@@ -74,7 +74,7 @@ export default function MfaGate({ children }: { children: ReactNode }) {
       <Brand />
       <div className="login-heading">
         <h1><ShieldCheck size={22} style={{ verticalAlign: "-3px", marginRight: 6 }} />{enrolling ? "Set up two-factor sign-in" : "Enter your 6-digit code"}</h1>
-        <p>{enrolling ? "Owner and super admin accounts need a code from an authenticator app each time you sign in." : "Open your authenticator app (Google Authenticator, Microsoft Authenticator or Authy) and type the current code for SuqLink."}</p>
+        <p>{enrolling ? "Owner and super admin accounts need a code from an authenticator app each time you sign in." : "Open your authenticator app (Google Authenticator, Microsoft Authenticator or Authy) and type the current code for Ashawa Online."}</p>
       </div>
       {enrolling && enrol && (
         <div style={{ display: "grid", gap: 10, justifyItems: "center", margin: "0 0 14px" }}>

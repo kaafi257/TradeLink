@@ -1,4 +1,4 @@
-/* SuqLink admin redesign. Every rule is scoped to .admin-layout so the public site is untouched. */
+/* Ashawa Online admin redesign. Every rule is scoped to .admin-layout so the public site is untouched. */
 .admin-layout{--bg:#f1f3f4;--surface:#fff;--ink:#12314b;--muted:#5d726e;--line:#dfe3e6;--deep:#093b64;--teal:#0d5b9b;--tint:#e4ebf1;--gold:#e9a914;--red:#c0392b;--amber:#a86a00;--radius:12px;
   background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .admin-layout :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
@@ -1035,7 +1035,7 @@
 @media (prefers-reduced-motion:reduce){.su-card,.su-chart i,.su-ico-btn{transition:none}.su-card:hover{transform:none}}
 
 
-/* ——— Blue dashboard theme (SuqLink navy + marketplace blue; overrides the grey/black defaults above) ——— */
+/* ——— Blue dashboard theme (Ashawa Online navy + marketplace blue; overrides the grey/black defaults above) ——— */
 .admin-layout{--bg:#e9f1fa;--line:#d3e2f1;--tint:#dcebfa;--muted:#4f6a85;--ink:#0b2a4a;--deep:#073256;--teal:#0b5d99;--brand:#0b5d99;--brand-2:#1479c2;
   background:linear-gradient(180deg,#e4effa 0%,#eef5fc 320px,#e9f1fa 100%)}
 .admin-layout .sidebar{background:linear-gradient(180deg,#0a3f73 0%,#073256 55%,#052a47 100%)}

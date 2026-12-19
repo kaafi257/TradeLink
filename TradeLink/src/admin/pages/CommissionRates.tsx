@@ -44,7 +44,7 @@ export default function CommissionRates({ embedded = false }: { embedded?: boole
 
   return (
     <>
-      {!embedded && <PageHeading title="Commissions" sub="What SuqLink earned, where it came from, and the rates." />}
+      {!embedded && <PageHeading title="Commissions" sub="What Ashawa Online earned, where it came from, and the rates." />}
       {tab !== "earned" && tab !== "delivery" && <>
       <div className="info-banner"><Info /> Commission = rate × the supplier's price. A category rate wins; if a category has none, the supplier's own rate is used. The rate is saved on each sale when it happens, so changes never alter past sales.</div>
       <SummaryStrip items={[

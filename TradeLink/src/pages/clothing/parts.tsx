@@ -39,7 +39,7 @@ export function Header({ solidAlways }: { solidAlways?: boolean }) {
   return (
     <header className={`fx-header${solid || solidAlways ? " solid" : ""}`}>
       <button className="fx-icon fx-burger" aria-label="Open menu" onClick={() => f.openPanel("menu")}><Menu size={22} /></button>
-      <Link to="/clothing" className="fx-logo" onClick={close}>SuqLink<span>Fashion</span></Link>
+      <Link to="/clothing" className="fx-logo" onClick={close}>Ashawa Online<span>Fashion</span></Link>
       <nav className="fx-nav" aria-label="Main">
         <div className={`fx-dd${dd ? " open" : ""}`} onMouseEnter={() => setDd(true)} onMouseLeave={() => setDd(false)}
              onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDd(false); }}>
@@ -90,7 +90,7 @@ export function MobileMenu() {
         <Link to="/clothing#new" onClick={close}>New Arrivals <ArrowRight size={16} /></Link>
         {cats.map(c => <Link key={c.id} to={catLink(c.id)} onClick={close}>{c.name} <ArrowRight size={16} /></Link>)}
       </nav>
-      <div className="fx-mfoot"><ContactRow /><Link to="/" onClick={close}><ArrowLeft size={15} /> SuqLink home</Link></div>
+      <div className="fx-mfoot"><ContactRow /><Link to="/" onClick={close}><ArrowLeft size={15} /> Ashawa Online home</Link></div>
     </Drawer>
   );
 }

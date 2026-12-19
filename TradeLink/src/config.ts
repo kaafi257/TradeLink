@@ -1,5 +1,5 @@
 /**
- * SuqLink public contact details.
+ * Ashawa Online public contact details.
  * Fill these in (or set VITE_CONTACT_PHONE / VITE_CONTACT_WHATSAPP / VITE_CONTACT_TELEGRAM in Vercel).
  * A channel left empty is hidden from the website, so no broken buttons appear.
  *

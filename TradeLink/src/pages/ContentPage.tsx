@@ -22,10 +22,10 @@ export default function ContentPage() {
   const faq = slug === "faq" ? (settings.faq.items ?? []).filter(i => i.q.trim() && i.a.trim()) : [];
   const ok = (!!doc?.published && !!doc.body?.trim()) || faq.length > 0;
   const title = doc?.title || PAGE_SLUGS.find(p => p.slug === slug)?.label || "Page";
-  useEffect(() => { if (ok) document.title = `${title} · SuqLink`; }, [ok, title]);
+  useEffect(() => { if (ok) document.title = `${title} · Ashawa Online`; }, [ok, title]);
   return (
     <div style={{ minHeight: "100vh", background: "#f6f8fb" }}>
-      <header style={{ background: "#fff", borderBottom: "1px solid #e4e9f0" }}><div style={{ maxWidth: 820, margin: "0 auto", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}><Link to="/" aria-label="SuqLink home"><Brand /></Link><Link to="/" style={{ fontWeight: 600, color: "#0b2a4a" }}>Back to shop</Link></div></header>
+      <header style={{ background: "#fff", borderBottom: "1px solid #e4e9f0" }}><div style={{ maxWidth: 820, margin: "0 auto", padding: "14px 20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}><Link to="/" aria-label="Ashawa Online home"><Brand /></Link><Link to="/" style={{ fontWeight: 600, color: "#0b2a4a" }}>Back to shop</Link></div></header>
       <main style={{ maxWidth: 820, margin: "0 auto", padding: "32px 20px 64px" }}>
         {!loaded ? <p>Loading…</p> : !ok ? (<><h1>Page not found</h1><p>This page is not available.</p></>) : (
           <article className="cp" style={{ background: "#fff", border: "1px solid #e4e9f0", borderRadius: 16, padding: "28px 26px", lineHeight: 1.65, color: "#17263a" }}>
