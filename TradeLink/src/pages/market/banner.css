@@ -67,3 +67,6 @@ html .public-site .cp-go{all:unset;box-sizing:border-box;cursor:pointer;display:
 
 /* ===== Responsive Stage 1 (only with html.fluid) ===== */
 @media(pointer:coarse){html.fluid .public-site .cp-sub{min-height:40px}}
+
+/* Category panel hugs its content: no empty space to the right of the last chip. */
+html .public-site .cp-panel{width:fit-content;max-width:100%;box-sizing:border-box}
