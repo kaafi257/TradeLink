@@ -551,3 +551,6 @@ html .public-site .ad-strip .lp-assure{gap:12px}
 html .public-site .ad-strip .lp-assure li{min-height:52px;gap:10px;border-radius:14px}
 html .public-site .ad-strip .lp-assure b{font-size:15px;letter-spacing:.005em}
 @media(max-width:400px){html .public-site .ad-strip .lp-assure{gap:8px}html .public-site .ad-strip .lp-assure li{gap:6px;padding:0 8px}html .public-site .ad-strip .lp-assure b{font-size:13.5px}}
+/* No "Shop by category" title row: the heading stays for screen readers only; the pills below are the entry point. */
+html .public-site #categories .lp-head{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+html .public-site .lp-sec:has(#categories){padding-top:clamp(20px,3vw,32px)}
