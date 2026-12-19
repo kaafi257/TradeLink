@@ -525,32 +525,15 @@ html.fluid .public-site .tl-card.tl-card .cat,html.fluid .public-site .tl-card.t
   html.fluid .mk-drawer header{padding:8px 14px}
 }
 
-/* ===== Shop by category: clearer text sizes and calmer spacing (8px rhythm) ===== */
-html .public-site .lp-sec:has(#categories){padding-block:clamp(28px,4vw,48px) clamp(8px,2vw,16px)}
-html .public-site #categories .lp-head{align-items:flex-end;margin-bottom:20px}
-html .public-site #categories .lp-head h2{font-size:clamp(1.35rem,1.15rem + .9vw,1.75rem);line-height:1.15;letter-spacing:-.015em}
-html .public-site #categories .lp-all{font-size:14px;letter-spacing:.01em}
-html .public-site #categories .cp-line{gap:12px;padding:4px 2px 14px}
-html .public-site #categories .cp-pill{gap:12px;padding:8px 22px 8px 8px;font-size:15px;line-height:1.2;border-color:#d3dfef}
-html .public-site #categories .cp-pill.on{box-shadow:0 14px 26px -18px #0b2a4a}
-html .public-site #categories .cp-panel{display:block;margin-top:12px;padding:20px 24px 24px;border-radius:20px;border-color:#d3dfef}
-html .public-site #categories .cp-head{align-items:center;gap:12px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #e6edf6}
-html .public-site #categories .cp-head b{font-size:18px;line-height:1.2;letter-spacing:-.01em}
-html .public-site #categories .cp-head span{padding:3px 10px;border-radius:99px;background:#eef3fa;font-size:13px;line-height:1.3;color:#41566b}
-html .public-site #categories .cp-subs{gap:10px}
-html .public-site #categories .cp-sub{min-height:40px;padding:0 8px 0 16px;gap:10px;font-size:14px;line-height:1.2}
-html .public-site #categories .cp-sub small{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:#fff;font-size:12px;line-height:1;color:#41566b}
-html .public-site #categories .cp-go{min-height:44px;padding:0 20px;gap:8px;font-size:14px;margin-inline-start:6px}
+/* ===== Promo banners (Delivery / Special offers / Member benefits): clearer text, more room ===== */
+html .public-site .lp-pcs{gap:16px;align-items:stretch}
+html .public-site .lp-pc{align-items:flex-start;gap:16px;padding:24px;border-radius:18px;min-height:0}
+html .public-site .lp-pc .ico{width:52px;height:52px;aspect-ratio:auto}
+html .public-site .lp-pc>div{display:flex;flex-direction:column;align-self:stretch;min-width:0}
+html .public-site .lp-pc h3{margin:2px 0 8px;font-size:1.125rem;line-height:1.25;letter-spacing:-.01em}
+html .public-site .lp-pc p{margin:0 0 18px;font-size:.9375rem;line-height:1.55;display:block;overflow:visible;-webkit-line-clamp:unset}
+html .public-site .lp-pc button{margin-top:auto;min-height:44px;font-size:.9375rem;letter-spacing:.005em}
 @media(max-width:640px){
-  html .public-site #categories .cp-panel{padding:16px 16px 18px}
-  html .public-site #categories .cp-go{width:100%;justify-content:center;margin:6px 0 0}
-  html .public-site #categories .cp-pill{font-size:14.5px}
+  html .public-site .lp-pc{flex:0 0 min(88%,360px);padding:20px;gap:14px}
+  html .public-site .lp-pc .ico{width:48px;height:48px}
 }
-/* Delivery / Quotes / Verified row */
-html .public-site .ad-strip .lp-assure{gap:12px}
-html .public-site .ad-strip .lp-assure li{min-height:52px;gap:10px;border-radius:14px}
-html .public-site .ad-strip .lp-assure b{font-size:15px;letter-spacing:.005em}
-@media(max-width:400px){html .public-site .ad-strip .lp-assure{gap:8px}html .public-site .ad-strip .lp-assure li{gap:6px;padding:0 8px}html .public-site .ad-strip .lp-assure b{font-size:13.5px}}
-/* No "Shop by category" title row: the heading stays for screen readers only; the pills below are the entry point. */
-html .public-site #categories .lp-head{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-html .public-site .lp-sec:has(#categories){padding-top:clamp(20px,3vw,32px)}
