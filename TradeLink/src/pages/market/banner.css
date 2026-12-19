@@ -70,3 +70,11 @@ html .public-site .cp-go{all:unset;box-sizing:border-box;cursor:pointer;display:
 
 /* Category panel hugs its content: no empty space to the right of the last chip. */
 html .public-site .cp-panel{width:fit-content;max-width:100%;box-sizing:border-box}
+
+/* Category panel on phones: the chips and the "See all" button share the full row, so nothing is left empty on the right. */
+@media(max-width:760px){
+  html .public-site .cp-panel{width:auto}
+  html .public-site .cp-subs{flex:1 1 100%;min-width:0}
+  html .public-site .cp-sub{flex:1 1 auto;justify-content:center}
+  html .public-site .cp-go{flex:1 1 100%;justify-content:center}
+}
