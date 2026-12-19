@@ -247,6 +247,7 @@ export default function PublicHome() {
   const [industries, setIndustries] = useState<PublicIndustry[]>([]);
   const [categories, setCategories] = useState<PublicCategory[]>([]);
   const [status, setStatus] = useState<Status>(supabase ? "loading" : "offline");
+  const [savedCopy, setSavedCopy] = useState(false);
   const [mode, setModeState] = useState<Mode>(readMode);
   const [cart, setCart] = useState<Line[]>([]);
   const [quoteOpen, setQuoteOpen] = useState(false);
@@ -307,16 +308,29 @@ export default function PublicHome() {
 
   useEffect(() => {
     if (!supabase) return;
+    const useSaved = () => {
+      try {
+        const raw = localStorage.getItem("sl-shop-cache");
+        const d = raw ? JSON.parse(raw) as { p: PublicProduct[]; i: PublicIndustry[]; c: PublicCategory[] } : null;
+        if (d && Array.isArray(d.p) && d.p.length) {
+          setProducts(d.p.map(withPhoto)); setIndustries(d.i ?? []); setCategories(d.c ?? []);
+          setSavedCopy(true); setStatus("ready"); return;
+        }
+      } catch { /* ignore a damaged copy */ }
+      setStatus("error");
+    };
     Promise.all([
       supabase.from("public_products").select("*").order("name"),
       supabase.from("public_industries").select("*").order("sort_order").order("name"),
       supabase.from("public_categories").select("*").order("sort_order").order("name"),
     ]).then(([p, i, c]) => {
-      if (p.error) { setStatus("error"); return; }
+      if (p.error) { useSaved(); return; }
       setProducts(((p.data ?? []) as PublicProduct[]).map(withPhoto));
       setIndustries(i.error ? [] : ((i.data ?? []) as PublicIndustry[]));
       setCategories(c.error ? [] : ((c.data ?? []) as PublicCategory[]));
       setStatus("ready");
+      // keep a copy so the shop still shows products when the phone is offline
+      try { localStorage.setItem("sl-shop-cache", JSON.stringify({ p: p.data ?? [], i: i.error ? [] : i.data ?? [], c: c.error ? [] : c.data ?? [] })); } catch { /* storage full or blocked */ }
       // Real sales ranking (migration 0006). Without it the page simply shows the newest products.
       // Suppliers directory (migration 0007). If it is not set up, the section is simply hidden.
       void supabase!.from("public_suppliers").select("*").order("name").then(r => { if (!r.error) setSuppliers((r.data ?? []) as PublicSupplier[]); });
@@ -329,7 +343,7 @@ export default function PublicHome() {
       void supabase!.from("public_best_sellers").select("*").order("rank").then(r => {
         if (!r.error) setBestIds(((r.data ?? []) as { product_id: string }[]).map(b => b.product_id));
       });
-    });
+    }).catch(() => useSaved());
   }, []);
 
   // Before migration 0005 (or with no industries), fall back to the category names found on the products.
@@ -543,7 +557,7 @@ export default function PublicHome() {
   const emptyMessage =
     status === "loading" ? "Loading our products…"
     : status === "offline" ? "The product catalogue is not connected yet."
-    : status === "error" ? "We could not load the product list. Please refresh the page."
+    : status === "error" ? "You are offline, or the product list could not load. Connect to the internet and refresh the page."
     : visible.length === 0 && products.length > 0 ? `No products are listed for ${mode === "business" ? "businesses" : "individuals"} yet. Try the other option above.`
     : q ? "No products match your search."
     : "Our product list is being updated. Please check back soon or contact us.";
@@ -556,6 +570,7 @@ export default function PublicHome() {
   return (
     <div className={`public-site${hasCart ? " has-cart" : ""}`} style={brandVars(site.brand)}>
       <Splash show={status === "loading"} />
+      {savedCopy && <div role="status" style={{ background: "#fff7e0", color: "#6b4a00", textAlign: "center", fontSize: 13, fontWeight: 600, padding: "8px 12px" }}>You are offline. Showing the products we saved last time. <button type="button" onClick={() => window.location.reload()} style={{ marginLeft: 6, border: 0, background: "none", color: "inherit", textDecoration: "underline", font: "inherit", cursor: "pointer" }}>Retry</button></div>}
       <AnnouncementBar products={products.length} industries={mInds.filter(i => (indCount.get(i.id) ?? 0) > 0).length} wishCount={wishCount} onWishlist={() => setWishOpen(true)} onTrack={() => setTrackOpen(true)} />
       <TradeHeader shelf={shelf} suppliers={suppliers} wishCount={wishCount} requestCount={cart.length} signedIn={!!session}
         onWishlist={() => setWishOpen(true)} onRequest={() => setQuoteOpen(true)} onAccount={() => navigate(session ? "/admin" : "/login")}
