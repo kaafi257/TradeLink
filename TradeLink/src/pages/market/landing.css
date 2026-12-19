@@ -283,3 +283,6 @@ html.fluid .lp-badge span{font-size:11px}
 /* Responsive small fixes: bigger touch area for the card links, same look */
 .lp-pc button{position:relative}
 .lp-pc button::after{content:"";position:absolute;inset:-14px -6px}
+
+/* Warm yellow background on the store homepage (the market-gate yellow, softened). Only the default Light theme; Comfort and Calm keep their own colors. */
+html:is(:not([data-theme]),[data-theme=light]) .public-site:has(.lp-hero){--lp-soft:#fbe9ae;--lp-soft2:#f6dc8a;--tl-bg:#fff6d9}
