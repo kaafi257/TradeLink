@@ -20,7 +20,7 @@ export function BannerPopup() {
       .then(({ data, error }) => {
         if (dead || error || !data) return;
         const next = (data as Pop[]).find(b => !wasSeen(b.id) && (b.audience === "all" || (b.audience === "signed_in") === !!session));
-        if (next) timer = window.setTimeout(() => { setPop(next); void supabase!.rpc("banner_hit", { p_id: next.id, p_kind: "view" }).then(() => undefined, () => undefined); }, 4000);
+        if (next) timer = window.setTimeout(() => { markSeen(next.id); setPop(next); void supabase!.rpc("banner_hit", { p_id: next.id, p_kind: "view" }).then(() => undefined, () => undefined); }, 4000);
       });
     return () => { dead = true; window.clearTimeout(timer); };
   }, [session]);
