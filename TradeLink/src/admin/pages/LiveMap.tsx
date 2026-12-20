@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Ban, Box, Clock, History, Moon, Sun, Eye, EyeOff, List, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck, Warehouse, X } from "lucide-react";
+import { Ban, Box, SlidersHorizontal, Clock, History, Moon, Sun, Eye, EyeOff, List, MapPin, Maximize2, Minimize2, MapPinOff, RefreshCw, ShoppingBag, Truck, Warehouse, X } from "lucide-react";
 import { PageHeading } from "../../components/ui";
 import CityBar, { type CityRow } from "../ops/CityBar";
 import { townAt } from "../../lib/cityGuess";
@@ -67,6 +67,7 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
   const soon = useMemo(() => likelyLate(jobs, agents, now), [jobs, agents, now]);
   const notes = useMemo(() => Object.fromEntries(Object.entries(dwell).map(([k, v]) => [k, dwellText(v)])), [dwell]);
   const [filters, setFilters] = useState<Filters>(NO_FILTER);
+  const [menuOpen, setMenuOpen] = useState(false);
   const zones = useZones();
   const [night, setNight] = useState(() => { try { return localStorage.getItem("tl-map-night") === "1"; } catch { return false; } });
   const setNightSaved = (v: boolean) => { setNight(v); try { localStorage.setItem("tl-map-night", v ? "1" : "0"); } catch { /* optional */ } };
@@ -163,7 +164,8 @@ export default function LiveMap({ embedded = false }: { embedded?: boolean }) {
       {!error && !loading && jobs.length === 0 && agents.every(a => a.status === "offline") && pl.suppliers.every(x => x.lat == null) && (
         <div className="ops-banner" role="status">No active deliveries or online drivers right now.{unpinned.length > 0 && <> {unpinned.length} delivery{unpinned.length > 1 ? " needs" : "ies need"} map pins (open Deliveries).</>}</div>
       )}
-      <div className="lm-top">
+      <button type="button" className="lm-menubtn" aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}><SlidersHorizontal size={16} /> Cities, search and filters{(city || filters.stage !== "all" || filters.driver) ? <i aria-label="Filter on" /> : null}<span aria-hidden="true">{menuOpen ? "Hide" : "Show"}</span></button>
+      <div className={`lm-top${menuOpen ? " open" : ""}`}>
       <CityBar extra={embedded ? <button type="button" className="lm-refresh" onClick={reload} aria-label="Refresh the map" title="Refresh"><RefreshCw size={16} /></button> : undefined} cities={cityRows} city={city} onCity={c => { setCity(c); setCityTouched(true); setSelection(null); }} suppliers={shownPlaces.filter(x => x.lat != null)} selectedShop={selection?.kind === "shop" ? selection.id : null} onShop={id => setSelection({ kind: "shop", id })}
         totals={{ suppliers: pl.suppliers.filter(x => x.lat != null).length, drivers: agents.filter(a => a.status !== "offline").length, open: jobs.filter(isOpen).length, late: jobs.filter(j => isLate(j, now)).length, noPin: pl.suppliers.filter(x => x.lat == null).length }} />
       {(() => {
