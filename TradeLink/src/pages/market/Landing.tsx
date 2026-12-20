@@ -59,19 +59,17 @@ export function LandingHero({ photos, offerPct, promos = [], slides = [], loadin
 }
 
 /** One line of category pills. The chosen one opens a panel with its sub-categories and product count. */
-export function BrowseCategories({ items, onPick, onMore, loading = false }: { loading?: boolean; items: { ind: PublicIndustry; img: string | null; count: number; subs: { cat: PublicCategory; count: number }[] }[]; onPick: (i: PublicIndustry) => void; onPickCategory: (c: PublicCategory) => void; onMore: () => void }) {
+export function BrowseCategories({ items, onPick, loading = false }: { loading?: boolean; items: { ind: PublicIndustry; img: string | null; count: number; subs: { cat: PublicCategory; count: number }[] }[]; onPick: (i: PublicIndustry) => void; onPickCategory: (c: PublicCategory) => void; onMore: () => void }) {
   if (items.length === 0 && !loading) return null;
   // While the shop is still loading, the section is already there as a grey placeholder, so nothing pops in a second later and pushes the page down.
   if (items.length === 0) return (
     <section className="lp-sec" aria-hidden="true"><div className="lp-wrap">
-      <div className="lp-head"><h2>Shop by category</h2></div>
       <div className="cp-skel"><i /><i /><i /></div>
     </div></section>
   );
   return (
     <section className="lp-sec">
       <div className="lp-wrap" id="categories">
-        <div className="lp-head"><h2>Shop by category</h2><button className="lp-all" onClick={onMore}>View all <ArrowRight size={15} /></button></div>
         <div className="cp-line" aria-label="Categories">
           {items.map(({ ind }) => (
             <button key={ind.id} className="cp-pill" style={tone(ind.name)} onClick={() => onPick(ind)}>
