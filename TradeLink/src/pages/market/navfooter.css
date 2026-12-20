@@ -572,3 +572,16 @@ html .public-site .lp-slide{flex-basis:94%}
 @media (min-width:700px){html .public-site .lp-slide{flex-basis:78%}}
 html .public-site .lp-slide[data-fit="whole"] img{height:auto;max-height:none;background:transparent}
 html .public-site .lp-slide[data-fit="whole"][data-size="custom"] img{height:auto}
+
+/* Delivery / Quotes / Verified strip: one clear colour each */
+html .public-site .ad-strip .lp-assure>li{position:relative;gap:10px;font-weight:800;letter-spacing:.01em;transition:transform .15s,box-shadow .15s}
+html .public-site .ad-strip .lp-assure>li svg{box-sizing:content-box;flex:none;width:22px;height:22px;padding:8px;border-radius:50%;color:#fff}
+html .public-site .ad-strip .lp-assure>li:nth-child(1){background:linear-gradient(135deg,#fff6e9,#ffe9cc);border-color:#f6cf9b;color:#7a3e00}
+html .public-site .ad-strip .lp-assure>li:nth-child(1) svg{background:linear-gradient(135deg,#f59a23,#e07b00);box-shadow:0 4px 10px -3px #e07b0099}
+html .public-site .ad-strip .lp-assure>li:nth-child(2){background:linear-gradient(135deg,#eef5ff,#dcebff);border-color:#b7d3f5;color:#0a3f75}
+html .public-site .ad-strip .lp-assure>li:nth-child(2) svg{background:linear-gradient(135deg,#2b86e0,#0b5d99);box-shadow:0 4px 10px -3px #0b5d9999}
+html .public-site .ad-strip .lp-assure>li:nth-child(3){background:linear-gradient(135deg,#eefaf3,#d9f3e4);border-color:#a8dcc0;color:#0b5a37}
+html .public-site .ad-strip .lp-assure>li:nth-child(3) svg{background:linear-gradient(135deg,#2cb872,#0c7a4d);box-shadow:0 4px 10px -3px #0c7a4d99}
+html .public-site .ad-strip .lp-assure>li b{color:inherit}
+html .public-site .ad-strip .lp-assure>li:hover{transform:translateY(-1px);box-shadow:0 8px 16px -10px #0b1f3a66}
+@media(max-width:500px){html .public-site .ad-strip .lp-assure>li{gap:4px;padding-inline:4px}html .public-site .ad-strip .lp-assure>li svg{width:16px;height:16px;padding:6px}}
