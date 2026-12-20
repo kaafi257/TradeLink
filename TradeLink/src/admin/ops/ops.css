@@ -516,3 +516,12 @@ html[data-theme=dark] .admin-layout .ops-looks button:hover,html[data-theme=dark
   .admin-layout .lmb-stage .ops-key{left:auto;right:64px;bottom:12px;top:auto}
 }
 .admin-layout .ops-note{margin-top:10px}
+
+/* Live map on phones: the city, search and filter rows live behind one button so the map gets the room */
+.admin-layout .lm-menubtn{display:none}
+@media(max-width:760px){
+  .admin-layout .lm-menubtn{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin:0 0 8px;padding:0 14px;border-radius:12px;border:1px solid #d4deec;background:#fff;color:#0b1f3a;font:600 14px 'DM Sans',sans-serif;cursor:pointer}
+  .admin-layout .lm-menubtn span{margin-left:auto;color:#2f6df6;font-size:13px}
+  .admin-layout .lm-menubtn i{width:8px;height:8px;border-radius:50%;background:#e9830a}
+  .admin-layout .lm-top:not(.open){display:none}
+}
