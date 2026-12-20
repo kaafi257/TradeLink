@@ -55,6 +55,8 @@ export const PAGE_SLUGS: { slug: string; label: string }[] = [
 
 const EMPTY: SiteSettings = emptySettings();
 let cache: SiteSettings | null = null;
+/** The settings from the last visit: shown at once on refresh, then replaced by the fresh ones. */
+const stale: SiteSettings | null = (() => { try { const raw = localStorage.getItem("sl-settings-cache"); return raw ? ({ ...emptySettings(), ...JSON.parse(raw) } as SiteSettings) : null; } catch { return null; } })();
 let inflight: Promise<SiteSettings> | null = null;
 
 const PREVIEW_KEY = "tl_preview";
@@ -82,14 +84,16 @@ export function loadSiteSettings(force = false): Promise<SiteSettings> {
     if ((await due) > 0) out = await read();
     const pv = previewDrafts();
     if (pv) out = { ...out, ...pv } as SiteSettings;
-    cache = out; inflight = null; return out;
+    cache = out; inflight = null;
+    if (!pv) { try { localStorage.setItem("sl-settings-cache", JSON.stringify(out)); } catch { /* storage full or blocked */ } }
+    return out;
   })().catch(() => { inflight = null; return EMPTY; });
   return inflight;
 }
 
 /** Public site settings (maintenance, search details, content pages). Empty until loaded, and empty if the table does not exist yet. */
 export function useSiteSettings(): { settings: SiteSettings; loaded: boolean; reload: () => void } {
-  const [settings, set] = useState<SiteSettings>(cache ?? EMPTY);
+  const [settings, set] = useState<SiteSettings>(cache ?? stale ?? EMPTY);
   const [loaded, setLoaded] = useState(!!cache);
   const reload = () => { void loadSiteSettings(true).then(s => { set(s); setLoaded(true); }); };
   useEffect(() => { let on = true; void loadSiteSettings().then(s => { if (on) { set(s); setLoaded(true); } }); return () => { on = false; }; }, []);
