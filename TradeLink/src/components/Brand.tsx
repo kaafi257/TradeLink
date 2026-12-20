@@ -20,11 +20,13 @@ export function Brand({ light = false }: { light?: boolean }) {
 
 /** An uploaded logo. Pictures with a lot of empty space above and below (wider than 3.5:1 is already tight) are trimmed to the artwork so the header isn't tall for no reason. */
 function CustomLogo({ src }: { src: string }) {
-  const [padded, setPadded] = useState(false);
+  // Remember the shape from the last visit so the header keeps the right height while the picture downloads (no blank gap on refresh).
+  const [padded, setPadded] = useState(() => { try { return localStorage.getItem("sl-logo-padded") === "1"; } catch { return false; } });
   return (
     <div className="brand">
       <img className="brand-full brand-custom" src={src} alt="Ashawa Online" decoding="async"
-        onLoad={e => { const i = e.currentTarget; if (i.naturalWidth && i.naturalWidth / i.naturalHeight < 3.5) setPadded(true); }}
+        onLoad={e => { const i = e.currentTarget; if (!i.naturalWidth) return; const p = i.naturalWidth / i.naturalHeight < 3.5; setPadded(p); try { localStorage.setItem("sl-logo-padded", p ? "1" : "0"); } catch { /* optional */ } }}
+        fetchPriority="high"
         style={padded ? { objectFit: "cover", objectPosition: "50% 46%", aspectRatio: "2172 / 404" } : { objectFit: "contain" }} />
     </div>
   );
