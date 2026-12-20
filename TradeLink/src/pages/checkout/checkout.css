@@ -268,5 +268,24 @@ html .co-fields .co-f:focus-within{border-color:#0b6bb0;box-shadow:0 0 0 3px #0b
 .co-total{background:linear-gradient(180deg,#fff,#eaf3fc)}
 .co-confirm{background:linear-gradient(90deg,#0aa38a,#0b6bb0 55%,#0b2d52)!important;box-shadow:0 8px 20px #0b6bb040}
 
+/* Colour pass 2 (option B): neutral page, navy structure, green only for the main action */
+.co-page{background:#f4f6f9}
+.co-h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#0e2a40}
+.co-col>.co-card,.co-col>.co-card:nth-of-type(1),.co-col>.co-card:nth-of-type(2),.co-col>.co-card:nth-of-type(3){background:#fff;border:1px solid #e1e6ee;border-top:3px solid #0e2a40;box-shadow:0 2px 10px #0e2a4012}
+.co-card h2{color:#0e2a40}
+.co-f{border:1.5px solid #dbe2ec}
+.co-f>svg:first-child,.co-col>.co-card:nth-of-type(2) .co-f>svg:first-child{background:#eef2f7;color:#0e2a40}
+.co-f:focus-within{border-color:#0e2a40;box-shadow:0 0 0 3px #0e2a4018}
+.co-loc .gps-share button,.co-fields .gps-share button{background:#0e2a40!important;box-shadow:none}
+.co-method{background:#fff;border-color:#dbe2ec}
+.co-method .co-mi{background:#eef2f7;color:#0e2a40}
+.co-method.on{background:#f7f9fc;border-color:#0e2a40;box-shadow:0 0 0 3px #0e2a4014}
+.co-method.on .co-mi{background:#0e2a40;color:#fff}
+.co-method.on::after{background:#0e2a40}
+.co-pay-hint{background:#eef2f7;color:#27384a}
+.co-itemsbar em{color:#0e2a40}
+.co-total{background:#fff}
+.co-confirm{background:#0c7a4d!important;box-shadow:0 8px 18px #0c7a4d40}
+
 /* Responsive small fixes: 44px tabs on the account page */
 .co-seg button{min-height:44px}
