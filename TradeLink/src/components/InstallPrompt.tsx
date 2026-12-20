@@ -16,7 +16,7 @@ export function InstallPrompt() {
   const can = phone && !app.installed && (app.canInstall || app.isIos);
   useEffect(() => {
     if (!can || hidden()) return;
-    const t = window.setTimeout(() => setOpen(true), 6000);
+    const t = window.setTimeout(() => { hide(); setOpen(true); }, 6000); // counts as shown, so a refresh never brings it back
     return () => window.clearTimeout(t);
   }, [can]);
   useEffect(() => { if (app.installed) setOpen(false); }, [app.installed]);
