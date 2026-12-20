@@ -20,7 +20,7 @@ import { useRatings } from "../lib/ratings";
 import { AnnouncementBar, BottomNav, ModeToggle, RfqBanner, RfqModal, TrackModal, TradeHeader, TradeNav, TradeRow } from "./market/Trade";
 import { isVideoUrl } from "../lib/promoMedia";
 import { useBannerDisplay } from "../lib/bannerDisplay";
-import { LivePromos, LandingHero, type AdSlide, type HeroPromo, PromoBanners, TrustNewsletter, WideBanners, CategoryDeals } from "./market/Landing";
+import { BrowseCategories, LivePromos, LandingHero, type AdSlide, type HeroPromo, PromoBanners, TrustNewsletter, WideBanners, CategoryDeals } from "./market/Landing";
 import { KIND_LABEL, offerSub, offerText, type PublicPromo } from "../lib/promo";
 import { MarketFooter, MarketShop, ProductDialog, SupplierDialog, WishlistDrawer, type Shelf } from "./market/Market";
 import { MODE_LOOK, lookFor, styleFor, type Look, type ShopStyle } from "../lib/theme";
@@ -584,6 +584,7 @@ export default function PublicHome() {
       <TradeNav mode={mode} industries={headerInds} categories={cats} counts={counts} onMode={changeMode} onPickIndustry={openIndustry} onPickCategory={openCategory} open={menuOpen} setOpen={setMenuOpen} onRfq={() => setRfqOpen(true)} signedIn={!!session} onAccount={() => navigate(session ? "/admin" : "/login")} onAll={() => go("public-products")} />
       <ModeToggle mode={mode} onMode={changeMode} className="mobile" />
       <LandingHero loading={status === "loading"} photos={heroPhotos} promos={[...heroPromos, ...liveHero].slice(0, 8)} slides={adSlides} offerPct={offerPct} onShop={() => go("public-products")} onQuote={() => setRfqOpen(true)} />
+      {on("browse") && <BrowseCategories loading={status === "loading"} items={catCards} onPick={openIndustry} onPickCategory={openCategory} onMore={() => setMenuOpen(true)} />}
       {on("promos") && <LivePromos items={promos} supplierName={supplierName} scopeText={promoScope} onOpen={openPromo} imageOf={promoImage} />}
       {on("banners") && (wideBanners.length > 0 ? <WideBanners items={wideBanners} /> : <PromoBanners offerCount={sale.length} offerPct={offerPct} onOffers={() => go("offers")} onQuote={() => setRfqOpen(true)} onSupplier={() => navigate("/supplier/register")} />)}
       {on("offers") && <TradeRow id="offers" title={rowT("offers", "Grab our best deals")} sub={rowS("offers", sale.length ? "Lowest prices right now" : "Popular right now")} shelf={shelf} items={bestDeals} max={10} rail onAll={() => go("public-products")} />}
