@@ -243,10 +243,12 @@ export default function PublicHome() {
   useEffect(() => { startI18n(); return () => stopI18n(); }, []);
   const navigate = useNavigate();
   const app = useInstall();
-  const [products, setProducts] = useState<PublicProduct[]>([]);
-  const [industries, setIndustries] = useState<PublicIndustry[]>([]);
-  const [categories, setCategories] = useState<PublicCategory[]>([]);
-  const [status, setStatus] = useState<Status>(supabase ? "loading" : "offline");
+  // On refresh the last products are shown straight away while the fresh list loads behind them (no grey boxes).
+  const [last] = useState(() => { try { const raw = localStorage.getItem("sl-shop-cache"); const d = raw ? JSON.parse(raw) as { p: PublicProduct[]; i: PublicIndustry[]; c: PublicCategory[] } : null; return d && Array.isArray(d.p) && d.p.length ? d : null; } catch { return null; } });
+  const [products, setProducts] = useState<PublicProduct[]>(() => (last ? last.p.map(withPhoto) : []));
+  const [industries, setIndustries] = useState<PublicIndustry[]>(last?.i ?? []);
+  const [categories, setCategories] = useState<PublicCategory[]>(last?.c ?? []);
+  const [status, setStatus] = useState<Status>(supabase ? (last ? "ready" : "loading") : "offline");
   const [savedCopy, setSavedCopy] = useState(false);
   const [mode, setModeState] = useState<Mode>(readMode);
   const [cart, setCart] = useState<Line[]>([]);
