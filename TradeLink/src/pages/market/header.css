@@ -124,14 +124,14 @@ html.lang-am .public-site, html.lang-am .public-site *{font-family:"Noto Sans Et
 }
 
 /* ---- Logo band: soft sky-blue tint with a brand-blue line (light theme) ---- */
-html:not([data-theme=dark]) .public-site header.tl-head{background:#fff!important;border-bottom:1px solid var(--hd-line,#e3e8f0)!important;overflow-x:clip}
+html:not([data-theme=dark]) .public-site header.tl-head{background:#fff!important;border-bottom:2px solid #0b5d99!important;overflow-x:clip}
 @media(max-width:760px){
   /* On phones the search sits on its own white strip under the logo band; the blue line runs between the two. */
   html:not([data-theme=dark]) .public-site header.tl-head{border-bottom:1px solid var(--hd-line)!important}
   html:not([data-theme=dark]) .public-site .tl-head .tl-head-in{gap:0 2px;padding-bottom:0}
   html:not([data-theme=dark]) .public-site .tl-head .tl-logo{margin:0 auto 4px}
   html:not([data-theme=dark]) .public-site .tl-head .tl-search{position:relative;padding:6px 0;background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
-  html:not([data-theme=dark]) .public-site .tl-head .tl-search::before{content:"";position:absolute;left:-100vmax;right:-100vmax;top:0;height:2px;background:transparent}
+  html:not([data-theme=dark]) .public-site .tl-head .tl-search::before{content:"";position:absolute;left:-100vmax;right:-100vmax;top:0;height:2px;background:#0b5d99}
 }
 /* A logo file with a white background blends into the tint instead of showing as a white box */
 html:not([data-theme=dark]) .public-site .tl-head .tl-logo img{mix-blend-mode:multiply}
