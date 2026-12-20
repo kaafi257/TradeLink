@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Star, X } from "lucide-react";
 import { errorText, requireSupabase } from "../lib/supabase";
 import { useAdmin } from "./AdminData";
@@ -61,7 +62,8 @@ export function Modal({ title, kicker, onClose, children }: { title: string; kic
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
   }, [onClose]);
-  return (
+  // Drawn on the page itself, not inside the screen, so a screen with a transform or clipping can never squeeze the pop-up into a small box.
+  const box = (
     <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
         <button className="modal-x" aria-label="Close" onClick={onClose}><X /></button>
@@ -71,6 +73,9 @@ export function Modal({ title, kicker, onClose, children }: { title: string; kic
       </div>
     </div>
   );
+  if (typeof document === "undefined") return box;
+  const admin = !!document.querySelector(".admin-layout");
+  return createPortal(admin ? <div className="admin-layout" style={{ display: "contents" }}>{box}</div> : box, document.body);
 }
 
 export function Form({ onSubmit, busy, submit, children }: { onSubmit: () => void; busy?: boolean; submit: string; children: ReactNode }) {
