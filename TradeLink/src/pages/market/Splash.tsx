@@ -3,8 +3,11 @@ import { Brand } from "../../components/Brand";
 
 /** Shown over the page while the catalogue loads: logo, tagline and a small progress bar. Fades out when ready (and never stays longer than 6 seconds). */
 export function Splash({ show }: { show: boolean }) {
-  const [gone, setGone] = useState(false);
-  const [fade, setFade] = useState(false);
+  // The logo screen is for the first visit only: refreshing or moving around never shows it again in the same session.
+  const seen = (() => { try { return sessionStorage.getItem("sl-splash") === "1"; } catch { return false; } })();
+  const [gone, setGone] = useState(seen);
+  const [fade, setFade] = useState(seen);
+  useEffect(() => { try { sessionStorage.setItem("sl-splash", "1"); } catch { /* optional */ } }, []);
   useEffect(() => {
     if (!show) { setFade(true); return; }
     const t = window.setTimeout(() => setFade(true), 6000);
