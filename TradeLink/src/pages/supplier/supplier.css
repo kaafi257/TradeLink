@@ -588,3 +588,22 @@ button.sp-pc-img.big{font:inherit}
 .sp-pkgbtn{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #0b1f4b;background:#fff;color:#0b1f4b;font:800 13.5px 'DM Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .sp-pkgbtn.on{background:#e3f6ee;border-color:#12a06b;color:#087a55}
 .sp-pkgerr{flex-basis:100%;color:#b42318;font-size:12.5px}
+
+/* Supplier dashboard: commission made clear, coloured summary tiles */
+.sa-tiles>div:nth-child(1){background:linear-gradient(180deg,#ecfaf3,#fff)}.sa-tiles>div:nth-child(1) b{color:#0c7a4d}
+.sa-tiles>div:nth-child(2){background:linear-gradient(180deg,#fff6e6,#fff)}.sa-tiles>div:nth-child(2) b{color:#b45309}
+.sa-tiles>div:nth-child(3){background:linear-gradient(180deg,#eaf2ff,#fff)}.sa-tiles>div:nth-child(3) b{color:#1f6feb}
+.sa-rate{padding:5px 11px;border-radius:99px;background:#fff1e0;color:#b45309;font:800 12px/1 'DM Sans',sans-serif}
+.sa-split{display:flex;gap:3px;height:12px;border-radius:99px;overflow:hidden;margin:2px 0 14px}
+.sa-split i{display:block;min-width:4px;border-radius:99px}.sa-split .k{background:linear-gradient(90deg,#1fa971,#0c7a4d)}.sa-split .c{background:#f59e0b}
+.sa-eq{margin:0;display:grid;gap:0}
+.sa-eq>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-top:1px solid #edf1f7;font-size:14px;color:#33496a}
+.sa-eq>div:first-child{border-top:0}
+.sa-eq dt{font-weight:600}.sa-eq dd{margin:0;font:800 15px 'Manrope','DM Sans',sans-serif;color:#0f2a4a;white-space:nowrap}
+.sa-eq .c dd{color:#b45309}
+.sa-eq .n{margin-top:2px;padding:13px 12px;border:0;border-radius:14px;background:#ecfaf3}.sa-eq .n dt{font-weight:800;color:#0c5a3a}.sa-eq .n dd{font-size:19px;color:#0c7a4d}
+.sa-foot{margin:10px 0 0;font-size:12px;line-height:1.5;color:#5f7391}
+.sa-sales{list-style:none;margin:0;padding:0}
+.sa-sales li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #edf1f7}.sa-sales li:first-child{border-top:0}
+.sa-sales .tx{flex:1;min-width:0}.sa-sales .tx b{display:block;font-size:14px;font-weight:800;color:#0f2a4a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sa-sales .tx small{font-size:12px;font-weight:600;color:#5f7391}
+.sa-sales .am{text-align:right;flex:none}.sa-sales .am b{display:block;font-size:14px;font-weight:800;color:#0c7a4d}.sa-sales .am em{display:block;margin-top:2px;font-style:normal;font-size:11.5px;font-weight:700;color:#b45309}

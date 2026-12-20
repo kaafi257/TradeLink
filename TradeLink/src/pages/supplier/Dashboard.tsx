@@ -4,7 +4,7 @@ import { ChevronRight, ClipboardList, Hourglass, Package, PackageCheck, Plus, Tr
 import { requireSupabase } from "../../lib/supabase";
 import { useSupplier } from "./context";
 import { Qr, usePickups } from "./Pickups";
-import { Spinner, dateOf, money, useLoad } from "./ops";
+import { Spinner, dateOf, money, qty, useLoad } from "./ops";
 
 type Dash = {
   products_total: number; products_active: number; products_pending: number; orders_new: number; orders_accepted: number; orders_awaiting_delivery: number;
@@ -40,11 +40,11 @@ export default function Dashboard() {
   const { data: earn } = useLoad(async () => {
     const db = requireSupabase();
     const [c, p] = await Promise.all([
-      db.from("sale_commissions").select("quantity, commission, supplier_earning, created_at").limit(20000),
+      db.from("sale_commissions").select("product_name, quantity, rate, supplier_amount, commission, supplier_earning, created_at").limit(20000),
       db.from("supplier_payouts").select("amount, paid_at").limit(2000),
     ]);
     if (c.error) return null;   // before the commissions update the card is simply not shown
-    const rows = (c.data ?? []) as { quantity: number; commission: number; supplier_earning: number; created_at: string }[];
+    const rows = (c.data ?? []) as { product_name: string; quantity: number; rate: number; supplier_amount: number; commission: number; supplier_earning: number; created_at: string }[];
     const pays = p.error ? [] : ((p.data ?? []) as { amount: number; paid_at: string }[]);
     const since = Date.now() - 30 * 864e5;
     const last = rows.filter(r => new Date(r.created_at).getTime() >= since);
@@ -54,7 +54,10 @@ export default function Dashboard() {
     const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); return { k: key(d), label: d.toLocaleDateString([], { weekday: "short" }).slice(0, 3), earned: 0, paid: 0 }; });
     for (const r of rows) { const x = days.find(d => d.k === key(new Date(r.created_at))); if (x) x.earned += Number(r.supplier_earning); }
     for (const r of pays) { const x = days.find(d => d.k === key(new Date(r.paid_at))); if (x) x.paid += Number(r.amount); }
-    return { earning: last.reduce((a, r) => a + Number(r.supplier_earning), 0), commission: last.reduce((a, r) => a + Number(r.commission), 0), units: last.reduce((a, r) => a + Number(r.quantity), 0), totalEarned, totalPaid, toPay: Math.max(0, totalEarned - totalPaid), days };
+    const gross = last.reduce((a, r) => a + Number(r.supplier_amount), 0), commission = last.reduce((a, r) => a + Number(r.commission), 0);
+    const recent = [...rows].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 5);
+    const rate = gross > 0 ? (commission / gross) * 100 : Number(recent[0]?.rate ?? 0);
+    return { gross, rate, recent, earning: last.reduce((a, r) => a + Number(r.supplier_earning), 0), commission, units: last.reduce((a, r) => a + Number(r.quantity), 0), totalEarned, totalPaid, toPay: Math.max(0, totalEarned - totalPaid), days };
   });
   const { data: pk } = usePickups();
   const pts = useMemo(() => (d?.series ?? []).map(x => ({ label: new Date(x.day + "T00:00").toLocaleDateString([], { month: "short", day: "numeric" }), value: Number(x.value) })), [d]);
@@ -70,7 +73,8 @@ export default function Dashboard() {
   const flow = [
     { label: "New", n: d.orders_new, Icon: Hourglass }, { label: "Packing", n: d.orders_accepted, Icon: PackageCheck }, { label: "With driver", n: d.orders_awaiting_delivery, Icon: Truck }, { label: "Paid", n: d.orders_completed, Icon: Wallet },
   ];
-  const hero = earn ? { label: "Earned · 30 days", value: earn.earning, chips: [`${Math.round(earn.units)} sold`, "After commission"] } : { label: "Sales · 30 days", value: d.sales_total, chips: [`${money(d.sales_open)} open`] };
+  const pct = (n: number) => `${Number(n.toFixed(1))}%`;
+  const hero = earn ? { label: "You earn · last 30 days", value: earn.earning, chips: [`${Math.round(earn.units)} sold`, `After ${pct(earn.rate)} commission`] } : { label: "Sales · 30 days", value: d.sales_total, chips: [`${money(d.sales_open)} open`] };
   const acts = [
     { label: "Add", Icon: Plus, to: "/supplier/products", main: true }, { label: "Orders", Icon: ClipboardList, to: "/supplier/orders" },
     { label: "Payments", Icon: Wallet, to: "/supplier/payments" }, { label: "Profile", Icon: UserRound, to: "/supplier/profile" },
@@ -90,6 +94,18 @@ export default function Dashboard() {
       </section>
       {earn && (
         <>
+          <section className="sa-card sa-calc" aria-label="How your earnings are worked out">
+            <div className="sa-head"><h3>How you earn</h3><span className="sa-rate">{pct(earn.rate)} commission</span></div>
+            <div className="sa-split" role="img" aria-label={`You keep ${money(earn.earning)} and Ashawa Online takes ${money(earn.commission)}`}>
+              <i className="k" style={{ flexGrow: Math.max(earn.earning, 0.0001) }} /><i className="c" style={{ flexGrow: Math.max(earn.commission, 0) }} />
+            </div>
+            <dl className="sa-eq">
+              <div><dt>Your sales</dt><dd>{money(earn.gross)}</dd></div>
+              <div className="c"><dt>Ashawa Online commission</dt><dd>− {money(earn.commission)}</dd></div>
+              <div className="n"><dt>You earn</dt><dd>{money(earn.earning)}</dd></div>
+            </dl>
+            <p className="sa-foot">The commission is taken from your price on each sale, at the rate set for your shop. Last 30 days.</p>
+          </section>
           <div className="sa-tiles" aria-label="Payment summary">
             <div><b>{short(earn.totalPaid)}</b><small>Paid out</small></div>
             <div><b>{short(earn.toPay)}</b><small>To be paid</small></div>
@@ -107,6 +123,16 @@ export default function Dashboard() {
             <div className="sa-leg"><span><b />Earned</span><span><b className="w" />Paid out</span></div>
           </section>
         </>)}
+      {earn && earn.recent.length > 0 && (
+        <section className="sa-card" aria-label="Latest sales">
+          <div className="sa-head"><h3>Latest sales</h3><button className="sp-link" onClick={() => nav("/supplier/payments")}>Payments</button></div>
+          <ul className="sa-sales">{earn.recent.map((r, i) => (
+            <li key={i}>
+              <span className="tx"><b>{r.product_name}</b><small>{qty(r.quantity)} sold · {dateOf(r.created_at)}</small></span>
+              <span className="am"><b>+ {money(r.supplier_earning)}</b><em>− {money(r.commission)} ({pct(Number(r.rate))})</em></span>
+            </li>))}
+          </ul>
+        </section>)}
       <nav className="sa-acts" aria-label="Shortcuts">
         {acts.map(a => <button key={a.label} type="button" className={a.main ? "main" : ""} onClick={() => nav(a.to)}><span><a.Icon size={24} /></span>{a.label}</button>)}
       </nav>
