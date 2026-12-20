@@ -566,3 +566,9 @@ html .public-site .lp-deals>.lp-deal:not(.nopic) .cap em{display:-webkit-box;col
 html .public-site .lp-deals>.lp-deal:not(.nopic) .left{top:12px;bottom:auto;right:12px;left:auto;background:#fff;color:#0b2a4a;box-shadow:0 1px 6px #0003}
 html .public-site .lp-deals>.lp-deal:not(.nopic) .left.hot{background:#fde6e3;color:#b3261e}
 html .public-site .lp-deals>.lp-deal:not(.nopic) .badge{left:12px;top:12px}
+
+/* Promotion banner bigger: wider card, and a whole-picture banner takes the picture's own height (no grey bands) */
+html .public-site .lp-slide{flex-basis:94%}
+@media (min-width:700px){html .public-site .lp-slide{flex-basis:78%}}
+html .public-site .lp-slide[data-fit="whole"] img{height:auto;max-height:none;background:transparent}
+html .public-site .lp-slide[data-fit="whole"][data-size="custom"] img{height:auto}
