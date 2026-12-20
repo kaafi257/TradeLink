@@ -1,0 +1,38 @@
+/* Micro-interactions
+   1 ease-out, never linear   2 lists stagger a few ms apart   3 buttons press to 0.96 and spring back
+   4 short: 200-300 ms        5 menus open from the button that was tapped */
+:root{--mo-out:cubic-bezier(.22,1,.36,1);--mo-spring:cubic-bezier(.34,1.56,.64,1);--mo-fast:.2s;--mo-med:.28s}
+
+/* 3 press feel. The individual `scale` property is used so it never clashes with a button's own transform. */
+html body :is(button,.btn,[role="button"],a.btn,.tl-act,.go,summary){
+  transition:scale var(--mo-fast) var(--mo-spring),background-color var(--mo-fast) var(--mo-out),border-color var(--mo-fast) var(--mo-out),color var(--mo-fast) var(--mo-out),box-shadow var(--mo-med) var(--mo-out),opacity var(--mo-fast) var(--mo-out);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html body :is(button,.btn,[role="button"],a.btn,.tl-act,.go,summary):active:not(:disabled){scale:.96;transition-duration:.08s;transition-timing-function:var(--mo-out)}
+
+/* 1 + 4 pop-ups and sheets: quick, ease-out, fading in from below; menus grow from where they were tapped */
+html body .modal-backdrop{animation:mo-fade var(--mo-fast) var(--mo-out) both}
+html body .modal{animation:mo-rise var(--mo-med) var(--mo-out) both}
+html body .tl-suggest,html body .tl-scope-menu,html body [role="menu"],html body [role="listbox"]{animation:mo-pop var(--mo-fast) var(--mo-out) both;transform-origin:top left}
+html body .tl-acts [role="menu"],html body .tl-acts .tl-panel{transform-origin:top right}
+@keyframes mo-fade{from{opacity:0}to{opacity:1}}
+@keyframes mo-rise{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes mo-pop{from{opacity:0;transform:scale(.94) translateY(-4px)}to{opacity:1;transform:none}}
+
+/* 2 lists and grids arrive one after another, 35 ms apart (first eight, the rest appear at once) */
+html body :is(.tl-prods,.mk-shop-grid,.tl-cats,.pf-drivers,.sa2-list)>*{animation:mo-in var(--mo-med) var(--mo-out) both}
+html body :is(.tl-prods,.mk-shop-grid,.tl-cats,.pf-drivers,.sa2-list)>*:nth-child(2){animation-delay:35ms}
+html body :is(.tl-prods,.mk-shop-grid,.tl-cats,.pf-drivers,.sa2-list)>*:nth-child(3){animation-delay:70ms}
+html body :is(.tl-prods,.mk-shop-grid,.tl-cats,.pf-drivers,.sa2-list)>*:nth-child(4){animation-delay:105ms}
+html body :is(.tl-prods,.mk-shop-grid,.tl-cats,.pf-drivers,.sa2-list)>*:nth-child(5){animation-delay:140ms}
+html body :is(.tl-prods,.mk-shop-grid,.tl-cats,.pf-drivers,.sa2-list)>*:nth-child(6){animation-delay:175ms}
+html body :is(.tl-prods,.mk-shop-grid,.tl-cats,.pf-drivers,.sa2-list)>*:nth-child(7){animation-delay:210ms}
+html body :is(.tl-prods,.mk-shop-grid,.tl-cats,.pf-drivers,.sa2-list)>*:nth-child(n+8){animation-delay:245ms}
+@keyframes mo-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* cards lift softly on hover (devices with a mouse only) */
+@media(hover:hover){html body .tl-prods>*{transition:transform var(--mo-med) var(--mo-out),box-shadow var(--mo-med) var(--mo-out)}html body .tl-prods>*:hover{transform:translateY(-3px)}}
+
+@media(prefers-reduced-motion:reduce){
+  html body *,html body *::before,html body *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+  html body :is(button,.btn,[role="button"]):active{scale:1}
+}
