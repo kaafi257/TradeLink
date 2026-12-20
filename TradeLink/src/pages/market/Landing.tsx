@@ -132,7 +132,7 @@ export function LivePromos({ items, supplierName, scopeText, onOpen, imageOf }: 
                 {img && <img src={img} alt="" loading="lazy" decoding="async" />}
                 <span className="badge">{offerText(p)}</span>
                 {left && <span className={`left${p.kind === "flash" ? " hot" : ""}`}>{left}</span>}
-                <span className="cap"><b>{scopeText(p) || p.name}</b></span>
+                <span className="cap"><b>{scopeText(p) || p.name}</b>{img && <em>{scopeText(p) && p.name !== scopeText(p) ? p.name : offerText(p)}</em>}</span>
                 {(() => { const f = flash.find(x => x.promotion_id === p.id); if (!f || f.stock_limit <= 0) return null; const sold = Math.min(f.sold, f.stock_limit); return <span className="lp-sold" role="img" aria-label={`Sold ${sold} of ${f.stock_limit}`}><i><u style={{ width: `${Math.max(4, (sold / f.stock_limit) * 100)}%` }} /></i><em>Sold {Math.round(sold)} of {f.stock_limit}</em></span>; })()}
               </button>
             );
