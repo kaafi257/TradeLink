@@ -71,3 +71,17 @@
 .wd-sum{display:flex;align-items:center;gap:16px}
 .wd-ring{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
 .wd-ring b{width:72px;height:72px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:24px}
+
+/* Phone fit: nothing in the Design tab may be wider than the screen */
+.wd,.wd-grid>*,.wd .su-card{min-width:0;max-width:100%;box-sizing:border-box}
+.wd-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.wd-two{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.wd-cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.wd-drop,.wd-col{min-width:0}
+.wd .su-row{flex-wrap:wrap}
+.wd .su-row .btn{flex:0 1 auto}
+@media(max-width:560px){
+  .wd-grid,.wd-two,.wd-cols{grid-template-columns:minmax(0,1fr)!important}
+  .wd .su-row[style]{justify-content:stretch!important}
+  .wd .su-row[style] .btn{flex:1 1 140px}
+}
