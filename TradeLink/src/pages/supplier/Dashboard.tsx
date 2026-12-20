@@ -86,8 +86,26 @@ export default function Dashboard() {
         <span className="sa-logo" aria-hidden="true">{(supplier?.name ?? "S").trim()[0]?.toUpperCase()}</span>
         <div><small>{hello}</small><h2>{supplier?.name ?? "Welcome"}</h2></div>
       </header>
+      <section className="sa-hero" aria-label="Earnings">
+        <small>{hero.label}</small>
+        <p><b>{Number(hero.value).toLocaleString(undefined, { maximumFractionDigits: 0 })}</b><span>ETB</span></p>
+        <Spark data={pts.map(p => p.value)} />
+        <div className="sa-chips">{hero.chips.map(c => <span key={c}>{c}</span>)}</div>
+      </section>
       {earn && (
         <>
+          <section className="sa-card sa-calc" aria-label="How your earnings are worked out">
+            <div className="sa-head"><h3>How you earn</h3><span className="sa-rate">{pct(earn.rate)} commission</span></div>
+            <div className="sa-split" role="img" aria-label={`You keep ${money(earn.earning)} and Ashawa Online takes ${money(earn.commission)}`}>
+              <i className="k" style={{ flexGrow: Math.max(earn.earning, 0.0001) }} /><i className="c" style={{ flexGrow: Math.max(earn.commission, 0) }} />
+            </div>
+            <dl className="sa-eq">
+              <div><dt>Your sales</dt><dd>{money(earn.gross)}</dd></div>
+              <div className="c"><dt>Ashawa Online commission</dt><dd>− {money(earn.commission)}</dd></div>
+              <div className="n"><dt>You earn</dt><dd>{money(earn.earning)}</dd></div>
+            </dl>
+            <p className="sa-foot">The commission is taken from your price on each sale, at the rate set for your shop. Last 30 days.</p>
+          </section>
           <div className="sa-tiles" aria-label="Payment summary">
             <div><b>{short(earn.totalPaid)}</b><small>Paid out</small></div>
             <div><b>{short(earn.toPay)}</b><small>To be paid</small></div>
@@ -105,6 +123,16 @@ export default function Dashboard() {
             <div className="sa-leg"><span><b />Earned</span><span><b className="w" />Paid out</span></div>
           </section>
         </>)}
+      {earn && earn.recent.length > 0 && (
+        <section className="sa-card" aria-label="Latest sales">
+          <div className="sa-head"><h3>Latest sales</h3><button className="sp-link" onClick={() => nav("/supplier/payments")}>Payments</button></div>
+          <ul className="sa-sales">{earn.recent.map((r, i) => (
+            <li key={i}>
+              <span className="tx"><b>{r.product_name}</b><small>{qty(r.quantity)} sold · {dateOf(r.created_at)}</small></span>
+              <span className="am"><b>+ {money(r.supplier_earning)}</b><em>− {money(r.commission)} ({pct(Number(r.rate))})</em></span>
+            </li>))}
+          </ul>
+        </section>)}
       <nav className="sa-acts" aria-label="Shortcuts">
         {acts.map(a => <button key={a.label} type="button" className={a.main ? "main" : ""} onClick={() => nav(a.to)}><span><a.Icon size={24} /></span>{a.label}</button>)}
       </nav>
