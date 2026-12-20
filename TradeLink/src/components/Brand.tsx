@@ -7,8 +7,11 @@ export function LogoMark({ size = 44, light = false }: { size?: number; light?: 
 
 export function Brand({ light = false }: { light?: boolean }) {
   const v = light ? "-light" : "";
-  const { settings } = useSiteSettings();
-  const custom = !light ? settings.brand.logo : undefined;
+  const { settings, loaded } = useSiteSettings();
+  // Until the settings arrive, use the logo remembered from the last visit so the header is never empty or swapped a second later.
+  const remembered = (() => { try { return localStorage.getItem("sl-logo-url") || undefined; } catch { return undefined; } })();
+  if (loaded && !light) { try { if (settings.brand.logo) localStorage.setItem("sl-logo-url", settings.brand.logo); else localStorage.removeItem("sl-logo-url"); } catch { /* optional */ } }
+  const custom = !light ? (loaded ? settings.brand.logo : remembered) : undefined;
   if (custom) return <CustomLogo src={custom} />;
   return (
     <div className={`brand ${light ? "brand-light" : ""}`}>
