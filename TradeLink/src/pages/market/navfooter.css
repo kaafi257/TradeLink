@@ -537,3 +537,21 @@ html .public-site .lp-pc button::after{content:"";position:absolute;inset:-12px 
 @media(max-width:640px){
   html .public-site .lp-pc{flex:0 0 min(84%,320px);padding:12px 14px;gap:12px}
 }
+
+/* Product popup on phones (500 px and under): smaller picture, name first, price once, quantity next to the buttons */
+@media(max-width:500px){
+  html body .mk-layer .mk-dmedia,html body .mk-layer .mk-dmedia.gal{aspect-ratio:auto;height:clamp(170px,30dvh,250px);max-height:none;min-height:0}
+  html body .mk-layer .mk-dmedia img{object-fit:contain;background:#fff}
+  html body .mk-layer .mk-dbody{display:flex;flex-direction:column;gap:6px;padding:12px 14px}
+  html body .mk-layer .mk-dbody>*{order:10}
+  html body .mk-layer .mk-titlerow{order:1}
+  html body .mk-layer .mk-stars{order:2}
+  html body .mk-layer .mk-brand{order:3;margin:0}
+  html body .mk-layer .mk-row{order:4;margin:0}
+  html body .mk-layer .mk-save{order:5}
+  html body .mk-layer .mk-stockrow{order:6}
+  html body .mk-layer .mk-tiers{order:7}
+  html body .mk-layer .mk-qty{order:8;grid-template-columns:1fr auto;align-items:center;gap:8px}
+  html body .mk-layer .mk-save s{display:none}
+  html body .mk-layer .mk-row .mk-price{display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+}
