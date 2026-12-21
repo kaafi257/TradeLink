@@ -63,12 +63,12 @@
   html body .public-site .tl-head .tl-search form .go{background:none!important;color:#0b1f3a!important;border:0;box-shadow:none}
   html body .public-site .tl-head .tl-search form .go svg{width:20px;height:20px}
   /* hero card is compact like the design */
-  html body .public-site .ad-stage,html body .public-site .ad-grid.side .ad-stage{min-height:0;height:196px}
+  html body .public-site .ad-stage,html body .public-site .ad-grid.side .ad-stage{min-height:0;height:260px}
   html body .public-site .ad-copy{padding:0 16px;gap:4px;max-width:62%;justify-content:center;height:100%;box-sizing:border-box}
   html body .public-site .ad-price em,html body .public-site .ad-name{display:none}
   html body .public-site .tl-head .tl-scope{background:none;border:0;box-shadow:none;padding:0}
   html body .public-site .ad-tag{font-size:10px;padding:3px 9px}
-  html body .public-site .ad-off{font-size:28px;line-height:1.05;margin:0}
+  html body .public-site .ad-off{font-size:34px;line-height:1.05;margin:0}
   html body .public-site .ad-name{font-size:14px;margin:0}
   html body .public-site .ad-price{font-size:15px;margin:0}
   html body .public-site .ad-price b{font-size:17px}
