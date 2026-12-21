@@ -1,0 +1,98 @@
+/* Phone homepage, new look. Phones only: wider screens keep the existing design. Loaded after every other homepage style. */
+@media(max-width:760px){
+  html body .public-site{background:#f4f7fb}
+  /* the black top bar is gone */
+  html body .public-site .tl-ann{display:none}
+
+  /* header: menu, logo in the middle, request bag and account on the right */
+  html body .public-site .tl-head{background:#fff;border-bottom:1px solid #e3eaf3;box-shadow:none}
+  html body .public-site .tl-head .tl-acts .tl-act:nth-child(1){display:none}
+  html body .public-site .tl-head .tl-acts .tl-act:nth-child(2){display:flex}
+  html body .public-site .tl-head .tl-acts .tl-act i{top:3px;right:0;background:#1479c2;color:#fff;box-shadow:0 0 0 2px #fff}
+
+  /* search: round field with the magnifier inside, a round filter button beside it */
+  html body .public-site .tl-head .tl-search form{position:relative;display:flex;align-items:center;gap:10px;border:0;background:none;box-shadow:none;padding:0}
+  html body .public-site .tl-head .tl-search input{order:1;flex:1;min-width:0;height:46px;border:1px solid #d4deec;border-radius:23px;background:#fff;padding:0 42px 0 46px;box-shadow:0 2px 10px rgba(11,58,99,.06);font-size:14px}
+  html body .public-site .tl-head .tl-search .go{position:absolute;left:4px;top:50%;transform:translateY(-50%);order:0;width:40px;height:40px;min-width:0;padding:0;border:0;background:none;color:#0b1f3a;box-shadow:none}
+  html body .public-site .tl-head .tl-search .go span{display:none}
+  html body .public-site .tl-head .tl-search .clr{position:absolute;right:62px;top:50%;transform:translateY(-50%)}
+  html body .public-site .tl-head .tl-scope{order:2;flex:none}
+  html body .public-site .tl-head .tl-scope-btn{width:46px;height:46px;min-width:46px;padding:0;border:1px solid #d4deec;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230b1f3a' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='8' cy='17' r='2'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:0 2px 10px rgba(11,58,99,.06);font-size:0;color:transparent;overflow:hidden}
+  html body .public-site .tl-head .tl-scope-btn>*{display:none}
+  html body .public-site .tl-head .tl-scope-menu{left:auto;right:0}
+
+  /* Retail / Wholesale stays, a little tighter */
+  html body .public-site .tl-buy.mobile{margin:12px 16px 0}
+
+  /* hero: rounded card with room on both sides; the three small badges below it are gone */
+  html body .public-site .ad .lp-wrap{padding-inline:16px}
+  html body .public-site .ad{padding-top:12px}
+  html body .public-site .ad-stage,html body .public-site .ad-grid.side .ad-stage{border-radius:22px}
+  html body .public-site .ad-strip{display:none}
+
+  /* categories: round icon buttons with the name underneath */
+  html body .public-site .cp-line{display:flex;justify-content:space-between;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+  html body .public-site .cp-line::-webkit-scrollbar{display:none}
+  html body .public-site .cp-pill{flex:1 0 62px;max-width:78px;flex-direction:column;gap:6px;height:auto;padding:0;border:0;background:none!important;box-shadow:none;color:#0b1f3a;font:500 11.5px/1.2 'DM Sans','Public Sans',system-ui,sans-serif;text-align:center;white-space:normal}
+  html body .public-site .cp-pill .ic{width:56px;height:56px;margin:0;border-radius:50%;background:#fff!important;box-shadow:0 2px 10px rgba(11,58,99,.1);color:#0b3a63!important;display:flex;align-items:center;justify-content:center}
+  html body .public-site .cp-pill .ic svg{width:26px;height:26px}
+
+  /* product rows: three small cards across, tag on the photo, round + button */
+  html body .public-site .tl-sec .tl-sh h2{font-size:18px;font-weight:700}
+  html body .public-site .tl-prods.rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:visible}
+  html body .public-site .tl-prods.rail>.tl-card{width:auto;min-width:0;border:0;border-radius:16px;box-shadow:0 2px 12px rgba(11,58,99,.08)}
+  html body .public-site .tl-prods.rail>.tl-card:nth-child(n+4){display:none}
+  html body .public-site .tl-card .media{aspect-ratio:1/1;height:auto;background:#f3efe9}
+  html body .public-site .tl-card .media img{width:100%;height:100%;object-fit:cover}
+  html body .public-site .tl-card .media .new,html body .public-site .tl-card .media [class*="off"]{top:8px;left:8px;padding:3px 7px;border-radius:6px;font-size:9.5px;font-weight:700;letter-spacing:.04em}
+  html body .public-site .tl-prods.rail .tl-card .heart,html body .public-site .tl-prods.rail .tl-card .meta{display:none}
+  html body .public-site .tl-prods.rail .tl-card .info{padding:8px 10px 10px;position:relative}
+  html body .public-site .tl-prods.rail .tl-card h3{font-size:12px;font-weight:600;line-height:1.25;min-height:30px;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  html body .public-site .tl-prods.rail .tl-card .pbar{margin-top:6px;padding-right:34px}
+  html body .public-site .tl-prods.rail .tl-card .price{font-size:12px;font-weight:700;white-space:nowrap}
+  html body .public-site .tl-prods.rail .tl-card .shop{position:absolute;right:8px;bottom:8px;width:30px;height:30px;min-width:0;padding:0;border-radius:50%;background:#1479c2;color:#fff;display:flex;align-items:center;justify-content:center}
+  html body .public-site .tl-prods.rail .tl-card .shop .t{display:none}
+
+  /* the small round mark next to the logo is not needed here, and the logo leaves room for both icons */
+  html body .public-site .tl-head .tl-logo .brand-mark-only{display:none}
+  html body .public-site .tl-head .tl-logo .brand-full{width:clamp(150px,calc(100vw - 178px),420px)}
+  /* the quick-link chips under the header are gone; the menu button still opens the full list */
+  html body .public-site .tl-nav .tl-nav-in{display:none}
+  html body .public-site .tl-nav{min-height:0;padding:0;border:0;background:none;box-shadow:none}
+  /* search: the magnifier sits inside the field, with no dark block */
+  html body .public-site .tl-head .tl-search form .go{background:none!important;color:#0b1f3a!important;border:0;box-shadow:none}
+  html body .public-site .tl-head .tl-search form .go svg{width:20px;height:20px}
+  /* hero card is compact like the design */
+  html body .public-site .ad-stage,html body .public-site .ad-grid.side .ad-stage{min-height:0;height:196px}
+  html body .public-site .ad-copy{padding:0 16px;gap:4px;max-width:62%;justify-content:center;height:100%;box-sizing:border-box}
+  html body .public-site .ad-price em,html body .public-site .ad-name{display:none}
+  html body .public-site .tl-head .tl-scope{background:none;border:0;box-shadow:none;padding:0}
+  html body .public-site .ad-tag{font-size:10px;padding:3px 9px}
+  html body .public-site .ad-off{font-size:28px;line-height:1.05;margin:0}
+  html body .public-site .ad-name{font-size:14px;margin:0}
+  html body .public-site .ad-price{font-size:15px;margin:0}
+  html body .public-site .ad-price b{font-size:17px}
+  html body .public-site .ad-price s,html body .public-site .ad-price em{font-size:11px}
+  html body .public-site .ad-cta{height:36px;min-height:0;padding:0 14px;font-size:13px;border-radius:18px;margin-top:4px}
+  html body .public-site .ad-arrow{display:none}
+  html body .public-site .ad-dots{bottom:10px}
+  html body .public-site .cp-line{justify-content:flex-start;gap:14px}
+
+  /* these beat the older product-grid rules, which use !important */
+  html body .public-site .tl-prods.rail,html body .public-site #offers .tl-prods{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:0!important;padding:0!important;overflow:visible!important}
+  html body .public-site .tl-prods.rail>.tl-card:nth-child(n+4){display:none!important}
+  html body .public-site .tl-prods.rail>.tl-card{padding:0!important;gap:0!important;border:0!important;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  html body .public-site .tl-prods.rail .tl-card .media{aspect-ratio:1/1;height:auto;border-radius:0;background:#f3efe9}
+  html body .public-site .tl-prods.rail .tl-card .media img{padding:0!important;width:100%;height:100%;object-fit:cover}
+  html body .public-site .tl-prods.rail .tl-card .media .new{font-size:9px;padding:3px 6px;border-radius:6px;top:8px;left:8px}
+  html body .public-site .tl-prods.rail .tl-card h3{font:600 12px/1.25 'DM Sans','Public Sans',system-ui,sans-serif!important}
+  html body .public-site .tl-prods.rail .tl-card .info{padding:8px 10px 12px!important}
+  html body .public-site .tl-prods.rail .tl-card .shop{right:8px;bottom:10px;min-height:0!important}
+  html body .public-site .tl-sec .tl-sh{padding-inline:2px}
+  html body .public-site .tl-prods.rail .tl-card h3{padding:0!important;margin:0!important}
+  html body .public-site .tl-prods.rail .tl-card .pbar{padding:0 34px 0 0!important;margin:6px 0 0!important}
+  html body .public-site .tl-prods.rail .tl-card .price{font-size:12px!important;line-height:1.2}
+  html body .public-site .tl-prods.rail .tl-card .shop{margin:0!important;right:8px!important;bottom:8px!important}
+  html body .public-site .tl-prods.rail .tl-card .info{min-height:84px}
+  html body .public-site .tl-prods.rail .tl-card .price.ask{font-size:10.5px!important;font-weight:600}
+}

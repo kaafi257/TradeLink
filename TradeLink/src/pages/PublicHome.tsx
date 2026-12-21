@@ -38,6 +38,7 @@ let payOpenCache: boolean | null = null;
 import { startI18n, stopI18n } from "../lib/i18n";
 import "./market/product-grid.css";
 import "./market/navfooter.css";
+import "./market/phone-home.css";
 
 export type Mode = "business" | "individual";
 export type Line = { key: string; productId: string; qty: string };
@@ -238,6 +239,14 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
       </div>
     </div>
   );
+}
+
+/** True on phone-width screens: the homepage puts the picture banner after the first product row there. */
+function usePhone() {
+  const q = "(max-width: 760px)";
+  const [on, setOn] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => { const m = window.matchMedia(q); const f = () => setOn(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  return on;
 }
 
 export default function PublicHome() {
@@ -571,6 +580,9 @@ export default function PublicHome() {
   const rowT = (k: string, d: string) => site.homepage.rows?.[k]?.title?.trim() || d;
   const rowS = (k: string, d: string) => (site.homepage.rows?.[k]?.sub?.trim() ?? "") || d;
 
+  const phone = usePhone();
+  const bannersEl = on("banners") && (wideBanners.length > 0 ? <WideBanners items={wideBanners} /> : !promosReady ? null : <PromoBanners offerCount={sale.length} offerPct={offerPct} onOffers={() => go("offers")} onQuote={() => setRfqOpen(true)} onSupplier={() => navigate("/supplier/register")} />);
+
   return (
     <div className={`public-site${hasCart ? " has-cart" : ""}`} style={{ ...brandVars(site.brand), ...colorVars(site.colors) }}>
       <Splash show={status === "loading"} />
@@ -590,8 +602,9 @@ export default function PublicHome() {
       <LandingHero loading={status === "loading"} photos={heroPhotos} promos={[...heroPromos, ...liveHero].slice(0, 8)} slides={adSlides} offerPct={offerPct} onShop={() => go("public-products")} onQuote={() => setRfqOpen(true)} />
       {on("browse") && <BrowseCategories loading={status === "loading"} items={catCards} onPick={openIndustry} onPickCategory={openCategory} onMore={() => setMenuOpen(true)} />}
       {on("promos") && <LivePromos items={promos} supplierName={supplierName} scopeText={promoScope} onOpen={openPromo} imageOf={promoImage} />}
-      {on("banners") && (wideBanners.length > 0 ? <WideBanners items={wideBanners} /> : !promosReady ? null : <PromoBanners offerCount={sale.length} offerPct={offerPct} onOffers={() => go("offers")} onQuote={() => setRfqOpen(true)} onSupplier={() => navigate("/supplier/register")} />)}
+      {!phone && bannersEl}
       {on("offers") && <TradeRow id="offers" title={rowT("offers", "Grab our best deals")} sub={rowS("offers", sale.length ? "Lowest prices right now" : "Popular right now")} shelf={shelf} items={bestDeals} max={10} rail onAll={() => go("public-products")} />}
+      {phone && bannersEl}
       {on("featured") && <TradeRow id="featured" title={rowT("featured", starList.length ? "Featured picks" : "Fresh savers")} sub={rowS("featured", starList.length ? "Chosen by Ashawa Online" : "Fresh finds from our suppliers")} shelf={shelf} items={starList.length ? starList : featured} max={10} rail onAll={() => go("public-products")} />}
       {on("new-arrivals") && <TradeRow id="new-arrivals" title={rowT("new-arrivals", "New arrivals")} sub={rowS("new-arrivals", "")} shelf={shelf} items={newest} max={8} onAll={() => go("public-products")} />}
       <CategoryDeals items={promos.filter(c => (effCategory !== "all" && c.scope === "category" && c.category_id === effCategory) || (effCategory === "all" && effIndustry !== "all" && c.scope === "category" && cats.find(x => x.id === c.category_id)?.industry_id === effIndustry))} onOpen={openPromo} imageOf={promoImage} />
