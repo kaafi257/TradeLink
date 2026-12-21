@@ -69,6 +69,7 @@ export function ColoursTab({ owner }: { owner: boolean }) {
         <div className="su-card">
           <h3><span>Live preview</span></h3>
           <div className="wc-pv" style={{ background: c("background"), color: c("body") }}>
+            <div className="wc-top" style={{ background: c("topbar") }}>Wholesale and retail, one marketplace</div>
             <div className="wc-hd" style={{ background: c("header"), borderColor: c("border") }}>
               <b style={{ color: c("primary") }}>Ashawa</b>
               <span className="wc-nav" style={{ color: c("secondaryText") }}>Shop · Wholesale · Help</span>
