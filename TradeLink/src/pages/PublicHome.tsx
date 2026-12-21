@@ -624,7 +624,7 @@ export default function PublicHome() {
       )}
       {trackOpen && <TrackModal onClose={() => setTrackOpen(false)} />}
       {rfqOpen && <RfqModal products={products} industries={mInds} categories={cats} catOf={p => catById.get(catKey(p))} onClose={() => setRfqOpen(false)} />}
-      <BottomNav wishCount={wishCount} requestCount={cart.length} active={wishOpen ? "wishlist" : quoteOpen || rfqOpen ? "request" : menuOpen ? "categories" : "home"} onHome={() => go("top")} onCategories={() => setMenuOpen(true)} onSearch={() => { go("top"); window.setTimeout(() => searchRef.current?.focus(), 300); }} onWishlist={() => setWishOpen(true)} onRequest={() => setQuoteOpen(true)} />
+      <BottomNav wishCount={wishCount} requestCount={cart.length} active={wishOpen ? "wishlist" : menuOpen ? "categories" : "home"} onHome={() => go("top")} onCategories={() => setMenuOpen(true)} onSearch={() => { go("top"); window.setTimeout(() => searchRef.current?.focus(), 300); }} onWishlist={() => setWishOpen(true)} onAccount={() => navigate(session ? "/admin" : "/login")} />
       <FloatingContact />
       {supplier && <SupplierDialog s={supplier} industries={inds} cats={supCatNames(supplier.id)} promos={promos.filter(c => c.supplier_id === supplier.id).map(c => `${offerText(c)} · ${c.name}`)} onClose={() => setSupplier(null)} />}
       {quick && <ProductDialog p={quick} shelf={shelf} onClose={() => setQuick(null)} onStore={() => setQuick(null)} />}
