@@ -273,6 +273,7 @@ export default function PublicHome() {
   const [suppliers, setSuppliers] = useState<PublicSupplier[]>([]);
   const [supCats, setSupCats] = useState<{ supplier_id: string; category_id: string }[]>([]);
   const [promos, setPromos] = useState<PublicPromo[]>([]);
+  const [promosReady, setPromosReady] = useState(!supabase); // the built-in banner cards wait for this, so they never flash before an uploaded banner
   const [promoProds, setPromoProds] = useState<{ promotion_id: string; product_id: string }[]>([]);
   const [starred, setStarred] = useState<{ kind: string; ref_id: string }[]>([]);
   const [supplier, setSupplier] = useState<PublicSupplier | null>(null);
@@ -339,7 +340,7 @@ export default function PublicHome() {
       void supabase!.from("public_campaign").select("*").order("sort_order").then(r => { if (!r.error && r.data) setCampaign(r.data as CampaignSlide[]); });
       void supabase!.from("public_supplier_categories").select("*").then(r => { if (!r.error) setSupCats((r.data ?? []) as { supplier_id: string; category_id: string }[]); });
       // Live campaigns and featured picks (migration 0020). Without it these sections are simply not shown.
-      void supabase!.from("public_promotions").select("*").then(r => { if (!r.error) { const t = Date.now(); setPromos(((r.data ?? []) as PublicPromo[]).filter(c => (!c.starts_at || new Date(c.starts_at).getTime() <= t) && (!c.ends_at || new Date(c.ends_at).getTime() > t))); } });
+      void supabase!.from("public_promotions").select("*").then(r => { setPromosReady(true); if (!r.error) { const t = Date.now(); setPromos(((r.data ?? []) as PublicPromo[]).filter(c => (!c.starts_at || new Date(c.starts_at).getTime() <= t) && (!c.ends_at || new Date(c.ends_at).getTime() > t))); } });
       void supabase!.from("public_promo_products").select("*").then(r => { if (!r.error) setPromoProds((r.data ?? []) as { promotion_id: string; product_id: string }[]); });
       void supabase!.from("featured_items").select("kind,ref_id").then(r => { if (!r.error) setStarred((r.data ?? []) as { kind: string; ref_id: string }[]); });
       void supabase!.from("public_best_sellers").select("*").order("rank").then(r => {
@@ -588,7 +589,7 @@ export default function PublicHome() {
       <LandingHero loading={status === "loading"} photos={heroPhotos} promos={[...heroPromos, ...liveHero].slice(0, 8)} slides={adSlides} offerPct={offerPct} onShop={() => go("public-products")} onQuote={() => setRfqOpen(true)} />
       {on("browse") && <BrowseCategories loading={status === "loading"} items={catCards} onPick={openIndustry} onPickCategory={openCategory} onMore={() => setMenuOpen(true)} />}
       {on("promos") && <LivePromos items={promos} supplierName={supplierName} scopeText={promoScope} onOpen={openPromo} imageOf={promoImage} />}
-      {on("banners") && (wideBanners.length > 0 ? <WideBanners items={wideBanners} /> : <PromoBanners offerCount={sale.length} offerPct={offerPct} onOffers={() => go("offers")} onQuote={() => setRfqOpen(true)} onSupplier={() => navigate("/supplier/register")} />)}
+      {on("banners") && (wideBanners.length > 0 ? <WideBanners items={wideBanners} /> : !promosReady ? null : <PromoBanners offerCount={sale.length} offerPct={offerPct} onOffers={() => go("offers")} onQuote={() => setRfqOpen(true)} onSupplier={() => navigate("/supplier/register")} />)}
       {on("offers") && <TradeRow id="offers" title={rowT("offers", "Grab our best deals")} sub={rowS("offers", sale.length ? "Lowest prices right now" : "Popular right now")} shelf={shelf} items={bestDeals} max={10} rail onAll={() => go("public-products")} />}
       {on("featured") && <TradeRow id="featured" title={rowT("featured", starList.length ? "Featured picks" : "Fresh savers")} sub={rowS("featured", starList.length ? "Chosen by Ashawa Online" : "Fresh finds from our suppliers")} shelf={shelf} items={starList.length ? starList : featured} max={10} rail onAll={() => go("public-products")} />}
       {on("new-arrivals") && <TradeRow id="new-arrivals" title={rowT("new-arrivals", "New arrivals")} sub={rowS("new-arrivals", "")} shelf={shelf} items={newest} max={8} onAll={() => go("public-products")} />}
