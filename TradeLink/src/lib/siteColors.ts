@@ -21,6 +21,7 @@ export const COLOR_FIELDS: ColorField[] = [
   { key: "section", label: "Secondary section background", group: "backgrounds", def: "#F0F3F7", vars: ["--surface-2", "--lp-soft", "--pm-tint", "--tint"] },
   { key: "header", live: true, label: "Header background", group: "backgrounds", def: "#FFFFFF", vars: [] },
   { key: "topbar", live: true, label: "Top bar background", group: "backgrounds", def: "#0B1F3A", vars: [] },
+  { key: "bottombar", live: true, label: "Bottom bar background (phone menu)", group: "backgrounds", def: "#FFFFFF", vars: [] },
   { key: "footer", live: true, label: "Footer background", group: "backgrounds", def: "#102E50", vars: [] },
   { key: "heading", live: true, label: "Main heading", group: "text", def: "#172B45", vars: [] },
   { key: "body", label: "Body text", group: "text", def: "#172B45", vars: ["--tl-text", "--ink", "--pm-ink"] },

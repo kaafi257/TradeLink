@@ -93,6 +93,7 @@ export function ColoursTab({ owner }: { owner: boolean }) {
               </div>
               <div className="wc-st"><span style={{ color: c("success") }}>Success</span><span style={{ color: c("warning") }}>Warning</span><span style={{ color: c("error") }}>Error</span></div>
             </div>
+            <div className="wc-bot" style={{ background: c("bottombar"), borderColor: c("border"), color: c("icon") }}><span>Home</span><span>Search</span><span>Request</span><span>Account</span></div>
             <div className="wc-ft" style={{ background: c("footer") }}>Footer</div>
           </div>
           <p className="su-muted">Open live shop shows your real shop in a separate window. Put it beside this page and it changes as you edit. Visitors never see it.</p>
