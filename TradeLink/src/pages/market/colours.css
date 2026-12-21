@@ -1,0 +1,11 @@
+/* Owner colours (Website Management > Colours). Applies only while the owner has published colours (.cust); every variable is set then.
+   The header and search button already use !important in header.css, so these rules match that strength. */
+html:root .public-site.cust header.tl-head{background:var(--c-header)!important}
+html:root .public-site.cust footer.mk-footer{background:var(--c-footer)}
+html:root .public-site.cust :is(.lp-copy h1,.tl-sh h2,.tl-rfqbar h2,.lp-t-left h2,.lp-t-right h2,.hm-card h3){color:var(--c-heading)}
+html:root .public-site.cust .hm-card{background:var(--c-card)}
+html:root .public-site.cust .tl-head .tl-search .go{background:var(--c-buttonBg)!important;color:var(--c-buttonText)}
+html:root .public-site.cust .tl-head .tl-search .go:hover{filter:brightness(1.2)}
+html:root .public-site.cust :is(.lp-btn.solid,.btn.green){background:var(--c-buttonBg);color:var(--c-buttonText)}
+html:root .public-site.cust :is(.tl-head .tl-search form,.tl-rfq input,.tl-rfq select,.tl-rfq textarea){background:var(--c-inputBg)}
+html:root .public-site.cust .tl-act{color:var(--c-icon)}

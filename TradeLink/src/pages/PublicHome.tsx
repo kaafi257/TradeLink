@@ -38,6 +38,7 @@ let payOpenCache: boolean | null = null;
 import { startI18n, stopI18n } from "../lib/i18n";
 import "./market/product-grid.css";
 import "./market/navfooter.css";
+import "./market/colours.css";
 
 export type Mode = "business" | "individual";
 export type Line = { key: string; productId: string; qty: string };
@@ -567,12 +568,13 @@ export default function PublicHome() {
     : "Our product list is being updated. Please check back soon or contact us.";
 
   const { settings: site } = useSiteSettings();
+  const custom = colorVars(site.colors);
   const on = (k: string) => !site.homepage.hidden?.includes(k);
   const rowT = (k: string, d: string) => site.homepage.rows?.[k]?.title?.trim() || d;
   const rowS = (k: string, d: string) => (site.homepage.rows?.[k]?.sub?.trim() ?? "") || d;
 
   return (
-    <div className={`public-site${hasCart ? " has-cart" : ""}`} style={{ ...brandVars(site.brand), ...colorVars(site.colors) }}>
+    <div className={`public-site${hasCart ? " has-cart" : ""}${custom ? " cust" : ""}`} style={{ ...brandVars(site.brand), ...custom }}>
       <Splash show={status === "loading"} />
       {savedCopy && <div role="status" style={{ background: "#fff7e0", color: "#6b4a00", textAlign: "center", fontSize: 13, fontWeight: 600, padding: "8px 12px" }}>You are offline. Showing the products we saved last time. <button type="button" onClick={() => window.location.reload()} style={{ marginLeft: 6, border: 0, background: "none", color: "inherit", textDecoration: "underline", font: "inherit", cursor: "pointer" }}>Retry</button></div>}
       <AnnouncementBar products={products.length} industries={mInds.filter(i => (indCount.get(i.id) ?? 0) > 0).length} wishCount={wishCount} onWishlist={() => setWishOpen(true)} onTrack={() => setTrackOpen(true)} />
