@@ -291,7 +291,7 @@ function AdVideo({ src, poster }: { src: string; poster?: string }) {
     return () => { v.removeEventListener("canplay", start); window.removeEventListener("pointerdown", start); };
   }, [src]);
   if (failed) return poster ? <img src={poster} alt="" decoding="async" /> : null;
-  return <video ref={ref} src={src} poster={poster} autoPlay muted loop playsInline preload="auto" onError={() => setFailed(true)} />;
+  return <video ref={ref} src={src} poster={poster} autoPlay muted loop playsInline preload="auto" disablePictureInPicture disableRemotePlayback controlsList="nodownload nofullscreen noplaybackrate noremoteplayback" onError={() => setFailed(true)} />;
 }
 
 export function AdStage({ slides }: { slides: AdSlide[] }) {
