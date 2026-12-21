@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { callRpc, useAction } from "../suite";
 import { HEX, loadSiteSettings, startPreview, useSiteSettings } from "../../lib/siteSettings";
-import { COLOR_FIELDS, COLOR_GROUPS, defaultColors, type Colors } from "../../lib/siteColors";
+import { COLOR_FIELDS, COLOR_GROUPS, defaultColors, sendColourPreview, type Colors } from "../../lib/siteColors";
 import "./websiteColours.css";
 
+const HEX_ALL = (v: Colors) => COLOR_FIELDS.every(f => HEX.test(v[f.key] ?? ""));
 type Drafts = { drafts?: { key: string; value: Colors }[] };
 
 /** Owner-only colour management: edit, preview, save a draft, publish, or go back to the Premium White default. */
@@ -26,6 +27,8 @@ export function ColoursTab({ owner }: { owner: boolean }) {
     return () => { on = false; };
   }, [published]);
 
+  useEffect(() => { if (HEX_ALL(vals)) sendColourPreview(vals); }, [vals]);
+
   if (!owner) return <div className="su-card"><h3><span>Colours</span></h3><p className="su-muted">Only the owner can change the website colours.</p></div>;
 
   const set = (k: string, v: string) => setVals(p => ({ ...p, [k]: v }));
@@ -34,7 +37,7 @@ export function ColoursTab({ owner }: { owner: boolean }) {
   const after = () => { reload(); void loadSiteSettings(true); };
   const draft = () => run(async () => { await callRpc("save_site_draft", { p_key: "colors", p_value: vals }); after(); }, "Saved as a draft. Visitors do not see it.");
   const publish = () => run(async () => { await callRpc("set_site_setting", { p_key: "colors", p_value: vals }); after(); setNote(""); }, "Published. Visitors now see these colours.");
-  const preview = () => { startPreview({ colors: vals }); window.open("/", "_blank"); };
+  const preview = () => { startPreview({ colors: vals }); window.open("/", "sl-shop-preview", "popup,width=480,height=860"); window.setTimeout(() => sendColourPreview(vals), 2500); };
   const restore = () => {
     if (!window.confirm("Restore the default Premium White colours for all visitors?")) return;
     void run(async () => { await callRpc("set_site_setting", { p_key: "colors", p_value: {} }); setVals(defaultColors()); after(); setNote(""); }, "Default colours restored.");
@@ -91,10 +94,11 @@ export function ColoursTab({ owner }: { owner: boolean }) {
             </div>
             <div className="wc-ft" style={{ background: c("footer") }}>Footer</div>
           </div>
+          <p className="su-muted">Open live shop shows your real shop in a separate window. Put it beside this page and it changes as you edit. Visitors never see it.</p>
           <p className="su-muted">Secondary text, warning and error colours show here but are not applied to the live shop yet.</p>
           {!valid && <p className="wd-bad">Use colour codes like #F7F8FA.</p>}
           <div className="wc-act">
-            <button className="btn ghost" disabled={busy || !valid} onClick={preview}>Preview changes</button>
+            <button className="btn ghost" disabled={busy || !valid} onClick={preview}>Open live shop</button>
             <button className="btn ghost" disabled={busy || !valid} onClick={() => void draft()}>Save changes</button>
             <button className="btn green" disabled={busy || !valid} onClick={() => void publish()}>Publish changes</button>
             <button className="btn ghost" disabled={busy} onClick={restore}>Restore default theme</button>

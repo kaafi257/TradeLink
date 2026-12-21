@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { BannerPopup } from "../components/BannerPopup";
 import { InstallPrompt } from "../components/InstallPrompt";
 import { brandVars, useSiteSettings } from "../lib/siteSettings";
-import { colorVars } from "../lib/siteColors";
+import { colorVars, useLiveColours } from "../lib/siteColors";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Briefcase, Check, ChevronDown, Lock, ClipboardList, Package, Percent, Plus, Search, ShoppingBag, Sparkles, Tag, Trash2, User, X, Layers } from "lucide-react";
 
@@ -577,7 +577,8 @@ export default function PublicHome() {
     : "Our product list is being updated. Please check back soon or contact us.";
 
   const { settings: site } = useSiteSettings();
-  const custom = colorVars(site.colors);
+  const liveColours = useLiveColours();
+  const custom = colorVars(liveColours ?? site.colors);
   const on = (k: string) => !site.homepage.hidden?.includes(k);
   const rowT = (k: string, d: string) => site.homepage.rows?.[k]?.title?.trim() || d;
   const rowS = (k: string, d: string) => (site.homepage.rows?.[k]?.sub?.trim() ?? "") || d;

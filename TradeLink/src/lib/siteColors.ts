@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import type React from "react";
-import { HEX } from "./siteSettings";
+import { HEX, previewDrafts } from "./siteSettings";
 
 /** The colours the owner can set. `key` is the saved name, `vars` are the existing shop tokens it drives. */
 export type ColorGroup = "brand" | "backgrounds" | "text" | "status" | "elements";
@@ -52,4 +53,21 @@ export function colorVars(c: Colors | undefined): React.CSSProperties | undefine
     for (const n of f.vars) out[n] = v;
   }
   return Object.keys(out).length ? (out as React.CSSProperties) : undefined;
+}
+
+/** Lets the Colours screen update a preview tab of the shop while the owner edits. Same browser only, and only a tab opened with Preview changes listens. */
+const CHANNEL = "sl-colour-preview";
+export function sendColourPreview(c: Colors) {
+  try { const ch = new BroadcastChannel(CHANNEL); ch.postMessage(c); ch.close(); } catch { /* not supported */ }
+}
+export function useLiveColours(): Colors | undefined {
+  const [live, setLive] = useState<Colors | undefined>();
+  useEffect(() => {
+    if (!previewDrafts()) return;
+    let ch: BroadcastChannel;
+    try { ch = new BroadcastChannel(CHANNEL); } catch { return; }
+    ch.onmessage = e => { if (e.data && typeof e.data === "object") setLive(e.data as Colors); };
+    return () => ch.close();
+  }, []);
+  return live;
 }
