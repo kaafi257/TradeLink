@@ -598,6 +598,19 @@ html .public-site .lp-slide[data-fit="whole"][data-size="custom"] img{height:aut
   html body .public-site .tl-bottom button:nth-child(3).on::before{display:none}
 }
 
+/* ---------- Bottom bar, dark navy: light tabs, raised blue Order button with a navy ring ---------- */
+@media(max-width:760px){
+  html body .public-site .tl-bottom{background:#0b2a4a;border-top:0;box-shadow:0 -6px 20px rgba(11,42,74,.25)}
+  html body .public-site .tl-bottom button{color:#b9c8dd}
+  html body .public-site .tl-bottom button:active{background:none;color:#fff}
+  html body .public-site .tl-bottom button.on{color:#fff}
+  html body .public-site .tl-bottom button.on svg{color:#fff}
+  html body .public-site .tl-bottom button.on::before{background:#4fa8e8}
+  html body .public-site .tl-bottom button:nth-child(3) span{color:#fff}
+  html body .public-site .tl-bottom button:nth-child(3) svg{border-color:#0b2a4a;background:#1479c2;box-shadow:0 8px 18px -4px rgba(0,0,0,.45)}
+  html body .public-site .tl-bottom i{background:#e8a71c;color:#1a1200;border-color:#0b2a4a}
+}
+
 /* ---------- Request pill on phones: docked on top of the bottom bar instead of floating over products ---------- */
 @media(max-width:760px){
   html body .public-site .hm-cartbar{display:none!important}
