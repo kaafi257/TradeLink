@@ -7,6 +7,7 @@ import { requireSupabase } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
 import { ErrorNote, Form, Modal, Tabs, callRpc, dateOf, useAction, useLoad } from "../suite";
 import { DesignTab } from "./WebsiteDesign";
+import { ColoursTab } from "./WebsiteColours";
 import { TrustFaqTab } from "./WebsiteTrust";
 import { ChangesTab } from "./WebsiteChanges";
 import { AudienceTab } from "./WebsiteAudience";
@@ -22,7 +23,7 @@ const liveNow = (b: Banner) => b.active && (!b.starts_at || new Date(b.starts_at
 export default function Website() {
   const { can, search, profile } = useAdmin();
   const [modal, setModal] = useState(false);
-  const [tab, setTab] = useState<"overview" | "homepage" | "design" | "trust" | "changes" | "audience" | "health" | "insights" | "pages" | "seo" | "maintenance">("overview");
+  const [tab, setTab] = useState<"overview" | "homepage" | "design" | "colours" | "trust" | "changes" | "audience" | "health" | "insights" | "pages" | "seo" | "maintenance">("overview");
   const { busy, run } = useAction();
   const edit = can("website.manage");
   const banners = useLoad(async () => {
@@ -42,9 +43,10 @@ export default function Website() {
   return (
     <>
       <PageHeading title="Website Management" sub="Banners, traffic, content pages, search details and maintenance mode for the public website." action={edit && tab === "overview" ? <button className="btn green" onClick={() => setModal(true)}><Plus size={16} /> New banner</button> : undefined} />
-      <Tabs label="Website sections" value={tab} onChange={setTab} tabs={[{ id: "overview", label: "Overview", icon: <Globe /> }, { id: "homepage", label: "Homepage", icon: <LayoutDashboard /> }, { id: "design", label: "Design", icon: <Palette /> }, { id: "trust", label: "Trust & FAQ", icon: <ShieldCheck /> }, { id: "changes", label: "Changes", icon: <History /> }, { id: "audience", label: "Audience", icon: <Users /> }, { id: "health", label: "Health", icon: <HeartPulse /> }, { id: "insights", label: "Insights", icon: <BarChart3 /> }, { id: "pages", label: "Pages", icon: <FileText /> }, { id: "seo", label: "Search & sharing", icon: <Search /> }, { id: "maintenance", label: "Maintenance", icon: <Wrench /> }]} />
+      <Tabs label="Website sections" value={tab} onChange={setTab} tabs={[{ id: "overview", label: "Overview", icon: <Globe /> }, { id: "homepage", label: "Homepage", icon: <LayoutDashboard /> }, { id: "design", label: "Design", icon: <Palette /> }, { id: "colours", label: "Colours", icon: <Palette /> }, { id: "trust", label: "Trust & FAQ", icon: <ShieldCheck /> }, { id: "changes", label: "Changes", icon: <History /> }, { id: "audience", label: "Audience", icon: <Users /> }, { id: "health", label: "Health", icon: <HeartPulse /> }, { id: "insights", label: "Insights", icon: <BarChart3 /> }, { id: "pages", label: "Pages", icon: <FileText /> }, { id: "seo", label: "Search & sharing", icon: <Search /> }, { id: "maintenance", label: "Maintenance", icon: <Wrench /> }]} />
       {tab === "homepage" && <HomepageTab edit={edit} />}
       {tab === "design" && <DesignTab edit={edit} />}
+      {tab === "colours" && <ColoursTab owner={profile.role === "owner"} />}
       {tab === "trust" && <TrustFaqTab edit={edit} />}
       {tab === "changes" && <ChangesTab edit={edit} />}
       {tab === "audience" && <AudienceTab edit={edit} />}
