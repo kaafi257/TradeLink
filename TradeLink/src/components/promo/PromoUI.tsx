@@ -220,7 +220,7 @@ export function CampaignForm({ role, initial, products, categories = [], supplie
             <span className="pm-media-h"><Film size={16} /> Picture or video</span>
             {shownMedia ? (
               <div className="pm-media-prev">
-                {shownIsVideo ? <video src={shownMedia} muted loop playsInline autoPlay /> : <img src={shownMedia} alt="" />}
+                {shownIsVideo ? <video src={shownMedia} muted loop playsInline autoPlay disablePictureInPicture disableRemotePlayback controlsList="nodownload nofullscreen noplaybackrate noremoteplayback" /> : <img src={shownMedia} alt="" />}
                 <button type="button" className="pm-media-x" aria-label="Remove" onClick={() => { setFile(null); setDropMedia(true); }}><X size={16} /></button>
                 <span className="pm-media-pos">{shownIsVideo ? "Top slide" : "Picture banner"}</span>
               </div>

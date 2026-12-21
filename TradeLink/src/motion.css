@@ -60,3 +60,7 @@ html body :is(.hm-cartbar,[role="status"].toast,.tl-toast){animation:mo-rise var
 html body :is(.lf-sheet,.cp-pop,.drawer,.sheet){animation:mo-rise var(--mo-med) var(--mo-out) both}
 /* keep photos and cards from flickering while they animate */
 html body :is(.tl-prods,.mk-shop-grid)>*{backface-visibility:hidden}
+
+/* banner videos are decoration: no browser video controls or floating media buttons on top of them */
+html body video{pointer-events:none}
+html body video::-webkit-media-controls,html body video::-webkit-media-controls-enclosure,html body video::-webkit-media-controls-panel,html body video::-webkit-media-controls-overlay-play-button,html body video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
