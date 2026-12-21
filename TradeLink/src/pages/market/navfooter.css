@@ -13,7 +13,7 @@
   html .public-site .tl-bottom button:active{background:#f1f5fa;color:#0b3a63}
   html .public-site .tl-bottom i{top:5px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border:2px solid #fff;box-sizing:content-box;border-radius:99px;background:#1479c2;font:700 10px/17px 'Public Sans',system-ui,sans-serif}
   /* Content and footer always clear the bar */
-  html .public-site{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
+  html .public-site{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
 }
 
 /* ---------- Floating contact: small, above the bar, one button on phones ---------- */
@@ -21,7 +21,7 @@ html .public-site .fab-stack{right:max(12px,env(safe-area-inset-right,0px));bott
 html .public-site .fab-stack .fab{width:42px;height:42px;border-width:2px;box-shadow:0 4px 12px #0b1f3a40}
 html .public-site .fab-stack .fab svg{width:19px;height:19px}
 @media(max-width:900px){
-  html .public-site .fab-stack{bottom:calc(56px + env(safe-area-inset-bottom,0px) + 12px)}
+  html .public-site .fab-stack{bottom:calc(62px + env(safe-area-inset-bottom,0px) + 12px)}
   html .public-site .fab-stack .fab{width:40px;height:40px}
 }
 @media(min-width:761px) and (max-width:900px){html .public-site .fab-stack{bottom:20px}}
@@ -572,3 +572,19 @@ html .public-site .lp-slide{flex-basis:94%}
 @media (min-width:700px){html .public-site .lp-slide{flex-basis:78%}}
 html .public-site .lp-slide[data-fit="whole"] img{height:auto;max-height:none;background:transparent}
 html .public-site .lp-slide[data-fit="whole"][data-size="custom"] img{height:auto}
+
+/* ---------- Bottom bar, new look: rounded top, raised round middle button ---------- */
+@media(max-width:760px){
+  html .public-site .tl-bottom{height:calc(62px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;border-top:1px solid #e3eaf3;box-shadow:0 -6px 24px rgba(11,58,99,.1);align-items:end;overflow:visible}
+  html .public-site .tl-bottom button{min-height:62px}
+  html .public-site .tl-bottom button.on::before{display:none}
+  html .public-site .tl-bottom button.on{color:#1479c2}
+  html .public-site .tl-bottom button.on svg{transform:translateY(-2px) scale(1.08)}
+  /* the middle tab becomes the round button */
+  html .public-site .tl-bottom button:nth-child(3){justify-content:flex-end;color:#1479c2}
+  html .public-site .tl-bottom button:nth-child(3) svg{position:absolute;top:-24px;left:50%;box-sizing:content-box;width:26px;height:26px;margin-left:-17px;padding:15px;border:4px solid #fff;border-radius:50%;background:#1479c2;color:#fff;stroke:#fff;box-shadow:0 8px 20px rgba(20,121,194,.45);transition:scale .2s cubic-bezier(.34,1.56,.64,1)}
+  html .public-site .tl-bottom button:nth-child(3):active svg{scale:.94}
+  html .public-site .tl-bottom button:nth-child(3).on svg{transform:none}
+  html .public-site .tl-bottom button:nth-child(3) span{font-weight:700;color:#1479c2;margin-bottom:9px}
+  html .public-site .tl-bottom button:nth-child(3):active{background:none}
+}
