@@ -55,7 +55,7 @@
 
   /* the small round mark next to the logo is not needed here, and the logo leaves room for both icons */
   html body .public-site .tl-head .tl-logo .brand-mark-only{display:none}
-  html body .public-site .tl-head .tl-logo .brand-full{width:clamp(150px,calc(100vw - 178px),420px)}
+  html body .public-site .tl-head .tl-logo .brand-full{width:clamp(140px,calc(100vw - 200px),400px)}
   /* the quick-link chips under the header are gone; the menu button still opens the full list */
   html body .public-site .tl-nav .tl-nav-in{display:none}
   html body .public-site .tl-nav{min-height:0;padding:0;border:0;background:none;box-shadow:none}
@@ -95,4 +95,18 @@
   html body .public-site .tl-prods.rail .tl-card .shop{margin:0!important;right:8px!important;bottom:8px!important}
   html body .public-site .tl-prods.rail .tl-card .info{min-height:84px}
   html body .public-site .tl-prods.rail .tl-card .price.ask{font-size:10.5px!important;font-weight:600}
+  /* hero text fits on one line each, even on narrow phones */
+  html body .public-site .ad-copy{justify-content:center;gap:5px}
+  html body .public-site .ad-price{display:flex;flex-wrap:nowrap;align-items:baseline;gap:6px}
+  html body .public-site .ad-price b{font-size:16px}
+  html body .public-site .ad-price s{font-size:11px;white-space:nowrap}
+  /* cards: dark price like the design, no unit or old price */
+  html body .public-site .tl-prods.rail .tl-card .price b{font-size:12.5px!important;color:#0b1f3a!important;font-weight:700!important;line-height:1.2}
+  html body .public-site .tl-prods.rail .tl-card .price .u,html body .public-site .tl-prods.rail .tl-card .price s{display:none!important}
+  html body .public-site .tl-prods.rail .tl-card h3{color:#0b1f3a}
+  /* "Explore more deals" uses the full width */
+  html body .public-site .lp-catdeals .lp-catdeal,html body .public-site .lp-catdeal{width:100%!important;max-width:none!important;flex:1 1 100%!important}
+  html body .public-site .tl-head .tl-logo .brand-full{width:clamp(140px,calc(100vw - 200px),400px)!important}
+  html body .public-site .ad-price b{white-space:nowrap}
+  html body .public-site .ad-price s{display:none}
 }
