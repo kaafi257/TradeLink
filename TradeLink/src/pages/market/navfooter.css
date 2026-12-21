@@ -588,3 +588,12 @@ html .public-site .lp-slide[data-fit="whole"][data-size="custom"] img{height:aut
   html .public-site .tl-bottom button:nth-child(3) span{font-weight:700;color:#1479c2;margin-bottom:9px}
   html .public-site .tl-bottom button:nth-child(3):active{background:none}
 }
+
+/* ---------- Bottom bar, clean flat: square white bar, blue line over the active page, navy round Shop button ---------- */
+@media(max-width:760px){
+  html body .public-site .tl-bottom{border-radius:0;border-top:1px solid #e3e8f0;box-shadow:none}
+  html body .public-site .tl-bottom button.on::before{display:block;left:50%;right:auto;width:28px;margin-left:-14px}
+  html body .public-site .tl-bottom button.on svg{transform:none}
+  html body .public-site .tl-bottom button:nth-child(3) svg{width:24px;height:24px;margin-left:-16px;padding:14px;border:3px solid #fff;background:var(--tl-navy,#102e50);box-shadow:0 6px 14px -4px rgba(16,46,80,.5)}
+  html body .public-site .tl-bottom button:nth-child(3).on::before{display:none}
+}
