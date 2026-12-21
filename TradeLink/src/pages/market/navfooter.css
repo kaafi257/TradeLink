@@ -600,7 +600,7 @@ html .public-site .lp-slide[data-fit="whole"][data-size="custom"] img{height:aut
 
 /* ---------- Bottom bar, dark navy: light tabs, raised blue Order button with a navy ring ---------- */
 @media(max-width:760px){
-  html body .public-site .tl-bottom{background:#0b2a4a;border-top:0;box-shadow:0 -6px 20px rgba(11,42,74,.25)}
+  html body .public-site .tl-bottom,html:root body .public-site.cust .tl-bottom{background:#0b2a4a;border-top:0;box-shadow:0 -6px 20px rgba(11,42,74,.25)}
   html body .public-site .tl-bottom button{color:#b9c8dd}
   html body .public-site .tl-bottom button:active{background:none;color:#fff}
   html body .public-site .tl-bottom button.on{color:#fff}
