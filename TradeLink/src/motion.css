@@ -36,3 +36,27 @@ html body :is(.tl-prods,.mk-shop-grid,.tl-cats,.pf-drivers,.sa2-list)>*:nth-chil
   html body *,html body *::before,html body *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
   html body :is(button,.btn,[role="button"]):active{scale:1}
 }
+
+/* ---- shopping feedback (second pass) ---- */
+/* count badges (wishlist, request) pop when the number changes: React re-creates the badge, so the animation replays */
+html body .tl-bottom button>i,html body .tl-act>i{animation:mo-badge .3s var(--mo-spring) both}
+@keyframes mo-badge{0%{scale:.4;opacity:0}100%{scale:1;opacity:1}}
+/* bottom bar: the icon lifts a little when its tab is chosen, colour eases over */
+html body .tl-bottom button{transition:scale var(--mo-fast) var(--mo-spring),color var(--mo-fast) var(--mo-out)}
+html body .tl-bottom button svg{transition:transform var(--mo-med) var(--mo-spring)}
+html body .tl-bottom button.on svg{transform:translateY(-2px) scale(1.08)}
+/* favourites: the heart pops when it is filled */
+html body :is(.mk-heart,.heart,.mk-sq).on svg{animation:mo-heart .34s var(--mo-spring) both}
+@keyframes mo-heart{0%{scale:.6}60%{scale:1.22}100%{scale:1}}
+html body :is(.mk-heart,.heart,.mk-sq) svg{transition:fill var(--mo-fast) var(--mo-out),stroke var(--mo-fast) var(--mo-out),color var(--mo-fast) var(--mo-out)}
+/* quantity numbers, chips, tabs, filters ease instead of snapping */
+html body :is(.qty,.mk-qty) :is(span,b,output,input){transition:color var(--mo-fast) var(--mo-out)}
+html body :is(.chip,.mk-chips button,.mk-search-chip,.mk-cat,.cat,.lp-catdeal,.thumb,.vthumbs button,.thumbs button){transition:background-color var(--mo-fast) var(--mo-out),border-color var(--mo-fast) var(--mo-out),color var(--mo-fast) var(--mo-out),box-shadow var(--mo-med) var(--mo-out),scale var(--mo-fast) var(--mo-spring),opacity var(--mo-fast) var(--mo-out)}
+/* product photos: the chosen picture fades in rather than switching abruptly */
+html body :is(.gallery,.pg-main,.mk-gal,.pd-main) img{animation:mo-fade var(--mo-med) var(--mo-out) both}
+/* the "request added" bar and toasts slide up and fade in */
+html body :is(.hm-cartbar,[role="status"].toast,.tl-toast){animation:mo-rise var(--mo-med) var(--mo-out) both}
+/* product detail sheets and drawers */
+html body :is(.lf-sheet,.cp-pop,.drawer,.sheet){animation:mo-rise var(--mo-med) var(--mo-out) both}
+/* keep photos and cards from flickering while they animate */
+html body :is(.tl-prods,.mk-shop-grid)>*{backface-visibility:hidden}

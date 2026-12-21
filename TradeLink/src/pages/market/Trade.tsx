@@ -590,7 +590,7 @@ export function BottomNav({ wishCount, requestCount, active = "home", onHome, on
 }) {
   const tab = (key: NavKey, label: string, icon: ReactNode, onClick: () => void, count = 0) => (
     <button key={key} type="button" className={active === key ? "on" : ""} aria-current={active === key ? "page" : undefined} aria-label={count > 0 ? `${label}, ${count}` : label} onClick={onClick}>
-      {icon}{count > 0 && <i>{count > 99 ? "99+" : count}</i>}<span>{label}</span>
+      {icon}{count > 0 && <i key={count}>{count > 99 ? "99+" : count}</i>}<span>{label}</span>
     </button>
   );
   return (
