@@ -2,7 +2,7 @@ import { createPortal } from "react-dom";
 import { useTicker } from "../../lib/announcementBar";
 import { LANGS, setLang, useLang } from "../../lib/i18n";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, Briefcase, MoreHorizontal, PackageSearch, Phone, Building2, Check, ChevronDown, ChevronRight, ClipboardList, Clock, Flame, Grid3x3, Headphones, Heart, Home, LogIn, MapPin, Menu, MessageCircle, Package, Percent, Search, ShoppingBag, ShieldCheck, Sparkles, SlidersHorizontal, Star, Store, Tag, Truck, User, X } from "lucide-react";
+import { ArrowRight, Briefcase, MoreHorizontal, PackageSearch, Phone, Building2, Check, ChevronDown, ChevronRight, ClipboardList, Clock, Flame, Grid3x3, Headphones, Heart, Home, LogIn, MapPin, Menu, MessageCircle, Package, Percent, Search, ShoppingBag, ShieldCheck, Sparkles, Star, Store, Tag, Truck, User, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cleanUrl, useSiteSettings } from "../../lib/siteSettings";
 import { Brand } from "../../components/Brand";
@@ -91,7 +91,7 @@ function PhoneMenu({ onTrack }: { onTrack?: () => void }) {
   }, [open]);
   return (
     <div className="tl-pmenu" ref={box}>
-      <button type="button" className="tl-pmenu-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded={open} onClick={toggle}><SlidersHorizontal size={20} /></button>
+      <button type="button" className="tl-pmenu-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded={open} onClick={toggle}><MoreHorizontal size={22} /></button>
       {open && createPortal(
         <div className="tl-opt-panel tl-pmenu-panel" ref={panel} role="dialog" aria-label="Menu" style={{ top: pos.top, left: pos.left, width: pos.width }}>
           <button type="button" className="tl-pmenu-row" onClick={() => { setOpen(false); onTrack?.(); }}><PackageSearch size={20} /><span>Track your order</span><ChevronRight size={16} /></button>
