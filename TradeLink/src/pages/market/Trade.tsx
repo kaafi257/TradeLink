@@ -2,7 +2,7 @@ import { createPortal } from "react-dom";
 import { useTicker } from "../../lib/announcementBar";
 import { LANGS, setLang, useLang } from "../../lib/i18n";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, Briefcase, MoreHorizontal, PackageSearch, Phone, Building2, Check, ChevronDown, ChevronRight, ClipboardList, Clock, Flame, Grid3x3, Headphones, Heart, Home, LogIn, MapPin, Menu, MessageCircle, Package, Percent, Search, ShoppingBag, ShieldCheck, Sparkles, Star, Store, Tag, Truck, User, X } from "lucide-react";
+import { ArrowRight, Briefcase, MoreHorizontal, PackageSearch, Phone, Building2, Check, ChevronDown, ChevronRight, ClipboardList, Clock, Flame, Grid3x3, Headphones, Heart, Home, LogIn, MapPin, Menu, MessageCircle, Package, Percent, Search, ShoppingBag, ShieldCheck, Sparkles, SlidersHorizontal, Star, Store, Tag, Truck, User, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cleanUrl, useSiteSettings } from "../../lib/siteSettings";
 import { Brand } from "../../components/Brand";
@@ -51,6 +51,51 @@ function OptionsMenu() {
       <button type="button" className="tl-opt-btn" aria-label="Options" title="Options" aria-haspopup="dialog" aria-expanded={open} onClick={toggle}><MoreHorizontal size={18} /><span className="lbl">Options</span></button>
       {open && createPortal(
         <div className="tl-opt-panel" ref={panel} role="dialog" aria-label="Options" style={{ top: pos.top, left: pos.left, width: pos.width }}>
+          <b className="tl-opt-h">Language</b>
+          <div className="tl-opt-lang" role="group" aria-label="Language" translate="no">
+            {LANGS.map(x => <button key={x.code} type="button" className={x.code === lang ? "on" : ""} aria-pressed={x.code === lang} onClick={() => setLang(x.code)}>{x.label}</button>)}
+          </div>
+          <b className="tl-opt-h">Page colour</b>
+          <div className="tl-opt-theme" role="group" aria-label="Page colour">
+            {PUBLIC_THEMES.map(t => (
+              <button key={t.id} type="button" className={theme === t.id ? "on" : ""} aria-pressed={theme === t.id} aria-label={t.label} title={t.label} onClick={() => setTheme(t.id)}>
+                <i style={{ background: t.swatch }} /><span>{t.label.split(" (")[0]}</span>
+              </button>))}
+          </div>
+        </div>, document.querySelector(".public-site") ?? document.body)}
+    </div>
+  );
+}
+
+/** Phones: one round button beside the search field that opens Track order, Contact us, language and page colour. */
+function PhoneMenu({ onTrack }: { onTrack?: () => void }) {
+  const { theme, setTheme } = useTheme();
+  const lang = useLang();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ top: number; left: number; width: number }>({ top: 64, left: 12, width: 300 });
+  const toggle = () => {
+    if (!open && box.current) {
+      const r = box.current.getBoundingClientRect(), width = Math.min(310, window.innerWidth - 24);
+      setPos({ top: r.bottom + 8, left: Math.min(Math.max(12, r.right - width), window.innerWidth - width - 12), width });
+    }
+    setOpen(o => !o);
+  };
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => { const t = e.target as Node; if (!box.current?.contains(t) && !panel.current?.contains(t)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  return (
+    <div className="tl-pmenu" ref={box}>
+      <button type="button" className="tl-pmenu-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded={open} onClick={toggle}><SlidersHorizontal size={20} /></button>
+      {open && createPortal(
+        <div className="tl-opt-panel tl-pmenu-panel" ref={panel} role="dialog" aria-label="Menu" style={{ top: pos.top, left: pos.left, width: pos.width }}>
+          <button type="button" className="tl-pmenu-row" onClick={() => { setOpen(false); onTrack?.(); }}><PackageSearch size={20} /><span>Track your order</span><ChevronRight size={16} /></button>
+          <button type="button" className="tl-pmenu-row" onClick={() => { setOpen(false); nav("contact"); }}><Phone size={20} /><span>Contact us</span><ChevronRight size={16} /></button>
           <b className="tl-opt-h">Language</b>
           <div className="tl-opt-lang" role="group" aria-label="Language" translate="no">
             {LANGS.map(x => <button key={x.code} type="button" className={x.code === lang ? "on" : ""} aria-pressed={x.code === lang} onClick={() => setLang(x.code)}>{x.label}</button>)}
@@ -148,11 +193,11 @@ function ScopeMenu({ value, onChange, items }: { value: string; onChange: (v: st
   );
 }
 
-export function TradeHeader({ shelf, suppliers, wishCount, requestCount, signedIn, onWishlist, onRequest, onAccount, onSearch, onPickIndustry, onPickCategory, onSupplier, searchRef, openMenu, menuOpen }: {
+export function TradeHeader({ shelf, suppliers, wishCount, requestCount, signedIn, onWishlist, onRequest, onAccount, onSearch, onPickIndustry, onPickCategory, onSupplier, searchRef, openMenu, menuOpen, onTrack }: {
   shelf: Shelf; suppliers: PublicSupplier[]; wishCount: number; requestCount: number; signedIn: boolean;
   onWishlist: () => void; onRequest: () => void; onAccount: () => void;
   onSearch: (q: string, industryId: string) => void; onPickIndustry: (i: PublicIndustry) => void; onPickCategory: (c: PublicCategory) => void; onSupplier: (s: PublicSupplier) => void;
-  searchRef: React.RefObject<HTMLInputElement>; openMenu: () => void; menuOpen: boolean;
+  searchRef: React.RefObject<HTMLInputElement>; openMenu: () => void; menuOpen: boolean; onTrack?: () => void;
 }) {
   const [q, setQ] = useState("");
   const [scope, setScope] = useState("all");
@@ -184,6 +229,7 @@ export function TradeHeader({ shelf, suppliers, wishCount, requestCount, signedI
         <div className="tl-search">
           <form role="search" onSubmit={submit}>
             <ScopeMenu value={scope} onChange={setScope} items={shelf.industries.map(i => ({ id: i.id, name: i.name }))} />
+            <PhoneMenu onTrack={onTrack} />
             <input ref={searchRef} type="search" value={q} onChange={e => { setQ(e.target.value); setFocus(true); }} onFocus={() => setFocus(true)} onBlur={() => window.setTimeout(() => setFocus(false), 150)}
               placeholder="Search products" aria-label="Search" autoComplete="off" />
             {q && <button type="button" className="clr" aria-label="Clear" onClick={() => { setQ(""); searchRef.current?.focus(); }}><X size={15} /></button>}
