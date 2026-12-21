@@ -135,3 +135,5 @@ html:not([data-theme=dark]) .public-site header.tl-head{background:#fff!importan
 }
 /* A logo file with a white background blends into the tint instead of showing as a white box */
 html:not([data-theme=dark]) .public-site .tl-head .tl-logo img{mix-blend-mode:multiply}
+
+.public-site .tl-pmenu{display:none}

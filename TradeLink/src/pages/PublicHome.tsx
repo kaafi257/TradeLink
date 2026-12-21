@@ -599,7 +599,7 @@ export default function PublicHome() {
           setSearch(text); setIndustryId(ind); setCategoryId("all"); go("public-products");
         }}
         onPickIndustry={openIndustry} onPickCategory={openCategory} onSupplier={setSupplier} searchRef={searchRef}
-        openMenu={() => setMenuOpen(v => !v)} menuOpen={menuOpen} />
+        openMenu={() => setMenuOpen(v => !v)} menuOpen={menuOpen} onTrack={() => setTrackOpen(true)} />
       <TradeNav mode={mode} industries={headerInds} categories={cats} counts={counts} onMode={changeMode} onPickIndustry={openIndustry} onPickCategory={openCategory} open={menuOpen} setOpen={setMenuOpen} onRfq={() => setRfqOpen(true)} signedIn={!!session} onAccount={() => navigate(session ? "/admin" : "/login")} onAll={() => go("public-products")} />
       <ModeToggle mode={mode} onMode={changeMode} className="mobile" />
       <LandingHero loading={status === "loading"} photos={heroPhotos} promos={[...heroPromos, ...liveHero].slice(0, 8)} slides={adSlides} offerPct={offerPct} onShop={() => go("public-products")} onQuote={() => setRfqOpen(true)} />

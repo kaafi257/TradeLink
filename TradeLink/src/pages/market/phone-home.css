@@ -16,7 +16,11 @@
   html body .public-site .tl-head .tl-search .go{position:absolute;left:4px;top:50%;transform:translateY(-50%);order:0;width:40px;height:40px;min-width:0;padding:0;border:0;background:none;color:#0b1f3a;box-shadow:none}
   html body .public-site .tl-head .tl-search .go span{display:none}
   html body .public-site .tl-head .tl-search .clr{position:absolute;right:62px;top:50%;transform:translateY(-50%)}
-  html body .public-site .tl-head .tl-scope{order:2;flex:none}
+  html body .public-site .tl-head .tl-scope{display:none!important}
+  html body .public-site .tl-head .tl-pmenu{order:2;flex:none;display:flex}
+  html body .public-site .tl-head .tl-pmenu-btn{width:46px;height:46px;border:1px solid #d4deec;border-radius:50%;background:#fff;color:#0b1f3a;display:grid;place-items:center;padding:0;box-shadow:0 2px 10px rgba(11,58,99,.06);cursor:pointer}
+  html body .public-site .tl-pmenu-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;border:1px solid #e1e8f2;border-radius:14px;background:#f6f9fd;color:#0b2a4a;font:700 15px 'Public Sans',system-ui,sans-serif;text-align:left;cursor:pointer}
+  html body .public-site .tl-pmenu-row span{flex:1}
   html body .public-site .tl-head .tl-scope-btn{width:46px;height:46px;min-width:46px;padding:0;border:1px solid #d4deec;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230b1f3a' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='8' cy='17' r='2'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:0 2px 10px rgba(11,58,99,.06);font-size:0;color:transparent;overflow:hidden}
   html body .public-site .tl-head .tl-scope-btn>*{display:none}
   html body .public-site .tl-head .tl-scope-menu{left:auto;right:0}
