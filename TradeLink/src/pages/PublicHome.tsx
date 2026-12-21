@@ -607,7 +607,6 @@ export default function PublicHome() {
       {phone && bannersEl}
       {on("featured") && <TradeRow id="featured" title={rowT("featured", starList.length ? "Featured picks" : "Fresh savers")} sub={rowS("featured", starList.length ? "Chosen by Ashawa Online" : "Fresh finds from our suppliers")} shelf={shelf} items={starList.length ? starList : featured} max={10} rail onAll={() => go("public-products")} />}
       {on("new-arrivals") && <TradeRow id="new-arrivals" title={rowT("new-arrivals", "New arrivals")} sub={rowS("new-arrivals", "")} shelf={shelf} items={newest} max={8} onAll={() => go("public-products")} />}
-      <CategoryDeals items={promos.filter(c => (effCategory !== "all" && c.scope === "category" && c.category_id === effCategory) || (effCategory === "all" && effIndustry !== "all" && c.scope === "category" && cats.find(x => x.id === c.category_id)?.industry_id === effIndustry))} onOpen={openPromo} imageOf={promoImage} />
       <MarketShop shelf={shelf} onMode={changeMode} industries={indTabs} categories={cats} counts={counts}
         industry={effIndustry} category={effCategory} setIndustry={setIndustryId} setCategory={setCategoryId}
         search={search} setSearch={setSearch} items={shown} emptyText={emptyMessage} loading={status === "loading"} />
