@@ -585,8 +585,8 @@ export function RfqModal({ products, industries, categories, catOf, onClose }: {
 
 export type NavKey = "home" | "categories" | "search" | "wishlist" | "request";
 
-export function BottomNav({ wishCount, requestCount, active = "home", onHome, onCategories, onSearch, onWishlist, onRequest }: {
-  wishCount: number; requestCount: number; active?: NavKey; onHome: () => void; onCategories: () => void; onSearch: () => void; onWishlist: () => void; onRequest: () => void;
+export function BottomNav({ wishCount, active = "home", onHome, onCategories, onSearch, onWishlist, onAccount }: {
+  wishCount: number; requestCount?: number; active?: NavKey; onHome: () => void; onCategories: () => void; onSearch: () => void; onWishlist: () => void; onRequest?: () => void; onAccount: () => void;
 }) {
   const tab = (key: NavKey, label: string, icon: ReactNode, onClick: () => void, count = 0) => (
     <button key={key} type="button" className={active === key ? "on" : ""} aria-current={active === key ? "page" : undefined} aria-label={count > 0 ? `${label}, ${count}` : label} onClick={onClick}>
@@ -597,9 +597,9 @@ export function BottomNav({ wishCount, requestCount, active = "home", onHome, on
     <nav className="tl-bottom" aria-label="Quick navigation">
       {tab("home", "Home", <Home size={22} />, onHome)}
       {tab("categories", "Categories", <Grid3x3 size={22} />, onCategories)}
-      {tab("search", "Search", <Search size={22} />, onSearch)}
+      {tab("search", "Shop", <ShoppingBag size={24} />, onSearch)}
       {tab("wishlist", "Wishlist", <Heart size={22} />, onWishlist, wishCount)}
-      {tab("request", "Request", <ShoppingBag size={22} />, onRequest, requestCount)}
+      {tab("request", "Account", <User size={22} />, onAccount)}
     </nav>
   );
 }
