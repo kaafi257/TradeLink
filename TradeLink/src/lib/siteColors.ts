@@ -22,7 +22,7 @@ export const COLOR_FIELDS: ColorField[] = [
   { key: "footer", label: "Footer background", group: "backgrounds", def: "#102E50", vars: [] },
   { key: "heading", label: "Main heading", group: "text", def: "#172B45", vars: [] },
   { key: "body", label: "Body text", group: "text", def: "#172B45", vars: ["--tl-text", "--ink", "--pm-ink"] },
-  { key: "text2", label: "Secondary text", group: "text", def: "#64748B", vars: [] },
+  { key: "secondaryText", label: "Secondary text", group: "text", def: "#64748B", vars: [] },
   { key: "muted", label: "Muted text", group: "text", def: "#94A3B8", vars: ["--tl-mute", "--pm-mute", "--muted"] },
   { key: "success", label: "Success", group: "status", def: "#16A34A", vars: ["--tl-green"] },
   { key: "warning", label: "Warning", group: "status", def: "#F59E0B", vars: [] },

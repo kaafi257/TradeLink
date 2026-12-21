@@ -68,7 +68,7 @@ export function ColoursTab({ owner }: { owner: boolean }) {
           <div className="wc-pv" style={{ background: c("background"), color: c("body") }}>
             <div className="wc-hd" style={{ background: c("header"), borderColor: c("border") }}>
               <b style={{ color: c("primary") }}>Ashawa</b>
-              <span className="wc-nav" style={{ color: c("text2") }}>Shop · Wholesale · Help</span>
+              <span className="wc-nav" style={{ color: c("secondaryText") }}>Shop · Wholesale · Help</span>
               <i style={{ color: c("icon") }}>●</i>
             </div>
             <div className="wc-in" style={{ background: c("inputBg"), borderColor: c("border"), color: c("muted") }}>Search products</div>
@@ -81,7 +81,7 @@ export function ColoursTab({ owner }: { owner: boolean }) {
                 {["Rice 25kg", "Sugar 50kg"].map(n => (
                   <div key={n} className="wc-card" style={{ background: c("card"), borderColor: c("border") }}>
                     <b style={{ color: c("heading") }}>{n}</b>
-                    <small style={{ color: c("text2") }}>Dire Dawa</small>
+                    <small style={{ color: c("secondaryText") }}>Dire Dawa</small>
                     <small style={{ color: c("muted") }}>In stock</small>
                     <em style={{ background: c("buttonBg"), color: c("buttonText") }}>Add</em>
                   </div>
