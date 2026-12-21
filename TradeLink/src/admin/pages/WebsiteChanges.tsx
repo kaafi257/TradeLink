@@ -7,7 +7,7 @@ type Draft = { key: string; value: unknown; publish_at: string | null; updated_a
 type Hist = { id: string; key: string; at: string; by: string; source: string };
 type Data = { drafts: Draft[]; history: Hist[] };
 
-const LABEL: Record<string, string> = { brand: "Brand", hero: "Hero text", menu: "Top menu", footer: "Footer links", faq: "FAQ", trust: "Trust badges", maintenance: "Maintenance", seo: "Search & sharing", pages: "Pages", homepage: "Homepage" };
+const LABEL: Record<string, string> = { brand: "Brand", hero: "Hero text", menu: "Top menu", footer: "Footer links", faq: "FAQ", trust: "Trust badges", maintenance: "Maintenance", seo: "Search & sharing", pages: "Pages", homepage: "Homepage", colors: "Colours" };
 const nice = (iso: string) => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 const SRC: Record<string, string> = { direct: "Saved", draft: "Published draft", scheduled: "Scheduled" };
 

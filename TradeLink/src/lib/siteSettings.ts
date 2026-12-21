@@ -24,12 +24,12 @@ export const TRUST_BADGES: { id: string; label: string; note: string }[] = [
   { id: "wholesale", label: "Wholesale prices", note: "Business buyers get bulk prices" },
 ];
 export const DEFAULT_BADGES = ["delivery", "quotes", "verified"];
-export type SiteSettings = { maintenance: Maintenance; seo: Seo; pages: Record<string, PageDoc>; homepage: Homepage; brand: Brand; hero: HeroText; menu: MenuSet; footer: FooterSet; faq: Faq; trust: Trust };
+export type SiteSettings = { maintenance: Maintenance; seo: Seo; pages: Record<string, PageDoc>; homepage: Homepage; brand: Brand; hero: HeroText; menu: MenuSet; footer: FooterSet; faq: Faq; trust: Trust; colors: Record<string, string> };
 
 export const HEX = /^#[0-9a-fA-F]{6}$/;
 /** Only web addresses, site paths, mail and phone links are allowed in menus. Anything else is dropped. */
 export const cleanUrl = (u: string) => { const t = u.trim(); return /^(https?:\/\/|\/(?!\/)|mailto:|tel:)/i.test(t) ? t : ""; };
-export const emptySettings = (): SiteSettings => ({ maintenance: {}, seo: {}, pages: {}, homepage: {}, brand: {}, hero: {}, menu: {}, footer: {}, faq: {}, trust: {} });
+export const emptySettings = (): SiteSettings => ({ maintenance: {}, seo: {}, pages: {}, homepage: {}, brand: {}, hero: {}, menu: {}, footer: {}, faq: {}, trust: {}, colors: {} });
 
 /** Homepage sections the owner can show or hide. Rows can also have their own title and subtitle. */
 export const HOME_SECTIONS: { id: string; label: string; note: string; row?: { title: string; sub: string } }[] = [
