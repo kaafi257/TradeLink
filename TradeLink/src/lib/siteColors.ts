@@ -1,0 +1,55 @@
+import type React from "react";
+import { HEX } from "./siteSettings";
+
+/** The colours the owner can set. `key` is the saved name, `vars` are the existing shop tokens it drives. */
+export type ColorGroup = "brand" | "backgrounds" | "text" | "status" | "elements";
+export type ColorField = { key: string; label: string; group: ColorGroup; def: string; vars: string[] };
+
+export const COLOR_GROUPS: { id: ColorGroup; label: string }[] = [
+  { id: "brand", label: "Brand" }, { id: "backgrounds", label: "Backgrounds" }, { id: "text", label: "Text" },
+  { id: "status", label: "Status" }, { id: "elements", label: "Elements" },
+];
+
+/** Premium White: the default Ashawa palette. Every colour also sets a central --c-<key> variable. */
+export const COLOR_FIELDS: ColorField[] = [
+  { key: "primary", label: "Primary brand", group: "brand", def: "#102E50", vars: ["--tl-navy", "--lp-navy", "--pm-navy"] },
+  { key: "secondary", label: "Secondary brand", group: "brand", def: "#194C78", vars: ["--pm-navy2"] },
+  { key: "accent", label: "Accent", group: "brand", def: "#2563EB", vars: ["--tl-blue", "--lp-blue", "--pm-blue", "--deep", "--teal"] },
+  { key: "background", label: "Main website background", group: "backgrounds", def: "#F7F8FA", vars: ["--tl-bg", "--bg"] },
+  { key: "card", label: "Product card background", group: "backgrounds", def: "#FFFFFF", vars: ["--surface"] },
+  { key: "section", label: "Secondary section background", group: "backgrounds", def: "#F0F3F7", vars: ["--surface-2", "--lp-soft", "--pm-tint", "--tint"] },
+  { key: "header", label: "Header background", group: "backgrounds", def: "#FFFFFF", vars: [] },
+  { key: "footer", label: "Footer background", group: "backgrounds", def: "#102E50", vars: [] },
+  { key: "heading", label: "Main heading", group: "text", def: "#172B45", vars: [] },
+  { key: "body", label: "Body text", group: "text", def: "#172B45", vars: ["--tl-text", "--ink", "--pm-ink"] },
+  { key: "text2", label: "Secondary text", group: "text", def: "#64748B", vars: [] },
+  { key: "muted", label: "Muted text", group: "text", def: "#94A3B8", vars: ["--tl-mute", "--pm-mute", "--muted"] },
+  { key: "success", label: "Success", group: "status", def: "#16A34A", vars: ["--tl-green"] },
+  { key: "warning", label: "Warning", group: "status", def: "#F59E0B", vars: [] },
+  { key: "error", label: "Error", group: "status", def: "#DC2626", vars: [] },
+  { key: "promo", label: "Discount and promotion", group: "status", def: "#E9A71B", vars: ["--gold"] },
+  { key: "buttonBg", label: "Button background", group: "elements", def: "#102E50", vars: [] },
+  { key: "buttonText", label: "Button text", group: "elements", def: "#FFFFFF", vars: [] },
+  { key: "border", label: "Borders", group: "elements", def: "#E8EDF2", vars: ["--tl-line", "--pm-line", "--line"] },
+  { key: "inputBg", label: "Input background", group: "elements", def: "#FFFFFF", vars: [] },
+  { key: "icon", label: "Icons", group: "elements", def: "#172B45", vars: [] },
+];
+
+export type Colors = Record<string, string>;
+export const defaultColors = (): Colors => Object.fromEntries(COLOR_FIELDS.map(f => [f.key, f.def]));
+
+/**
+ * CSS variables for the public shop. Only published, valid colours are used, so with nothing published the shop looks exactly as before.
+ * Inline variables sit above the Calm and Comfort theme rules, so published colours apply in every theme.
+ */
+export function colorVars(c: Colors | undefined): React.CSSProperties | undefined {
+  if (!c) return undefined;
+  const out: Record<string, string> = {};
+  for (const f of COLOR_FIELDS) {
+    const v = c[f.key];
+    if (!v || !HEX.test(v)) continue;
+    out[`--c-${f.key}`] = v;
+    for (const n of f.vars) out[n] = v;
+  }
+  return Object.keys(out).length ? (out as React.CSSProperties) : undefined;
+}

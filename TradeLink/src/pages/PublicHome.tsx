@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { BannerPopup } from "../components/BannerPopup";
 import { InstallPrompt } from "../components/InstallPrompt";
 import { brandVars, useSiteSettings } from "../lib/siteSettings";
+import { colorVars } from "../lib/siteColors";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Briefcase, Check, ChevronDown, Lock, ClipboardList, Package, Percent, Plus, Search, ShoppingBag, Sparkles, Tag, Trash2, User, X, Layers } from "lucide-react";
 
@@ -571,7 +572,7 @@ export default function PublicHome() {
   const rowS = (k: string, d: string) => (site.homepage.rows?.[k]?.sub?.trim() ?? "") || d;
 
   return (
-    <div className={`public-site${hasCart ? " has-cart" : ""}`} style={brandVars(site.brand)}>
+    <div className={`public-site${hasCart ? " has-cart" : ""}`} style={{ ...brandVars(site.brand), ...colorVars(site.colors) }}>
       <Splash show={status === "loading"} />
       {savedCopy && <div role="status" style={{ background: "#fff7e0", color: "#6b4a00", textAlign: "center", fontSize: 13, fontWeight: 600, padding: "8px 12px" }}>You are offline. Showing the products we saved last time. <button type="button" onClick={() => window.location.reload()} style={{ marginLeft: 6, border: 0, background: "none", color: "inherit", textDecoration: "underline", font: "inherit", cursor: "pointer" }}>Retry</button></div>}
       <AnnouncementBar products={products.length} industries={mInds.filter(i => (indCount.get(i.id) ?? 0) > 0).length} wishCount={wishCount} onWishlist={() => setWishOpen(true)} onTrack={() => setTrackOpen(true)} />
