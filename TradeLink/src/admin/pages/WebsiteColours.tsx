@@ -52,7 +52,7 @@ export function ColoursTab({ owner }: { owner: boolean }) {
               const ok = HEX.test(vals[f.key] ?? "");
               return (
                 <div className="wc-row" key={f.key}>
-                  <span className="wc-name">{f.label}{f.vars.length === 0 && <small>Preview only for now</small>}</span>
+                  <span className="wc-name">{f.label}{f.vars.length === 0 && !f.live && <small>Preview only for now</small>}</span>
                   <input type="color" aria-label={`${f.label} colour`} value={ok ? vals[f.key] : def[f.key]} onChange={e => set(f.key, e.target.value.toUpperCase())} />
                   <input className={ok ? "" : "bad"} aria-label={`${f.label} code`} value={vals[f.key] ?? ""} maxLength={7} onChange={e => set(f.key, e.target.value)} />
                   <button className="wc-reset" aria-label={`Reset ${f.label}`} title="Reset" disabled={vals[f.key] === f.def} onClick={() => set(f.key, f.def)}><RotateCcw size={15} /></button>
@@ -91,7 +91,7 @@ export function ColoursTab({ owner }: { owner: boolean }) {
             </div>
             <div className="wc-ft" style={{ background: c("footer") }}>Footer</div>
           </div>
-          <p className="su-muted">Header, footer, heading, secondary text, warning, error, button, input and icon colours show here but are not applied to the live shop yet.</p>
+          <p className="su-muted">Secondary text, warning and error colours show here but are not applied to the live shop yet.</p>
           {!valid && <p className="wd-bad">Use colour codes like #F7F8FA.</p>}
           <div className="wc-act">
             <button className="btn ghost" disabled={busy || !valid} onClick={preview}>Preview changes</button>
