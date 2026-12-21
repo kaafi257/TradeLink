@@ -631,7 +631,7 @@ export function RfqModal({ products, industries, categories, catOf, onClose }: {
 
 export type NavKey = "home" | "categories" | "search" | "wishlist" | "request";
 
-export function BottomNav({ wishCount, active = "home", onHome, onCategories, onSearch, onWishlist, onAccount }: {
+export function BottomNav({ wishCount, requestCount = 0, active = "home", onHome, onCategories, onSearch, onWishlist, onAccount }: {
   wishCount: number; requestCount?: number; active?: NavKey; onHome: () => void; onCategories: () => void; onSearch: () => void; onWishlist: () => void; onRequest?: () => void; onAccount: () => void;
 }) {
   const tab = (key: NavKey, label: string, icon: ReactNode, onClick: () => void, count = 0) => (
@@ -643,7 +643,7 @@ export function BottomNav({ wishCount, active = "home", onHome, onCategories, on
     <nav className="tl-bottom" aria-label="Quick navigation">
       {tab("home", "Home", <Home size={22} />, onHome)}
       {tab("categories", "Categories", <Grid3x3 size={22} />, onCategories)}
-      {tab("search", "Shop", <ShoppingBag size={24} />, onSearch)}
+      {tab("search", "Order", <ShoppingBag size={24} />, onSearch, requestCount)}
       {tab("wishlist", "Wishlist", <Heart size={22} />, onWishlist, wishCount)}
       {tab("request", "Account", <User size={22} />, onAccount)}
     </nav>
