@@ -1,0 +1,28 @@
+.wc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.wc{grid-template-columns:minmax(0,1fr)}}
+.wc-side{position:sticky;top:12px}
+@media(max-width:900px){.wc-side{position:static;order:-1}}
+.wc-list{display:flex;flex-direction:column;gap:14px;min-width:0}
+.wc-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 108px 44px;gap:8px;align-items:center;padding:6px 0}
+.wc-name{font-weight:600;font-size:14px;display:flex;flex-direction:column;min-width:0}
+.wc-name small{font-weight:500;font-size:11px;color:#7a869a}
+.wc-row input[type=color]{width:44px;height:44px;padding:2px;border:1px solid #cbd8f0;border-radius:12px;background:#fff}
+.wc-row input:not([type=color]){height:44px;min-width:0;border:1px solid #cbd8f0;border-radius:12px;padding:0 10px;font:600 14px inherit;text-transform:uppercase}
+.wc-row input.bad{border-color:#d33}
+.wc-reset{width:44px;height:44px;border:1px solid #cbd8f0;border-radius:12px;background:#fff;display:grid;place-items:center;cursor:pointer;color:inherit}
+.wc-reset:disabled{opacity:.35;cursor:default}
+.wc-pv{border:1px solid #dce5f5;border-radius:14px;overflow:hidden;font-size:13px}
+.wc-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid}
+.wc-nav{font-size:12px}
+.wc-in{margin:10px 12px;padding:10px 12px;border:1px solid;border-radius:999px;font-size:12px}
+.wc-bn{margin:0 12px 10px;padding:14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.wc-bn span{padding:3px 9px;border-radius:99px;font-weight:800;font-size:12px}
+.wc-sec{padding:12px}
+.wc-sec h4{margin:0 0 8px}
+.wc-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wc-card{border:1px solid;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:3px}
+.wc-card em{font-style:normal;font-weight:700;text-align:center;padding:7px;border-radius:8px;margin-top:6px;font-size:12px}
+.wc-st{display:flex;gap:12px;margin-top:10px;font-weight:700;font-size:12px;flex-wrap:wrap}
+.wc-ft{padding:12px;color:#fff;font-weight:700}
+.wc-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wc-act .btn{min-height:44px}
