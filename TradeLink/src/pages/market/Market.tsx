@@ -708,18 +708,6 @@ function useLock(on: boolean, close: () => void) {
   }, [on, close]);
 }
 
-/** One closed-by-default section of the product popup. Opens downward inside the popup, which keeps its size. */
-function AccRow({ title, open, onToggle, children }: { title: string; open: boolean; onToggle: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (open) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [open]);
-  return (
-    <div ref={ref} className={`mk-acc${open ? " open" : ""}`}>
-      <button type="button" className="mk-acc-h" aria-expanded={open} onClick={onToggle}><span>{title}</span><ChevronDown size={18} aria-hidden="true" /></button>
-      {open && <div className="mk-acc-b">{children}</div>}
-    </div>
-  );
-}
-
 export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct; shelf: Shelf; onClose: () => void; onStore: (p: PublicProduct) => void }) {
   useLock(true, onClose);
   useEffect(() => { track("product_view", { ref: p.id }); }, [p.id]);
@@ -732,9 +720,9 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
   const moq = Math.max(1, Number(p.min_order_quantity) || 1);
   const startQty = shelf.mode === "business" ? moq : 1;
   const [qty, setQty] = useState(startQty);
-  const [sec, setSec] = useState("");
-  useEffect(() => { setSec(""); }, [p.id]);
-  const flip = (k: string) => setSec(v => (v === k ? "" : k));
+  const [tab, setTab] = useState<"details" | "supplier">("details");
+  const [rateOpen, setRateOpen] = useState(false);
+  useEffect(() => { setTab("details"); setRateOpen(false); }, [p.id]);
   const { tiers } = useOfferExtras();
   const myTiers = shelf.mode === "individual" ? tiersOf(p.id, tiers) : [];
   const out = p.stock_status === "out";
@@ -757,7 +745,8 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
           )}
           {stockText && <div className="mk-stockrow"><Stock p={p} /><b className={`mk-stock-t ${p.stock_status}`}>{stockText}</b></div>}
           <div className="mk-titlerow"><h3>{p.name}</h3><button className={`mk-sq sm${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={18} /></button></div>
-          <StarLine id={p.id} shelf={shelf} />
+          <div className="mk-ratebar"><StarLine id={p.id} shelf={shelf} />{shelf.rate && <button type="button" className="mk-ratelink" aria-expanded={rateOpen} onClick={() => setRateOpen(v => !v)}>{rateOpen ? "Close" : "Rate it"}</button>}</div>
+          {rateOpen && <RateBox key={p.id} p={p} shelf={shelf} />}
           {p.brand && <p className="mk-brand">Brand: <b>{p.brand}</b></p>}
           {(() => { const { now, was } = priceOf(p); return shelf.mode === "individual" && now !== null && was !== null ? <p className="mk-save"><s>{money(was)}</s><b>-{Math.round((1 - now / was) * 100)}%</b> You save {money(was - now)}</p> : null; })()}
           <div className="mk-row"><Price p={p} mode={shelf.mode} />{shelf.mode === "individual" && <small className="mk-per">per {p.unit}</small>}</div>
@@ -770,20 +759,23 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
                   <span>{t.label ? `${t.label} · ` : ""}{next ? `${t.min_qty} to ${next.min_qty - 1}` : `${t.min_qty}+`} {p.unit}</span><span>{money(t.unit_price)}</span></button>;
               })}
             </div>)}
-          <div className="mk-accs">
-            {p.description && <AccRow title="Description" open={sec === "desc"} onToggle={() => flip("desc")}><p className="mk-desc">{p.description}</p></AccRow>}
-            <AccRow title={sup ? "Verified supplier and details" : "Details"} open={sec === "sup"} onToggle={() => flip("sup")}>
-              <div className="mk-facts">
-            {sup && <span className="mk-vsup" title="This supplier has been checked by Ashawa Online"><i><VerifiedSeal size={18} tone="light" /></i><b>Verified supplier</b></span>}
-            <span><Package size={14} />{p.package_size || p.unit}</span>
-            {shelf.mode === "business" && <span title={`Minimum order ${Number(p.min_order_quantity)} ${p.unit}`}><Layers size={14} />{Number(p.min_order_quantity)}</span>}
-          </div>
-            </AccRow>
-            <AccRow title="Rate this product" open={sec === "rate"} onToggle={() => flip("rate")}><RateBox key={p.id} p={p} shelf={shelf} /></AccRow>
-            {more.length > 0 && <AccRow title="More from this category" open={sec === "more"} onToggle={() => flip("more")}><div className="mk-similar"><div>{more.map(x => (
-              <button key={x.id} onClick={() => shelf.open(x)}><span>{x.image_url ? <img src={x.image_url} alt="" loading="lazy" /> : <IconFor name={shelf.indOf(x)?.icon} size={22} />}</span><b>{x.name}</b></button>))}</div></div></AccRow>}
+          <div className="mk-tabs">
+            <div role="tablist" aria-label="Product information">
+              <button type="button" role="tab" aria-selected={tab === "details"} className={tab === "details" ? "on" : ""} onClick={() => setTab("details")}>Details</button>
+              {sup && <button type="button" role="tab" aria-selected={tab === "supplier"} className={tab === "supplier" ? "on" : ""} onClick={() => setTab("supplier")}>Supplier</button>}
+            </div>
+            <div role="tabpanel" className="mk-tabp">
+              {(tab === "details" || !sup) && <>{p.description && <p className="mk-desc">{p.description}</p>}
+                <div className="mk-facts">
+                  <span><Package size={14} />{p.package_size || p.unit}</span>
+                  {shelf.mode === "business" && <span title={`Minimum order ${Number(p.min_order_quantity)} ${p.unit}`}><Layers size={14} />{Number(p.min_order_quantity)}</span>}
+                </div></>}
+              {tab === "supplier" && sup && <div className="mk-facts"><span className="mk-vsup" title="This supplier has been checked by Ashawa Online"><i><VerifiedSeal size={18} tone="light" /></i><b>Verified supplier</b></span></div>}
+            </div>
           </div>
           <nav className="mk-crumbs" aria-label="Breadcrumb"><span>Home</span>{ind && <><ChevronRight size={12} /><span>{ind.name}</span></>}<ChevronRight size={12} /><span>{shelf.catName(p)}</span></nav>
+          {more.length > 0 && <div className="mk-similar"><h4>More from this category</h4><div>{more.map(x => (
+            <button key={x.id} onClick={() => shelf.open(x)}><span>{x.image_url ? <img src={x.image_url} alt="" loading="lazy" /> : <IconFor name={shelf.indOf(x)?.icon} size={22} />}</span><b>{x.name}</b></button>))}</div></div>}
         </div>
         <div className="mk-dfoot">
           <div className="mk-dact">
