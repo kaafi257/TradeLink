@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { requireSupabase } from "../../lib/supabase";
 
-export type Preset = "today" | "week" | "month" | "year" | "custom";
+export type Preset = "today" | "yesterday" | "week" | "last30" | "month" | "lastmonth" | "quarter" | "year" | "custom";
 export type Range = { from: Date; to: Date; bucket: "day" | "week" | "month"; label: string };
 export const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; } })();
 
@@ -13,6 +13,10 @@ export const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).p
 export function rangeFor(p: Preset, cf: string, ct: string): Range {
   const now = new Date(), today = sod(now);
   if (p === "today") return { from: today, to: addDays(today, 1), bucket: "day", label: "Today" };
+  if (p === "yesterday") return { from: addDays(today, -1), to: today, bucket: "day", label: "Yesterday" };
+  if (p === "last30") return { from: addDays(today, -29), to: addDays(today, 1), bucket: "day", label: "Last 30 days" };
+  if (p === "lastmonth") return { from: new Date(now.getFullYear(), now.getMonth() - 1, 1), to: new Date(now.getFullYear(), now.getMonth(), 1), bucket: "day", label: "Last month" };
+  if (p === "quarter") { const q = Math.floor(now.getMonth() / 3) * 3; return { from: new Date(now.getFullYear(), q, 1), to: new Date(now.getFullYear(), q + 3, 1), bucket: "week", label: "This quarter" }; }
   if (p === "week") return { from: addDays(today, -6), to: addDays(today, 1), bucket: "day", label: "Last 7 days" };
   if (p === "month") return { from: new Date(now.getFullYear(), now.getMonth(), 1), to: new Date(now.getFullYear(), now.getMonth() + 1, 1), bucket: "day", label: "This month" };
   if (p === "year") return { from: new Date(now.getFullYear(), 0, 1), to: new Date(now.getFullYear() + 1, 0, 1), bucket: "month", label: "This year" };

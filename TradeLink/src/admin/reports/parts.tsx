@@ -4,7 +4,7 @@ import { blank, fmtN, pct, rpc, type Preset } from "./api";
 import { exportCSV, exportPDF, exportXLSX, type Col } from "./exporters";
 
 export const PRESETS: { key: Preset; label: string }[] = [
-  { key: "today", label: "Today" }, { key: "week", label: "7 days" }, { key: "month", label: "Month" }, { key: "year", label: "Year" }, { key: "custom", label: "Custom" },
+  { key: "today", label: "Today" }, { key: "yesterday", label: "Yesterday" }, { key: "week", label: "7 days" }, { key: "last30", label: "30 days" }, { key: "month", label: "Month" }, { key: "lastmonth", label: "Last month" }, { key: "quarter", label: "Quarter" }, { key: "year", label: "Year" }, { key: "custom", label: "Custom" },
 ];
 
 export function DateBar({ preset, setPreset, cf, ct, setCf, setCt, label }: { preset: Preset; setPreset: (p: Preset) => void; cf: string; ct: string; setCf: (v: string) => void; setCt: (v: string) => void; label: string }) {

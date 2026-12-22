@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { Activity, Banknote, Boxes, Building2, ClipboardList, FileQuestion, LayoutDashboard, Package, ShieldCheck, ShoppingCart, Store, Truck, UserPlus, Users, Wallet, Receipt, Percent, Undo2, Hourglass } from "lucide-react";
+import { Printer, RefreshCw, Sparkles, Activity, Banknote, Boxes, Building2, ClipboardList, FileQuestion, LayoutDashboard, Package, ShieldCheck, ShoppingCart, Store, Truck, UserPlus, Users, Wallet, Receipt, Percent, Undo2, Hourglass } from "lucide-react";
 import { fmtDate, fmtDateTime, fmtMoney, fmtN, iso, num, rangeFor, TZ, useRpc, type Preset, type Range } from "../reports/api";
 import { Donut, HBars, LineChart, PALETTE } from "../reports/charts";
 import { Badge, Box, Cards, DataTable, DateBar, Err, Note, Select, Spin, type Card } from "../reports/parts";
@@ -8,10 +8,12 @@ import { requireSupabase } from "../../lib/supabase";
 import { OrderSizes, Receivables, StockAlerts, TopCustomers, TrendHero, CompareChart, Delivery, Funnel, Heatmap, Kpi, Locations, Panel, Payments, TopProducts, useMetric } from "../reports/insights";
 import { Couriers } from "../reports/couriers";
 import { Audit, Market, Products, Suppliers } from "../reports/more";
+import { Summary } from "../reports/summary";
 import "../reports/reports.css";
 
 type Tab = { key: string; label: string; icon: ReactNode; soon?: boolean };
 const TABS: Tab[] = [
+  { key: "summary", label: "Summary", icon: <Sparkles /> },
   { key: "overview", label: "Overview", icon: <LayoutDashboard /> },
   { key: "customers", label: "Customers", icon: <Users /> },
   { key: "suppliers", label: "Suppliers", icon: <Building2 /> },
@@ -85,7 +87,7 @@ function Overview({ c }: { c: Ctx }) {
 
 /** Filters survive switching tabs and leaving Reports, so coming back never resets what you were looking at. */
 const kept = new Map<string, Record<string, string>>();
-const keep = { tab: "overview", preset: "month" as Preset, cf: "", ct: "" };
+const keep = { tab: "summary", preset: "month" as Preset, cf: "", ct: "" };
 function useDrill<T extends Record<string, string>>(init: T) {
   const id = JSON.stringify(Object.keys(init));
   const [f, setFull] = useState<T>(() => ({ ...init, ...(kept.get(id) as Partial<T> | undefined) }));
@@ -294,6 +296,8 @@ export default function Reports() {
   const c: Ctx = { r, args, go: setTab };
   const cur = TABS.find(t => t.key === tab)!;
   const tabsRef = useRef<HTMLDivElement>(null);
+  const [nonce, setNonce] = useState(0);
+  const updated = useMemo(() => new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }), [nonce]); // eslint-disable-line react-hooks/exhaustive-deps
   // The highlight glides to the chosen tab; on phones the tab bar scrolls to keep it in view.
   useLayoutEffect(() => {
     const bar = tabsRef.current; const on = bar?.querySelector<HTMLElement>("button.on");
@@ -303,17 +307,22 @@ export default function Reports() {
     if (l < bar.scrollLeft) bar.scrollTo({ left: Math.max(0, l), behavior: "smooth" });
     else if (r > bar.scrollLeft + bar.clientWidth) bar.scrollTo({ left: r - bar.clientWidth, behavior: "smooth" });
   }, [tab]);
-  const body = cur.soon ? <Soon t={cur} /> : tab === "overview" ? <Overview c={c} /> : tab === "customers" ? <Customers c={c} /> : tab === "suppliers" ? <Suppliers c={c} /> : tab === "products" ? <Products c={c} /> : tab === "couriers" ? <Couriers c={c} /> : tab === "audit" ? <Audit c={c} /> : tab === "market" ? <Market c={c} /> : tab === "orders" ? <Orders c={c} /> : tab === "inquiries" ? <Inquiries c={c} /> : tab === "inventory" ? <Inventory c={c} /> : <Financial c={c} />;
+  const body = cur.soon ? <Soon t={cur} /> : tab === "summary" ? <Summary c={c} updated={updated} /> : tab === "overview" ? <Overview c={c} /> : tab === "customers" ? <Customers c={c} /> : tab === "suppliers" ? <Suppliers c={c} /> : tab === "products" ? <Products c={c} /> : tab === "couriers" ? <Couriers c={c} /> : tab === "audit" ? <Audit c={c} /> : tab === "market" ? <Market c={c} /> : tab === "orders" ? <Orders c={c} /> : tab === "inquiries" ? <Inquiries c={c} /> : tab === "inventory" ? <Inventory c={c} /> : <Financial c={c} />;
   return (
-    <>
+    <div className="rp-printroot">
+      <div className="rp-printhead"><b>Ashawa Online</b><span>Business report · {cur.label} · {r.label}</span><small>Generated {updated}</small></div>
       <header className="rp-hero">
         <div className="rp-hero-top">
-          <div><small className="rp-eyebrow">Analytics</small><h1>Reports &amp; Analytics</h1><p>{r.label} · from your real Ashawa Online records</p></div>
+          <div><small className="rp-eyebrow">Analytics</small><h1>Reports &amp; Analytics</h1><p>{r.label} · updated {updated}</p></div>
+          <div className="rp-tools rp-noprint">
+            <button type="button" onClick={() => setNonce(n => n + 1)} title="Reload the numbers"><RefreshCw />Refresh</button>
+            <button type="button" onClick={() => window.print()} title="Print or save as PDF"><Printer />Print / PDF</button>
+          </div>
           {!cur.soon && <DateBar preset={preset} setPreset={setPreset} cf={cf} ct={ct} setCf={setCf} setCt={setCt} label={r.label} />}
         </div>
-      <div className="rp-tabs" role="tablist" ref={tabsRef}><i className="rp-tab-pill" aria-hidden="true" />{TABS.map(t => <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? "on" : ""} onClick={() => setTab(t.key)}>{t.icon}<span>{t.label}</span></button>)}</div>
+      <div className="rp-tabs rp-noprint" role="tablist" ref={tabsRef}><i className="rp-tab-pill" aria-hidden="true" />{TABS.map(t => <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? "on" : ""} onClick={() => setTab(t.key)}>{t.icon}<span>{t.label}</span></button>)}</div>
       </header>
-      <div key={tab} className="rp-body">{body}</div>
-    </>
+      <div key={tab + nonce} className="rp-body">{body}</div>
+    </div>
   );
 }
