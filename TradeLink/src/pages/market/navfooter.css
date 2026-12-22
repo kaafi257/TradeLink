@@ -611,6 +611,14 @@ html .public-site .lp-slide[data-fit="whole"][data-size="custom"] img{height:aut
   html body .public-site .tl-bottom i{background:#e8a71c;color:#1a1200;border-color:#0b2a4a}
 }
 
+/* ---------- Colour plan on the bottom bar: white tabs, blue active, blue Order ---------- */
+@media(max-width:760px){
+  html body .public-site .tl-bottom button{color:#e6edf6}
+  html body .public-site .tl-bottom button.on,html body .public-site .tl-bottom button.on svg{color:#5db4f2}
+  html body .public-site .tl-bottom button.on::before{background:#5db4f2}
+  html body .public-site .tl-bottom button:nth-child(3).on svg{color:#fff}
+}
+
 /* ---------- Order button: no label, bigger bag icon exactly centred in the round button ---------- */
 @media(max-width:760px){
   html body .public-site .tl-bottom button:nth-child(3) span{display:none}
