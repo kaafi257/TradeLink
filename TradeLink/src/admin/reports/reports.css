@@ -184,3 +184,44 @@ html[data-theme=dark] .admin-layout .rp-table{border-color:var(--a-line)}
 .admin-layout .cx-money b{display:grid;font-size:13.5px}.admin-layout .cx-money small{font-weight:500;color:#6c8097;font-size:11px}
 .admin-layout .cx-money .up{color:#12935f}.admin-layout .cx-money .down{color:#c0392b}
 @media(max-width:560px){.admin-layout .cx-money li{grid-template-columns:repeat(3,1fr)}.admin-layout .cx-money li>span{grid-column:1/-1}}
+
+/* ---------- Summary tab, tools and printing ---------- */
+.admin-layout .rp-tools{display:flex;gap:8px;order:3}
+.admin-layout .rp-tools button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid #ffffff38;background:#ffffff1f;color:#fff;font:700 12.5px inherit;cursor:pointer}
+.admin-layout .rp-tools button:hover{background:#ffffff33}
+.admin-layout .rp-tools svg{width:15px;height:15px}
+.admin-layout .rp-hero .range-tabs{max-width:100%;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.admin-layout .rp-hero .range-tabs::-webkit-scrollbar{display:none}
+.admin-layout .rp-sum header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.admin-layout .rp-sum header small{display:block;font-weight:500;color:#6b7a90;font-size:12px}
+.admin-layout .rp-share{display:flex;gap:6px;flex-wrap:wrap}
+.admin-layout .rp-share a,.admin-layout .rp-share button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid #d6e0ee;background:#fff;color:#0b2a4a;font:700 12.5px inherit;text-decoration:none;cursor:pointer}
+.admin-layout .rp-share svg{width:14px;height:14px}
+.admin-layout .rp-hl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.admin-layout .rp-hl li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.5;color:#17283f}
+.admin-layout .rp-hl li i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:#1479c2}
+.admin-layout .rp-hl li.good i{background:#12935f}
+.admin-layout .rp-hl li.bad i{background:#d92d20}
+.admin-layout .rp-attn{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.admin-layout .rp-attn button{display:flex;align-items:center;gap:10px;padding:14px;border-radius:16px;border:1px solid #e1e8f2;background:#f7f9fc;color:#0b2a4a;font:600 13px inherit;cursor:pointer;text-align:left}
+.admin-layout .rp-attn button b{font-size:22px;font-weight:800}
+.admin-layout .rp-attn button svg{width:18px;height:18px;color:#6b7a90}
+.admin-layout .rp-attn button.warn{border-color:#f5c9c4;background:#fff5f4}
+.admin-layout .rp-attn button.warn svg,.admin-layout .rp-attn button.warn b{color:#c2271b}
+.admin-layout .rp-attn button.ok b{color:#12935f}
+.rp-printhead{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body *{visibility:hidden}
+  .rp-printroot,.rp-printroot *{visibility:visible}
+  .rp-printroot{position:absolute;left:0;top:0;width:100%}
+  .rp-noprint,.rp-tabs,.rp-datebar,.rp-tools{display:none!important}
+  .rp-printhead{display:flex!important;flex-direction:column;gap:2px;border-bottom:2px solid #0b2a4a;padding-bottom:8px;margin-bottom:14px}
+  .rp-printhead b{font:800 20px Manrope,Inter,sans-serif;color:#0b2a4a}
+  .rp-printhead span{font-size:13px;color:#17283f}.rp-printhead small{font-size:11px;color:#6b7a90}
+  .admin-layout .rp-hero{background:none!important;color:#0b2a4a;box-shadow:none;padding:0;margin:0 0 10px}
+  .admin-layout .rp-hero::before{display:none}
+  .admin-layout .rp-hero h1{color:#0b2a4a}.admin-layout .rp-hero p,.admin-layout .rp-eyebrow{color:#6b7a90}
+  .ix-panel,.ix-kpi{break-inside:avoid;box-shadow:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
