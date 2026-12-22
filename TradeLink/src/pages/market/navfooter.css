@@ -538,9 +538,10 @@ html .public-site .lp-pc button::after{content:"";position:absolute;inset:-12px 
   html .public-site .lp-pc{flex:0 0 min(84%,320px);padding:12px 14px;gap:12px}
 }
 
-/* Product popup on phones (500 px and under): smaller picture, name first, price once, quantity next to the buttons */
-@media(max-width:500px){
-  html body .mk-layer .mk-dmedia,html body .mk-layer .mk-dmedia.gal{aspect-ratio:auto;height:clamp(170px,30dvh,250px);max-height:none;min-height:0}
+/* Product popup on phones (500 px and under, and larger phones held upright): picture on top, details below it, quantity next to the buttons */
+@media(max-width:500px),(max-width:900px) and (orientation:portrait){
+  html body .mk-layer .mk-dialog{grid-template-columns:minmax(0,1fr)}
+  html body .mk-layer .mk-dmedia,html body .mk-layer .mk-dmedia.gal{aspect-ratio:auto;height:clamp(190px,30dvh,280px);max-height:none;min-height:0}
   html body .mk-layer .mk-dmedia img{object-fit:contain;background:#fff}
   html body .mk-layer .mk-dbody{display:flex;flex-direction:column;gap:6px;padding:12px 14px}
   html body .mk-layer .mk-dbody>*{order:10}
@@ -648,3 +649,7 @@ html body .mk-layer .mk-tabp{padding:10px 2px 4px}
 html body .mk-layer .mk-tabp .mk-desc{margin:0 0 8px}
 /* The popup keeps one size; opening a section scrolls inside it instead of growing it */
 html body .mk-layer .mk-dialog{height:min(660px,calc(100dvh - 24px))}
+/* Upright phones: the Details / Supplier tabs sit right under the quantity, so the information is under the picture */
+@media(max-width:500px),(max-width:900px) and (orientation:portrait){
+  html body .mk-layer .mk-tabs{order:9}
+}
