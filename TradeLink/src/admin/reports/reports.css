@@ -186,10 +186,10 @@ html[data-theme=dark] .admin-layout .rp-table{border-color:var(--a-line)}
 @media(max-width:560px){.admin-layout .cx-money li{grid-template-columns:repeat(3,1fr)}.admin-layout .cx-money li>span{grid-column:1/-1}}
 
 /* ---------- Summary tab, tools and printing ---------- */
-.admin-layout .rp-tools{display:flex;gap:8px;order:3}
-.admin-layout .rp-tools button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid #ffffff38;background:#ffffff1f;color:#fff;font:700 12.5px inherit;cursor:pointer}
-.admin-layout .rp-tools button:hover{background:#ffffff33}
-.admin-layout .rp-tools svg{width:15px;height:15px}
+.admin-layout .rp-hero .rp-tools{display:flex;gap:8px;order:3}
+.admin-layout .rp-hero .rp-tools button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid #ffffff38;background:#ffffff1f;color:#fff;font:700 12.5px inherit;cursor:pointer}
+.admin-layout .rp-hero .rp-tools button:hover{background:#ffffff33}
+.admin-layout .rp-hero .rp-tools svg{width:15px;height:15px}
 .admin-layout .rp-hero .range-tabs{max-width:100%;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .admin-layout .rp-hero .range-tabs::-webkit-scrollbar{display:none}
 .admin-layout .rp-sum header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -215,7 +215,7 @@ html[data-theme=dark] .admin-layout .rp-table{border-color:var(--a-line)}
   body *{visibility:hidden}
   .rp-printroot,.rp-printroot *{visibility:visible}
   .rp-printroot{position:absolute;left:0;top:0;width:100%}
-  .rp-noprint,.rp-tabs,.rp-datebar,.rp-tools{display:none!important}
+  .rp-noprint,.rp-tabs,.rp-datebar,.rp-hero .rp-tools,.rp-export,.rp-pager{display:none!important}
   .rp-printhead{display:flex!important;flex-direction:column;gap:2px;border-bottom:2px solid #0b2a4a;padding-bottom:8px;margin-bottom:14px}
   .rp-printhead b{font:800 20px Manrope,Inter,sans-serif;color:#0b2a4a}
   .rp-printhead span{font-size:13px;color:#17283f}.rp-printhead small{font-size:11px;color:#6b7a90}
@@ -240,3 +240,17 @@ html[data-theme=dark] .admin-layout .rp-table{border-color:var(--a-line)}
 .admin-layout .rp-goal-form input{height:40px;border:1px solid #cfd9e8;border-radius:10px;padding:0 12px;font-size:14px;min-width:170px}
 .admin-layout .rp-save{height:40px;padding:0 18px;border:0;border-radius:10px;background:#1479c2;color:#fff;font:800 13px inherit;cursor:pointer}
 .admin-layout .rp-need{margin:4px 0 0;font-size:13.5px;color:#17283f}
+
+.admin-layout .rp-pick{display:grid;gap:8px;margin:14px 0}
+.admin-layout .rp-pick ul{list-style:none;margin:0;padding:0;border:1px solid #e1e8f2;border-radius:14px;overflow:hidden}
+.admin-layout .rp-pick li+li{border-top:1px solid #eef2f8}
+.admin-layout .rp-pick li button{width:100%;display:grid;gap:2px;text-align:left;padding:10px 14px;border:0;background:#fff;cursor:pointer;font:600 14px inherit;color:#0b2a4a}
+.admin-layout .rp-pick li button:hover{background:#f4f8fd}
+.admin-layout .rp-pick li span{font-weight:500;font-size:12px;color:#6b7a90}
+.admin-layout .rp-doc{margin-top:14px}
+.admin-layout .rp-doc-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;padding:16px 18px;border-bottom:1px solid #e8eef6}
+.admin-layout .rp-doc-head small{font:800 11px inherit;text-transform:uppercase;letter-spacing:.08em;color:#1479c2}
+.admin-layout .rp-doc-head h2{margin:2px 0;font:800 22px Manrope,Inter,sans-serif;color:#0b2a4a}
+.admin-layout .rp-doc-head p{margin:0;font-size:13px;color:#6b7a90}
+.admin-layout .rp-tbl tfoot td{font-weight:700;background:#f4f8fd;border-top:2px solid #0b2a4a}
+.admin-layout .rp-struck td{text-decoration:line-through;color:#98a4b5}
