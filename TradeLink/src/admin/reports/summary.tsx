@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Target, Pencil, AlertTriangle, Banknote, Check, Copy, FileQuestion, Mail, MessageCircle, Package, ShoppingCart, Sparkles, UserPlus } from "lucide-react";
+import { Download, ImageIcon, Target, Pencil, AlertTriangle, Banknote, Check, Copy, FileQuestion, Mail, MessageCircle, Package, ShoppingCart, Sparkles, UserPlus } from "lucide-react";
 import { fmtMoney, fmtN, iso, num, pct, rangeFor, useRpc, type Range } from "./api";
 import { Cards, Err, Spin, type Card } from "./parts";
+import { shareImage, summaryPDF, type CardData } from "./shareCard";
 
 type Ctx = { r: Range; args: { p_from: string; p_to: string }; go: (t: string) => void };
 type Tone = "good" | "bad" | "info";
@@ -51,6 +52,10 @@ export function Summary({ c, updated }: { c: Ctx; updated: string }) {
     { icon: <Package />, label: "Out-of-stock products", n: num(o.products_out), tab: "inventory" },
     { icon: <AlertTriangle />, label: "Suppliers to verify", n: num(o.suppliers_pending), tab: "suppliers" },
   ];
+  const [busy, setBusy] = useState("");
+  const dl = (v: { cur?: number; prev?: number }) => { const p = pct(num(v.cur), num(v.prev)); return `${p >= 0 ? "+" : "-"}${Math.abs(p)}% vs before`; };
+  const card: CardData = { title: "Business summary", period: c.r.label, stamp: updated, lines: lines.map(l => l.text), kpis: cards.map(k => ({ label: k.label, value: k.value, delta: dl(k) })) };
+  const make = async (kind: "img" | "pdf") => { setBusy(kind); try { if (kind === "img") await shareImage(card); else await summaryPDF(card); } catch { /* cancelled or blocked */ } finally { setBusy(""); } };
   const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard blocked */ } };
   const enc = encodeURIComponent(text);
 
@@ -61,6 +66,8 @@ export function Summary({ c, updated }: { c: Ctx; updated: string }) {
       <section className="ix-panel wide rp-sum">
         <header><div><Sparkles /><span><b>Highlights</b><small>{c.r.label} · written from your live records</small></span></div>
           <div className="rp-share rp-noprint">
+            <button type="button" onClick={() => make("img")} disabled={!!busy}><ImageIcon />{busy === "img" ? "Preparing…" : "Image"}</button>
+            <button type="button" onClick={() => make("pdf")} disabled={!!busy}><Download />{busy === "pdf" ? "Preparing…" : "PDF"}</button>
             <button type="button" onClick={copy}>{copied ? <Check /> : <Copy />}{copied ? "Copied" : "Copy"}</button>
             <a href={`https://wa.me/?text=${enc}`} target="_blank" rel="noopener noreferrer"><MessageCircle />WhatsApp</a>
             <a href={`mailto:?subject=${encodeURIComponent("Ashawa Online report · " + c.r.label)}&body=${enc}`}><Mail />Email</a>
