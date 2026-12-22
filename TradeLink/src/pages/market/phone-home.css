@@ -67,7 +67,7 @@
   html body .public-site .tl-head .tl-search form .go{background:none!important;color:#0b1f3a!important;border:0;box-shadow:none}
   html body .public-site .tl-head .tl-search form .go svg{width:20px;height:20px}
   /* hero card is compact like the design */
-  html body .public-site .ad-stage,html body .public-site .ad-grid.side .ad-stage{min-height:0;height:260px}
+  html body .public-site .ad-stage,html body .public-site .ad-grid.side .ad-stage{min-height:0;height:340px}
   html body .public-site .ad-copy{padding:0 16px;gap:4px;max-width:62%;justify-content:center;height:100%;box-sizing:border-box}
   html body .public-site .ad-price em,html body .public-site .ad-name{display:none}
   html body .public-site .tl-head .tl-scope{background:none;border:0;box-shadow:none;padding:0}
@@ -81,6 +81,11 @@
   html body .public-site .ad-arrow{display:none}
   html body .public-site .ad-dots{bottom:10px}
   html body .public-site .cp-line{justify-content:flex-start;gap:14px}
+  /* categories: icons only, bigger and crisper */
+  html body .public-site .cp-pill .nm{display:none}
+  html body .public-site .cp-pill{flex:0 0 64px;max-width:none}
+  html body .public-site .cp-pill .ic{width:64px;height:64px;box-shadow:0 2px 12px rgba(11,58,99,.14),0 0 0 1px #dfe7f1}
+  html body .public-site .cp-pill .ic svg{width:32px;height:32px;stroke-width:2.1}
 
   /* these beat the older product-grid rules, which use !important */
   html body .public-site .tl-prods.rail,html body .public-site #offers .tl-prods{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:0!important;padding:0!important;overflow:visible!important}
