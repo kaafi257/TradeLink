@@ -12,6 +12,7 @@ import { Summary } from "../reports/summary";
 import { Profit } from "../reports/profit";
 import { Statements } from "../reports/statement";
 import { Compare } from "../reports/compare";
+import { SavedViews } from "../reports/views";
 import "../reports/reports.css";
 
 type Tab = { key: string; label: string; icon: ReactNode; soon?: boolean };
@@ -321,6 +322,7 @@ export default function Reports() {
         <div className="rp-hero-top">
           <div><small className="rp-eyebrow">Analytics</small><h1>Reports &amp; Analytics</h1><p>{r.label} · updated {updated}</p></div>
           <div className="rp-tools rp-noprint">
+            <SavedViews tab={tab} tabLabel={cur.label} preset={preset} cf={cf} ct={ct} onApply={v => { if (TABS.some(t => t.key === v.tab)) setTab(v.tab); setPreset(v.preset); setCf(v.cf); setCt(v.ct); }} />
             <button type="button" onClick={() => setNonce(n => n + 1)} title="Reload the numbers"><RefreshCw />Refresh</button>
             <button type="button" onClick={() => window.print()} title="Print or save as PDF"><Printer />Print / PDF</button>
           </div>
