@@ -72,8 +72,8 @@ export function BrowseCategories({ items, onPick, loading = false }: { loading?:
       <div className="lp-wrap" id="categories">
         <div className="cp-line" aria-label="Categories">
           {items.map(({ ind }) => (
-            <button key={ind.id} className="cp-pill" style={tone(ind.name)} onClick={() => onPick(ind)}>
-              <span className="ic"><IconFor name={ind.icon} size={20} /></span>{ind.name}
+            <button key={ind.id} className="cp-pill" style={tone(ind.name)} aria-label={ind.name} title={ind.name} onClick={() => onPick(ind)}>
+              <span className="ic"><IconFor name={ind.icon} size={20} /></span><span className="nm">{ind.name}</span>
             </button>
           ))}
         </div>
