@@ -123,7 +123,7 @@
 /* ---------- Colour plan: navy = structure, brand blue = tappable, gold = the one highlight ---------- */
 @media(max-width:760px){
   /* categories: blue icons on a light blue circle */
-  html body .public-site .cp-pill .ic{background:#eaf3fb!important;color:#1479c2!important;box-shadow:0 0 0 1px #d3e5f5}
+  html body .public-site .cp-pill .ic{background:#eaf3fb!important;color:#111418!important;box-shadow:0 0 0 1px #d3e5f5}
   /* hero: gold call-to-action */
   html body .public-site .ad-cta{background:#e8a71c!important;color:#1a1200!important;border-color:#e8a71c!important;box-shadow:0 6px 16px -6px rgba(232,167,28,.7)}
   html body .public-site .ad-cta svg{color:#1a1200!important}
