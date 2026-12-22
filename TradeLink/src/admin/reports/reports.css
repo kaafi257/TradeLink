@@ -300,3 +300,8 @@ html[data-theme=dark] .admin-layout .rp-table{border-color:var(--a-line)}
 .admin-layout .rp-lead li>b{font-size:16px;color:#0b2a4a;min-width:34px;text-align:right}
 
 .admin-layout .ix-kpi.rp-on{outline:2px solid #1479c2;outline-offset:-2px;background:#f2f8fe}
+
+.admin-layout .rp-yoy{margin:0 0 6px;font-size:14px;color:#17283f}
+.admin-layout .rp-yoy em{font-style:normal;font-weight:800}.admin-layout .rp-yoy em.up{color:#0c7a4c}.admin-layout .rp-yoy em.down{color:#b42318}
+.admin-layout .rp-yoy-key{margin:0 0 4px}
+.admin-layout .rp-yoy-key{display:flex;align-items:center;gap:6px;font-size:12px;color:#586577}
