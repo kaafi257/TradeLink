@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { Trophy, GitCompare, ScrollText, PiggyBank, Printer, RefreshCw, Sparkles, Activity, Banknote, Boxes, Building2, ClipboardList, FileQuestion, LayoutDashboard, Package, ShieldCheck, ShoppingCart, Store, Truck, UserPlus, Users, Wallet, Receipt, Percent, Undo2, Hourglass } from "lucide-react";
+import { UsersRound, Trophy, GitCompare, ScrollText, PiggyBank, Printer, RefreshCw, Sparkles, Activity, Banknote, Boxes, Building2, ClipboardList, FileQuestion, LayoutDashboard, Package, ShieldCheck, ShoppingCart, Store, Truck, UserPlus, Users, Wallet, Receipt, Percent, Undo2, Hourglass } from "lucide-react";
 import { fmtDate, fmtDateTime, fmtMoney, fmtN, iso, num, rangeFor, TZ, useRpc, type Preset, type Range } from "../reports/api";
 import { Donut, HBars, LineChart, PALETTE } from "../reports/charts";
 import { Badge, Box, Cards, DataTable, DateBar, Err, Note, Select, Spin, type Card } from "../reports/parts";
@@ -14,6 +14,7 @@ import { Statements } from "../reports/statement";
 import { Compare } from "../reports/compare";
 import { SavedViews } from "../reports/views";
 import { Team } from "../reports/team";
+import { Groups } from "../reports/groups";
 import "../reports/reports.css";
 
 type Tab = { key: string; label: string; icon: ReactNode; soon?: boolean };
@@ -21,6 +22,7 @@ const TABS: Tab[] = [
   { key: "summary", label: "Summary", icon: <Sparkles /> },
   { key: "overview", label: "Overview", icon: <LayoutDashboard /> },
   { key: "customers", label: "Customers", icon: <Users /> },
+  { key: "groups", label: "Customer groups", icon: <UsersRound /> },
   { key: "suppliers", label: "Suppliers", icon: <Building2 /> },
   { key: "products", label: "Products", icon: <Package /> },
   { key: "orders", label: "Orders", icon: <ShoppingCart /> },
@@ -316,7 +318,7 @@ export default function Reports() {
     if (l < bar.scrollLeft) bar.scrollTo({ left: Math.max(0, l), behavior: "smooth" });
     else if (r > bar.scrollLeft + bar.clientWidth) bar.scrollTo({ left: r - bar.clientWidth, behavior: "smooth" });
   }, [tab]);
-  const body = cur.soon ? <Soon t={cur} /> : tab === "summary" ? <Summary c={c} updated={updated} /> : tab === "profit" ? <Profit c={c} /> : tab === "statements" ? <Statements c={c} /> : tab === "compare" ? <Compare /> : tab === "team" ? <Team c={c} /> : tab === "overview" ? <Overview c={c} /> : tab === "customers" ? <Customers c={c} /> : tab === "suppliers" ? <Suppliers c={c} /> : tab === "products" ? <Products c={c} /> : tab === "couriers" ? <Couriers c={c} /> : tab === "audit" ? <Audit c={c} /> : tab === "market" ? <Market c={c} /> : tab === "orders" ? <Orders c={c} /> : tab === "inquiries" ? <Inquiries c={c} /> : tab === "inventory" ? <Inventory c={c} /> : <Financial c={c} />;
+  const body = cur.soon ? <Soon t={cur} /> : tab === "summary" ? <Summary c={c} updated={updated} /> : tab === "profit" ? <Profit c={c} /> : tab === "statements" ? <Statements c={c} /> : tab === "compare" ? <Compare /> : tab === "team" ? <Team c={c} /> : tab === "groups" ? <Groups c={c} /> : tab === "overview" ? <Overview c={c} /> : tab === "customers" ? <Customers c={c} /> : tab === "suppliers" ? <Suppliers c={c} /> : tab === "products" ? <Products c={c} /> : tab === "couriers" ? <Couriers c={c} /> : tab === "audit" ? <Audit c={c} /> : tab === "market" ? <Market c={c} /> : tab === "orders" ? <Orders c={c} /> : tab === "inquiries" ? <Inquiries c={c} /> : tab === "inventory" ? <Inventory c={c} /> : <Financial c={c} />;
   return (
     <div className="rp-printroot">
       <div className="rp-printhead"><b>Ashawa Online</b><span>Business report · {cur.label} · {r.label}</span><small>Generated {updated}</small></div>
@@ -328,7 +330,7 @@ export default function Reports() {
             <button type="button" onClick={() => setNonce(n => n + 1)} title="Reload the numbers"><RefreshCw />Refresh</button>
             <button type="button" onClick={() => window.print()} title="Print or save as PDF"><Printer />Print / PDF</button>
           </div>
-          {!cur.soon && tab !== "compare" && <DateBar preset={preset} setPreset={setPreset} cf={cf} ct={ct} setCf={setCf} setCt={setCt} label={r.label} />}
+          {!cur.soon && tab !== "compare" && tab !== "groups" && <DateBar preset={preset} setPreset={setPreset} cf={cf} ct={ct} setCf={setCf} setCt={setCt} label={r.label} />}
         </div>
       <div className="rp-tabs rp-noprint" role="tablist" ref={tabsRef}><i className="rp-tab-pill" aria-hidden="true" />{TABS.map(t => <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? "on" : ""} onClick={() => setTab(t.key)}>{t.icon}<span>{t.label}</span></button>)}</div>
       </header>
