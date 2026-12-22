@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { UsersRound, Trophy, GitCompare, ScrollText, PiggyBank, Printer, RefreshCw, Sparkles, Activity, Banknote, Boxes, Building2, ClipboardList, FileQuestion, LayoutDashboard, Package, ShieldCheck, ShoppingCart, Store, Truck, UserPlus, Users, Wallet, Receipt, Percent, Undo2, Hourglass } from "lucide-react";
+import { Globe, UsersRound, Trophy, GitCompare, ScrollText, PiggyBank, Printer, RefreshCw, Sparkles, Activity, Banknote, Boxes, Building2, ClipboardList, FileQuestion, LayoutDashboard, Package, ShieldCheck, ShoppingCart, Store, Truck, UserPlus, Users, Wallet, Receipt, Percent, Undo2, Hourglass } from "lucide-react";
 import { fmtDate, fmtDateTime, fmtMoney, fmtN, iso, num, rangeFor, TZ, useRpc, type Preset, type Range } from "../reports/api";
 import { Donut, HBars, LineChart, PALETTE } from "../reports/charts";
 import { Badge, Box, Cards, DataTable, DateBar, Err, Note, Select, Spin, type Card } from "../reports/parts";
@@ -16,6 +16,7 @@ import { SavedViews } from "../reports/views";
 import { Team } from "../reports/team";
 import { Groups } from "../reports/groups";
 import { WhatChanged } from "../reports/whatChanged";
+import { RLANGS, periodLabel, setRL, tr, useRL } from "../reports/lang";
 import "../reports/reports.css";
 
 type Tab = { key: string; label: string; icon: ReactNode; soon?: boolean };
@@ -308,6 +309,7 @@ export default function Reports() {
   const c: Ctx = { r, args, go: setTab };
   const cur = TABS.find(t => t.key === tab)!;
   const tabsRef = useRef<HTMLDivElement>(null);
+  const rl = useRL();
   const [nonce, setNonce] = useState(0);
   const updated = useMemo(() => new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }), [nonce]); // eslint-disable-line react-hooks/exhaustive-deps
   // The highlight glides to the chosen tab; on phones the tab bar scrolls to keep it in view.
@@ -322,11 +324,12 @@ export default function Reports() {
   const body = cur.soon ? <Soon t={cur} /> : tab === "summary" ? <Summary c={c} updated={updated} /> : tab === "profit" ? <Profit c={c} /> : tab === "statements" ? <Statements c={c} /> : tab === "compare" ? <Compare /> : tab === "team" ? <Team c={c} /> : tab === "groups" ? <Groups c={c} /> : tab === "overview" ? <Overview c={c} /> : tab === "customers" ? <Customers c={c} /> : tab === "suppliers" ? <Suppliers c={c} /> : tab === "products" ? <Products c={c} /> : tab === "couriers" ? <Couriers c={c} /> : tab === "audit" ? <Audit c={c} /> : tab === "market" ? <Market c={c} /> : tab === "orders" ? <Orders c={c} /> : tab === "inquiries" ? <Inquiries c={c} /> : tab === "inventory" ? <Inventory c={c} /> : <Financial c={c} />;
   return (
     <div className="rp-printroot">
-      <div className="rp-printhead"><b>Ashawa Online</b><span>Business report · {cur.label} · {r.label}</span><small>Generated {updated}</small></div>
+      <div className="rp-printhead"><b>Ashawa Online</b><span>{tr("report", rl)} · {cur.label} · {periodLabel(r.label, rl)}</span><small>{tr("generated", rl)} {updated}</small></div>
       <header className="rp-hero">
         <div className="rp-hero-top">
           <div><small className="rp-eyebrow">Analytics</small><h1>Reports &amp; Analytics</h1><p>{r.label} · updated {updated}</p></div>
           <div className="rp-tools rp-noprint">
+            <label className="rp-langpick" title={tr("language", rl)}><Globe /><select value={rl} onChange={e => setRL(e.target.value as "en" | "so" | "am")} aria-label={tr("language", rl)}>{RLANGS.map(x => <option key={x.code} value={x.code}>{x.label}</option>)}</select></label>
             <SavedViews tab={tab} tabLabel={cur.label} preset={preset} cf={cf} ct={ct} onApply={v => { if (TABS.some(t => t.key === v.tab)) setTab(v.tab); setPreset(v.preset); setCf(v.cf); setCt(v.ct); }} />
             <button type="button" onClick={() => setNonce(n => n + 1)} title="Reload the numbers"><RefreshCw />Refresh</button>
             <button type="button" onClick={() => window.print()} title="Print or save as PDF"><Printer />Print / PDF</button>
