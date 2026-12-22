@@ -37,6 +37,7 @@ export function Summary({ c, updated }: { c: Ctx; updated: string }) {
   const tp = useRpc<{ name: string; qty: number; revenue: number }[]>("report_top_products", { ...c.args, p_limit: 3 });
   const os = useRpc<Record<string, any>>("report_order_summary", c.args);
   const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState("");
   const l = useRL(), period = periodLabel(c.r.label, l);
   const pending = num(os.data?.pending);
   const lines = useMemo(() => (o ? highlights(o, tp.data || [], pending, l) : []), [o, tp.data, pending, l]);
@@ -55,7 +56,6 @@ export function Summary({ c, updated }: { c: Ctx; updated: string }) {
     { icon: <Package />, label: tr("outOfStock", l), n: num(o.products_out), tab: "inventory" },
     { icon: <AlertTriangle />, label: tr("suppliersVerify", l), n: num(o.suppliers_pending), tab: "suppliers" },
   ];
-  const [busy, setBusy] = useState("");
   const dl = (v: { cur?: number; prev?: number }) => { const p = pct(num(v.cur), num(v.prev)); return `${p >= 0 ? "+" : "-"}${Math.abs(p)}% ${tr("vsBefore", l)}`; };
   const card: CardData = { title: tr("summary", l), period, stamp: updated, words: { highlights: tr("highlights", l), generated: tr("generated", l) }, lang: l, lines: lines.map(l => l.text), kpis: cards.map(k => ({ label: k.label, value: k.value, delta: dl(k) })) };
   const make = async (kind: "img" | "pdf") => { setBusy(kind); try { if (kind === "img") await shareImage(card); else await summaryPDF(card); } catch { /* cancelled or blocked */ } finally { setBusy(""); } };
