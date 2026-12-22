@@ -541,8 +541,8 @@ html .public-site .lp-pc button::after{content:"";position:absolute;inset:-12px 
 /* Product popup on phones (500 px and under, and larger phones held upright): picture on top, details below it, quantity next to the buttons */
 @media(max-width:500px),(max-width:900px) and (orientation:portrait){
   html body .mk-layer .mk-dialog{grid-template-columns:minmax(0,1fr)}
-  html body .mk-layer .mk-dmedia,html body .mk-layer .mk-dmedia.gal{aspect-ratio:auto;height:clamp(190px,30dvh,280px);max-height:none;min-height:0}
-  html body .mk-layer .mk-dmedia img{object-fit:contain;background:#fff}
+  html body .mk-layer .mk-dmedia,html body .mk-layer .mk-dmedia.gal{aspect-ratio:auto;height:clamp(220px,34dvh,320px);max-height:none;min-height:0}
+  html body .mk-layer .mk-dmedia img{object-fit:cover;object-position:center 30%;background:#fff}
   html body .mk-layer .mk-dbody{display:flex;flex-direction:column;gap:6px;padding:12px 14px}
   html body .mk-layer .mk-dbody>*{order:10}
   html body .mk-layer .mk-titlerow{order:1}
