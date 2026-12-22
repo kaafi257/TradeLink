@@ -15,6 +15,7 @@ import { Compare } from "../reports/compare";
 import { SavedViews } from "../reports/views";
 import { Team } from "../reports/team";
 import { Groups } from "../reports/groups";
+import { WhatChanged } from "../reports/whatChanged";
 import "../reports/reports.css";
 
 type Tab = { key: string; label: string; icon: ReactNode; soon?: boolean };
@@ -334,6 +335,7 @@ export default function Reports() {
         </div>
       <div className="rp-tabs rp-noprint" role="tablist" ref={tabsRef}><i className="rp-tab-pill" aria-hidden="true" />{TABS.map(t => <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? "on" : ""} onClick={() => setTab(t.key)}>{t.icon}<span>{t.label}</span></button>)}</div>
       </header>
+      <WhatChanged key={"w" + nonce} tab={tab} args={args} r={r} />
       <div key={tab + nonce} className="rp-body">{body}</div>
     </div>
   );
