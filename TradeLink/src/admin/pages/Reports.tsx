@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { GitCompare, ScrollText, PiggyBank, Printer, RefreshCw, Sparkles, Activity, Banknote, Boxes, Building2, ClipboardList, FileQuestion, LayoutDashboard, Package, ShieldCheck, ShoppingCart, Store, Truck, UserPlus, Users, Wallet, Receipt, Percent, Undo2, Hourglass } from "lucide-react";
+import { Trophy, GitCompare, ScrollText, PiggyBank, Printer, RefreshCw, Sparkles, Activity, Banknote, Boxes, Building2, ClipboardList, FileQuestion, LayoutDashboard, Package, ShieldCheck, ShoppingCart, Store, Truck, UserPlus, Users, Wallet, Receipt, Percent, Undo2, Hourglass } from "lucide-react";
 import { fmtDate, fmtDateTime, fmtMoney, fmtN, iso, num, rangeFor, TZ, useRpc, type Preset, type Range } from "../reports/api";
 import { Donut, HBars, LineChart, PALETTE } from "../reports/charts";
 import { Badge, Box, Cards, DataTable, DateBar, Err, Note, Select, Spin, type Card } from "../reports/parts";
@@ -13,6 +13,7 @@ import { Profit } from "../reports/profit";
 import { Statements } from "../reports/statement";
 import { Compare } from "../reports/compare";
 import { SavedViews } from "../reports/views";
+import { Team } from "../reports/team";
 import "../reports/reports.css";
 
 type Tab = { key: string; label: string; icon: ReactNode; soon?: boolean };
@@ -30,6 +31,7 @@ const TABS: Tab[] = [
   { key: "compare", label: "Compare", icon: <GitCompare /> },
   { key: "statements", label: "Statements", icon: <ScrollText /> },
   { key: "couriers", label: "Couriers", icon: <Truck /> },
+  { key: "team", label: "Team goals", icon: <Trophy /> },
   { key: "audit", label: "User Activity", icon: <ShieldCheck /> },
   { key: "market", label: "Marketplace", icon: <Store /> },
 ];
@@ -314,7 +316,7 @@ export default function Reports() {
     if (l < bar.scrollLeft) bar.scrollTo({ left: Math.max(0, l), behavior: "smooth" });
     else if (r > bar.scrollLeft + bar.clientWidth) bar.scrollTo({ left: r - bar.clientWidth, behavior: "smooth" });
   }, [tab]);
-  const body = cur.soon ? <Soon t={cur} /> : tab === "summary" ? <Summary c={c} updated={updated} /> : tab === "profit" ? <Profit c={c} /> : tab === "statements" ? <Statements c={c} /> : tab === "compare" ? <Compare /> : tab === "overview" ? <Overview c={c} /> : tab === "customers" ? <Customers c={c} /> : tab === "suppliers" ? <Suppliers c={c} /> : tab === "products" ? <Products c={c} /> : tab === "couriers" ? <Couriers c={c} /> : tab === "audit" ? <Audit c={c} /> : tab === "market" ? <Market c={c} /> : tab === "orders" ? <Orders c={c} /> : tab === "inquiries" ? <Inquiries c={c} /> : tab === "inventory" ? <Inventory c={c} /> : <Financial c={c} />;
+  const body = cur.soon ? <Soon t={cur} /> : tab === "summary" ? <Summary c={c} updated={updated} /> : tab === "profit" ? <Profit c={c} /> : tab === "statements" ? <Statements c={c} /> : tab === "compare" ? <Compare /> : tab === "team" ? <Team c={c} /> : tab === "overview" ? <Overview c={c} /> : tab === "customers" ? <Customers c={c} /> : tab === "suppliers" ? <Suppliers c={c} /> : tab === "products" ? <Products c={c} /> : tab === "couriers" ? <Couriers c={c} /> : tab === "audit" ? <Audit c={c} /> : tab === "market" ? <Market c={c} /> : tab === "orders" ? <Orders c={c} /> : tab === "inquiries" ? <Inquiries c={c} /> : tab === "inventory" ? <Inventory c={c} /> : <Financial c={c} />;
   return (
     <div className="rp-printroot">
       <div className="rp-printhead"><b>Ashawa Online</b><span>Business report · {cur.label} · {r.label}</span><small>Generated {updated}</small></div>
