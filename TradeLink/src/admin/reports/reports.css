@@ -254,3 +254,16 @@ html[data-theme=dark] .admin-layout .rp-table{border-color:var(--a-line)}
 .admin-layout .rp-doc-head p{margin:0;font-size:13px;color:#6b7a90}
 .admin-layout .rp-tbl tfoot td{font-weight:700;background:#f4f8fd;border-top:2px solid #0b2a4a}
 .admin-layout .rp-struck td{text-decoration:line-through;color:#98a4b5}
+
+.admin-layout .rp-cmp-top{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin:12px 0}
+.admin-layout .rp-cmp-pick{display:grid;gap:6px;min-width:200px;flex:1}
+.admin-layout .rp-cmp-pick>b{font-size:12px;color:#586577;text-transform:uppercase;letter-spacing:.06em}
+.admin-layout .rp-swap{width:40px;height:40px;border-radius:50%;border:1px solid #d6e0ee;background:#fff;color:#0b2a4a;display:grid;place-items:center;cursor:pointer}
+.admin-layout .rp-swap svg{width:17px;height:17px}
+.admin-layout .rp-cmp-lbl{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 10px;font-size:12.5px;color:#6b7a90}
+.admin-layout .rp-pair{display:grid;gap:3px;margin-top:6px;max-width:240px}
+.admin-layout .rp-pair i{display:block;height:6px;border-radius:3px;background:#1479c2}
+.admin-layout .rp-pair i.b{background:#b9c8dd}
+.admin-layout .rp-chg{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px;color:#586577}
+.admin-layout .rp-chg svg{width:15px;height:15px}
+.admin-layout .rp-chg.up{color:#0c7a4c}.admin-layout .rp-chg.down{color:#b42318}
