@@ -632,3 +632,20 @@ html .public-site .lp-slide[data-fit="whole"][data-size="custom"] img{height:aut
   html body .public-site.has-cart{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
   html body .public-site.has-cart .fab-stack{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
+
+/* ---------- Product popup: other photos in a strip at the side, details in closed sections that open downward ---------- */
+html body .mk-layer .mk-dmedia .tl-gal.multi{grid-template-rows:none;grid-template-columns:auto minmax(0,1fr)}
+html body .mk-layer .mk-dmedia .tl-gal.multi .thumbs{order:-1;flex-direction:column;overflow-x:hidden;overflow-y:auto;padding:6px;gap:6px}
+html body .mk-layer .mk-dmedia .tl-gal.multi .thumbs button{width:46px;height:46px}
+html body .mk-layer .mk-accs{order:11;display:flex;flex-direction:column;border-top:1px solid #e8edf2;margin-top:4px}
+html body .mk-layer .mk-acc{border-bottom:1px solid #e8edf2}
+html body .mk-layer .mk-acc-h{display:flex;width:100%;min-height:46px;align-items:center;justify-content:space-between;gap:10px;padding:0 2px;border:0;background:none;font:700 14px 'Public Sans',system-ui,sans-serif;color:inherit;cursor:pointer;text-align:left}
+html body .mk-layer .mk-acc-h svg{flex:none;color:#6a7788;transition:transform .2s}
+html body .mk-layer .mk-acc.open .mk-acc-h{color:#1479c2}
+html body .mk-layer .mk-acc.open .mk-acc-h svg{transform:rotate(180deg);color:#1479c2}
+html body .mk-layer .mk-acc-b{padding:0 2px 12px;animation:mk-drop .22s ease both}
+html body .mk-layer .mk-acc-b .mk-desc{margin:0}
+@keyframes mk-drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html body .mk-layer .mk-acc-b{animation:none}}
+/* The popup keeps one size; opening a section scrolls inside it instead of growing it */
+html body .mk-layer .mk-dialog{height:min(660px,calc(100dvh - 24px))}
