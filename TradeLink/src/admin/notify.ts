@@ -26,6 +26,8 @@ export const KINDS: Record<string, { Icon: LucideIcon; tone: "blue" | "green" | 
   payout: { Icon: Banknote, tone: "green", label: "Money" },
   driver_payout: { Icon: Banknote, tone: "green", label: "Money" },
   review_new: { Icon: Star, tone: "amber", label: "Reviews" },
+  report_digest: { Icon: ClipboardList, tone: "blue", label: "Reports" },
+  report_alert: { Icon: TriangleAlert, tone: "amber", label: "Reports" },
   low_stock: { Icon: TriangleAlert, tone: "amber", label: "Stock" },
   report_new: { Icon: MessageSquareText, tone: "blue", label: "Team" },
   support: { Icon: MessageSquareText, tone: "blue", label: "Support" },
