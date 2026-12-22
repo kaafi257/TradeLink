@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { AlertTriangle, Banknote, Check, Copy, FileQuestion, Mail, MessageCircle, Package, ShoppingCart, Sparkles, UserPlus } from "lucide-react";
-import { fmtMoney, fmtN, num, pct, useRpc, type Range } from "./api";
+import { Target, Pencil, AlertTriangle, Banknote, Check, Copy, FileQuestion, Mail, MessageCircle, Package, ShoppingCart, Sparkles, UserPlus } from "lucide-react";
+import { fmtMoney, fmtN, iso, num, pct, rangeFor, useRpc, type Range } from "./api";
 import { Cards, Err, Spin, type Card } from "./parts";
 
 type Ctx = { r: Range; args: { p_from: string; p_to: string }; go: (t: string) => void };
@@ -57,6 +57,7 @@ export function Summary({ c, updated }: { c: Ctx; updated: string }) {
   return (
     <>
       <Cards cards={cards} />
+      <Targets />
       <section className="ix-panel wide rp-sum">
         <header><div><Sparkles /><span><b>Highlights</b><small>{c.r.label} · written from your live records</small></span></div>
           <div className="rp-share rp-noprint">
@@ -73,5 +74,53 @@ export function Summary({ c, updated }: { c: Ctx; updated: string }) {
           <button key={a.tab} type="button" className={a.n ? "warn" : "ok"} onClick={() => c.go(a.tab)}>{a.icon}<b>{fmtN(a.n)}</b><span>{a.label}</span></button>))}</div></div>
       </section>
     </>
+  );
+}
+
+/* ---------- Monthly targets: kept on this device, measured against the current calendar month ---------- */
+type Goals = { revenue: number; orders: number };
+const KEY = "ash-report-targets";
+const loadGoals = (): Goals => { try { const g = JSON.parse(localStorage.getItem(KEY) || "{}"); return { revenue: num(g.revenue), orders: num(g.orders) }; } catch { return { revenue: 0, orders: 0 }; } };
+
+function Bar({ label, value, goal, money, projected }: { label: string; value: number; goal: number; money?: boolean; projected: number }) {
+  const f = money ? fmtMoney : fmtN, p = goal > 0 ? Math.min(100, Math.round((value / goal) * 100)) : 0, hit = goal > 0 && value >= goal;
+  const onTrack = goal > 0 && projected >= goal;
+  return (
+    <div className="rp-goal">
+      <div className="rp-goal-top"><b>{label}</b><span>{f(value)} of {f(goal)}</span><em className={hit || onTrack ? "ok" : "warn"}>{hit ? "Target reached" : onTrack ? "On track" : "Behind"}</em></div>
+      <div className="rp-bar" role="progressbar" aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} aria-label={label}><i className={hit || onTrack ? "ok" : "warn"} style={{ width: `${p}%` }} /></div>
+      <small>{p}% done · on this pace the month ends near {f(Math.round(projected))}</small>
+    </div>
+  );
+}
+
+export function Targets() {
+  const mr = useMemo(() => rangeFor("month", "", ""), []);
+  const { data: o } = useRpc<Record<string, number>>("report_overview", { p_from: iso(mr.from), p_to: iso(mr.to) });
+  const [goals, setGoals] = useState<Goals>(loadGoals);
+  const [edit, setEdit] = useState(false);
+  const [draft, setDraft] = useState({ revenue: "", orders: "" });
+  const now = new Date(), day = now.getDate(), days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), left = days - day;
+  const rev = num(o?.revenue), ord = num(o?.orders_total);
+  const proj = (v: number) => (day > 0 ? (v / day) * days : v);
+  const save = () => { const g = { revenue: Math.max(0, num(draft.revenue)), orders: Math.max(0, num(draft.orders)) }; try { localStorage.setItem(KEY, JSON.stringify(g)); } catch { /* storage blocked */ } setGoals(g); setEdit(false); };
+  const has = goals.revenue > 0 || goals.orders > 0;
+  const need = goals.revenue > rev && left > 0 ? Math.ceil((goals.revenue - rev) / left) : 0;
+  return (
+    <section className="ix-panel wide rp-noprint">
+      <header><div><Target /><span><b>Monthly targets</b><small>{now.toLocaleString([], { month: "long", year: "numeric" })} · {left} day{left === 1 ? "" : "s"} left · saved on this device</small></span></div>
+        <div className="rp-share"><button type="button" onClick={() => { setDraft({ revenue: goals.revenue ? String(goals.revenue) : "", orders: goals.orders ? String(goals.orders) : "" }); setEdit(e => !e); }}><Pencil />{has ? "Change" : "Set target"}</button></div></header>
+      <div className="ix-body">
+        {edit && <div className="rp-goal-form">
+          <label>Revenue target (ETB)<input inputMode="numeric" value={draft.revenue} onChange={e => setDraft(d => ({ ...d, revenue: e.target.value.replace(/[^\d]/g, "") }))} placeholder="e.g. 500000" /></label>
+          <label>Orders target<input inputMode="numeric" value={draft.orders} onChange={e => setDraft(d => ({ ...d, orders: e.target.value.replace(/[^\d]/g, "") }))} placeholder="e.g. 120" /></label>
+          <button type="button" className="rp-save" onClick={save}>Save target</button>
+        </div>}
+        {!has && !edit && <p className="rp-empty">No target yet. Set a monthly revenue and orders target to track your progress here.</p>}
+        {goals.revenue > 0 && <Bar label="Revenue" value={rev} goal={goals.revenue} money projected={proj(rev)} />}
+        {goals.orders > 0 && <Bar label="Orders" value={ord} goal={goals.orders} projected={proj(ord)} />}
+        {need > 0 && <p className="rp-need">To reach the revenue target you need about <b>{fmtMoney(need)}</b> a day for the rest of the month.</p>}
+      </div>
+    </section>
   );
 }
