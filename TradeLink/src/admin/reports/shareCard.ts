@@ -1,6 +1,6 @@
 import { fileName } from "./exporters";
 
-export type CardData = { title: string; period: string; stamp: string; kpis: { label: string; value: string; delta: string }[]; lines: string[] };
+export type CardData = { title: string; period: string; stamp: string; words: { highlights: string; generated: string }; lang: string; kpis: { label: string; value: string; delta: string }[]; lines: string[] };
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[] {
   const out: string[] = []; let line = "";
@@ -34,13 +34,13 @@ export async function summaryImage(d: CardData): Promise<Blob> {
     x.fillStyle = k.delta.startsWith("-") ? "#b42318" : "#0c7a4c"; x.font = `700 22px ${font}`; x.fillText(k.delta, cx + 20, cy + 142);
   });
   let y = 510;
-  x.fillStyle = "#0b2a4a"; x.font = `800 32px ${font}`; x.fillText("Highlights", P, y); y += 50;
+  x.fillStyle = "#0b2a4a"; x.font = `800 32px ${font}`; x.fillText(d.words.highlights, P, y); y += 50;
   x.font = `500 30px ${font}`;
   wrapped.forEach(w => {
     x.fillStyle = "#1479c2"; x.beginPath(); x.arc(P + 8, y - 10, 7, 0, 7); x.fill();
     x.fillStyle = "#17283f"; w.forEach(l => { x.fillText(l, P + 36, y); y += 42; }); y += 16;
   });
-  x.fillStyle = "#6b7a90"; x.font = `500 22px ${font}`; x.fillText(`Generated ${d.stamp}`, P, H - 44);
+  x.fillStyle = "#6b7a90"; x.font = `500 22px ${font}`; x.fillText(`${d.words.generated} ${d.stamp}`, P, H - 44);
   return await new Promise<Blob>((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error("Could not draw the picture."))), "image/png"));
 }
 
@@ -61,8 +61,8 @@ export async function summaryPDF(d: CardData) {
   doc.setFontSize(12); doc.text(`${d.title} · ${d.period}`, 40, 68);
   let y = 132; doc.setTextColor(11, 42, 74);
   d.kpis.forEach((k, i) => { const x = 40 + i * 134; doc.setFontSize(9); doc.setTextColor(88, 101, 119); doc.text(k.label.toUpperCase(), x, y); doc.setFontSize(14); doc.setTextColor(11, 42, 74); doc.text(k.value, x, y + 20); doc.setFontSize(9); doc.setTextColor(k.delta.startsWith("-") ? 180 : 12, k.delta.startsWith("-") ? 35 : 122, k.delta.startsWith("-") ? 24 : 76); doc.text(k.delta, x, y + 36); });
-  y += 76; doc.setFontSize(14); doc.setTextColor(11, 42, 74); doc.text("Highlights", 40, y); y += 22; doc.setFontSize(11); doc.setTextColor(23, 40, 63);
+  y += 76; doc.setFontSize(14); doc.setTextColor(11, 42, 74); doc.text(d.words.highlights, 40, y); y += 22; doc.setFontSize(11); doc.setTextColor(23, 40, 63);
   d.lines.forEach(l => { const parts = doc.splitTextToSize("•  " + l, 515) as string[]; parts.forEach(p => { doc.text(p, 40, y); y += 17; }); y += 6; });
-  doc.setFontSize(8); doc.setTextColor(107, 122, 144); doc.text(`Generated ${d.stamp}`, 40, 810);
+  doc.setFontSize(8); doc.setTextColor(107, 122, 144); doc.text(`${d.words.generated} ${d.stamp}`, 40, 810);
   doc.save(fileName("summary", "pdf"));
 }

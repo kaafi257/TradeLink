@@ -313,3 +313,8 @@ html[data-theme=dark] .admin-layout .rp-table{border-color:var(--a-line)}
 .admin-layout .rp-changed i svg{width:14px;height:14px}
 .admin-layout .rp-changed i em{font-style:normal;font-weight:500;opacity:.8}
 .admin-layout .rp-changed i.up{background:#e3f6ec;color:#0c7a4c}.admin-layout .rp-changed i.down{background:#fdecea;color:#b42318}
+
+.admin-layout .rp-langpick{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;border-radius:999px;border:1px solid #ffffff38;background:#ffffff1f;color:#fff}
+.admin-layout .rp-langpick svg{width:15px;height:15px}
+.admin-layout .rp-langpick select{background:transparent;border:0;color:#fff;font:700 12.5px inherit;cursor:pointer;outline:none}
+.admin-layout .rp-langpick select option{color:#0b2a4a}
