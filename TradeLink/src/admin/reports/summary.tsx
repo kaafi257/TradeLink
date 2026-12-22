@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Download, ImageIcon, Target, Pencil, AlertTriangle, Banknote, Check, Copy, FileQuestion, Mail, MessageCircle, Package, ShoppingCart, Sparkles, UserPlus } from "lucide-react";
 import { fmtMoney, fmtN, iso, num, pct, rangeFor, useRpc, type Range } from "./api";
 import { Cards, Err, Spin, type Card } from "./parts";
+import { YearOnYear } from "./yoy";
 import { shareImage, summaryPDF, type CardData } from "./shareCard";
 
 type Ctx = { r: Range; args: { p_from: string; p_to: string }; go: (t: string) => void };
@@ -63,6 +64,7 @@ export function Summary({ c, updated }: { c: Ctx; updated: string }) {
     <>
       <Cards cards={cards} />
       <Targets />
+      <YearOnYear />
       <section className="ix-panel wide rp-sum">
         <header><div><Sparkles /><span><b>Highlights</b><small>{c.r.label} · written from your live records</small></span></div>
           <div className="rp-share rp-noprint">
