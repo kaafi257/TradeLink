@@ -15,3 +15,14 @@ html:root .public-site.cust .hm-card{background:var(--c-card)}
 html:root .public-site.cust :is(.lp-btn.solid,.btn.green){background:var(--c-buttonBg);color:var(--c-buttonText)}
 html:root .public-site.cust :is(.tl-head .tl-search form,.tl-rfq input,.tl-rfq select,.tl-rfq textarea){background:var(--c-inputBg)}
 html:root .public-site.cust .tl-act{color:var(--c-icon)}
+
+/* Secondary text: pack size, price unit, brand and description lines */
+html:root .public-site.cust .tl-card.tl-card .moq:not(.biz),html:root .public-site.cust .tl-card .price .u,html:root .public-site.cust :is(.mk-brand,.mk-desc){color:var(--c-secondaryText)}
+/* Warning: "Few left" */
+html:root .public-site.cust .mk-stock.low{color:var(--c-warning)}
+html:root .public-site.cust .mk-stock-t.low{color:color-mix(in srgb,var(--c-warning) 62%,#000);background:color-mix(in srgb,var(--c-warning) 18%,#fff)}
+/* Error: "Sold out" and form errors */
+html:root .public-site.cust .mk-stock.out{color:var(--c-error)}
+html:root .public-site.cust .mk-stock-t.out{color:color-mix(in srgb,var(--c-error) 85%,#000);background:color-mix(in srgb,var(--c-error) 14%,#fff)}
+html:root .public-site.cust :is(.tl-rfq .err,.lp-t-right .err){color:var(--c-error)}
+html:root .public-site.cust .tl-rfq .err{background:color-mix(in srgb,var(--c-error) 10%,#fff)}
