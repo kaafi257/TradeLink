@@ -45,6 +45,7 @@ export function ProductGallery({ urls, name, fallback }: { urls: string[]; name:
       <div className={`tl-gal${n > 1 ? " multi" : ""}`}>
         <div className="stage" {...swipe}>
           <button className="main" aria-label={`Open photo ${at + 1} large`} onClick={() => setOpen(true)}>
+            <span key={`bg-${urls[at]}`} className="bg" aria-hidden="true" style={{ backgroundImage: `url("${urls[at]}")` }} />
             <img key={urls[at]} src={urls[at]} alt={`${name}${n > 1 ? `, photo ${at + 1} of ${n}` : ""}`} draggable={false} />
             <span className="zoom" aria-hidden="true"><Maximize2 size={15} /></span>
           </button>

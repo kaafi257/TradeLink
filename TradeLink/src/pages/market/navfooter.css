@@ -653,3 +653,8 @@ html body .mk-layer .mk-dialog{height:min(660px,calc(100dvh - 24px))}
 @media(max-width:500px),(max-width:900px) and (orientation:portrait){
   html body .mk-layer .mk-tabs{order:9}
 }
+
+/* Product popup photo: the whole photo is always shown, whatever its shape; spare room is filled with a soft blur of the same photo */
+html body .mk-layer .mk-dmedia .tl-gal .main{position:relative;overflow:hidden;background:var(--mk-soft,#f0f3f7)}
+html body .mk-layer .mk-dmedia .tl-gal .main .bg{position:absolute;inset:-28px;background-size:cover;background-position:center;filter:blur(24px) saturate(1.15);opacity:.6;pointer-events:none}
+html body .mk-layer .mk-dmedia .tl-gal .main img{position:relative;object-fit:contain;object-position:center;background:none}
