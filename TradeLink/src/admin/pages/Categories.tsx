@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { Edit3, EyeOff, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import { Edit3, EyeOff, ImagePlus, Plus, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { PageHeading } from "../../components/ui";
 import { INDUSTRY_ICONS, IconFor } from "../../lib/icons";
 import { errorText, requireSupabase, type Category, type Industry } from "../../lib/supabase";
 import { IMAGE_ACCEPT, checkImage, removeProductImage, uploadProductImage } from "../../lib/upload";
 import { useAdmin } from "../AdminData";
+import { useVariantPresets } from "../../lib/variantPresets";
+import { VariantPresetModal, type PresetScope } from "./VariantPresetModal";
 
 type ModalState = { kind: "industry"; editing: Industry | null } | { kind: "category"; editing: Category | null; industryId: string };
 
@@ -144,6 +146,8 @@ function CategoryModal({ editing, industryId, onClose }: { editing: Category | n
 export default function CategoriesPage() {
   const { industries, categories, products, can, search, notify, reload } = useAdmin();
   const [modal, setModal] = useState<ModalState | null>(null);
+  const [vpScope, setVpScope] = useState<PresetScope | null>(null);
+  const vp = useVariantPresets();
   const canEdit = can("catalogue.manage");
   const s = search.toLowerCase();
   const countFor = (catId: string) => products.filter(p => p.category_id === catId).length;
@@ -179,6 +183,7 @@ export default function CategoriesPage() {
                 {canEdit && (
                   <div className="industry-actions">
                     <button className="btn outline" onClick={() => setModal({ kind: "category", editing: null, industryId: ind.id })}><Plus size={15} /> Add category</button>
+                    <button className="icon-action" aria-label={`Sizes and colours for ${ind.name}`} title="Sizes & colours" onClick={() => setVpScope({ kind: "industry", id: ind.id, name: ind.name })}><SlidersHorizontal size={16} /></button>
                     <button className="icon-action" aria-label={`Edit ${ind.name}`} onClick={() => setModal({ kind: "industry", editing: ind })}><Edit3 size={16} /></button>
                     <button className="icon-action" aria-label={`Delete ${ind.name}`} onClick={() => void remove("industries", ind.id, ind.name)}><Trash2 size={16} /></button>
                   </div>
@@ -193,6 +198,7 @@ export default function CategoriesPage() {
                       <td data-label="Products">{countFor(c.id)}</td><td data-label="Order">{c.sort_order}</td>
                       <td data-label="Status"><span className={`status ${c.active ? "good" : "muted"}`}>{c.active ? "Visible" : "Hidden"}</span></td>
                       {canEdit && <td data-label="Action" data-actions>
+                        <button className="icon-action" aria-label={`Sizes and colours for ${c.name}`} title="Sizes & colours" onClick={() => setVpScope({ kind: "category", id: c.id, name: c.name, industryId: ind.id })}><SlidersHorizontal size={16} /></button>{" "}
                         <button className="icon-action" aria-label={`Edit ${c.name}`} onClick={() => setModal({ kind: "category", editing: c, industryId: ind.id })}><Edit3 size={16} /></button>{" "}
                         <button className="icon-action" aria-label={`Delete ${c.name}`} onClick={() => void remove("categories", c.id, c.name, c.image_url)}><Trash2 size={16} /></button>
                       </td>}
@@ -206,6 +212,7 @@ export default function CategoriesPage() {
           );
         })}
       </div>
+      {vpScope && <VariantPresetModal scope={vpScope} ready={vp.ready} row={vp.rows.find(r => (vpScope.kind === "category" ? r.categoryId : r.industryId) === vpScope.id)} onClose={() => setVpScope(null)} onSaved={() => void vp.reload()} />}
       {modal?.kind === "industry" && <IndustryModal editing={modal.editing} onClose={() => setModal(null)} />}
       {modal?.kind === "category" && <CategoryModal editing={modal.editing} industryId={modal.industryId} onClose={() => setModal(null)} />}
     </>

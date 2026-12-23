@@ -5,6 +5,7 @@ import { errorText, requireSupabase, type Product } from "../lib/supabase";
 import CategoryPicker, { sortCategories } from "../components/CategoryPicker";
 import { useAdmin } from "./AdminData";
 import { FashionFields, useFashionEditor } from "./FashionFields";
+import { resolvePreset, useVariantPresets } from "../lib/variantPresets";
 
 export function ProductModal({ editing, onClose }: { editing: Product | null; onClose: () => void }) {
   const { notify, reload, industries, categories } = useAdmin();
@@ -19,6 +20,10 @@ export function ProductModal({ editing, onClose }: { editing: Product | null; on
   const [removed, setRemoved] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const fashion = useFashionEditor(editing?.id ?? null, notify);
+  const vp = useVariantPresets();
+  const chosenCat = categories.find(c => c.id === catId);
+  const chosenInd = industries.find(i => i.id === (chosenCat?.industry_id ?? indId));
+  const preset = chosenCat || chosenInd ? resolvePreset(vp.rows, chosenInd, chosenCat) : undefined;
 
   useEffect(() => {
     if (!file) { setPreview(null); return; }
@@ -130,7 +135,7 @@ export function ProductModal({ editing, onClose }: { editing: Product | null; on
             <label>Brand<input name="brand" maxLength={60} defaultValue={editing?.brand || ""} placeholder="Optional" /></label>
             <label>Sale price (ETB)<input name="sale_price" type="number" min="0" step="0.01" defaultValue={editing?.sale_price ?? ""} /><small>Optional. Must be lower than the retail price; shows the retail price struck through.</small></label>
           </>}
-          <FashionFields ed={fashion} />
+          <FashionFields ed={fashion} preset={preset} catName={chosenCat?.name ?? chosenInd?.name} />
           <label className="full">Description<textarea name="description" rows={2} defaultValue={editing?.description || ""} /></label>
           <label className="checkbox-label full"><input name="active" type="checkbox" defaultChecked={editing?.active ?? true} /> Product is active and visible on public website</label>
           <button className="btn green full" type="submit" disabled={busy}>{busy ? (file ? "Uploading image…" : "Saving…") : editing ? "Save Changes" : "Add Product"} <ArrowRight /></button>
