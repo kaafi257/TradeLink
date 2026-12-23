@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { CheckCircle2, RotateCcw, TriangleAlert } from "lucide-react";
 import { callRpc, useAction } from "../suite";
 import { HEX, loadSiteSettings, startPreview, useSiteSettings } from "../../lib/siteSettings";
 import { COLOR_FIELDS, COLOR_GROUPS, COLOR_THEMES, defaultColors, sendColourPreview, type Colors } from "../../lib/siteColors";
+import { readabilityIssues } from "../../lib/colourContrast";
 import "./websiteColours.css";
 
 const HEX_ALL = (v: Colors) => COLOR_FIELDS.every(f => HEX.test(v[f.key] ?? ""));
@@ -36,7 +37,11 @@ export function ColoursTab({ owner }: { owner: boolean }) {
   const def = defaultColors();
   const after = () => { reload(); void loadSiteSettings(true); };
   const draft = () => run(async () => { await callRpc("save_site_draft", { p_key: "colors", p_value: vals }); after(); }, "Saved as a draft. Visitors do not see it.");
-  const publish = () => run(async () => { await callRpc("set_site_setting", { p_key: "colors", p_value: vals }); after(); setNote(""); }, "Published. Visitors now see these colours.");
+  const issues = readabilityIssues(vals);
+  const publish = () => {
+    if (issues.length && !window.confirm(`${issues.length} text colour${issues.length === 1 ? " is" : "s are"} hard to read (see Readability). Publish anyway?`)) return;
+    return run(async () => { await callRpc("set_site_setting", { p_key: "colors", p_value: vals }); after(); setNote(""); }, "Published. Visitors now see these colours.");
+  };
   const preview = () => { startPreview({ colors: vals }); window.open("/", "sl-shop-preview", "popup,width=480,height=860"); window.setTimeout(() => sendColourPreview(vals), 2500); };
   const restore = () => {
     if (!window.confirm("Restore the default Premium White colours for all visitors?")) return;
@@ -126,6 +131,21 @@ export function ColoursTab({ owner }: { owner: boolean }) {
             <div className="wc-ft" style={{ background: c("footer") }}>Footer</div>
           </div>
           <p className="su-muted">Open live shop shows your real shop in a separate window. Put it beside this page and it changes as you edit. Visitors never see it.</p>
+          <div className={`wc-read${issues.length ? " warn" : ""}`} role="status">
+            <h4>{issues.length ? <TriangleAlert size={16} aria-hidden="true" /> : <CheckCircle2 size={16} aria-hidden="true" />}Readability</h4>
+            {issues.length === 0
+              ? <p>All text is easy to read on its background.</p>
+              : <>
+                  <p>{issues.length} {issues.length === 1 ? "pair is" : "pairs are"} too close in colour. Visitors may struggle to read them.</p>
+                  <ul>{issues.map(i => (
+                    <li key={i.label}>
+                      <span className="wc-aa" style={{ color: i.fg, background: i.bg }} aria-hidden="true">Aa</span>
+                      <span className="wc-rl">{i.label}</span>
+                      <small>{i.ratio.toFixed(1)} : 1, needs {i.min}</small>
+                    </li>
+                  ))}</ul>
+                </>}
+          </div>
           {!valid && <p className="wd-bad">Use colour codes like #F7F8FA.</p>}
           <div className="wc-act">
             <button className="btn ghost" disabled={busy || !valid} onClick={preview}>Open live shop</button>

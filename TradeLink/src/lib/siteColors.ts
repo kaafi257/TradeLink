@@ -85,15 +85,15 @@ export const COLOR_THEMES: ColorTheme[] = [
   { id: "ocean", name: "Ocean", colors: {
     primary: "#0B3C5D", secondary: "#1D6FA3", accent: "#0EA5E9", background: "#F4F9FC", section: "#E6F1F8",
     topbar: "#0B3C5D", bottombar: "#0B3C5D", footer: "#0B3C5D", heading: "#0B2A40", body: "#0B2A40", secondaryText: "#4F6B80",
-    price: "#0B3C5D", buttonBg: "#0B3C5D", border: "#D5E4EE", badge: "#0EA5E9", icon: "#0B2A40" } },
+    price: "#0B3C5D", buttonBg: "#0B3C5D", border: "#D5E4EE", badge: "#0369A1", icon: "#0B2A40" } },
   { id: "forest", name: "Forest", colors: {
     primary: "#14532D", secondary: "#166534", accent: "#16A34A", background: "#F6FAF6", section: "#E8F3EA",
     topbar: "#14532D", bottombar: "#14532D", footer: "#14532D", heading: "#123524", body: "#123524", secondaryText: "#4B6B57",
-    price: "#14532D", buttonBg: "#14532D", border: "#DCEADF", badge: "#16A34A", icon: "#123524" } },
+    price: "#14532D", buttonBg: "#14532D", border: "#DCEADF", badge: "#15803D", icon: "#123524" } },
   { id: "sunset", name: "Sunset", colors: {
     primary: "#7C2D12", secondary: "#9A3412", accent: "#EA580C", background: "#FFF9F4", section: "#FDEEE0",
     topbar: "#7C2D12", bottombar: "#7C2D12", footer: "#7C2D12", heading: "#3B1D10", body: "#3B1D10", secondaryText: "#7A5A4A",
-    price: "#7C2D12", buttonBg: "#9A3412", border: "#F2DFD0", badge: "#EA580C", icon: "#3B1D10" } },
+    price: "#7C2D12", buttonBg: "#9A3412", border: "#F2DFD0", badge: "#C2410C", icon: "#3B1D10" } },
   { id: "graphite", name: "Graphite", colors: {
     primary: "#1F2937", secondary: "#374151", accent: "#4B5563", background: "#F5F6F7", section: "#ECEEF0",
     topbar: "#111827", bottombar: "#1F2937", footer: "#1F2937", heading: "#111827", body: "#1F2937", secondaryText: "#6B7280",
