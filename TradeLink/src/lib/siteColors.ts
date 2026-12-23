@@ -19,6 +19,7 @@ export const COLOR_FIELDS: ColorField[] = [
   { key: "background", label: "Main website background", group: "backgrounds", def: "#F7F8FA", vars: ["--tl-bg", "--bg"] },
   { key: "card", label: "Product card background", group: "backgrounds", def: "#FFFFFF", vars: ["--surface"] },
   { key: "section", label: "Secondary section background", group: "backgrounds", def: "#F0F3F7", vars: ["--surface-2", "--lp-soft", "--pm-tint", "--tint"] },
+  { key: "popupBg", live: true, label: "Product popup background", group: "backgrounds", def: "#FFFFFF", vars: [] },
   { key: "header", live: true, label: "Header background", group: "backgrounds", def: "#FFFFFF", vars: [] },
   { key: "topbar", live: true, label: "Top bar background", group: "backgrounds", def: "#0B1F3A", vars: [] },
   { key: "bottombar", live: true, label: "Bottom bar background (phone menu)", group: "backgrounds", def: "#0B2A4A", vars: [] },
@@ -26,6 +27,7 @@ export const COLOR_FIELDS: ColorField[] = [
   { key: "heading", live: true, label: "Main heading", group: "text", def: "#172B45", vars: [] },
   { key: "body", label: "Body text", group: "text", def: "#172B45", vars: ["--tl-text", "--ink", "--pm-ink"] },
   { key: "secondaryText", live: true, label: "Secondary text", group: "text", def: "#64748B", vars: [] },
+  { key: "price", live: true, label: "Price text", group: "text", def: "#0B1F3A", vars: [] },
   { key: "muted", label: "Muted text", group: "text", def: "#94A3B8", vars: ["--tl-mute", "--pm-mute", "--muted"] },
   { key: "success", label: "Success", group: "status", def: "#16A34A", vars: ["--tl-green"] },
   { key: "warning", live: true, label: "Warning", group: "status", def: "#F59E0B", vars: [] },
@@ -35,6 +37,8 @@ export const COLOR_FIELDS: ColorField[] = [
   { key: "buttonText", live: true, label: "Button text", group: "elements", def: "#FFFFFF", vars: [] },
   { key: "border", label: "Borders", group: "elements", def: "#E8EDF2", vars: ["--tl-line", "--pm-line", "--line"] },
   { key: "inputBg", live: true, label: "Input background", group: "elements", def: "#FFFFFF", vars: [] },
+  { key: "badge", live: true, label: "New badge background", group: "elements", def: "#0B1F3A", vars: [] },
+  { key: "badgeText", live: true, label: "New badge text", group: "elements", def: "#FFFFFF", vars: [] },
   { key: "icon", live: true, label: "Icons", group: "elements", def: "#172B45", vars: [] },
 ];
 

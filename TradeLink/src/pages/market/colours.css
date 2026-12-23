@@ -26,3 +26,9 @@ html:root .public-site.cust .mk-stock.out{color:var(--c-error)}
 html:root .public-site.cust .mk-stock-t.out{color:color-mix(in srgb,var(--c-error) 85%,#000);background:color-mix(in srgb,var(--c-error) 14%,#fff)}
 html:root .public-site.cust :is(.tl-rfq .err,.lp-t-right .err){color:var(--c-error)}
 html:root .public-site.cust .tl-rfq .err{background:color-mix(in srgb,var(--c-error) 10%,#fff)}
+
+/* Prices, New badge and product popup */
+html:root .public-site.cust .tl-card.tl-card .price b:not(.deal),html:root .public-site.cust .mk-layer .mk-price b{color:var(--c-price)}
+html body .public-site.cust .tl-prods.rail .tl-card .price b:not(.deal){color:var(--c-price)!important}
+html:root .public-site.cust .tl-card.tl-card .new{background:var(--c-badge);color:var(--c-badgeText)}
+html:root .public-site.cust .mk-layer .mk-dialog{background:var(--c-popupBg)}

@@ -28,3 +28,6 @@
 .wc-act .btn{min-height:44px}
 .wc-top{padding:6px 12px;color:#fff;font-size:11px}
 .wc-bot{display:flex;justify-content:space-around;padding:8px;border-top:1px solid;font-size:11px;font-weight:600}
+.wc-new{align-self:flex-start;font-size:9px;font-weight:800;letter-spacing:.08em;padding:2px 6px;border-radius:4px}
+.wc-pr{font-size:12px}
+.wc-pop{margin:8px 0 0;border:1px solid;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:3px}
