@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { callRpc, useAction } from "../suite";
 import { HEX, loadSiteSettings, startPreview, useSiteSettings } from "../../lib/siteSettings";
-import { COLOR_FIELDS, COLOR_GROUPS, defaultColors, sendColourPreview, type Colors } from "../../lib/siteColors";
+import { COLOR_FIELDS, COLOR_GROUPS, COLOR_THEMES, defaultColors, sendColourPreview, type Colors } from "../../lib/siteColors";
 import "./websiteColours.css";
 
 const HEX_ALL = (v: Colors) => COLOR_FIELDS.every(f => HEX.test(v[f.key] ?? ""));
@@ -42,12 +42,34 @@ export function ColoursTab({ owner }: { owner: boolean }) {
     if (!window.confirm("Restore the default Premium White colours for all visitors?")) return;
     void run(async () => { await callRpc("set_site_setting", { p_key: "colors", p_value: {} }); setVals(defaultColors()); after(); setNote(""); }, "Default colours restored.");
   };
+  const themeVals = (t: (typeof COLOR_THEMES)[number]): Colors => ({ ...def, ...t.colors });
+  const sameAs = (a: Colors, b: Colors) => COLOR_FIELDS.every(f => (a[f.key] ?? "").toUpperCase() === (b[f.key] ?? "").toUpperCase());
+  const applyTheme = (t: (typeof COLOR_THEMES)[number]) => {
+    const next = themeVals(t);
+    if (!sameAs(vals, { ...def, ...published }) && !sameAs(vals, next) && !window.confirm(`Replace the colours you are editing with the ${t.name} theme? It stays a draft until you publish.`)) return;
+    setVals(next); setNote(`${t.name} theme applied to your draft. It is not live until you publish.`);
+  };
   const c = (k: string) => (HEX.test(vals[k] ?? "") ? vals[k] : def[k]);
 
   return (
     <div className="wc">
       <div className="wc-list">
         {note && <p className="su-muted">{note}</p>}
+        <div className="su-card">
+          <h3><span>Ready-made themes</span></h3>
+          <div className="wc-themes">
+            {COLOR_THEMES.map(t => {
+              const v = themeVals(t); const on = sameAs(vals, v);
+              return (
+                <button key={t.id} type="button" className={`wc-theme${on ? " on" : ""}`} aria-pressed={on} onClick={() => applyTheme(t)}>
+                  <span className="wc-sw">{["header", "primary", "accent", "background", "section"].map(k => <i key={k} style={{ background: v[k] }} />)}</span>
+                  <b>{t.name}</b>
+                </button>
+              );
+            })}
+          </div>
+          <p className="su-muted">A theme fills in all the colours below. You can change any of them afterwards. Nothing goes live until you press Publish changes.</p>
+        </div>
         {COLOR_GROUPS.map(g => (
           <div className="su-card" key={g.id}>
             <h3><span>{g.label}</span></h3>
