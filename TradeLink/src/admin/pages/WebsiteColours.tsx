@@ -5,7 +5,7 @@ import { HEX, loadSiteSettings, startPreview, useSiteSettings } from "../../lib/
 import { COLOR_FIELDS, COLOR_GROUPS, COLOR_THEMES, defaultColors, sendColourPreview, type Colors } from "../../lib/siteColors";
 import { contrast, readabilityIssues } from "../../lib/colourContrast";
 import {
-  PALETTE_STYLES, VISION_MODES, autoFixReadability, exportPalette, generatePalette, loadHistory, loadMine, normHex, parsePalette,
+  PALETTE_STYLES, VISION_MODES, autoFixReadability, suggestFix, exportPalette, generatePalette, loadHistory, loadMine, normHex, parsePalette,
   pushHistory, saveMine, type PaletteStyle, type SavedPalette,
 } from "../../lib/colourTools";
 import "./websiteColours.css";
@@ -95,6 +95,7 @@ export function ColoursTab({ owner }: { owner: boolean }) {
   const c = (k: string) => (HEX.test(vals[k] ?? "") ? vals[k] : def[k]);
 
   const generate = () => { const b = normHex(brand); if (b) applyAll(autoFixReadability(generatePalette(b, pStyle)), "The generated palette"); };
+  const fixOne = (key: string, to: string) => { commit({ ...vals, [key]: to }); setNote(`${label(key)} changed to ${to}. Undo if you prefer the original.`); };
   const fixAll = () => { commit(autoFixReadability(vals)); setNote("Hard-to-read colours were adjusted just enough. Undo if you prefer the original."); };
   const saveMyPalette = () => {
     const name = pname.trim() || `My colours ${mine.length + 1}`;
@@ -306,15 +307,19 @@ export function ColoursTab({ owner }: { owner: boolean }) {
             {issues.length === 0
               ? <p>All text is easy to read on its background.</p>
               : <>
-                  <p>{issues.length} {issues.length === 1 ? "pair is" : "pairs are"} too close in colour. Visitors may struggle to read them.</p>
+                  <p>{issues.length} {issues.length === 1 ? "pair is" : "pairs are"} too close in colour, so the text is hard to read. Press Fix on a row to use the nearest readable colour, or choose your own.</p>
                   <button className="btn ghost wc-fix" onClick={fixAll}><Wand2 size={15} /> Fix all automatically</button>
-                  <ul>{issues.map(i => (
-                    <li key={i.label}>
-                      <span className="wc-aa" style={{ color: i.fg, background: i.bg }} aria-hidden="true">Aa</span>
-                      <span className="wc-rl">{i.label}</span>
-                      <small>{i.ratio.toFixed(1)} : 1, needs {i.min}</small>
-                    </li>
-                  ))}</ul>
+                  <ul>{issues.map(i => {
+                    const f = suggestFix(vals, i);
+                    return (
+                      <li key={i.label}>
+                        <span className="wc-aa" style={{ color: i.fg, background: i.bg }} aria-hidden="true">Aa</span>
+                        <span className="wc-rl">{i.label}</span>
+                        <small>{i.ratio.toFixed(1)} : 1, needs {i.min}.{f ? <> Change {label(f.key)} to <b>{f.to}</b></> : " Choose a different colour."}</small>
+                        {f && <button type="button" className="wc-rowfix" onClick={() => fixOne(f.key, f.to)}>Fix</button>}
+                      </li>
+                    );
+                  })}</ul>
                 </>}
           </div>
           <details className="wc-mx">
