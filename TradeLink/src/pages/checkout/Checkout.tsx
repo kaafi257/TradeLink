@@ -4,6 +4,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { Banknote, ChevronDown, ChevronUp, Landmark, Loader2, Mail, MapPin, MessageSquare, Minus, Package, Phone, Plus, Smartphone, Trash2, Truck, ShoppingBag, User, Wallet } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { supabase, withPhoto, type PublicProduct } from "../../lib/supabase";
+import { pickText } from "../../lib/options";
 import { checkoutKey, clearCheckoutCart, fetchCheckoutOptions, loadCheckoutCart, saveIdentity, placeOrder, resetCheckoutKey, saveCheckoutCart, shareOrderLocation, shareOrderCourier, claimOrderCode, saveOrderCode, fetchCities, shareOrderCity, quoteDeliveryFee, type DeliveryQuote, type CityOption, type CheckoutItem, type CheckoutOptions, type PayMethod } from "../../lib/checkout";
 import ShareLocation from "../../components/ShareLocation";
 import { cityIdAt, townCenter } from "../../lib/cityGuess";
@@ -122,8 +123,8 @@ export default function Checkout() {
     setBusy(true); setError("");
     try {
       const r = await placeOrder({
-        items: lines.map(l => ({ product_id: l.product_id, quantity: l.quantity })), name: String(f.get("name") ?? ""), phone, email: String(f.get("email") ?? ""),
-        location: addressText, notes: String(f.get("notes") ?? ""), method, key: checkoutKey(), website: String(f.get("website") ?? ""),
+        items: lines.map(l => ({ product_id: l.product_id, quantity: l.quantity, size: l.size, color: l.color })), name: String(f.get("name") ?? ""), phone, email: String(f.get("email") ?? ""),
+        location: addressText, notes: [String(f.get("notes") ?? "").trim(), ...lines.filter(l => l.size || l.color).map(l => `${l.p.name}: ${pickText(l)}`)].filter(Boolean).join("\n"), method, key: checkoutKey(), website: String(f.get("website") ?? ""),
         city: cityPick.city || null, zone: cityPick.zone || null, fix: isCourier ? null : where,
       });
       // Best effort: the order is already placed, so a failed location save must not block the customer.
@@ -170,7 +171,7 @@ export default function Checkout() {
             {showItems && lines.map(l => (
               <div className="co-line" key={l.product_id}>
                 <span className="co-th">{l.p.image_url ? <img src={l.p.image_url} alt="" /> : <Package />}</span>
-                <div className="co-nm"><b>{l.p.name}</b><small>{etb(unitPrice(l.p, l.quantity))} / {l.p.unit}</small></div>
+                <div className="co-nm"><b>{l.p.name}</b><small>{etb(unitPrice(l.p, l.quantity))} / {l.p.unit}</small>{(l.size || l.color) && <small className="co-var">{pickText(l)}</small>}</div>
                 <div className="co-qty" role="group" aria-label={`Quantity of ${l.p.name}`}>
                   <button type="button" aria-label="Less" disabled={l.quantity <= 1} onClick={() => setQty(l.product_id, l.quantity - 1)}><Minus size={15} /></button>
                   <output>{l.quantity}</output>

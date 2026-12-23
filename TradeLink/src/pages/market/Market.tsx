@@ -2,7 +2,7 @@ import { useLang } from "../../lib/i18n";
 import { baseUnit, tiersOf, unitAt, useOfferExtras } from "../../lib/offers";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PAGE_SLUGS, cleanUrl, useSiteSettings } from "../../lib/siteSettings";
-import { Mail, Phone, ArrowRight, Building2, Check, MapPin, ChevronRight, ClipboardList, Clock, Download, Eye, Flame, Headphones, Heart, LogIn, Menu, Package, Plus, Search, ShoppingBag, Store, Sparkles, Tag, Trash2, User, Briefcase, X, Layers, MessageCircle, ArrowUpDown, ChevronDown, ChevronUp, SlidersHorizontal, Star } from "lucide-react";
+import { Mail, Phone, ArrowRight, Building2, Check, MapPin, ChevronRight, ClipboardList, Clock, Download, Eye, Flame, Headphones, Heart, LogIn, Menu, Package, Plus, Search, ShoppingBag, Store, Sparkles, Tag, Trash2, User, Briefcase, X, Layers, Lock, MessageCircle, ArrowUpDown, ChevronDown, ChevronUp, SlidersHorizontal, Star } from "lucide-react";
 import { Brand, LogoMark } from "../../components/Brand";
 import { ContactIcons } from "../../components/ContactActions";
 import { ProductContact } from "../../components/ProductContact";
@@ -35,6 +35,9 @@ export type Shelf = {
   addToRequest: (p: PublicProduct, qty?: number, pick?: Pick) => void;
   /** Sizes and colours a product comes in, when the owner has set any. */
   variantsOf?: (id: string) => Variants | undefined;
+  /** Retail buyers can go straight to paying when the shop takes online payment. */
+  canBuyNow?: (p: PublicProduct) => boolean;
+  buyNow?: (p: PublicProduct, qty?: number, pick?: Pick) => void;
   wished: (id: string) => boolean;
   toggleWish: (id: string) => void;
   open: (p: PublicProduct) => void;
@@ -810,7 +813,12 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
           <div className="mk-dact">
             {fashion
               ? <button className="mk-primary" aria-label="Open in store" title="Open in store" onClick={() => onStore(p)}><Store size={20} /><ArrowRight size={18} /></button>
-              : <button className={`mk-primary wide${!added && (needSize || needColor) ? " need" : ""}`} disabled={out} aria-label={out ? "Out of stock" : added ? "Added to request" : "Add to request"} onClick={() => { if (!added && (needSize || needColor)) { setTried(true); varRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); return; } shelf.addToRequest(p, qty, { size: size || undefined, color: color || undefined }); if (!added) onClose(); }}>{out ? "Out of stock" : added ? <><Check size={20} /> Added</> : needColor || needSize ? needText : <><Plus size={20} /> Add to request</>}</button>}
+              : <>
+                  {shelf.canBuyNow?.(p) && !out && <button type="button" className={`mk-primary wide${needSize || needColor ? " need" : ""}`} onClick={() => { if (needSize || needColor) { setTried(true); varRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); return; } shelf.buyNow?.(p, qty, { size: size || undefined, color: color || undefined }); }}>{needSize || needColor ? needText : <><Lock size={18} /> Buy now</>}</button>}
+                  {shelf.canBuyNow?.(p) && !out
+                    ? <button type="button" className="mk-addic" aria-label={added ? "Added to request" : "Add to request"} title="Add to request" onClick={() => { if (!added && (needSize || needColor)) { setTried(true); varRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); return; } shelf.addToRequest(p, qty, { size: size || undefined, color: color || undefined }); if (!added) onClose(); }}>{added ? <Check size={20} /> : <Plus size={20} />}</button>
+                    : <button className={`mk-primary wide${!added && (needSize || needColor) ? " need" : ""}`} disabled={out} aria-label={out ? "Out of stock" : added ? "Added to request" : "Add to request"} onClick={() => { if (!added && (needSize || needColor)) { setTried(true); varRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); return; } shelf.addToRequest(p, qty, { size: size || undefined, color: color || undefined }); if (!added) onClose(); }}>{out ? "Out of stock" : added ? <><Check size={20} /> Added</> : needColor || needSize ? needText : <><Plus size={20} /> Add to request</>}</button>}
+                </>}
           </div>
           <ProductContact p={p} qty={qty} showPrice={shelf.mode === "individual"} />
         </div>

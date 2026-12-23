@@ -101,10 +101,10 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
   const estimateComplete = type === "individual" && chosen.length > 0 && chosen.every(l => Number(byId.get(l.productId)?.retail_price ?? 0) > 0);
 
   const checkingPay = payOpen === null && type === "individual" && estimateComplete;
-  const canPayNow = payOpen === true && type === "individual" && estimateComplete && chosen.every(l => Number(l.qty) > 0 && !extraNotes?.[l.productId] && !l.size && !l.color);
+  const canPayNow = payOpen === true && type === "individual" && estimateComplete && chosen.every(l => Number(l.qty) > 0 && !extraNotes?.[l.productId]);
   const payNow = () => {
     if (new Set(chosen.map(l => l.productId)).size !== chosen.length) { setError("A product is listed twice. Please combine the quantities."); return; }
-    saveCheckoutCart(chosen.map(l => ({ product_id: l.productId, quantity: Number(l.qty) })));
+    saveCheckoutCart(chosen.map(l => ({ product_id: l.productId, quantity: Number(l.qty), ...(l.size ? { size: l.size } : {}), ...(l.color ? { color: l.color } : {}) })));
     navigate("/checkout");
   };
 
@@ -422,6 +422,14 @@ export default function PublicHome() {
   };
   const inCart = (id: string) => cart.some(l => l.productId === id);
   const optMap = useOptionMap();
+  // Paying online is offered only when the owner has switched on a payment method.
+  const [payOn, setPayOn] = useState(payOpenCache === true);
+  useEffect(() => { if (payOpenCache !== null) return; fetchCheckoutOptions().then(o => { payOpenCache = !!(o.bank || o.cod || o.telebirr || o.ebirr); setPayOn(payOpenCache); }).catch(() => { /* stays off */ }); }, []);
+  const canBuyNow = (p: PublicProduct) => mode === "individual" && payOn && Number(p.retail_price) > 0 && p.stock_status !== "out";
+  const buyNow = (p: PublicProduct, qty?: number, pick?: Pick) => {
+    saveCheckoutCart([{ product_id: p.id, quantity: qty && qty > 0 ? Math.min(99, Math.round(qty)) : 1, ...(pick?.size ? { size: pick.size } : {}), ...(pick?.color ? { color: pick.color } : {}) }]);
+    navigate("/checkout");
+  };
   /** A product that comes in sizes or colours opens its popup first, so the buyer picks before it is added. */
   const addToRequest = (p: PublicProduct, qty?: number, pick?: Pick) => {
     if (inCart(p.id)) { setQuoteOpen(true); return; }
@@ -470,7 +478,7 @@ export default function PublicHome() {
   const shelf: Shelf = {
     ratingOf: ratings.get, myStars: ratings.mine, rate: ratings.rate,
     mode, products: visible, industries: mInds, categories: cats, bestIds,
-    indOf: indOfP, catName: p => catById.get(catKey(p))?.name ?? p.category, isFashion: () => false, variantsOf: id => optMap.get(id),
+    indOf: indOfP, catName: p => catById.get(catKey(p))?.name ?? p.category, isFashion: () => false, variantsOf: id => optMap.get(id), canBuyNow, buyNow,
     inRequest: inCart, addToRequest, wished: wish.has, toggleWish: wish.toggle, open: setQuick,
     tagOf: id => tagOf.get(id),
     soon: id => soonSet.has(id),

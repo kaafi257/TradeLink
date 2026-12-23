@@ -525,3 +525,5 @@ a.mk-add{display:inline-grid}
 .mk-sz button{flex:1 1 56px;max-width:90px}
 @keyframes mk-nudge{20%{transform:translateX(-5px)}60%{transform:translateX(5px)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.mk-var.tried .mk-var-row.miss{animation:none}}
+.mk-addic{flex:none;width:46px;height:46px;border-radius:12px;border:2px solid #2563eb;background:#fff;color:#2563eb;display:grid;place-items:center;cursor:pointer}
+.mk-addic:active{background:#eaf1ff}

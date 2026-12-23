@@ -38,7 +38,9 @@ export const STATUS_HINT = (p: OrderPayment): string => {
 };
 
 const KEY = "tradelink-checkout";
-export type CheckoutItem = { product_id: string; quantity: number };
+export type CheckoutItem = { product_id: string; quantity: number; size?: string; color?: string };
+/** Only what the server needs. The size and colour travel in the order note instead. */
+const plain = (items: CheckoutItem[]) => items.map(i => ({ product_id: i.product_id, quantity: i.quantity }));
 export const saveCheckoutCart = (items: CheckoutItem[]) => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* storage unavailable */ } };
 export const loadCheckoutCart = (): CheckoutItem[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
 export const clearCheckoutCart = () => { try { localStorage.removeItem(KEY); } catch { /* storage unavailable */ } };
@@ -60,12 +62,12 @@ export type OrderCourier = { status: "to_hand_over" | "collected" | "handed_over
 export const fetchOrderCourier = (number: string, phone: string) => rpc<OrderCourier>("order_courier", { p_number: number, p_phone: phone });
 /** What delivery costs for this cart, city and position. The server works it out; the same number is charged when the order is placed. */
 export const quoteDeliveryFee = (items: CheckoutItem[], city: string | null, zone: string | null, fix: { lat: number; lng: number } | null) =>
-  rpc<DeliveryQuote>("quote_delivery_fee", { p_items: items, p_city: city, p_zone: zone, p_lat: fix?.lat ?? null, p_lng: fix?.lng ?? null });
+  rpc<DeliveryQuote>("quote_delivery_fee", { p_items: plain(items), p_city: city, p_zone: zone, p_lat: fix?.lat ?? null, p_lng: fix?.lng ?? null });
 type Placed = { order_number: string; payment_reference: string; total: number; delivery_fee?: number; method?: PayMethod; repeat: boolean };
 export type PlaceArgs = { items: CheckoutItem[]; name: string; phone: string; email: string; location: string; notes: string; method: PayMethod; key: string; website: string; city?: string | null; zone?: string | null; fix?: { lat: number; lng: number; accuracy: number } | null };
 /** Places the order with city and position in one step. If the shop's database has not been updated yet it falls back to the original call (`legacy`), and the caller saves city and position afterwards. */
 export const placeOrder = async (a: PlaceArgs): Promise<Placed & { legacy: boolean }> => {
-  const base = { p_items: a.items, p_name: a.name, p_phone: a.phone, p_email: a.email, p_location: a.location, p_notes: a.notes, p_method: a.method, p_key: a.key, p_website: a.website };
+  const base = { p_items: plain(a.items), p_name: a.name, p_phone: a.phone, p_email: a.email, p_location: a.location, p_notes: a.notes, p_method: a.method, p_key: a.key, p_website: a.website };
   try {
     const r = await rpc<Placed>("place_order", { ...base, p_city: a.city ?? null, p_zone: a.zone ?? null, p_lat: a.fix?.lat ?? null, p_lng: a.fix?.lng ?? null, p_accuracy: a.fix?.accuracy ?? null });
     return { ...r, legacy: false };

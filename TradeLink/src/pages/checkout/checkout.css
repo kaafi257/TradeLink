@@ -289,3 +289,4 @@ html .co-fields .co-f:focus-within{border-color:#0b6bb0;box-shadow:0 0 0 3px #0b
 
 /* Responsive small fixes: 44px tabs on the account page */
 .co-seg button{min-height:44px}
+.co-var{display:block;color:#516178}
