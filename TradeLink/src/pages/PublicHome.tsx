@@ -1,8 +1,8 @@
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { BannerPopup } from "../components/BannerPopup";
 import { InstallPrompt } from "../components/InstallPrompt";
-import { brandVars, useSiteSettings } from "../lib/siteSettings";
+import { brandVars, homeOrder, useSiteSettings } from "../lib/siteSettings";
 import { colorVars, useLiveColours } from "../lib/siteColors";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Briefcase, Check, ChevronDown, Lock, ClipboardList, Package, Percent, Plus, Search, ShoppingBag, Sparkles, Tag, Trash2, User, X, Layers } from "lucide-react";
@@ -586,6 +586,20 @@ export default function PublicHome() {
   const phone = usePhone();
   const bannersEl = on("banners") && (wideBanners.length > 0 ? <WideBanners items={wideBanners} /> : !promosReady ? null : <PromoBanners offerCount={sale.length} offerPct={offerPct} onOffers={() => go("offers")} onQuote={() => setRfqOpen(true)} onSupplier={() => navigate("/supplier/register")} />);
 
+  const sections: Record<string, ReactNode> = {
+    browse: on("browse") && <BrowseCategories loading={status === "loading"} items={catCards} onPick={openIndustry} onPickCategory={openCategory} onMore={() => setMenuOpen(true)} />,
+    banners: bannersEl,
+    offers: on("offers") && <TradeRow id="offers" title={rowT("offers", "Grab our best deals")} sub={rowS("offers", sale.length ? "Lowest prices right now" : "Popular right now")} shelf={shelf} items={bestDeals} max={10} rail onAll={() => go("public-products")} />,
+    featured: on("featured") && <TradeRow id="featured" title={rowT("featured", starList.length ? "Featured picks" : "Fresh savers")} sub={rowS("featured", starList.length ? "Chosen by Ashawa Online" : "Fresh finds from our suppliers")} shelf={shelf} items={starList.length ? starList : featured} max={10} rail onAll={() => go("public-products")} />,
+    "new-arrivals": on("new-arrivals") && <TradeRow id="new-arrivals" title={rowT("new-arrivals", "New arrivals")} sub={rowS("new-arrivals", "")} shelf={shelf} items={newest} max={8} onAll={() => go("public-products")} />,
+    products: <MarketShop shelf={shelf} onMode={changeMode} industries={indTabs} categories={cats} counts={counts}
+      industry={effIndustry} category={effCategory} setIndustry={setIndustryId} setCategory={setCategoryId}
+      search={search} setSearch={setSearch} items={shown} emptyText={emptyMessage} loading={status === "loading"} />,
+    wholesale: on("wholesale") && <TradeRow id="wholesale" title={rowT("wholesale", "Wholesale sourcing")} sub={rowS("wholesale", "Buy in bulk. Minimum order shown.")} shelf={shelf} mode="business" items={wholesaleList} onAll={() => { changeMode("business"); go("public-products"); }} />,
+    rfq: on("rfq") && <RfqBanner onOpen={() => setRfqOpen(true)} />,
+    trust: on("trust") && <TrustNewsletter products={products.length} suppliers={suppliers.length} industries={catCards.length} />,
+  };
+
   return (
     <div className={`public-site${hasCart ? " has-cart" : ""}${custom ? " cust" : ""}`} style={{ ...brandVars(site.brand), ...custom }}>
       <Splash show={status === "loading"} />
@@ -603,18 +617,7 @@ export default function PublicHome() {
       <TradeNav mode={mode} industries={headerInds} categories={cats} counts={counts} onMode={changeMode} onPickIndustry={openIndustry} onPickCategory={openCategory} open={menuOpen} setOpen={setMenuOpen} onRfq={() => setRfqOpen(true)} signedIn={!!session} onAccount={() => navigate(session ? "/admin" : "/login")} onAll={() => go("public-products")} />
       <ModeToggle mode={mode} onMode={changeMode} className="mobile" />
       <LandingHero loading={status === "loading"} photos={heroPhotos} promos={[...heroPromos, ...liveHero].slice(0, 8)} slides={adSlides} offerPct={offerPct} onShop={() => go("public-products")} onQuote={() => setRfqOpen(true)} />
-      {on("browse") && <BrowseCategories loading={status === "loading"} items={catCards} onPick={openIndustry} onPickCategory={openCategory} onMore={() => setMenuOpen(true)} />}
-      {!phone && bannersEl}
-      {on("offers") && <TradeRow id="offers" title={rowT("offers", "Grab our best deals")} sub={rowS("offers", sale.length ? "Lowest prices right now" : "Popular right now")} shelf={shelf} items={bestDeals} max={10} rail onAll={() => go("public-products")} />}
-      {phone && bannersEl}
-      {on("featured") && <TradeRow id="featured" title={rowT("featured", starList.length ? "Featured picks" : "Fresh savers")} sub={rowS("featured", starList.length ? "Chosen by Ashawa Online" : "Fresh finds from our suppliers")} shelf={shelf} items={starList.length ? starList : featured} max={10} rail onAll={() => go("public-products")} />}
-      {on("new-arrivals") && <TradeRow id="new-arrivals" title={rowT("new-arrivals", "New arrivals")} sub={rowS("new-arrivals", "")} shelf={shelf} items={newest} max={8} onAll={() => go("public-products")} />}
-      <MarketShop shelf={shelf} onMode={changeMode} industries={indTabs} categories={cats} counts={counts}
-        industry={effIndustry} category={effCategory} setIndustry={setIndustryId} setCategory={setCategoryId}
-        search={search} setSearch={setSearch} items={shown} emptyText={emptyMessage} loading={status === "loading"} />
-      {on("wholesale") && <TradeRow id="wholesale" title={rowT("wholesale", "Wholesale sourcing")} sub={rowS("wholesale", "Buy in bulk. Minimum order shown.")} shelf={shelf} mode="business" items={wholesaleList} onAll={() => { changeMode("business"); go("public-products"); }} />}
-      {on("rfq") && <RfqBanner onOpen={() => setRfqOpen(true)} />}
-      {on("trust") && <TrustNewsletter products={products.length} suppliers={suppliers.length} industries={catCards.length} />}
+      {homeOrder(site.homepage.order, phone).map(id => <Fragment key={id}>{sections[id]}</Fragment>)}
       <BannerPopup />
       <InstallPrompt />
       <MarketFooter industries={headerInds} onIndustry={openIndustry} onRequest={() => setQuoteOpen(true)} signedIn={!!session} onAccount={() => navigate(session ? "/admin" : "/login")} />

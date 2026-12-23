@@ -6,7 +6,7 @@ export type Maintenance = { on?: boolean; message?: string };
 export type Seo = { title?: string; description?: string; image?: string };
 export type PageDoc = { title?: string; body?: string; published?: boolean };
 export type RowText = { title?: string; sub?: string };
-export type Homepage = { hidden?: string[]; rows?: Record<string, RowText> };
+export type Homepage = { hidden?: string[]; rows?: Record<string, RowText>; order?: string[] };
 export type Brand = { logo?: string; favicon?: string; main?: string; accent?: string; soft?: string };
 export type HeroText = { title?: string; shop?: string; quote?: string };
 export type MenuLink = { label: string; url: string };
@@ -40,9 +40,24 @@ export const HOME_SECTIONS: { id: string; label: string; note: string; row?: { t
   { id: "featured", label: "Featured picks", note: "Products you starred", row: { title: "Featured picks", sub: "Chosen by Ashawa Online" } },
   { id: "new-arrivals", label: "New arrivals", note: "Newest products", row: { title: "New arrivals", sub: "" } },
   { id: "wholesale", label: "Wholesale sourcing", note: "Bulk products for businesses", row: { title: "Wholesale sourcing", sub: "Buy in bulk. Minimum order shown." } },
+  { id: "products", label: "Product list", note: "All products with search and filters. Always showing, but you can move it" },
   { id: "rfq", label: "Request a quote banner", note: "Call to action to ask for a quote" },
   { id: "trust", label: "Trust and newsletter", note: "Numbers and the sign-up box" },
 ];
+
+/** The sections the owner can move up or down. "products" is the full product list: it can be moved but never hidden. Without a saved order the homepage looks exactly as it always has. */
+export const HOME_MOVABLE: string[] = ["browse", "banners", "offers", "featured", "new-arrivals", "products", "wholesale", "rfq", "trust"];
+const PHONE_DEFAULT = ["browse", "offers", "banners", "featured", "new-arrivals", "products", "wholesale", "rfq", "trust"];
+export const defaultHomeOrder = (phone: boolean): string[] => (phone ? PHONE_DEFAULT : HOME_MOVABLE);
+/** The order to draw: the saved one (unknown or repeated names dropped, anything missing added at the end), or the default for this screen. */
+export function homeOrder(saved: string[] | undefined, phone: boolean): string[] {
+  const base = defaultHomeOrder(phone);
+  if (!Array.isArray(saved) || saved.length === 0) return base;
+  const seen = new Set<string>(), out: string[] = [];
+  for (const id of saved) if (HOME_MOVABLE.includes(id) && !seen.has(id)) { seen.add(id); out.push(id); }
+  for (const id of base) if (!seen.has(id)) out.push(id);
+  return out;
+}
 
 /** The fixed content pages. The slug is the web address: /p/<slug>. */
 export const PAGE_SLUGS: { slug: string; label: string }[] = [
