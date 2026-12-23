@@ -1,6 +1,6 @@
 import { HEX } from "./siteSettings";
 import { COLOR_FIELDS, defaultColors, type Colors } from "./siteColors";
-import { contrast, readabilityIssues } from "./colourContrast";
+import { contrast, readabilityIssues, type ReadIssue } from "./colourContrast";
 
 /** Accepts "abc", "#abc", "AABBCC" or "#aabbcc" and returns "#AABBCC", or "" when it is not a colour. */
 export function normHex(s: string): string {
@@ -42,6 +42,13 @@ export function nudgeToContrast(fg: string, bg: string, min: number): string {
     }
   }
   return fg;
+}
+
+/** The one colour change that would fix a single unreadable pair, or null when no nearby colour reaches the wanted contrast. */
+export function suggestFix(v: Colors, i: ReadIssue): { key: string; to: string } | null {
+  const key = i.fgKey ?? i.bgKey;
+  const to = i.fgKey ? nudgeToContrast(v[i.fgKey], v[i.bgKey], i.min) : nudgeToContrast(v[i.bgKey], i.fg, i.min);
+  return to.toUpperCase() === (v[key] ?? "").toUpperCase() ? null : { key, to };
 }
 
 /** Fixes every unreadable pair by nudging the text colour (or, for white text on a bar, the bar colour) just far enough. Colours that already pass are untouched. */
