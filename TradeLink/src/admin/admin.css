@@ -1240,3 +1240,15 @@
 .hx-fx{background:#eef3fb}
 .hx-prod{padding:20px 12px;background:#eaf3fb;border-color:#9ec3ea}
 .hx-foot{background:#e3e9f2;border-color:#e3e9f2;color:#516178}
+/* Sizes and colours: suggestions per category */
+.opt-add input.opt-color{width:44px!important;min-width:44px;flex:none!important;height:44px;padding:2px;border-radius:10px}
+.opt-field .image-label small{font-weight:500;color:#7a869a}
+.opt-sug{display:flex;flex-wrap:wrap;gap:8px}
+.opt-sug button{min-height:44px;padding:0 14px;border:1px solid #cbd8f0;border-radius:99px;background:#fff;font:700 13px inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.opt-sug button i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003;display:block}
+.opt-sug button.on{background:#102e50;border-color:#102e50;color:#fff}
+.opt-sug button.on i{box-shadow:inset 0 0 0 1px #fff8}
+.opt-sug button.all{border-style:dashed;color:#2563eb;background:transparent}
+.vp-grid{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.vp-act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.vp-act .btn{min-height:44px}
