@@ -29,6 +29,8 @@ const PAIRS: { label: string; fg: string; bg: string; min: number }[] = [
   { label: "Icons on the header", fg: "icon", bg: "header", min: 3 },
   { label: "Text on the top bar", fg: "#FFFFFF", bg: "topbar", min: 4.5 },
   { label: "Text on the footer", fg: "#FFFFFF", bg: "footer", min: 4.5 },
+  { label: "Footer links", fg: "footerLink", bg: "footer", min: 4.5 },
+  { label: "Text on the request pill", fg: "#FFFFFF", bg: "pill", min: 4.5 },
 ];
 
 export type ReadIssue = { label: string; fg: string; bg: string; ratio: number; min: number; fgKey?: string; bgKey: string };

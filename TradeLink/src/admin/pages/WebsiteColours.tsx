@@ -285,6 +285,7 @@ export function ColoursTab({ owner }: { owner: boolean }) {
                     <b style={{ color: c("heading") }}>{n}</b>
                     <small style={{ color: c("secondaryText") }}>Dire Dawa</small>
                     <strong className="wc-pr" style={{ color: c("price") }}>1,200 ETB</strong>
+                    <small style={{ color: c("stars"), letterSpacing: 1 }}>★★★★★ <span style={{ color: c("heart") }}>♥</span></small>
                     <small style={{ color: c("muted") }}>In stock</small>
                     <em style={{ background: c("buttonBg"), color: c("buttonText") }}>Add</em>
                   </div>
@@ -298,7 +299,8 @@ export function ColoursTab({ owner }: { owner: boolean }) {
               <strong style={{ color: c("price") }}>1,200 ETB</strong>
             </div>
             <div className="wc-bot" style={{ background: c("bottombar"), borderColor: c("border"), color: c("icon") }}><span>Home</span><span>Search</span><span>Request</span><span>Account</span></div>
-            <div className="wc-ft" style={{ background: c("footer") }}>Footer</div>
+            <div className="wc-ft" style={{ background: c("footer") }}>Footer<small style={{ color: c("footerLink") }}>About · Delivery · Contact</small></div>
+            <span className="wc-pill" style={{ background: c("pill") }}>1 item · Send request</span>
           </div>
           {vision !== "none" && <p className="su-muted">This is an approximation of how people with this colour vision see the page. If two things blend together here, they are hard to tell apart for them.</p>}
           <p className="su-muted">Open live shop shows your real shop in a separate window. Put it beside this page and it changes as you edit. Visitors never see it.</p>
