@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp } from "lucide-react";
 import { callRpc, useAction, useLoad, ErrorNote } from "../suite";
-import { HOME_MOVABLE, HOME_SECTIONS, PAGE_SLUGS, defaultHomeOrder, homeOrder, useSiteSettings, type PageDoc } from "../../lib/siteSettings";
+import { HOME_SECTIONS, PAGE_SLUGS, useSiteSettings, type PageDoc } from "../../lib/siteSettings";
 
 /** Save one settings group (maintenance, seo or pages). */
 function useSave(reload: () => void) {
@@ -75,49 +74,6 @@ export function PagesTab({ edit }: { edit: boolean }) {
 }
 
 export { ErrorNote, SETUP };
-
-export function HomepageTab({ edit }: { edit: boolean }) {
-  const { settings, loaded, reload } = useSiteSettings();
-  const { busy, save } = useSave(reload);
-  const [hidden, setHidden] = useState<string[]>([]);
-  const [rows, setRows] = useState<Record<string, { title?: string; sub?: string }>>({});
-  const [order, setOrder] = useState<string[]>(() => homeOrder(undefined, false));
-  useEffect(() => { setHidden(settings.homepage.hidden ?? []); setRows(settings.homepage.rows ?? {}); setOrder(homeOrder(settings.homepage.order, false)); }, [settings.homepage]);
-  const saved = homeOrder(settings.homepage.order, false);
-  const move = (id: string, d: -1 | 1) => setOrder(o => { const i = o.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= o.length) return o; const n = o.slice(); [n[i], n[j]] = [n[j], n[i]]; return n; });
-  const customOrder = order.join() !== defaultHomeOrder(false).join();
-  const list = [...HOME_SECTIONS.filter(s => !HOME_MOVABLE.includes(s.id)), ...order.map(id => HOME_SECTIONS.find(s => s.id === id)!).filter(Boolean)];
-  const flip = (id: string) => setHidden(h => h.includes(id) ? h.filter(x => x !== id) : [...h, id]);
-  const setRow = (id: string, k: "title" | "sub", v: string) => setRows(r => ({ ...r, [id]: { ...r[id], [k]: v } }));
-  const dirty = JSON.stringify([hidden.slice().sort(), rows, order]) !== JSON.stringify([(settings.homepage.hidden ?? []).slice().sort(), settings.homepage.rows ?? {}, saved]);
-  return (
-    <div className="su-card"><h3><span>Homepage sections</span><span className="su-muted">{HOME_SECTIONS.length - hidden.length} of {HOME_SECTIONS.length} showing</span></h3>
-      <p>Choose what customers see on the homepage, move sections up or down, and rename the product rows. A section with nothing to show stays hidden on its own. The hero and search always show on top.</p>
-      <div className="hp-list">
-        {list.map(sec => {
-          const shown = sec.id === "products" || !hidden.includes(sec.id);
-          const pos = order.indexOf(sec.id);
-          return (
-            <div key={sec.id} className={`hp-item${shown ? "" : " off"}`}>
-              <label className="hp-top"><input type="checkbox" disabled={!edit || sec.id === "products"} checked={shown} onChange={() => flip(sec.id)} /><span><b>{sec.label}</b><small>{sec.note}</small></span><em>{shown ? "Showing" : "Hidden"}</em></label>
-              {edit && pos >= 0 && <div className="hp-mv"><button type="button" aria-label={`Move ${sec.label} up`} title="Move up" disabled={pos === 0} onClick={() => move(sec.id, -1)}><ArrowUp size={16} /></button><button type="button" aria-label={`Move ${sec.label} down`} title="Move down" disabled={pos === order.length - 1} onClick={() => move(sec.id, 1)}><ArrowDown size={16} /></button></div>}
-              {sec.row && shown && (
-                <div className="hp-txt">
-                  <label>Title<input disabled={!edit} maxLength={60} value={rows[sec.id]?.title ?? ""} placeholder={sec.row.title} onChange={e => setRow(sec.id, "title", e.target.value)} /></label>
-                  <label>Subtitle<input disabled={!edit} maxLength={90} value={rows[sec.id]?.sub ?? ""} placeholder={sec.row.sub || "None"} onChange={e => setRow(sec.id, "sub", e.target.value)} /></label>
-                </div>)}
-            </div>);
-        })}
-      </div>
-      <div className="su-row end">
-        {edit && <button className="btn" disabled={busy || !dirty} onClick={() => { setHidden(settings.homepage.hidden ?? []); setRows(settings.homepage.rows ?? {}); setOrder(saved); }}>Undo changes</button>}
-        {edit && customOrder && <button className="btn" onClick={() => setOrder(defaultHomeOrder(false))}>Reset order</button>}
-        {edit && <button className="btn green" disabled={busy || !dirty || !loaded} onClick={() => void save("homepage", { hidden, rows: Object.fromEntries(Object.entries(rows).filter(([, v]) => v.title?.trim() || v.sub?.trim())), ...(customOrder ? { order } : {}) }, "Homepage saved.")}>{busy ? "Saving…" : "Save homepage"}</button>}
-      </div>
-      <a href="/" target="_blank" rel="noopener noreferrer" className="su-muted">Open the website to check it</a>
-    </div>
-  );
-}
 
 type Insights = {
   days: number; visits: number; prev_visits: number; visitors: number; prev_visitors: number; viewers: number; searchers: number; product_views: number; searches: number; empty_searches: number; business: number; individual: number;

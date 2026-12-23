@@ -2,7 +2,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { BannerPopup } from "../components/BannerPopup";
 import { InstallPrompt } from "../components/InstallPrompt";
-import { brandVars, homeOrder, useSiteSettings } from "../lib/siteSettings";
+import { brandVars, homeOrder, scheduleState, useSiteSettings } from "../lib/siteSettings";
 import { colorVars, useLiveColours } from "../lib/siteColors";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Briefcase, Check, ChevronDown, Lock, ClipboardList, Package, Percent, Plus, Search, ShoppingBag, Sparkles, Tag, Trash2, User, X, Layers } from "lucide-react";
@@ -579,7 +579,7 @@ export default function PublicHome() {
   const { settings: site } = useSiteSettings();
   const liveColours = useLiveColours();
   const custom = colorVars(liveColours ?? site.colors);
-  const on = (k: string) => !site.homepage.hidden?.includes(k);
+  const on = (k: string) => !site.homepage.hidden?.includes(k) && ["none", "live"].includes(scheduleState(site.homepage.schedule?.[k]));
   const rowT = (k: string, d: string) => site.homepage.rows?.[k]?.title?.trim() || d;
   const rowS = (k: string, d: string) => (site.homepage.rows?.[k]?.sub?.trim() ?? "") || d;
 
@@ -617,7 +617,7 @@ export default function PublicHome() {
       <TradeNav mode={mode} industries={headerInds} categories={cats} counts={counts} onMode={changeMode} onPickIndustry={openIndustry} onPickCategory={openCategory} open={menuOpen} setOpen={setMenuOpen} onRfq={() => setRfqOpen(true)} signedIn={!!session} onAccount={() => navigate(session ? "/admin" : "/login")} onAll={() => go("public-products")} />
       <ModeToggle mode={mode} onMode={changeMode} className="mobile" />
       <LandingHero loading={status === "loading"} photos={heroPhotos} promos={[...heroPromos, ...liveHero].slice(0, 8)} slides={adSlides} offerPct={offerPct} onShop={() => go("public-products")} onQuote={() => setRfqOpen(true)} />
-      {homeOrder(site.homepage.order, phone).map(id => <Fragment key={id}>{sections[id]}</Fragment>)}
+      {homeOrder(site.homepage.order, phone, site.homepage.orderPhone).map(id => <Fragment key={id}>{sections[id]}</Fragment>)}
       <BannerPopup />
       <InstallPrompt />
       <MarketFooter industries={headerInds} onIndustry={openIndustry} onRequest={() => setQuoteOpen(true)} signedIn={!!session} onAccount={() => navigate(session ? "/admin" : "/login")} />
