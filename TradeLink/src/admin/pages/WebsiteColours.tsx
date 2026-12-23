@@ -84,8 +84,10 @@ export function ColoursTab({ owner }: { owner: boolean }) {
               <div className="wc-cards">
                 {["Rice 25kg", "Sugar 50kg"].map(n => (
                   <div key={n} className="wc-card" style={{ background: c("card"), borderColor: c("border") }}>
+                    <span className="wc-new" style={{ background: c("badge"), color: c("badgeText") }}>NEW</span>
                     <b style={{ color: c("heading") }}>{n}</b>
                     <small style={{ color: c("secondaryText") }}>Dire Dawa</small>
+                    <strong className="wc-pr" style={{ color: c("price") }}>1,200 ETB</strong>
                     <small style={{ color: c("muted") }}>In stock</small>
                     <em style={{ background: c("buttonBg"), color: c("buttonText") }}>Add</em>
                   </div>
@@ -93,11 +95,15 @@ export function ColoursTab({ owner }: { owner: boolean }) {
               </div>
               <div className="wc-st"><span style={{ color: c("success") }}>Success</span><span style={{ color: c("warning") }}>Warning</span><span style={{ color: c("error") }}>Error</span></div>
             </div>
+            <div className="wc-pop" style={{ background: c("popupBg"), borderColor: c("border") }}>
+              <b style={{ color: c("heading") }}>Product popup</b>
+              <small style={{ color: c("secondaryText") }}>Brand · pack size</small>
+              <strong style={{ color: c("price") }}>1,200 ETB</strong>
+            </div>
             <div className="wc-bot" style={{ background: c("bottombar"), borderColor: c("border"), color: c("icon") }}><span>Home</span><span>Search</span><span>Request</span><span>Account</span></div>
             <div className="wc-ft" style={{ background: c("footer") }}>Footer</div>
           </div>
           <p className="su-muted">Open live shop shows your real shop in a separate window. Put it beside this page and it changes as you edit. Visitors never see it.</p>
-          <p className="su-muted">Secondary text, warning and error colours show here but are not applied to the live shop yet.</p>
           {!valid && <p className="wd-bad">Use colour codes like #F7F8FA.</p>}
           <div className="wc-act">
             <button className="btn ghost" disabled={busy || !valid} onClick={preview}>Open live shop</button>
