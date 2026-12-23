@@ -726,8 +726,12 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
   const vr = shelf.variantsOf?.(p.id);
   const [size, setSize] = useState("");
   const [color, setColor] = useState("");
-  useEffect(() => { setSize(""); setColor(""); }, [p.id]);
+  const [tried, setTried] = useState(false);
+  const varRef = useRef<HTMLDivElement>(null);
+  // One choice only means nothing to decide: it is picked already.
+  useEffect(() => { setSize(vr?.sizes.length === 1 ? vr.sizes[0] : ""); setColor(vr?.colors.length === 1 ? vr.colors[0].label : ""); setTried(false); }, [p.id, vr]);
   const needSize = !!vr?.sizes.length && !size, needColor = !!vr?.colors.length && !color;
+  const needText = needColor && needSize ? "Choose colour and size" : needColor ? "Choose a colour" : "Choose a size";
   const [tab, setTab] = useState<"details" | "supplier">("details");
   const [rateOpen, setRateOpen] = useState(false);
   useEffect(() => { setTab("details"); setRateOpen(false); }, [p.id]);
@@ -752,19 +756,19 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
             </div>
           )}
           {vr && (vr.colors.length > 0 || vr.sizes.length > 0) && (
-            <div className="mk-var">
+            <div className={`mk-var${tried ? " tried" : ""}`} ref={varRef}>
               {vr.colors.length > 0 && (
-                <div className="mk-var-row" role="radiogroup" aria-label="Colour">
+                <div className={`mk-var-row${needColor ? " miss" : ""}`} role="radiogroup" aria-label="Colour">
                   <p>Colour: <b>{color || "Choose one"}</b></p>
                   <div className="mk-sw">{vr.colors.map(c => (
-                    <button key={c.label} type="button" role="radio" aria-checked={color === c.label} aria-label={c.label} title={c.label} className={color === c.label ? "on" : ""} onClick={() => setColor(c.label)}><i style={{ background: c.hex }} /></button>))}
+                    <button key={c.label} type="button" role="radio" aria-checked={color === c.label} aria-label={c.label} title={c.label} className={color === c.label ? "on" : ""} onClick={() => { setColor(c.label); setTried(false); }}><i style={{ background: c.hex }} /></button>))}
                   </div>
                 </div>)}
               {vr.sizes.length > 0 && (
-                <div className="mk-var-row" role="radiogroup" aria-label="Size">
+                <div className={`mk-var-row${needSize ? " miss" : ""}`} role="radiogroup" aria-label="Size">
                   <p>Size: <b>{size || "Choose one"}</b></p>
                   <div className="mk-sz">{vr.sizes.map(z => (
-                    <button key={z} type="button" role="radio" aria-checked={size === z} className={size === z ? "on" : ""} onClick={() => setSize(z)}>{z}</button>))}
+                    <button key={z} type="button" role="radio" aria-checked={size === z} className={size === z ? "on" : ""} onClick={() => { setSize(z); setTried(false); }}>{z}</button>))}
                   </div>
                 </div>)}
             </div>)}
@@ -806,7 +810,7 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
           <div className="mk-dact">
             {fashion
               ? <button className="mk-primary" aria-label="Open in store" title="Open in store" onClick={() => onStore(p)}><Store size={20} /><ArrowRight size={18} /></button>
-              : <button className={`mk-primary wide${!added && (needSize || needColor) ? " need" : ""}`} disabled={out} aria-label={out ? "Out of stock" : added ? "Added to request" : "Add to request"} onClick={() => { if (!added && (needSize || needColor)) return; shelf.addToRequest(p, qty, { size: size || undefined, color: color || undefined }); if (!added) onClose(); }}>{out ? "Out of stock" : added ? <><Check size={20} /> Added</> : needColor ? "Choose a colour" : needSize ? "Choose a size" : <><Plus size={20} /> Add to request</>}</button>}
+              : <button className={`mk-primary wide${!added && (needSize || needColor) ? " need" : ""}`} disabled={out} aria-label={out ? "Out of stock" : added ? "Added to request" : "Add to request"} onClick={() => { if (!added && (needSize || needColor)) { setTried(true); varRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); return; } shelf.addToRequest(p, qty, { size: size || undefined, color: color || undefined }); if (!added) onClose(); }}>{out ? "Out of stock" : added ? <><Check size={20} /> Added</> : needColor || needSize ? needText : <><Plus size={20} /> Add to request</>}</button>}
           </div>
           <ProductContact p={p} qty={qty} showPrice={shelf.mode === "individual"} />
         </div>

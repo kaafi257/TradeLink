@@ -516,5 +516,12 @@ a.mk-add{display:inline-grid}
 .mk-sw button.on{border-color:var(--c-heading,#172b45)}
 .mk-sz button{min-width:52px;height:44px;padding:0 14px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--c-heading,#172b45);font:600 14px inherit;cursor:pointer}
 .mk-sz button.on{background:#111418;border-color:#111418;color:#fff}
-.mk-primary.need{background:#e5e9f0;color:#516178;box-shadow:none}
+.mk-dfoot .mk-primary.need,.mk-primary.wide.need{background:#fff;color:#1d4ed8;border:2px solid #2563eb;box-shadow:none}
 .rq-var{display:block;color:#516178}
+.mk-var{background:#f4f7fb;border-radius:14px;padding:14px;gap:20px}
+.mk-var-row{border-radius:12px;transition:box-shadow .2s}
+.mk-var.tried .mk-var-row.miss{box-shadow:0 0 0 2px #dc2626;padding:6px;margin:-6px;animation:mk-nudge .35s}
+.mk-var.tried .mk-var-row.miss p b{color:#dc2626}
+.mk-sz button{flex:1 1 56px;max-width:90px}
+@keyframes mk-nudge{20%{transform:translateX(-5px)}60%{transform:translateX(5px)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.mk-var.tried .mk-var-row.miss{animation:none}}

@@ -551,6 +551,7 @@ html .public-site .lp-pc button::after{content:"";position:absolute;inset:-12px 
   html body .mk-layer .mk-row{order:4;margin:0}
   html body .mk-layer .mk-save{order:5}
   html body .mk-layer .mk-stockrow{order:6}
+  html body .mk-layer .mk-var{order:6}
   html body .mk-layer .mk-tiers{order:7}
   html body .mk-layer .mk-qty{order:8;grid-template-columns:1fr auto;align-items:center;gap:8px}
   html body .mk-layer .mk-save s{display:none}
