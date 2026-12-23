@@ -6,7 +6,9 @@ export type Maintenance = { on?: boolean; message?: string };
 export type Seo = { title?: string; description?: string; image?: string };
 export type PageDoc = { title?: string; body?: string; published?: boolean };
 export type RowText = { title?: string; sub?: string };
-export type Homepage = { hidden?: string[]; rows?: Record<string, RowText>; order?: string[] };
+export type Schedule = { from?: string; until?: string };
+/** order = desktop (and phone too unless orderPhone is set). schedule = show only between two dates (YYYY-MM-DD, both optional). */
+export type Homepage = { hidden?: string[]; rows?: Record<string, RowText>; order?: string[]; orderPhone?: string[]; schedule?: Record<string, Schedule> };
 export type Brand = { logo?: string; favicon?: string; main?: string; accent?: string; soft?: string };
 export type HeroText = { title?: string; shop?: string; quote?: string };
 export type MenuLink = { label: string; url: string };
@@ -50,14 +52,33 @@ export const HOME_MOVABLE: string[] = ["browse", "banners", "offers", "featured"
 const PHONE_DEFAULT = ["browse", "offers", "banners", "featured", "new-arrivals", "products", "wholesale", "rfq", "trust"];
 export const defaultHomeOrder = (phone: boolean): string[] => (phone ? PHONE_DEFAULT : HOME_MOVABLE);
 /** The order to draw: the saved one (unknown or repeated names dropped, anything missing added at the end), or the default for this screen. */
-export function homeOrder(saved: string[] | undefined, phone: boolean): string[] {
+export function homeOrder(saved: string[] | undefined, phone: boolean, savedPhone?: string[]): string[] {
   const base = defaultHomeOrder(phone);
+  if (phone && Array.isArray(savedPhone) && savedPhone.length) saved = savedPhone;
   if (!Array.isArray(saved) || saved.length === 0) return base;
   const seen = new Set<string>(), out: string[] = [];
   for (const id of saved) if (HOME_MOVABLE.includes(id) && !seen.has(id)) { seen.add(id); out.push(id); }
   for (const id of base) if (!seen.has(id)) out.push(id);
   return out;
 }
+
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+/** "live" now, "soon" before the start date, "ended" after the end date, "none" when no dates are set. */
+export function scheduleState(s: Schedule | undefined, now = today()): "none" | "live" | "soon" | "ended" {
+  const f = s?.from?.trim(), u = s?.until?.trim();
+  if (!f && !u) return "none";
+  if (f && now < f) return "soon";
+  if (u && now > u) return "ended";
+  return "live";
+}
+
+/** Ready-made layouts. Each is a full order of the movable sections. */
+export const HOME_LAYOUTS: { id: string; name: string; note: string; order: string[] }[] = [
+  { id: "default", name: "Classic", note: "The standard layout", order: HOME_MOVABLE },
+  { id: "deals", name: "Deals first", note: "Offers and featured on top", order: ["offers", "banners", "featured", "browse", "new-arrivals", "products", "wholesale", "rfq", "trust"] },
+  { id: "browse", name: "Browse first", note: "Shop by department, then products", order: ["browse", "products", "offers", "featured", "new-arrivals", "banners", "wholesale", "rfq", "trust"] },
+  { id: "wholesale", name: "Wholesale focus", note: "Business buyers first", order: ["wholesale", "browse", "banners", "offers", "products", "featured", "new-arrivals", "rfq", "trust"] },
+];
 
 /** The fixed content pages. The slug is the web address: /p/<slug>. */
 export const PAGE_SLUGS: { slug: string; label: string }[] = [
