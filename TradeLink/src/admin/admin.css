@@ -1206,3 +1206,7 @@
   .admin-layout .range-tabs,.admin-layout .rp-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
   .admin-layout .range-tabs::-webkit-scrollbar,.admin-layout .rp-tabs::-webkit-scrollbar{display:none}
 }
+.hp-item{position:relative}
+.hp-mv{display:flex;gap:6px;padding:0 12px 10px;justify-content:flex-end}
+.hp-mv button{width:44px;height:44px;border:1px solid #cbd8f0;border-radius:12px;background:#fff;display:grid;place-items:center;cursor:pointer;color:inherit}
+.hp-mv button:disabled{opacity:.35;cursor:default}
