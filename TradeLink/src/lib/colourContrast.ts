@@ -31,7 +31,7 @@ const PAIRS: { label: string; fg: string; bg: string; min: number }[] = [
   { label: "Text on the footer", fg: "#FFFFFF", bg: "footer", min: 4.5 },
 ];
 
-export type ReadIssue = { label: string; fg: string; bg: string; ratio: number; min: number };
+export type ReadIssue = { label: string; fg: string; bg: string; ratio: number; min: number; fgKey?: string; bgKey: string };
 
 /** Pairs that are too close to read. Only pairs where both colours are valid hex codes are checked. */
 export function readabilityIssues(v: Colors): ReadIssue[] {
@@ -40,7 +40,7 @@ export function readabilityIssues(v: Colors): ReadIssue[] {
     const fg = p.fg.startsWith("#") ? p.fg : v[p.fg], bg = v[p.bg];
     if (!HEX.test(fg ?? "") || !HEX.test(bg ?? "")) continue;
     const ratio = contrast(fg, bg);
-    if (ratio < p.min) out.push({ label: p.label, fg, bg, ratio, min: p.min });
+    if (ratio < p.min) out.push({ label: p.label, fg, bg, ratio, min: p.min, fgKey: p.fg.startsWith("#") ? undefined : p.fg, bgKey: p.bg });
   }
   return out;
 }
