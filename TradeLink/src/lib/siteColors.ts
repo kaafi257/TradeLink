@@ -81,21 +81,24 @@ export function useLiveColours(): Colors | undefined {
 /** Ready-made colour sets. Each one is applied to the draft only, on top of the Premium White defaults; nothing goes live until the owner publishes. */
 export type ColorTheme = { id: string; name: string; colors: Colors };
 export const COLOR_THEMES: ColorTheme[] = [
-  { id: "premium", name: "Premium White", colors: {} },
-  { id: "ocean", name: "Ocean", colors: {
-    primary: "#0B3C5D", secondary: "#1D6FA3", accent: "#0EA5E9", background: "#F4F9FC", section: "#E6F1F8",
-    topbar: "#0B3C5D", bottombar: "#0B3C5D", footer: "#0B3C5D", heading: "#0B2A40", body: "#0B2A40", secondaryText: "#4F6B80",
-    price: "#0B3C5D", buttonBg: "#0B3C5D", border: "#D5E4EE", badge: "#0369A1", icon: "#0B2A40" } },
-  { id: "forest", name: "Forest", colors: {
-    primary: "#14532D", secondary: "#166534", accent: "#16A34A", background: "#F6FAF6", section: "#E8F3EA",
-    topbar: "#14532D", bottombar: "#14532D", footer: "#14532D", heading: "#123524", body: "#123524", secondaryText: "#4B6B57",
-    price: "#14532D", buttonBg: "#14532D", border: "#DCEADF", badge: "#15803D", icon: "#123524" } },
-  { id: "sunset", name: "Sunset", colors: {
-    primary: "#7C2D12", secondary: "#9A3412", accent: "#EA580C", background: "#FFF9F4", section: "#FDEEE0",
-    topbar: "#7C2D12", bottombar: "#7C2D12", footer: "#7C2D12", heading: "#3B1D10", body: "#3B1D10", secondaryText: "#7A5A4A",
-    price: "#7C2D12", buttonBg: "#9A3412", border: "#F2DFD0", badge: "#C2410C", icon: "#3B1D10" } },
-  { id: "graphite", name: "Graphite", colors: {
-    primary: "#1F2937", secondary: "#374151", accent: "#4B5563", background: "#F5F6F7", section: "#ECEEF0",
-    topbar: "#111827", bottombar: "#1F2937", footer: "#1F2937", heading: "#111827", body: "#1F2937", secondaryText: "#6B7280",
-    price: "#111827", buttonBg: "#1F2937", border: "#E3E6EA", badge: "#374151", icon: "#1F2937" } },
+  { id: "market-orange", name: "Market Orange", colors: {
+    primary: "#232F3E", secondary: "#37475A", accent: "#C45500", background: "#EAEDED", section: "#E1E5E8", topbar: "#131921", bottombar: "#232F3E", footer: "#232F3E", heading: "#0F1111", body: "#0F1111", secondaryText: "#565959", price: "#B12704", buttonBg: "#FFD814", buttonText: "#0F1111", border: "#D5D9D9", badge: "#CC0C39", badgeText: "#FFFFFF", icon: "#0F1111" } },
+  { id: "fresh-grocer", name: "Fresh Grocer", colors: {
+    primary: "#0A6B3A", secondary: "#14854A", accent: "#0A8A44", background: "#F4F9F4", section: "#E7F2E8", topbar: "#0A6B3A", bottombar: "#0A6B3A", footer: "#0A4D2A", heading: "#10281B", body: "#10281B", secondaryText: "#4A6355", price: "#0A6B3A", buttonBg: "#0A7A40", buttonText: "#FFFFFF", border: "#D9E8DB", badge: "#E8A200", badgeText: "#1B1300", icon: "#10281B" } },
+  { id: "royal-blue", name: "Royal Blue Retail", colors: {
+    primary: "#0B3D91", secondary: "#1E57B8", accent: "#1E57B8", background: "#F3F6FB", section: "#E5ECF7", topbar: "#0B3D91", bottombar: "#0B3D91", footer: "#0A2F73", heading: "#0E1B33", body: "#0E1B33", secondaryText: "#4B5B78", price: "#0B3D91", buttonBg: "#0B3D91", buttonText: "#FFFFFF", border: "#D6DFEE", badge: "#FFC220", badgeText: "#1A1400", icon: "#0E1B33" } },
+  { id: "monochrome", name: "Clean Monochrome", colors: {
+    primary: "#111111", secondary: "#2B2B2B", accent: "#111111", background: "#FAFAFA", section: "#F0F0F0", topbar: "#111111", bottombar: "#111111", footer: "#111111", heading: "#111111", body: "#1F1F1F", secondaryText: "#5C5C5C", price: "#111111", buttonBg: "#111111", buttonText: "#FFFFFF", border: "#E4E4E4", badge: "#111111", badgeText: "#FFFFFF", icon: "#111111" } },
+  { id: "coral-fashion", name: "Coral Fashion", colors: {
+    primary: "#2A1F2D", secondary: "#43344A", accent: "#D63B4A", background: "#FFF8F6", section: "#FDECE8", topbar: "#2A1F2D", bottombar: "#2A1F2D", footer: "#2A1F2D", heading: "#2A1F2D", body: "#2A1F2D", secondaryText: "#6E5B66", price: "#C7303F", buttonBg: "#C7303F", buttonText: "#FFFFFF", border: "#F3DDD8", badge: "#C7303F", badgeText: "#FFFFFF", icon: "#2A1F2D" } },
+  { id: "modern-teal", name: "Modern Teal", colors: {
+    primary: "#0F4C4A", secondary: "#0F766E", accent: "#0F766E", background: "#F2F8F8", section: "#E2F0F0", topbar: "#0F4C4A", bottombar: "#0F4C4A", footer: "#0B3A38", heading: "#0B2B2A", body: "#0B2B2A", secondaryText: "#46605F", price: "#0F766E", buttonBg: "#0F766E", buttonText: "#FFFFFF", border: "#D3E5E4", badge: "#F59E0B", badgeText: "#1C1200", icon: "#0B2B2A" } },
+  { id: "beauty-plum", name: "Beauty Plum", colors: {
+    primary: "#4A1D6B", secondary: "#6B2D96", accent: "#7E3AB5", background: "#FAF7FC", section: "#F1E9F7", topbar: "#4A1D6B", bottombar: "#4A1D6B", footer: "#351350", heading: "#25113A", body: "#25113A", secondaryText: "#66507A", price: "#5B21B6", buttonBg: "#5B21B6", buttonText: "#FFFFFF", border: "#E7DBF0", badge: "#DB2777", badgeText: "#FFFFFF", icon: "#25113A" } },
+  { id: "warm-artisan", name: "Warm Artisan", colors: {
+    primary: "#5A3A22", secondary: "#7A5232", accent: "#A0522D", background: "#FBF6EF", section: "#F3E9DA", topbar: "#5A3A22", bottombar: "#5A3A22", footer: "#3F2815", heading: "#2E1D10", body: "#2E1D10", secondaryText: "#6F5A48", price: "#7A3E12", buttonBg: "#7A4A25", buttonText: "#FFFFFF", border: "#E8DAC6", badge: "#A0522D", badgeText: "#FFFFFF", icon: "#2E1D10" } },
+  { id: "navy-gold", name: "Navy & Gold", colors: {
+    primary: "#0B1F3A", secondary: "#1B3A63", accent: "#A8741A", background: "#F8F6F1", section: "#EFEBE1", topbar: "#0B1F3A", bottombar: "#0B1F3A", footer: "#0B1F3A", heading: "#0B1F3A", body: "#1A2434", secondaryText: "#5A6272", price: "#0B1F3A", buttonBg: "#0B1F3A", buttonText: "#FFFFFF", border: "#E5DFD0", badge: "#C9A24B", badgeText: "#1A1200", icon: "#0B1F3A" } },
+  { id: "bold-red", name: "Bold Red Deals", colors: {
+    primary: "#7F1D1D", secondary: "#991B1B", accent: "#C81E1E", background: "#FFF7F7", section: "#FDECEC", topbar: "#7F1D1D", bottombar: "#991B1B", footer: "#5E1414", heading: "#261010", body: "#261010", secondaryText: "#6B4A4A", price: "#C81E1E", buttonBg: "#C81E1E", buttonText: "#FFFFFF", border: "#F3DADA", badge: "#FACC15", badgeText: "#261400", icon: "#261010" } },
 ];
