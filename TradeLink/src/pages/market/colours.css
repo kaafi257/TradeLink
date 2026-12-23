@@ -32,3 +32,9 @@ html:root .public-site.cust .tl-card.tl-card .price b:not(.deal),html:root .publ
 html body .public-site.cust .tl-prods.rail .tl-card .price b:not(.deal){color:var(--c-price)!important}
 html:root .public-site.cust .tl-card.tl-card .new{background:var(--c-badge);color:var(--c-badgeText)}
 html:root .public-site.cust .mk-layer .mk-dialog{background:var(--c-popupBg)}
+
+/* Rating stars, saved heart, request pill, footer links */
+html:root .public-site.cust .mk-st-row .top,html:root .public-site.cust .tl-sups .star,html:root .public-site.cust .lp-trust .stars{color:var(--c-stars)}
+html:root .public-site.cust .tl-card .heart.on{color:var(--c-heart)}
+html:root .public-site.cust .hm-cartbar{background:var(--c-pill)}
+html:root .public-site.cust footer.mk-footer.mk-f2 details.mk-f2-sec :is(li a,li button,li>span){color:var(--c-footerLink)}
