@@ -72,3 +72,8 @@ html[data-theme=dark] .cc-todo a{background:#3a2c10;color:#e8eef7}html[data-them
 html[data-theme=dark] .cc-attn .cc-ok{background:#0f2a1f;color:#8fe3b8}
 html[data-theme=dark] .cc-feed li{border-color:#22344d}html[data-theme=dark] .cc-feed .tx b,html[data-theme=dark] .cc-roles span b,html[data-theme=dark] .cc-links a{color:#e8eef7}
 html[data-theme=dark] .cc-roles span{background:#16263c;color:#b9cde6}html[data-theme=dark] .cc-links a{border-color:#33496a}
+
+/* Control Center phase 2: broadcast and lock accounts */
+.cc-ta{height:auto;padding:10px 12px;resize:vertical;font:inherit}
+.cc-bc .cc-open{width:100%}
+.cc-act .cc-list small,.cc-list small{display:block;font-size:12px;color:#5b6b80;text-transform:capitalize}
