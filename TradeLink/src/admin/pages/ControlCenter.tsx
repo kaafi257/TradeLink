@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Activity as ActivityIcon, AlertTriangle, ArrowUpRight, Box, Building2, FileQuestion, HandCoins, Percent, RotateCcw, UserRoundCog, Globe, LayoutGrid, Settings as SettingsIcon, Shirt, ShieldCheck, ShoppingBag, Truck, Wallet, type LucideIcon } from "lucide-react";
+import { Activity as ActivityIcon, AlertTriangle, Lock, LockOpen, Megaphone, ArrowUpRight, Box, Building2, FileQuestion, HandCoins, Percent, RotateCcw, UserRoundCog, Globe, LayoutGrid, Settings as SettingsIcon, Shirt, ShieldCheck, ShoppingBag, Truck, Wallet, type LucideIcon } from "lucide-react";
 import { requireSupabase, supabase } from "../../lib/supabase";
 import { useSiteControls, type SiteKey } from "../../lib/siteControls";
 import { listAccounts, startActAs, type Account } from "../../lib/viewAs";
@@ -58,6 +58,67 @@ function ActAs() {
         {!all && <li className="cc-empty">Loading…</li>}
         {all && rows.length === 0 && <li className="cc-empty">No accounts found</li>}
         {rows.map(a => <li key={a.id}><span><b>{a.name || a.email}</b>{a.name && <small>{a.email}</small>}</span><button className="cc-open" disabled={!!busy} onClick={() => void go(a)}>{busy === a.id ? "Opening…" : "Act as"}</button></li>)}
+      </ul>
+    </section>
+  );
+}
+
+const AUD: [string, string][] = [["suppliers", "All suppliers"], ["drivers", "All drivers"], ["staff", "All staff"]];
+type Sent = { id: string; audience: string; title: string; sent_count: number; created_at: string };
+
+/** Send one notice to every supplier, driver or staff member. Customers have no notification inbox, so they are not listed. */
+function Broadcast() {
+  const { notify } = useAdmin();
+  const [aud, setAud] = useState("suppliers");
+  const [title, setTitle] = useState(""); const [body, setBody] = useState(""); const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState<Sent[] | null>(null);
+  const load = () => { const db = supabase; if (!db) return; void db.from("broadcasts").select("id, audience, title, sent_count, created_at").order("created_at", { ascending: false }).limit(5).then(r => setSent(r.error ? [] : (r.data ?? []) as Sent[])); };
+  useEffect(load, []);
+  const send = async () => {
+    if (!title.trim()) { notify("Write a title first."); return; }
+    if (!window.confirm(`Send this notice to ${AUD.find(a => a[0] === aud)?.[1].toLowerCase()}? It cannot be taken back.`)) return;
+    setBusy(true);
+    const { data, error } = await requireSupabase().rpc("send_broadcast", { p_audience: aud, p_title: title.trim(), p_body: body.trim() || null, p_link: null });
+    setBusy(false);
+    if (error) { notify(error.message); return; }
+    notify(`Sent to ${Number(data)} ${Number(data) === 1 ? "person" : "people"}.`); setTitle(""); setBody(""); load();
+  };
+  return (
+    <section className="cc-card cc-bc" aria-label="Broadcast">
+      <header><span className="cc-ic"><Megaphone size={20} /></span><h3>Broadcast a notice</h3></header>
+      <div className="cc-tabs" role="tablist">{AUD.map(([k, l]) => <button key={k} role="tab" aria-selected={aud === k} className={aud === k ? "on" : ""} onClick={() => setAud(k)}>{l}</button>)}</div>
+      <input className="cc-q" placeholder="Title" aria-label="Title" maxLength={120} value={title} onChange={e => setTitle(e.target.value)} />
+      <textarea className="cc-q cc-ta" placeholder="Message (optional)" aria-label="Message" maxLength={600} rows={3} value={body} onChange={e => setBody(e.target.value)} />
+      <button className="cc-open" disabled={busy || !title.trim()} onClick={() => void send()}>{busy ? "Sending…" : "Send notice"}</button>
+      {sent && sent.length > 0 && <ul className="cc-feed">{sent.map(x => <li key={x.id}><span className="ic"><Megaphone size={15} /></span><span className="tx"><b>{x.title}</b><small>To {x.audience} · {x.sent_count} reached</small></span><time>{ago(x.created_at)}</time></li>)}</ul>}
+    </section>
+  );
+}
+
+type Prof = { id: string; full_name: string; email: string; role: string; active: boolean };
+/** Lock or unlock any account (except a super admin). A locked account loses its access (the database treats it as inactive); the reason goes to the Activity Log. */
+function LockAccounts() {
+  const { notify, staff, reload } = useAdmin();
+  const [q, setQ] = useState(""); const [busy, setBusy] = useState("");
+  const rows = (staff as Prof[]).filter(p => p.role !== "super_admin" && `${p.full_name} ${p.email}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 12);
+  const flip = async (p: Prof) => {
+    let reason: string | null = null;
+    if (p.active) { reason = window.prompt(`Lock ${p.full_name || p.email}? Write the reason (it is saved in the Activity Log).`); if (reason === null) return; }
+    else if (!window.confirm(`Unlock ${p.full_name || p.email}?`)) return;
+    setBusy(p.id);
+    const { error } = await requireSupabase().rpc("set_account_active", { p_profile: p.id, p_active: !p.active, p_reason: reason });
+    setBusy("");
+    if (error) { notify(error.message); return; }
+    notify(p.active ? "Account locked." : "Account unlocked."); reload();
+  };
+  return (
+    <section className="cc-card" aria-label="Lock accounts">
+      <header><span className="cc-ic"><Lock size={20} /></span><h3>Lock or unlock an account</h3></header>
+      <input className="cc-q" placeholder="Search name or email" aria-label="Search staff accounts" value={q} onChange={e => setQ(e.target.value)} />
+      <ul className="cc-list">
+        {rows.length === 0 && <li className="cc-empty">No accounts found</li>}
+        {rows.map(p => <li key={p.id}><span><b>{p.full_name || p.email}</b><small>{p.role} · {p.active ? "active" : "locked"}</small></span>
+          <button className="cc-open" disabled={!!busy} onClick={() => void flip(p)}>{p.active ? <><Lock size={14} /> Lock</> : <><LockOpen size={14} /> Unlock</>}</button></li>)}
       </ul>
     </section>
   );
@@ -159,6 +220,7 @@ export default function ControlCenter(): ReactNode {
           </div>
         </section>
       </div>
+      <div className="cc-two"><Broadcast /><LockAccounts /></div>
       <ActAs />
       <div className="cc-grid">{sites.map(s => <Card key={s.key} s={s} on={s.sw ? map[s.sw]?.enabled !== false : true} busy={busy === s.sw} toggle={() => s.sw && void flip(s.sw, s.name, map[s.sw]?.enabled !== false)} />)}</div>
     </div>
