@@ -2,7 +2,7 @@ import { useLang } from "../../lib/i18n";
 import { baseUnit, tiersOf, unitAt, useOfferExtras } from "../../lib/offers";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { PAGE_SLUGS, cleanUrl, useSiteSettings } from "../../lib/siteSettings";
-import { Mail, Phone, ArrowRight, Building2, Check, MapPin, ChevronRight, ClipboardList, Clock, Download, Eye, Flame, Headphones, Heart, LogIn, Menu, Package, Plus, Search, ShoppingBag, Store, Sparkles, Tag, Trash2, User, Briefcase, X, Layers, MessageCircle, ArrowUpDown, ChevronDown, ChevronUp, SlidersHorizontal, Star } from "lucide-react";
+import { Mail, Phone, ArrowRight, Building2, Check, MapPin, ChevronRight, ClipboardList, Clock, Download, Eye, Flame, Headphones, Heart, LogIn, Menu, Package, Plus, Search, ShoppingBag, Store, Sparkles, Tag, Trash2, User, Briefcase, X, Layers, Lock, MessageCircle, ArrowUpDown, ChevronDown, ChevronUp, SlidersHorizontal, Star } from "lucide-react";
 import { Brand, LogoMark } from "../../components/Brand";
 import { ContactIcons } from "../../components/ContactActions";
 import { ProductContact } from "../../components/ProductContact";
@@ -15,8 +15,10 @@ import { useProductImages } from "../../lib/gallery";
 import { ProductGallery } from "../../components/ProductGallery";
 import { IconFor } from "../../lib/icons";
 import { lookFor } from "../../lib/theme";
+import type { Pick, Variants } from "../../lib/options";
 import type { PublicCategory, PublicIndustry, PublicProduct, PublicSupplier } from "../../lib/supabase";
 import "./market.css";
+import "./drawer.css";
 
 export type Mode = "business" | "individual";
 
@@ -31,7 +33,12 @@ export type Shelf = {
   isFashion: (p: PublicProduct) => boolean;
   bestIds: string[];
   inRequest: (id: string) => boolean;
-  addToRequest: (p: PublicProduct, qty?: number) => void;
+  addToRequest: (p: PublicProduct, qty?: number, pick?: Pick) => void;
+  /** Sizes and colours a product comes in, when the owner has set any. */
+  variantsOf?: (id: string) => Variants | undefined;
+  /** Retail buyers can go straight to paying when the shop takes online payment. */
+  canBuyNow?: (p: PublicProduct) => boolean;
+  buyNow?: (p: PublicProduct, qty?: number, pick?: Pick) => void;
   wished: (id: string) => boolean;
   toggleWish: (id: string) => void;
   open: (p: PublicProduct) => void;
@@ -720,6 +727,15 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
   const moq = Math.max(1, Number(p.min_order_quantity) || 1);
   const startQty = shelf.mode === "business" ? moq : 1;
   const [qty, setQty] = useState(startQty);
+  const vr = shelf.variantsOf?.(p.id);
+  const [size, setSize] = useState("");
+  const [color, setColor] = useState("");
+  const [tried, setTried] = useState(false);
+  const varRef = useRef<HTMLDivElement>(null);
+  // One choice only means nothing to decide: it is picked already.
+  useEffect(() => { setSize(vr?.sizes.length === 1 ? vr.sizes[0] : ""); setColor(vr?.colors.length === 1 ? vr.colors[0].label : ""); setTried(false); }, [p.id, vr]);
+  const needSize = !!vr?.sizes.length && !size, needColor = !!vr?.colors.length && !color;
+  const needText = needColor && needSize ? "Choose colour and size" : needColor ? "Choose a colour" : "Choose a size";
   const [tab, setTab] = useState<"details" | "supplier">("details");
   const [rateOpen, setRateOpen] = useState(false);
   useEffect(() => { setTab("details"); setRateOpen(false); }, [p.id]);
@@ -729,10 +745,14 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
   const more = shelf.products.filter(x => x.id !== p.id && x.category_id && x.category_id === p.category_id).slice(0, 8);
   const stockText = p.stock_status === "in" ? "In stock" : p.stock_status === "low" ? "Few left" : out ? "Out of stock" : "";
   return (
-    <div className="mk-layer" role="dialog" aria-modal="true" aria-label={p.name}>
+    <div className="mk-layer mk-pd" role="dialog" aria-modal="true" aria-label={p.name}>
       <button className="mk-scrim" aria-label="Close" onClick={onClose} />
-      <div className="mk-dialog">
-        <button className="mk-x" aria-label="Close" onClick={onClose}><X size={18} /></button>
+      <div className="mk-dialog mk-pd-d">
+        <div className="mk-dhead">
+          <button className="mk-dclose" aria-label="Close" onClick={onClose}><X size={20} /></button>
+          <span>{shelf.catName(p)}</span>
+          <button className={`mk-dheart${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={20} /></button>
+        </div>
         <div className={`mk-dmedia${photos.length > 1 ? " gal" : ""}`}><ProductGallery urls={photos} name={p.name} fallback={<span className="ph"><IconFor name={ind?.icon} size={44} /></span>} /></div>
         <div className="mk-dbody">
           {!fashion && (
@@ -743,8 +763,25 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
                 <button type="button" aria-label="More" disabled={out} onClick={() => setQty(q => q + 1)}>+</button></div>
             </div>
           )}
+          {vr && (vr.colors.length > 0 || vr.sizes.length > 0) && (
+            <div className={`mk-var${tried ? " tried" : ""}`} ref={varRef}>
+              {vr.colors.length > 0 && (
+                <div className={`mk-var-row${needColor ? " miss" : ""}`} role="radiogroup" aria-label="Colour">
+                  <p>Colour: <b>{color || "Choose one"}</b></p>
+                  <div className="mk-sw">{vr.colors.map(c => (
+                    <button key={c.label} type="button" role="radio" aria-checked={color === c.label} aria-label={c.label} title={c.label} className={color === c.label ? "on" : ""} onClick={() => { setColor(c.label); setTried(false); }}><i style={{ background: c.hex }} /></button>))}
+                  </div>
+                </div>)}
+              {vr.sizes.length > 0 && (
+                <div className={`mk-var-row${needSize ? " miss" : ""}`} role="radiogroup" aria-label="Size">
+                  <p>Size: <b>{size || "Choose one"}</b></p>
+                  <div className="mk-sz">{vr.sizes.map(z => (
+                    <button key={z} type="button" role="radio" aria-checked={size === z} className={size === z ? "on" : ""} onClick={() => { setSize(z); setTried(false); }}>{z}</button>))}
+                  </div>
+                </div>)}
+            </div>)}
           {stockText && <div className="mk-stockrow"><Stock p={p} /><b className={`mk-stock-t ${p.stock_status}`}>{stockText}</b></div>}
-          <div className="mk-titlerow"><h3>{p.name}</h3><button className={`mk-sq sm${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={18} /></button></div>
+          <div className="mk-titlerow"><h3>{p.name}</h3></div>
           <div className="mk-ratebar"><StarLine id={p.id} shelf={shelf} />{shelf.rate && <button type="button" className="mk-ratelink" aria-expanded={rateOpen} onClick={() => setRateOpen(v => !v)}>{rateOpen ? "Close" : "Rate it"}</button>}</div>
           {rateOpen && <RateBox key={p.id} p={p} shelf={shelf} />}
           {p.brand && <p className="mk-brand">Brand: <b>{p.brand}</b></p>}
@@ -781,7 +818,12 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
           <div className="mk-dact">
             {fashion
               ? <button className="mk-primary" aria-label="Open in store" title="Open in store" onClick={() => onStore(p)}><Store size={20} /><ArrowRight size={18} /></button>
-              : <button className="mk-primary wide" disabled={out} aria-label={out ? "Out of stock" : added ? "Added to request" : "Add to request"} onClick={() => { shelf.addToRequest(p, qty); if (!added) onClose(); }}>{out ? "Out of stock" : added ? <><Check size={20} /> Added</> : <><Plus size={20} /> Add to request</>}</button>}
+              : <>
+                  {shelf.canBuyNow?.(p) && !out && <button type="button" className={`mk-primary wide${needSize || needColor ? " need" : ""}`} onClick={() => { if (needSize || needColor) { setTried(true); varRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); return; } shelf.buyNow?.(p, qty, { size: size || undefined, color: color || undefined }); }}>{needSize || needColor ? needText : <><Lock size={18} /> Buy now</>}</button>}
+                  {shelf.canBuyNow?.(p) && !out
+                    ? <button type="button" className="mk-addic" aria-label={added ? "Added to request" : "Add to request"} title="Add to request" onClick={() => { if (!added && (needSize || needColor)) { setTried(true); varRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); return; } shelf.addToRequest(p, qty, { size: size || undefined, color: color || undefined }); if (!added) onClose(); }}>{added ? <Check size={20} /> : <Plus size={20} />}</button>
+                    : <button className={`mk-primary wide${!added && (needSize || needColor) ? " need" : ""}`} disabled={out} aria-label={out ? "Out of stock" : added ? "Added to request" : "Add to request"} onClick={() => { if (!added && (needSize || needColor)) { setTried(true); varRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); return; } shelf.addToRequest(p, qty, { size: size || undefined, color: color || undefined }); if (!added) onClose(); }}>{out ? "Out of stock" : added ? <><Check size={20} /> Added</> : needColor || needSize ? needText : <><Plus size={20} /> Add to request</>}</button>}
+                </>}
           </div>
           <ProductContact p={p} qty={qty} showPrice={shelf.mode === "individual"} />
         </div>
@@ -808,7 +850,7 @@ export function WishlistDrawer({ items, shelf, onClose }: { items: PublicProduct
                   <button className="th" onClick={() => { onClose(); shelf.open(p); }} aria-label={`Details: ${p.name}`}>{p.image_url ? <img src={p.image_url} alt="" /> : <IconFor name={shelf.indOf(p)?.icon} size={22} />}</button>
                   <div className="tx"><b>{p.name}</b><Price p={p} mode={shelf.mode} />{out && <small className="wl-out">Out of stock</small>}</div>
                   <div className="ac">
-                    {!shelf.isFashion(p) && <button className={`wl-add${added ? " done" : ""}`} disabled={out} onClick={() => shelf.addToRequest(p)}>{added ? <><Check size={15} /> Added</> : <><Plus size={15} /> Add</>}</button>}
+                    {!shelf.isFashion(p) && <button className={`wl-add${added ? " done" : ""}`} disabled={out} onClick={() => { if (!added && shelf.variantsOf?.(p.id)) onClose(); shelf.addToRequest(p); }}>{added ? <><Check size={15} /> Added</> : <><Plus size={15} /> Add</>}</button>}
                     <button className="rm" aria-label={`Remove ${p.name}`} onClick={() => shelf.toggleWish(p.id)}><Trash2 size={16} /></button>
                   </div>
                   {was !== null && now !== null && <span className="wl-off">-{Math.round((1 - now / was) * 100)}%</span>}

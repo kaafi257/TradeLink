@@ -1,0 +1,42 @@
+import { useEffect, useState } from "react";
+import { supabase, type ProductOption } from "./supabase";
+
+/** The sizes and colours a product comes in, as the owner set them in the product form. */
+export type Variants = { sizes: string[]; colors: { label: string; hex: string }[] };
+export type Pick = { size?: string; color?: string };
+
+let cache: Map<string, Variants> | null = null;
+let inflight: Promise<Map<string, Variants>> | null = null;
+
+async function load(): Promise<Map<string, Variants>> {
+  const m = new Map<string, Variants>();
+  if (!supabase) return m;
+  const rows: ProductOption[] = [];
+  for (let from = 0; from < 20000; from += 1000) {
+    const r = await supabase.from("public_product_options").select("product_id,kind,label,color_hex,sort_order").order("sort_order").range(from, from + 999);
+    if (r.error) break; // the options table may not exist yet: the shop then simply shows no sizes or colours
+    rows.push(...((r.data ?? []) as ProductOption[]));
+    if ((r.data ?? []).length < 1000) break;
+  }
+  for (const o of rows) {
+    const v = m.get(o.product_id) ?? { sizes: [], colors: [] };
+    if (o.kind === "size") v.sizes.push(o.label); else v.colors.push({ label: o.label, hex: /^#[0-9a-fA-F]{6}$/.test(o.color_hex ?? "") ? o.color_hex! : "#111111" });
+    m.set(o.product_id, v);
+  }
+  return m;
+}
+
+/** Sizes and colours for every product that has any, loaded once and kept for the visit. */
+export function useOptionMap(): Map<string, Variants> {
+  const [map, setMap] = useState<Map<string, Variants>>(cache ?? new Map());
+  useEffect(() => {
+    if (cache) return;
+    let on = true;
+    (inflight ??= load().then(m => (cache = m))).then(m => { if (on) setMap(m); }).catch(() => { inflight = null; });
+    return () => { on = false; };
+  }, []);
+  return map;
+}
+
+/** "Size M, Colour Black", or an empty string when nothing was chosen. */
+export const pickText = (p: Pick | undefined) => [p?.size && `Size ${p.size}`, p?.color && `Colour ${p.color}`].filter(Boolean).join(", ");

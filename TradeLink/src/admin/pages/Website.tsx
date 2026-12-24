@@ -12,7 +12,8 @@ import { TrustFaqTab } from "./WebsiteTrust";
 import { ChangesTab } from "./WebsiteChanges";
 import { AudienceTab } from "./WebsiteAudience";
 import { HealthTab } from "./WebsiteHealth";
-import { HomepageTab, InsightsTab, MaintenanceTab, PagesTab, SeoTab } from "./WebsiteContent";
+import { InsightsTab, MaintenanceTab, PagesTab, SeoTab } from "./WebsiteContent";
+import { HomepageTab } from "./WebsiteHomepage";
 
 type Banner = { id: string; message: string; link: string | null; active: boolean; starts_at: string | null; ends_at: string | null; sort_order: number; style?: string; audience?: string; cta_label?: string | null; code?: string | null; views?: number; clicks?: number };
 const AUD: Record<string, string> = { all: "Everyone", visitors: "Visitors not signed in", signed_in: "Signed-in customers" };

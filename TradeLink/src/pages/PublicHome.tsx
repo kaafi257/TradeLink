@@ -2,7 +2,8 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { BannerPopup } from "../components/BannerPopup";
 import { InstallPrompt } from "../components/InstallPrompt";
-import { brandVars, homeOrder, useSiteSettings } from "../lib/siteSettings";
+import { useOptionMap, pickText, type Pick } from "../lib/options";
+import { brandVars, homeOrder, scheduleState, useSiteSettings } from "../lib/siteSettings";
 import { colorVars, useLiveColours } from "../lib/siteColors";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Briefcase, Check, ChevronDown, Lock, ClipboardList, Package, Percent, Plus, Search, ShoppingBag, Sparkles, Tag, Trash2, User, X, Layers } from "lucide-react";
@@ -42,7 +43,7 @@ import "./market/phone-home.css";
 import "./market/colours.css";
 
 export type Mode = "business" | "individual";
-export type Line = { key: string; productId: string; qty: string };
+export type Line = { key: string; productId: string; qty: string; size?: string; color?: string };
 type Status = "loading" | "ready" | "error" | "offline";
 
 const MODE_KEY = "tradelink-mode";
@@ -103,7 +104,7 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
   const canPayNow = payOpen === true && type === "individual" && estimateComplete && chosen.every(l => Number(l.qty) > 0 && !extraNotes?.[l.productId]);
   const payNow = () => {
     if (new Set(chosen.map(l => l.productId)).size !== chosen.length) { setError("A product is listed twice. Please combine the quantities."); return; }
-    saveCheckoutCart(chosen.map(l => ({ product_id: l.productId, quantity: Number(l.qty) })));
+    saveCheckoutCart(chosen.map(l => ({ product_id: l.productId, quantity: Number(l.qty), ...(l.size ? { size: l.size } : {}), ...(l.color ? { color: l.color } : {}) })));
     navigate("/checkout");
   };
 
@@ -118,7 +119,7 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
       name: String(f.get("name") ?? ""), phone: String(f.get("phone") ?? ""), email: String(f.get("email") ?? ""),
       location: String(f.get("location") ?? ""), notes: String(f.get("notes") ?? ""), website: String(f.get("website") ?? ""),
     };
-    const extra = chosen.filter(l => extraNotes?.[l.productId]).map(l => `${products.find(p => p.id === l.productId)?.name}: ${extraNotes![l.productId]}`).join("\n");
+    const extra = chosen.filter(l => extraNotes?.[l.productId] || l.size || l.color).map(l => `${products.find(p => p.id === l.productId)?.name}: ${[extraNotes?.[l.productId], pickText(l)].filter(Boolean).join(", ")}`).join("\n");
     if (extra) fields.notes = [fields.notes.trim(), extra].filter(Boolean).join("\n");
     if (TURNSTILE_SITE_KEY && !token) { setError("Please complete the security check."); return; }
     setBusy(true); setError("");
@@ -178,7 +179,7 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
                   if (p) return (
                     <div className="cart-line" key={l.key}>
                       <span className="th">{p.image_url ? <img src={p.image_url} alt="" /> : <Package size={22} />}</span>
-                      <div className="nm"><b>{p.name}</b><small>{unit !== null ? `${money(unit)} / ${p.unit}` : "Ask for price"}{type === "business" && min > 1 ? ` · min ${min} ${p.unit}` : ""}</small></div>
+                      <div className="nm"><b>{p.name}</b><small>{unit !== null ? `${money(unit)} / ${p.unit}` : "Ask for price"}{type === "business" && min > 1 ? ` · min ${min} ${p.unit}` : ""}</small>{(l.size || l.color) && <small className="rq-var">{pickText(l)}</small>}</div>
                       <div className="qty" role="group" aria-label={`Quantity of ${p.name}`}>
                         <button type="button" aria-label="Less" disabled={q <= min} onClick={() => setLine(l.key, { qty: String(Math.max(min, q - 1)) })}>−</button>
                         <input type="number" required step="any" min={min} value={l.qty} onChange={e => setLine(l.key, { qty: e.target.value })} aria-label="Quantity" />
@@ -420,9 +421,20 @@ export default function PublicHome() {
     setCart(c => c.filter(l => { const p = products.find(x => x.id === l.productId); return !p || allows(p, m); }));
   };
   const inCart = (id: string) => cart.some(l => l.productId === id);
-  const addToRequest = (p: PublicProduct, qty?: number) => {
+  const optMap = useOptionMap();
+  // Paying online is offered only when the owner has switched on a payment method.
+  const [payOn, setPayOn] = useState(payOpenCache === true);
+  useEffect(() => { if (payOpenCache !== null) return; fetchCheckoutOptions().then(o => { payOpenCache = !!(o.bank || o.cod || o.telebirr || o.ebirr); setPayOn(payOpenCache); }).catch(() => { /* stays off */ }); }, []);
+  const canBuyNow = (p: PublicProduct) => mode === "individual" && payOn && Number(p.retail_price) > 0 && p.stock_status !== "out";
+  const buyNow = (p: PublicProduct, qty?: number, pick?: Pick) => {
+    saveCheckoutCart([{ product_id: p.id, quantity: qty && qty > 0 ? Math.min(99, Math.round(qty)) : 1, ...(pick?.size ? { size: pick.size } : {}), ...(pick?.color ? { color: pick.color } : {}) }]);
+    navigate("/checkout");
+  };
+  /** A product that comes in sizes or colours opens its popup first, so the buyer picks before it is added. */
+  const addToRequest = (p: PublicProduct, qty?: number, pick?: Pick) => {
     if (inCart(p.id)) { setQuoteOpen(true); return; }
-    setCart(c => [...c, { key: newKey(), productId: p.id, qty: qty && qty > 0 ? String(qty) : defaultQty(p, mode) }]);
+    if (!pick && optMap.has(p.id)) { setQuick(p); return; }
+    setCart(c => [...c, { key: newKey(), productId: p.id, qty: qty && qty > 0 ? String(qty) : defaultQty(p, mode), ...(pick?.size ? { size: pick.size } : {}), ...(pick?.color ? { color: pick.color } : {}) }]);
   };
   const pickIndustry = (id: string) => { setIndustryId(id); setCategoryId("all"); };
 
@@ -466,7 +478,7 @@ export default function PublicHome() {
   const shelf: Shelf = {
     ratingOf: ratings.get, myStars: ratings.mine, rate: ratings.rate,
     mode, products: visible, industries: mInds, categories: cats, bestIds,
-    indOf: indOfP, catName: p => catById.get(catKey(p))?.name ?? p.category, isFashion: () => false,
+    indOf: indOfP, catName: p => catById.get(catKey(p))?.name ?? p.category, isFashion: () => false, variantsOf: id => optMap.get(id), canBuyNow, buyNow,
     inRequest: inCart, addToRequest, wished: wish.has, toggleWish: wish.toggle, open: setQuick,
     tagOf: id => tagOf.get(id),
     soon: id => soonSet.has(id),
@@ -579,7 +591,7 @@ export default function PublicHome() {
   const { settings: site } = useSiteSettings();
   const liveColours = useLiveColours();
   const custom = colorVars(liveColours ?? site.colors);
-  const on = (k: string) => !site.homepage.hidden?.includes(k);
+  const on = (k: string) => !site.homepage.hidden?.includes(k) && ["none", "live"].includes(scheduleState(site.homepage.schedule?.[k]));
   const rowT = (k: string, d: string) => site.homepage.rows?.[k]?.title?.trim() || d;
   const rowS = (k: string, d: string) => (site.homepage.rows?.[k]?.sub?.trim() ?? "") || d;
 
@@ -617,7 +629,7 @@ export default function PublicHome() {
       <TradeNav mode={mode} industries={headerInds} categories={cats} counts={counts} onMode={changeMode} onPickIndustry={openIndustry} onPickCategory={openCategory} open={menuOpen} setOpen={setMenuOpen} onRfq={() => setRfqOpen(true)} signedIn={!!session} onAccount={() => navigate(session ? "/admin" : "/login")} onAll={() => go("public-products")} />
       <ModeToggle mode={mode} onMode={changeMode} className="mobile" />
       <LandingHero loading={status === "loading"} photos={heroPhotos} promos={[...heroPromos, ...liveHero].slice(0, 8)} slides={adSlides} offerPct={offerPct} onShop={() => go("public-products")} onQuote={() => setRfqOpen(true)} />
-      {homeOrder(site.homepage.order, phone).map(id => <Fragment key={id}>{sections[id]}</Fragment>)}
+      {homeOrder(site.homepage.order, phone, site.homepage.orderPhone).map(id => <Fragment key={id}>{sections[id]}</Fragment>)}
       <BannerPopup />
       <InstallPrompt />
       <MarketFooter industries={headerInds} onIndustry={openIndustry} onRequest={() => setQuoteOpen(true)} signedIn={!!session} onAccount={() => navigate(session ? "/admin" : "/login")} />
