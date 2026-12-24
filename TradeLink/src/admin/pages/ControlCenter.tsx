@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Activity as ActivityIcon, AlertTriangle, Lock, LockOpen, Megaphone, ArrowUpRight, Box, Building2, FileQuestion, HandCoins, Percent, RotateCcw, UserRoundCog, Globe, LayoutGrid, Settings as SettingsIcon, Shirt, ShieldCheck, ShoppingBag, Truck, Wallet, type LucideIcon } from "lucide-react";
+import { Activity as ActivityIcon, AlertTriangle, KeyRound, Lock, LockOpen, Megaphone, ArrowUpRight, Box, Building2, FileQuestion, HandCoins, Percent, RotateCcw, UserRoundCog, Globe, LayoutGrid, Settings as SettingsIcon, Shirt, ShieldCheck, ShoppingBag, Truck, Wallet, type LucideIcon } from "lucide-react";
 import { requireSupabase, supabase } from "../../lib/supabase";
 import { useSiteControls, type SiteKey } from "../../lib/siteControls";
 import { listAccounts, startActAs, type Account } from "../../lib/viewAs";
@@ -124,6 +124,50 @@ function LockAccounts() {
   );
 }
 
+/** The commission a new supplier starts with. Existing suppliers keep their own rate unless you press Apply. */
+function DefaultCommission() {
+  const { notify } = useAdmin();
+  const [rate, setRate] = useState(""); const [saved, setSaved] = useState<number | null>(null); const [busy, setBusy] = useState("");
+  const load = () => { const db = supabase; if (!db) return; void db.from("platform_commission").select("rate").maybeSingle().then(r => { if (!r.error && r.data) { setSaved(Number(r.data.rate)); setRate(String(Number(r.data.rate))); } }); };
+  useEffect(load, []);
+  const n = Number(rate), ok = rate.trim() !== "" && Number.isFinite(n) && n >= 0 && n <= 100;
+  const save = async () => {
+    setBusy("save");
+    const { error } = await requireSupabase().rpc("set_default_commission", { p_rate: n });
+    setBusy(""); if (error) { notify(error.message); return; } notify("Default commission saved."); load();
+  };
+  const apply = async () => {
+    if (!window.confirm(`Give every supplier that has no rate yet a ${saved}% commission? Past sales are not changed. Suppliers that already have a rate keep it.`)) return;
+    setBusy("apply");
+    const { data, error } = await requireSupabase().rpc("apply_default_commission");
+    setBusy(""); if (error) { notify(error.message); return; } notify(`Applied to ${Number(data)} ${Number(data) === 1 ? "supplier" : "suppliers"}.`);
+  };
+  return (
+    <section className="cc-card" aria-label="Default commission">
+      <header><span className="cc-ic"><Percent size={20} /></span><h3>Default commission</h3></header>
+      <p className="cc-empty">New suppliers start with this rate. Rates for each supplier stay in Commissions.</p>
+      <div className="cc-rate"><input className="cc-q" inputMode="decimal" aria-label="Default commission percent" placeholder="0" value={rate} onChange={e => setRate(e.target.value)} /><span>%</span>
+        <button className="cc-open" disabled={!ok || !!busy || saved === null} onClick={() => void save()}>{busy === "save" ? "Saving…" : "Save"}</button></div>
+      {saved !== null && saved > 0 && <button className="cc-manage" disabled={!!busy} onClick={() => void apply()}>{busy === "apply" ? "Applying…" : `Apply ${saved}% to suppliers with no rate`}</button>}
+    </section>
+  );
+}
+
+type Login = { id: string; full_name: string; email: string; role: string; active: boolean; last_sign_in_at: string | null };
+/** Who signed in last, and who has never signed in. */
+function Logins() {
+  const [rows, setRows] = useState<Login[] | null>(null); const [err, setErr] = useState("");
+  useEffect(() => { void requireSupabase().rpc("login_activity").then(r => { if (r.error) setErr(r.error.message); else setRows((r.data ?? []) as Login[]); }); }, []);
+  const never = (rows ?? []).filter(r => !r.last_sign_in_at && r.active).length;
+  return (
+    <section className="cc-card" aria-label="Sign-in history">
+      <header><span className="cc-ic"><KeyRound size={20} /></span><h3>Last sign-ins</h3>{rows && never > 0 && <span className="cc-more">{never} never signed in</span>}</header>
+      {err ? <p className="cc-empty">{err}</p> : !rows ? <p className="cc-empty">Loading…</p> : (
+        <ul className="cc-feed">{rows.slice(0, 10).map(r => <li key={r.id}><span className="ic"><KeyRound size={15} /></span><span className="tx"><b>{r.full_name || r.email}</b><small>{r.role}{r.active ? "" : " · locked"}</small></span><time>{r.last_sign_in_at ? ago(r.last_sign_in_at) : "never"}</time></li>)}</ul>)}
+    </section>
+  );
+}
+
 /** Super admin only: one place that shows every Ashawa Online site with its real, live numbers. */
 export default function ControlCenter(): ReactNode {
   const { products, industries, categories, orders, quotes, staff, deliveries, newQuoteCount, activities, loading } = useAdmin();
@@ -221,6 +265,7 @@ export default function ControlCenter(): ReactNode {
         </section>
       </div>
       <div className="cc-two"><Broadcast /><LockAccounts /></div>
+      <div className="cc-two"><DefaultCommission /><Logins /></div>
       <ActAs />
       <div className="cc-grid">{sites.map(s => <Card key={s.key} s={s} on={s.sw ? map[s.sw]?.enabled !== false : true} busy={busy === s.sw} toggle={() => s.sw && void flip(s.sw, s.name, map[s.sw]?.enabled !== false)} />)}</div>
     </div>
