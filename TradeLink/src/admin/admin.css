@@ -1252,3 +1252,14 @@
 .vp-grid{display:flex;flex-direction:column;gap:12px;margin:12px 0}
 .vp-act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .vp-act .btn{min-height:44px}
+
+/* Price per size in the product form */
+.sz-price{display:grid;gap:8px;padding:12px;border-radius:12px;background:#f4f7fb}
+.sz-price .sz-sw{display:flex;align-items:center;gap:10px;font-size:15px}
+.sz-price .sz-sw input{width:22px;height:22px}
+.sz-price small{color:#5b6b82}
+.sz-rows{display:grid;gap:8px;margin-top:4px}
+.sz-h,.sz-r{display:grid;grid-template-columns:minmax(60px,.7fr) 1fr 1fr;gap:8px;align-items:center}
+.sz-h{font-size:12px;font-weight:800;color:#5b6b82}.sz-h i{font-weight:500}
+.sz-r b{font-size:15px}
+.sz-r input{height:44px;padding:0 10px;border:1px solid #cbd8f0;border-radius:10px;font:inherit;width:100%;min-width:0;background:#fff}

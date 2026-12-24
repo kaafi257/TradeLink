@@ -39,8 +39,8 @@ export const STATUS_HINT = (p: OrderPayment): string => {
 
 const KEY = "tradelink-checkout";
 export type CheckoutItem = { product_id: string; quantity: number; size?: string; color?: string };
-/** Only what the server needs. The size and colour travel in the order note instead. */
-const plain = (items: CheckoutItem[]) => items.map(i => ({ product_id: i.product_id, quantity: i.quantity }));
+/** Only what the server needs: the size decides the price. The colour travels in the order note. */
+const plain = (items: CheckoutItem[]) => items.map(i => ({ product_id: i.product_id, quantity: i.quantity, ...(i.size ? { size: i.size } : {}) }));
 export const saveCheckoutCart = (items: CheckoutItem[]) => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* storage unavailable */ } };
 export const loadCheckoutCart = (): CheckoutItem[] => { try { const v = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
 export const clearCheckoutCart = () => { try { localStorage.removeItem(KEY); } catch { /* storage unavailable */ } };

@@ -63,9 +63,13 @@ export function ProductModal({ editing, onClose }: { editing: Product | null; on
     // Opening stock is allowed on creation only; afterwards stock changes go through Inventory → Adjust.
     if (!editing) row.stock_quantity = Number(f.get("stock_quantity") || 0);
     if (fashion.ready) {
+      const problem = fashion.priceProblem();
+      if (problem) { notify(problem); return; }
       const sale = text("sale_price");
       row.brand = text("brand") || null;
       row.sale_price = sale ? Number(sale) : null;
+      const low = fashion.lowestPrice();
+      if (low !== null) { row.retail_price = low; row.sale_price = null; } // sold by size: the product shows "from" the lowest size price
       if (row.sale_price !== null && !(Number(row.sale_price) < Number(row.retail_price))) { notify("The sale price must be lower than the retail price."); return; }
     }
     setBusy(true);

@@ -15,7 +15,7 @@ import { useProductImages } from "../../lib/gallery";
 import { ProductGallery } from "../../components/ProductGallery";
 import { IconFor } from "../../lib/icons";
 import { lookFor } from "../../lib/theme";
-import type { Pick, Variants } from "../../lib/options";
+import { hasSizePrices, sizeProduct, type Pick, type Variants } from "../../lib/options";
 import type { PublicCategory, PublicIndustry, PublicProduct, PublicSupplier } from "../../lib/supabase";
 import "./market.css";
 import "./drawer.css";
@@ -171,9 +171,9 @@ function Stock({ p }: { p: PublicProduct }) {
   return <span className={`mk-stock ${p.stock_status}`} title={t} role="img" aria-label={t}><i /></span>;
 }
 
-function Price({ p, mode }: { p: PublicProduct; mode: Mode }) {
+function Price({ p, mode, from }: { p: PublicProduct; mode: Mode; from?: boolean }) {
   const { now, was } = priceOf(p);
-  if (mode === "individual" && now !== null) return <span className="mk-price"><b>{money(now)}</b>{was !== null && <s>{money(was)}</s>}</span>;
+  if (mode === "individual" && now !== null) return <span className="mk-price">{from && <small className="mk-from">from</small>}<b>{money(now)}</b>{was !== null && <s>{money(was)}</s>}</span>;
   return <span className="mk-price ask" title="Ask for price" role="img" aria-label="Ask for price"><Tag size={15} /></span>;
 }
 
@@ -426,7 +426,7 @@ export function MiniCard({ p, shelf }: { p: PublicProduct; shelf: Shelf }) {
         <h3><button onClick={() => shelf.open(p)}>{p.name}</button></h3>
         <StarLine id={p.id} shelf={shelf} />
         <div className="mk-row">
-          <Price p={p} mode={shelf.mode} />
+          <Price p={p} mode={shelf.mode} from={hasSizePrices(shelf.variantsOf?.(p.id))} />
           {fashion
             ? <button className="mk-add" aria-label={`View ${p.name}`} title="View" onClick={() => shelf.open(p)}><ArrowRight size={18} /></button>
             : <button className={`mk-add${added ? " done" : ""}`} aria-label={added ? "Added to request" : `Add ${p.name} to request`} title={added ? "Added" : "Add to request"}
@@ -757,13 +757,16 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
   const varRef = useRef<HTMLDivElement>(null);
   // One choice only means nothing to decide: it is picked already.
   useEffect(() => { setSize(vr?.sizes.length === 1 ? vr.sizes[0] : ""); setColor(vr?.colors.length === 1 ? vr.colors[0].label : ""); setTried(false); }, [p.id, vr]);
+  // Once a size is chosen, everything below uses that size's own price.
+  const ps = sizeProduct(p, vr, size);
+  const priced = hasSizePrices(vr);
   const needSize = !!vr?.sizes.length && !size, needColor = !!vr?.colors.length && !color;
   const needText = needColor && needSize ? "Choose colour and size" : needColor ? "Choose a colour" : "Choose a size";
   const [tab, setTab] = useState<"details" | "supplier">("details");
   const [rateOpen, setRateOpen] = useState(false);
   useEffect(() => { setTab("details"); setRateOpen(false); }, [p.id]);
   const { tiers } = useOfferExtras();
-  const myTiers = shelf.mode === "individual" ? tiersOf(p.id, tiers) : [];
+  const myTiers = shelf.mode === "individual" && !priced ? tiersOf(p.id, tiers) : [];
   const out = p.stock_status === "out";
   const more = shelf.products.filter(x => x.id !== p.id && x.category_id && x.category_id === p.category_id).slice(0, 8);
   const stockText = p.stock_status === "in" ? "In stock" : p.stock_status === "low" ? "Few left" : out ? "Out of stock" : "";
@@ -799,7 +802,7 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
                 <div className={`mk-var-row${needSize ? " miss" : ""}`} role="radiogroup" aria-label="Size">
                   <p>Size: <b>{size || "Choose one"}</b></p>
                   <div className="mk-sz">{vr.sizes.map(z => (
-                    <button key={z} type="button" role="radio" aria-checked={size === z} className={size === z ? "on" : ""} onClick={() => { setSize(z); setTried(false); }}>{z}</button>))}
+                    <button key={z} type="button" role="radio" aria-checked={size === z} className={size === z ? "on" : ""} onClick={() => { setSize(z); setTried(false); }}><span>{z}</span>{vr.prices?.[z.toLowerCase()] && <small>{money(vr.prices[z.toLowerCase()]!.sale && vr.prices[z.toLowerCase()]!.sale! < vr.prices[z.toLowerCase()]!.price ? vr.prices[z.toLowerCase()]!.sale! : vr.prices[z.toLowerCase()]!.price)}</small>}</button>))}
                   </div>
                 </div>)}
               <div className={`mk-pick${needColor || needSize ? "" : " ok"}`} aria-live="polite">
@@ -811,8 +814,8 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
           <div className="mk-ratebar"><StarLine id={p.id} shelf={shelf} />{shelf.rate && <button type="button" className="mk-ratelink" aria-expanded={rateOpen} onClick={() => setRateOpen(v => !v)}>{rateOpen ? "Close" : "Rate it"}</button>}</div>
           {rateOpen && <RateBox key={p.id} p={p} shelf={shelf} />}
           {p.brand && <p className="mk-brand">Brand: <b>{p.brand}</b></p>}
-          {(() => { const { now, was } = priceOf(p); return shelf.mode === "individual" && now !== null && was !== null ? <p className="mk-save"><s>{money(was)}</s><b>-{Math.round((1 - now / was) * 100)}%</b> You save {money(was - now)}</p> : null; })()}
-          <div className="mk-row"><Price p={p} mode={shelf.mode} />{shelf.mode === "individual" && <small className="mk-per">per {p.unit}</small>}</div>
+          {(() => { const { now, was } = priceOf(ps); return shelf.mode === "individual" && now !== null && was !== null ? <p className="mk-save"><s>{money(was)}</s><b>-{Math.round((1 - now / was) * 100)}%</b> You save {money(was - now)}</p> : null; })()}
+          <div className="mk-row"><Price p={ps} mode={shelf.mode} from={priced && !size} />{shelf.mode === "individual" && <small className="mk-per">per {p.unit}</small>}</div>
           {myTiers.length > 0 && baseUnit(p) > 0 && (
             <div className="mk-tiers" role="group" aria-label="Buy more, save more">
               <b>Buy more, save more</b>
@@ -874,7 +877,7 @@ export function WishlistDrawer({ items, shelf, onClose }: { items: PublicProduct
               return (
                 <li key={p.id}>
                   <button className="th" onClick={() => { onClose(); shelf.open(p); }} aria-label={`Details: ${p.name}`}>{p.image_url ? <img src={p.image_url} alt="" /> : <IconFor name={shelf.indOf(p)?.icon} size={22} />}</button>
-                  <div className="tx"><b>{p.name}</b><Price p={p} mode={shelf.mode} />{out && <small className="wl-out">Out of stock</small>}</div>
+                  <div className="tx"><b>{p.name}</b><Price p={p} mode={shelf.mode} from={hasSizePrices(shelf.variantsOf?.(p.id))} />{out && <small className="wl-out">Out of stock</small>}</div>
                   <div className="ac">
                     {!shelf.isFashion(p) && <button className={`wl-add${added ? " done" : ""}`} disabled={out} onClick={() => { if (!added && shelf.variantsOf?.(p.id)) onClose(); shelf.addToRequest(p); }}>{added ? <><Check size={15} /> Added</> : <><Plus size={15} /> Add</>}</button>}
                     <button className="rm" aria-label={`Remove ${p.name}`} onClick={() => shelf.toggleWish(p.id)}><Trash2 size={16} /></button>

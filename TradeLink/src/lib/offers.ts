@@ -31,8 +31,9 @@ export const baseUnit = (p: { retail_price?: number | null; sale_price?: number 
 };
 
 /** The price of one unit when buying `qty`: the lowest of the normal price and the best quantity price reached. Same rule as the checkout function. */
-export function unitAt(p: { id: string; retail_price?: number | null; sale_price?: number | null }, qty: number, tiers: Tier[]) {
+export function unitAt(p: { id: string; retail_price?: number | null; sale_price?: number | null; _sz?: true }, qty: number, tiers: Tier[]) {
   const base = baseUnit(p);
+  if (p._sz) return base; // a size with its own price has no quantity price
   const t = tiers.filter(x => x.product_id === p.id && x.min_qty <= qty).sort((a, b) => b.min_qty - a.min_qty)[0];
   return t ? Math.min(base, t.unit_price) : base;
 }
