@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import VariantEditor, { type Color } from "../../components/VariantEditor";
+import VariantChips from "../../components/VariantChips";
 import { resolvePreset, useVariantPresets } from "../../lib/variantPresets";
 import { Image as ImageIcon, Package, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
 import { errorText, requireSupabase, type PublicCategory } from "../../lib/supabase";
@@ -158,12 +159,7 @@ export default function Products() {
             <span className="thumb">{p.image_paths[0] ? <img src={productImageUrl(p.image_paths[0])} alt="" loading="lazy" /> : <ImageIcon size={22} />}</span>
             <div className="meta">
               <b>{p.name}</b>
-              {(p.options?.colors?.length || p.options?.sizes?.length) ? (
-                <span className="sp-vr">
-                  {(p.options?.colors ?? []).slice(0, 8).map(c => <i key={c.label} style={{ background: c.hex }} title={c.label} />)}
-                  {(p.options?.colors?.length ?? 0) > 8 && <em>+{(p.options?.colors?.length ?? 0) - 8}</em>}
-                  {(p.options?.sizes?.length ?? 0) > 0 && <em className="sz">{(p.options!.sizes!.length > 5) ? `${p.options!.sizes![0]}–${p.options!.sizes![p.options!.sizes!.length - 1]} (${p.options!.sizes!.length})` : p.options!.sizes!.join(" · ")}</em>}
-                </span>) : null}
+              <VariantChips options={p.options} />
               <small>{[p.brand, p.sku && `SKU ${p.sku}`, p.category_id && catName.get(p.category_id)].filter(Boolean).join(" · ") || "No details yet"}</small>
               <span className="price-both">
                 <span><small>Wholesale</small><b>{money(p.price)}</b></span>

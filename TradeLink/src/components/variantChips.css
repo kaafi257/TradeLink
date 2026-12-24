@@ -1,0 +1,7 @@
+.vch{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px;min-width:0}
+.vch-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.vch-k{flex:0 0 58px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5d6b82}
+.vch-s{min-width:30px;padding:3px 9px;border-radius:8px;border:1px solid #cdd8ea;background:#fff;color:#0b2a4a;font-size:12.5px;font-weight:700;text-align:center}
+.vch-c{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:99px;border:1px solid #cdd8ea;background:#fff;color:#0b2a4a;font-size:12.5px;font-weight:600}
+.vch-c i{width:16px;height:16px;border-radius:50%;border:1px solid #0b2a4a33;box-shadow:inset 0 0 0 1px #fff;flex:none}
+.sp-pcard .vch-k{flex-basis:100%}
