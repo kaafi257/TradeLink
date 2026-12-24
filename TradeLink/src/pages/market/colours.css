@@ -38,3 +38,9 @@ html:root .public-site.cust .mk-st-row .top,html:root .public-site.cust .tl-sups
 html:root .public-site.cust .tl-card .heart.on{color:var(--c-heart)}
 html:root .public-site.cust .hm-cartbar{background:var(--c-pill)}
 html:root .public-site.cust footer.mk-footer.mk-f2 details.mk-f2-sec :is(li a,li button,li>span){color:var(--c-footerLink)}
+
+/* Add to request buttons: product cards, phone shelves, popup */
+html:root .public-site.cust .tl-card.tl-card .shop:not(.done){background:var(--c-addBtn);color:var(--c-addBtnText)}
+html:root .public-site.cust .tl-card.tl-card .shop:not(.done):hover{filter:brightness(1.12)}
+html body .public-site.cust .tl-prods.rail .tl-card .shop:not(.done){background:var(--c-railBtn)!important;color:var(--c-addBtnText)!important}
+html:root .public-site.cust .mk-layer .mk-primary:not(:disabled){background:var(--c-popupBtn);color:var(--c-addBtnText)}

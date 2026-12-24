@@ -149,7 +149,7 @@ export function ColoursTab({ owner }: { owner: boolean }) {
               <strong className="wc-pr" style={{ color: c("price") }}>1,200 ETB</strong>
               <small style={{ color: c("stars"), letterSpacing: 1 }}>★★★★★ <span style={{ color: c("heart") }}>♥</span></small>
               <small style={{ color: c("muted") }}>In stock</small>
-              <em style={{ background: c("buttonBg"), color: c("buttonText") }}>Add</em>
+              <em style={{ background: c("addBtn"), color: c("addBtnText") }}>Add</em>
             </div>
           ))}
         </div>

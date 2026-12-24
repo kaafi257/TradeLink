@@ -30,6 +30,9 @@ const PAIRS: { label: string; fg: string; bg: string; min: number }[] = [
   { label: "Text on the top bar", fg: "#FFFFFF", bg: "topbar", min: 4.5 },
   { label: "Text on the footer", fg: "#FFFFFF", bg: "footer", min: 4.5 },
   { label: "Footer links", fg: "footerLink", bg: "footer", min: 4.5 },
+  { label: "Add button on product cards", fg: "addBtnText", bg: "addBtn", min: 4.5 },
+  { label: "Add button on phone shelves", fg: "addBtnText", bg: "railBtn", min: 3 },
+  { label: "Add button in the popup", fg: "addBtnText", bg: "popupBtn", min: 4.5 },
   { label: "Text on the request pill", fg: "#FFFFFF", bg: "pill", min: 4.5 },
 ];
 
