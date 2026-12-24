@@ -4,6 +4,7 @@ import { ProductPhoto } from "../components/ProductPhoto";
 import { useAdmin } from "./AdminData";
 import { useLoad } from "./suite";
 import { picksFromNotes, useOptionMap, type Pick } from "../lib/options";
+import VariantChips from "../components/VariantChips";
 import "./order-items.css";
 
 type Line = { product_id: string | null; product_name: string; quantity: number; unit: string; unit_price: number; line_total: number; products: { image_url: string | null; package_size: string | null } | null };
@@ -55,6 +56,8 @@ export default function OrderItems({ orderNumber }: { orderNumber: string }) {
                     {picks[i]?.size && <span className="oi-sz"><i>Size</i><b>{picks[i]!.size}</b></span>}
                     {picks[i]?.color && <span className="oi-co"><i>Colour</i><span className="sw" style={{ background: options.get(l.product_id ?? "")?.colors.find(c => c.label.toLowerCase() === picks[i]!.color!.toLowerCase())?.hex ?? "#d9e2f3" }} aria-hidden="true" /><b>{picks[i]!.color}</b></span>}
                   </span>)}
+                {!(picks[i]?.size || picks[i]?.color) && (options.get(l.product_id ?? "")?.sizes.length || options.get(l.product_id ?? "")?.colors.length) ? (
+                  <span className="oi-avail"><small>The customer made no choice. This product comes in:</small><VariantChips options={options.get(l.product_id ?? "")} /></span>) : null}
               </span>
               <em>{etb(l.line_total)}</em>
             </li>);
