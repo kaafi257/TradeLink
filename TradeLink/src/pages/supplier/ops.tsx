@@ -10,7 +10,7 @@ export const dateTime = (iso?: string | null) => (iso ? new Date(iso).toLocaleSt
 export type SProduct = {
   id: string; supplier_id: string; name: string; description: string | null; category_id: string | null; subcategory: string | null; brand: string | null;
   sku: string | null; unit: string; price: number; min_order_qty: number; bulk_tiers: { min_qty: number; price: number }[]; reorder_level: number;
-  image_paths: string[]; status: "pending" | "approved" | "rejected"; review_note: string | null; active: boolean; created_at: string;
+  image_paths: string[]; options?: { sizes?: string[]; colors?: { label: string; hex: string }[] } | null; status: "pending" | "approved" | "rejected"; review_note: string | null; active: boolean; created_at: string;
 };
 export type Warehouse = { id: string; supplier_id: string; name: string; address: string | null; active: boolean };
 export type StockRow = { product_id: string; warehouse_id: string; available: number; incoming: number; reserved: number; damaged: number };

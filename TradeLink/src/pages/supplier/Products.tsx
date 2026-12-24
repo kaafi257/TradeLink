@@ -1,4 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
+import VariantEditor, { type Color } from "../../components/VariantEditor";
+import { resolvePreset, useVariantPresets } from "../../lib/variantPresets";
 import { Image as ImageIcon, Package, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
 import { errorText, requireSupabase, type PublicCategory } from "../../lib/supabase";
 import { IMAGE_ACCEPT, productImageUrl, removeProductImage, uploadProductImage } from "./files";
@@ -7,13 +9,16 @@ import { useSupplier } from "./context";
 import { Modal, Pill, Spinner, money, qty, useLoad, type SProduct } from "./ops";
 
 type Tier = { min_qty: string; price: string };
-type Form = { name: string; brand: string; sku: string; category_id: string; subcategory: string; unit: string; price: string; min_order_qty: string; reorder_level: string; description: string; tiers: Tier[]; images: string[]; active: boolean };
-const blank: Form = { name: "", brand: "", sku: "", category_id: "", subcategory: "", unit: "bag", price: "", min_order_qty: "1", reorder_level: "0", description: "", tiers: [], images: [], active: true };
-const fromRow = (p: SProduct): Form => ({ name: p.name, brand: p.brand ?? "", sku: p.sku ?? "", category_id: p.category_id ?? "", subcategory: p.subcategory ?? "", unit: p.unit, price: String(p.price), min_order_qty: String(p.min_order_qty), reorder_level: String(p.reorder_level), description: p.description ?? "", tiers: (p.bulk_tiers ?? []).map(t => ({ min_qty: String(t.min_qty), price: String(t.price) })), images: p.image_paths ?? [], active: p.active });
+type Form = { name: string; brand: string; sku: string; category_id: string; subcategory: string; unit: string; price: string; min_order_qty: string; reorder_level: string; description: string; tiers: Tier[]; images: string[]; sizes: string[]; colors: Color[]; active: boolean };
+const blank: Form = { name: "", brand: "", sku: "", category_id: "", subcategory: "", unit: "bag", price: "", min_order_qty: "1", reorder_level: "0", description: "", tiers: [], images: [], sizes: [], colors: [], active: true };
+const fromRow = (p: SProduct): Form => ({ name: p.name, brand: p.brand ?? "", sku: p.sku ?? "", category_id: p.category_id ?? "", subcategory: p.subcategory ?? "", unit: p.unit, price: String(p.price), min_order_qty: String(p.min_order_qty), reorder_level: String(p.reorder_level), description: p.description ?? "", tiers: (p.bulk_tiers ?? []).map(t => ({ min_qty: String(t.min_qty), price: String(t.price) })), images: p.image_paths ?? [], sizes: p.options?.sizes ?? [], colors: p.options?.colors ?? [], active: p.active });
 
-function ProductForm({ row, cats, supplierId, rates, ownRate, onClose, onDone }: { row: SProduct | null; cats: PickerOption[]; supplierId: string; rates: Map<string, number>; ownRate: number; onClose: () => void; onDone: () => void }) {
+function ProductForm({ row, cats, rawCats, inds, supplierId, rates, ownRate, onClose, onDone }: { row: SProduct | null; cats: PickerOption[]; rawCats: PublicCategory[]; inds: Map<string, string>; supplierId: string; rates: Map<string, number>; ownRate: number; onClose: () => void; onDone: () => void }) {
   const [f, setF] = useState<Form>(row ? fromRow(row) : blank);
   const [busy, setBusy] = useState(false), [err, setErr] = useState(""), [up, setUp] = useState(false);
+  const presets = useVariantPresets();
+  const cat = rawCats.find(c => c.id === f.category_id);
+  const preset = useMemo(() => cat ? resolvePreset(presets.rows, { id: cat.industry_id, name: inds.get(cat.industry_id) ?? "" }, { id: cat.id, name: cat.name }) : undefined, [presets.rows, cat, inds]);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF(p => ({ ...p, [k]: v }));
   const addImages = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -37,7 +42,12 @@ function ProductForm({ row, cats, supplierId, rates, ownRate, onClose, onDone }:
       unit: f.unit.trim() || "piece", price, min_order_qty: moq, description: f.description.trim() || null, bulk_tiers: tiers, image_paths: f.images, active: f.active,
     };
     const db = requireSupabase();
-    const { error } = row ? await db.from("supplier_products").update(body).eq("id", row.id) : await db.from("supplier_products").insert(body);
+    const write = (b: Record<string, unknown>) => row ? db.from("supplier_products").update(b).eq("id", row.id) : db.from("supplier_products").insert(b);
+    // Sizes and colours need migration 0113; until it has run, products still save without them.
+    const hadOptions = !!(row?.options?.sizes?.length || row?.options?.colors?.length);
+    const withOptions = f.sizes.length > 0 || f.colors.length > 0 || hadOptions;
+    let { error } = await write(withOptions ? { ...body, options: { sizes: f.sizes, colors: f.colors } } : body);
+    if (error && withOptions && /options/i.test(error.message)) ({ error } = await write(body));
     setBusy(false);
     if (error) return setErr(/duplicate key|supplier_products_sku_idx/i.test(error.message) ? "You already have a product with that SKU." : errorText(error, "Could not save the product"));
     // Photos removed while editing are deleted from storage only after the product saved.
@@ -59,8 +69,14 @@ function ProductForm({ row, cats, supplierId, rates, ownRate, onClose, onDone }:
               <label className="ph add">{up ? "Uploading…" : <><Upload size={18} />Photo</>}<input type="file" accept={IMAGE_ACCEPT} multiple hidden disabled={up} onChange={e => { void addImages(e.target.files); e.target.value = ""; }} /></label>)}
           </div>
         </section>
+        {f.category_id && (
+          <section className="pf-sec">
+            <h4><span>2</span>Sizes and colours <small>optional</small></h4>
+            <p className="sp-hint">Pick what this product comes in. Buyers choose from these before they order. {preset && !preset.useSizes && !preset.useColors ? "This category usually has none, so you can skip it." : ""}</p>
+            <div className="ve"><VariantEditor sizes={f.sizes} setSizes={v => setF(p => ({ ...p, sizes: typeof v === "function" ? v(p.sizes) : v }))} colors={f.colors} setColors={v => setF(p => ({ ...p, colors: typeof v === "function" ? v(p.colors) : v }))} preset={preset} catName={cat?.name} /></div>
+          </section>)}
         <section className="pf-sec">
-          <h4><span>2</span>Price</h4>
+          <h4><span>{f.category_id ? 3 : 2}</span>Price</h4>
           <div className="pf-row3">
             <label>Price (ETB)<input type="number" inputMode="decimal" min="0" step="0.01" value={f.price} onChange={e => set("price", e.target.value)} required /></label>
             <label>Unit<input value={f.unit} list="sp-units" onChange={e => set("unit", e.target.value)} maxLength={20} placeholder="bag, carton, kg…" /><datalist id="sp-units">{["bag", "carton", "box", "kg", "piece", "litre", "dozen"].map(u => <option key={u} value={u} />)}</datalist></label>
@@ -142,6 +158,12 @@ export default function Products() {
             <span className="thumb">{p.image_paths[0] ? <img src={productImageUrl(p.image_paths[0])} alt="" loading="lazy" /> : <ImageIcon size={22} />}</span>
             <div className="meta">
               <b>{p.name}</b>
+              {(p.options?.colors?.length || p.options?.sizes?.length) ? (
+                <span className="sp-vr">
+                  {(p.options?.colors ?? []).slice(0, 8).map(c => <i key={c.label} style={{ background: c.hex }} title={c.label} />)}
+                  {(p.options?.colors?.length ?? 0) > 8 && <em>+{(p.options?.colors?.length ?? 0) - 8}</em>}
+                  {(p.options?.sizes?.length ?? 0) > 0 && <em className="sz">{(p.options!.sizes!.length > 5) ? `${p.options!.sizes![0]}–${p.options!.sizes![p.options!.sizes!.length - 1]} (${p.options!.sizes!.length})` : p.options!.sizes!.join(" · ")}</em>}
+                </span>) : null}
               <small>{[p.brand, p.sku && `SKU ${p.sku}`, p.category_id && catName.get(p.category_id)].filter(Boolean).join(" · ") || "No details yet"}</small>
               <span className="price-both">
                 <span><small>Wholesale</small><b>{money(p.price)}</b></span>
@@ -159,7 +181,7 @@ export default function Products() {
           </li>))}
         </ul>
       )}
-      {edit !== undefined && <ProductForm row={edit} cats={myCats} supplierId={supplier.id} rates={data?.rates ?? new Map()} ownRate={Number(supplier.fee_rate ?? 0)} onClose={() => setEdit(undefined)} onDone={() => { setEdit(undefined); void reload(); }} />}
+      {edit !== undefined && <ProductForm row={edit} cats={myCats} rawCats={data?.cats ?? []} inds={data?.inds ?? new Map()} supplierId={supplier.id} rates={data?.rates ?? new Map()} ownRate={Number(supplier.fee_rate ?? 0)} onClose={() => setEdit(undefined)} onDone={() => { setEdit(undefined); void reload(); }} />}
     </>
   );
 }
