@@ -18,6 +18,7 @@ import { lookFor } from "../../lib/theme";
 import type { Pick, Variants } from "../../lib/options";
 import type { PublicCategory, PublicIndustry, PublicProduct, PublicSupplier } from "../../lib/supabase";
 import "./market.css";
+import "./drawer.css";
 
 export type Mode = "business" | "individual";
 
@@ -744,10 +745,14 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
   const more = shelf.products.filter(x => x.id !== p.id && x.category_id && x.category_id === p.category_id).slice(0, 8);
   const stockText = p.stock_status === "in" ? "In stock" : p.stock_status === "low" ? "Few left" : out ? "Out of stock" : "";
   return (
-    <div className="mk-layer" role="dialog" aria-modal="true" aria-label={p.name}>
+    <div className="mk-layer mk-pd" role="dialog" aria-modal="true" aria-label={p.name}>
       <button className="mk-scrim" aria-label="Close" onClick={onClose} />
-      <div className="mk-dialog">
-        <button className="mk-x" aria-label="Close" onClick={onClose}><X size={18} /></button>
+      <div className="mk-dialog mk-pd-d">
+        <div className="mk-dhead">
+          <button className="mk-dclose" aria-label="Close" onClick={onClose}><X size={20} /></button>
+          <span>{shelf.catName(p)}</span>
+          <button className={`mk-dheart${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={20} /></button>
+        </div>
         <div className={`mk-dmedia${photos.length > 1 ? " gal" : ""}`}><ProductGallery urls={photos} name={p.name} fallback={<span className="ph"><IconFor name={ind?.icon} size={44} /></span>} /></div>
         <div className="mk-dbody">
           {!fashion && (
@@ -776,7 +781,7 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
                 </div>)}
             </div>)}
           {stockText && <div className="mk-stockrow"><Stock p={p} /><b className={`mk-stock-t ${p.stock_status}`}>{stockText}</b></div>}
-          <div className="mk-titlerow"><h3>{p.name}</h3><button className={`mk-sq sm${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={18} /></button></div>
+          <div className="mk-titlerow"><h3>{p.name}</h3></div>
           <div className="mk-ratebar"><StarLine id={p.id} shelf={shelf} />{shelf.rate && <button type="button" className="mk-ratelink" aria-expanded={rateOpen} onClick={() => setRateOpen(v => !v)}>{rateOpen ? "Close" : "Rate it"}</button>}</div>
           {rateOpen && <RateBox key={p.id} p={p} shelf={shelf} />}
           {p.brand && <p className="mk-brand">Brand: <b>{p.brand}</b></p>}
