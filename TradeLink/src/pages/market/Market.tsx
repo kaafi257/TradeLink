@@ -802,7 +802,7 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
                 <div className={`mk-var-row${needSize ? " miss" : ""}`} role="radiogroup" aria-label="Size">
                   <p>Size: <b>{size || "Choose one"}</b></p>
                   <div className="mk-sz">{vr.sizes.map(z => (
-                    <button key={z} type="button" role="radio" aria-checked={size === z} className={size === z ? "on" : ""} onClick={() => { setSize(z); setTried(false); }}><span>{z}</span>{vr.prices?.[z.toLowerCase()] && <small>{money(vr.prices[z.toLowerCase()]!.sale && vr.prices[z.toLowerCase()]!.sale! < vr.prices[z.toLowerCase()]!.price ? vr.prices[z.toLowerCase()]!.sale! : vr.prices[z.toLowerCase()]!.price)}</small>}</button>))}
+                    <button key={z} type="button" role="radio" aria-checked={size === z} className={size === z ? "on" : ""} onClick={() => { setSize(z); setTried(false); }}>{z}</button>))}
                   </div>
                 </div>)}
               <div className={`mk-pick${needColor || needSize ? "" : " ok"}`} aria-live="polite">
