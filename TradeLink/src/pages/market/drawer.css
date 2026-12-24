@@ -17,41 +17,77 @@ html body .mk-layer.mk-pd .mk-dialog.mk-pd-d{
 .mk-pd-d .mk-dheart.on{color:#e11d48;border-color:#e11d48}.mk-pd-d .mk-dheart.on svg{fill:currentColor}
 
 /* big picture with the thumbnails underneath */
-html body .mk-pd-d .mk-dmedia,html body .mk-pd-d .mk-dmedia.gal{display:block;height:auto;min-height:0;max-height:none;aspect-ratio:auto;margin:0 14px;border-radius:18px;overflow:hidden;background:#f4f7fb}
-html body .mk-pd-d .mk-dmedia .tl-gal,html body .mk-pd-d .mk-dmedia .tl-gal.multi{display:flex;flex-direction:column;height:auto}
-html body .mk-pd-d .mk-dmedia .tl-gal .stage{height:clamp(280px,46dvh,520px);flex:none}
-html body .mk-pd-d .mk-dmedia .tl-gal .thumbs,html body .mk-pd-d .mk-dmedia .tl-gal.multi .thumbs{order:2;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:10px 12px;gap:8px;background:#fff;border-top:1px solid #eef1f6}
-html body .mk-pd-d .mk-dmedia .tl-gal.multi .thumbs button,html body .mk-pd-d .mk-dmedia .tl-gal .thumbs button{width:56px;height:56px;border-radius:12px}
-html body .mk-pd-d .mk-dmedia>.ph{min-height:280px}
-html body .mk-pd-d .mk-dmedia .tl-gal .nav{width:40px;height:40px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia,html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia.gal{display:block;height:auto;min-height:0;max-height:none;aspect-ratio:auto;margin:0 14px;border-radius:18px;overflow:hidden;background:#f4f7fb}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal,html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal.multi{display:flex;flex-direction:column;height:auto}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal .stage{height:clamp(280px,46dvh,520px);flex:none}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal .thumbs,html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal.multi .thumbs{order:2;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:10px 12px;gap:8px;background:#fff;border-top:1px solid #eef1f6}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal.multi .thumbs button,html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal .thumbs button{width:56px;height:56px;border-radius:12px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia>.ph{min-height:280px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal .nav{width:40px;height:40px}
 
 /* the information, in the order people decide */
-html body .mk-pd-d .mk-dbody{display:flex;flex-direction:column;gap:8px;padding:14px 16px 24px}
-html body .mk-pd-d .mk-dbody>*{order:20}
-html body .mk-pd-d .mk-titlerow{order:1}html body .mk-pd-d .mk-titlerow h3{margin:0;font:800 24px/1.2 'Public Sans',system-ui,sans-serif;color:#0b2a4a}
-html body .mk-pd-d .mk-ratebar{order:2}html body .mk-pd-d .mk-rate{order:3}html body .mk-pd-d .mk-brand{order:4;margin:0}
-html body .mk-pd-d .mk-row{order:5;margin:0}html body .mk-pd-d .mk-row .mk-price b{font-size:28px}
-html body .mk-pd-d .mk-save{order:6}
-html body .mk-pd-d .mk-stockrow{order:7}
-html body .mk-pd-d .mk-var{order:8;margin:6px 0 0}
-html body .mk-pd-d .mk-qty{order:9;grid-template-columns:1fr auto;align-items:center}
-html body .mk-pd-d .mk-tiers{order:10}
-html body .mk-pd-d .mk-tabs{order:11;margin-top:6px}
-html body .mk-pd-d .mk-crumbs{order:12}
-html body .mk-pd-d .mk-similar{order:13}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dbody{display:flex;flex-direction:column;gap:8px;padding:14px 16px 24px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dbody>*{order:20}
+html body .mk-layer.mk-pd .mk-pd-d .mk-titlerow{order:1}html body .mk-layer.mk-pd .mk-pd-d .mk-titlerow h3{margin:0;font:800 24px/1.2 'Public Sans',system-ui,sans-serif;color:#0b2a4a}
+html body .mk-layer.mk-pd .mk-pd-d .mk-ratebar{order:2}html body .mk-layer.mk-pd .mk-pd-d .mk-rate{order:3}html body .mk-layer.mk-pd .mk-pd-d .mk-brand{order:4;margin:0}
+html body .mk-layer.mk-pd .mk-pd-d .mk-row{order:5;margin:0}html body .mk-layer.mk-pd .mk-pd-d .mk-row .mk-price b{font-size:28px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-save{order:6}
+html body .mk-layer.mk-pd .mk-pd-d .mk-stockrow{order:7}
+html body .mk-layer.mk-pd .mk-pd-d .mk-var{order:8;margin:6px 0 0}
+html body .mk-layer.mk-pd .mk-pd-d .mk-qty{order:9;grid-template-columns:1fr auto;align-items:center}
+html body .mk-layer.mk-pd .mk-pd-d .mk-tiers{order:10}
+html body .mk-layer.mk-pd .mk-pd-d .mk-tabs{order:11;margin-top:6px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-crumbs{order:12}
+html body .mk-layer.mk-pd .mk-pd-d .mk-similar{order:13}
 
 /* sticky action bar */
-html body .mk-pd-d .mk-dfoot{position:sticky;bottom:0;z-index:3;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e3e8f0;display:flex;align-items:center;gap:8px}
-html body .mk-pd-d .mk-dact{display:flex;gap:8px;flex:1;min-width:0}
-html body .mk-pd-d .mk-dact .mk-primary{height:50px;border-radius:12px}
-html body .mk-pd-d .mk-addic{width:50px;height:50px;border-radius:12px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dfoot{position:sticky;bottom:0;z-index:3;padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e3e8f0;display:flex;align-items:center;gap:8px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dact{display:flex;gap:8px;flex:1;min-width:0}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dact .mk-primary{height:50px;border-radius:12px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-addic{width:50px;height:50px;border-radius:12px}
 
 /* bigger screens: a wider panel and a larger picture */
 @media(min-width:900px){html body .mk-layer.mk-pd .mk-dialog.mk-pd-d{width:560px}}
-html body .mk-pd-d .mk-dmedia .tl-gal .stage{position:relative;display:block}
-html body .mk-pd-d .mk-dmedia .tl-gal .stage .main{position:absolute;inset:0;height:100%;width:100%}
-html body .mk-pd-d .mk-dmedia .tl-gal .stage .main img{width:100%;height:100%}
-html body .mk-pd-d .mk-ratebar{min-height:0}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal .stage{position:relative;display:block}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal .stage .main{position:absolute;inset:0;height:100%;width:100%}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal .stage .main img{width:100%;height:100%}
+html body .mk-layer.mk-pd .mk-pd-d .mk-ratebar{min-height:0}
 html body .mk-layer.mk-pd .mk-dialog.mk-pd-d .mk-dmedia{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;overflow:hidden}
-html body .mk-pd-d .mk-dmedia .tl-gal{height:auto!important}
-html body .mk-pd-d .mk-dmedia .tl-gal .stage{height:clamp(280px,46dvh,520px)!important}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal{height:auto!important}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal .stage{height:clamp(280px,46dvh,520px)!important}
+
+/* Colour and size choices: clear, even and easy to tap */
+html body .mk-layer.mk-pd .mk-pd-d .mk-var{background:#f4f7fb;border-radius:18px;padding:16px;gap:18px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-var-row p{margin:0 0 10px;font-size:14px;font-weight:600;color:#5b6b82}
+html body .mk-layer.mk-pd .mk-pd-d .mk-var-row p b{font-weight:800;color:#0b2a4a}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sw{gap:12px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sw button{width:48px;height:48px;padding:4px;border:2px solid transparent;background:#fff;box-shadow:0 1px 3px #0b2a4a22;position:relative}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sw button.on{border-color:#0b2a4a;box-shadow:0 0 0 3px #0b2a4a1f}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sz{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sz button{flex:none;max-width:none;width:100%;min-width:0;height:48px;padding:0;border:1.5px solid #c9d5e6;border-radius:12px;background:#fff;color:#0b2a4a;font:800 15px 'Public Sans',system-ui,sans-serif;text-align:center}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sz button.on{background:#0b2a4a;border-color:#0b2a4a;color:#fff;box-shadow:0 6px 14px -6px #0b2a4a99}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sz button:active{transform:scale(.96)}
+/* Photo: plain soft background, no blurred copy of the photo behind it */
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal .main .bg{display:none}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal .main{background:#f6f8fb}
+html body .mk-layer.mk-pd .mk-pd-d .mk-dmedia .tl-gal .main img{object-fit:contain;padding:8px}
+
+/* Option C: colour tiles with names, sizes as pills, and a line that confirms the choice */
+html body .mk-layer.mk-pd .mk-pd-d .mk-sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sw button{width:auto;height:auto;border-radius:14px;padding:8px 4px;border:1.5px solid #dbe3ef;background:#fff;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 12.5px 'Public Sans',system-ui,sans-serif;color:#0b2a4a}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sw button i{width:100%;max-width:60px;height:34px;border-radius:8px;box-shadow:inset 0 0 0 1px #0002}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sw button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sw button.on{border:2px solid #0b2a4a;background:#fff;box-shadow:0 0 0 3px #0b2a4a1a}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sz{display:flex;flex-wrap:wrap;gap:8px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sz button{width:auto;flex:none;min-width:62px;height:46px;padding:0 14px;border-radius:10px}
+.mk-pd-d .mk-pick{margin-top:2px;padding:11px 14px;border-radius:12px;background:#fff;border:1.5px dashed #c9d5e6;color:#5b6b82;font:700 14px 'Public Sans',system-ui,sans-serif}
+.mk-pd-d .mk-pick.ok{background:#e8f7ee;border:1.5px solid #bfe6cd;color:#116a3a}
+.mk-pd-d .mk-pick.ok::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:#16a34a}
+
+/* slide out when closing */
+html body .mk-layer.mk-pd.leaving .mk-dialog.mk-pd-d{animation:mk-pd-out .23s cubic-bezier(.4,0,1,1) both}
+html body .mk-layer.mk-pd.leaving .mk-scrim{opacity:0;transition:opacity .23s}
+@keyframes mk-pd-out{from{transform:none}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){html body .mk-layer.mk-pd.leaving .mk-dialog.mk-pd-d{animation:none}}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sz{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sz button{width:100%;min-width:0;padding:0}

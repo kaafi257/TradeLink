@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import type { Resolved } from "../lib/variantPresets";
+import { sortSizes } from "../lib/options";
 import "./variantEditor.css";
 
 export type Color = { label: string; hex: string };
 
 /** Sizes and colours chosen from the suggestions for the product's category, plus anything the owner or supplier types in. */
-export default function VariantEditor({ sizes, setSizes, colors, setColors, preset, catName }: {
+export default function VariantEditor({ sizes, setSizes: setSizesRaw, colors, setColors, preset, catName }: {
   sizes: string[]; setSizes: (v: string[] | ((c: string[]) => string[])) => void;
   colors: Color[]; setColors: (v: Color[] | ((c: Color[]) => Color[])) => void;
   preset?: Resolved; catName?: string;
 }) {
+  const setSizes = (v: string[] | ((c: string[]) => string[])) => setSizesRaw(c => sortSizes(typeof v === "function" ? v(c) : v));
   const [size, setSize] = useState("");
   const [cLabel, setCLabel] = useState("");
   const [cHex, setCHex] = useState("#111111");

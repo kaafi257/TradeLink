@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, Package, Plus, Search } from "lucide-react";
+import { sortSizes } from "../../lib/options";
 import { money } from "../../lib/format";
 import { photoUrl, supabase, type Product, type ProductOption } from "../../lib/supabase";
 import { useAdmin } from "../AdminData";
@@ -38,6 +39,7 @@ function useOptions(reload: unknown) {
         if (o.kind === "size") v.sizes.push(o.label); else v.colors.push({ label: o.label, hex: /^#[0-9a-fA-F]{6}$/.test(o.color_hex ?? "") ? o.color_hex! : "#111111" });
         n.set(o.product_id, v);
       }
+      n.forEach(v => { v.sizes = sortSizes(v.sizes); });
       if (on) setM(n);
     })();
     return () => { on = false; };

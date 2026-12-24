@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import VariantEditor, { type Color } from "../../components/VariantEditor";
+import { sortSizes } from "../../lib/options";
 import { resolvePreset, useVariantPresets } from "../../lib/variantPresets";
 import { Image as ImageIcon, Package, Pencil, Plus, Search, Trash2, Upload } from "lucide-react";
 import { errorText, requireSupabase, type PublicCategory } from "../../lib/supabase";
@@ -11,7 +12,7 @@ import { Modal, Pill, Spinner, money, qty, useLoad, type SProduct } from "./ops"
 type Tier = { min_qty: string; price: string };
 type Form = { name: string; brand: string; sku: string; category_id: string; subcategory: string; unit: string; price: string; min_order_qty: string; reorder_level: string; description: string; tiers: Tier[]; images: string[]; sizes: string[]; colors: Color[]; active: boolean };
 const blank: Form = { name: "", brand: "", sku: "", category_id: "", subcategory: "", unit: "bag", price: "", min_order_qty: "1", reorder_level: "0", description: "", tiers: [], images: [], sizes: [], colors: [], active: true };
-const fromRow = (p: SProduct): Form => ({ name: p.name, brand: p.brand ?? "", sku: p.sku ?? "", category_id: p.category_id ?? "", subcategory: p.subcategory ?? "", unit: p.unit, price: String(p.price), min_order_qty: String(p.min_order_qty), reorder_level: String(p.reorder_level), description: p.description ?? "", tiers: (p.bulk_tiers ?? []).map(t => ({ min_qty: String(t.min_qty), price: String(t.price) })), images: p.image_paths ?? [], sizes: p.options?.sizes ?? [], colors: p.options?.colors ?? [], active: p.active });
+const fromRow = (p: SProduct): Form => ({ name: p.name, brand: p.brand ?? "", sku: p.sku ?? "", category_id: p.category_id ?? "", subcategory: p.subcategory ?? "", unit: p.unit, price: String(p.price), min_order_qty: String(p.min_order_qty), reorder_level: String(p.reorder_level), description: p.description ?? "", tiers: (p.bulk_tiers ?? []).map(t => ({ min_qty: String(t.min_qty), price: String(t.price) })), images: p.image_paths ?? [], sizes: sortSizes(p.options?.sizes ?? []), colors: p.options?.colors ?? [], active: p.active });
 
 function ProductForm({ row, cats, rawCats, inds, supplierId, rates, ownRate, onClose, onDone }: { row: SProduct | null; cats: PickerOption[]; rawCats: PublicCategory[]; inds: Map<string, string>; supplierId: string; rates: Map<string, number>; ownRate: number; onClose: () => void; onDone: () => void }) {
   const [f, setF] = useState<Form>(row ? fromRow(row) : blank);
