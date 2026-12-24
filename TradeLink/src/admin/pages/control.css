@@ -78,3 +78,4 @@ html[data-theme=dark] .cc-roles span{background:#16263c;color:#b9cde6}html[data-
 .cc-bc .cc-open{width:100%}
 .cc-act .cc-list small,.cc-list small{display:block;font-size:12px;color:#5b6b80;text-transform:capitalize}
 .cc-rate{display:flex;align-items:center;gap:8px}.cc-rate .cc-q{width:110px}.cc-rate .cc-open{flex:none;padding:0 18px}.cc-rate span{font-weight:700;color:#0b2342}
+.cc-frozen{background:#fdecec;border-radius:12px}.cc-frozen small{color:#b42318!important}
