@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Activity as ActivityIcon, AlertTriangle, Ban, Clock, KeyRound, Lock, Snowflake, LockOpen, Megaphone, ArrowUpRight, Box, Building2, FileQuestion, HandCoins, Percent, RotateCcw, UserRoundCog, Globe, LayoutGrid, Settings as SettingsIcon, Shirt, ShieldCheck, ShoppingBag, Truck, Wallet, type LucideIcon } from "lucide-react";
+import { Activity as ActivityIcon, AlertTriangle, Ban, CalendarClock, Clock, KeyRound, Lock, Snowflake, LockOpen, Megaphone, ArrowUpRight, Box, Building2, FileQuestion, HandCoins, Percent, RotateCcw, UserRoundCog, Globe, LayoutGrid, Settings as SettingsIcon, Shirt, ShieldCheck, ShoppingBag, Truck, Wallet, type LucideIcon } from "lucide-react";
 import { requireSupabase, supabase } from "../../lib/supabase";
 import { useSiteControls, type SiteKey } from "../../lib/siteControls";
 import { listAccounts, startActAs, type Account } from "../../lib/viewAs";
@@ -262,6 +262,43 @@ function TempAccess() {
   );
 }
 
+type Sched = { id: string; kind: string; payload: Record<string, unknown>; run_at: string; status: string; error: string | null };
+const ACTS: [string, string][] = [["site:marketplace", "Marketplace"], ["site:clothing", "Clothing store"], ["site:supplier", "Supplier portal"], ["site:driver", "Driver app"], ["freeze:orders", "Order freeze"], ["freeze:payouts", "Payout freeze"], ["commission", "Default commission"]];
+const when = (iso: string) => new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const describe = (x: Sched) => x.kind === "site_switch" ? `Switch ${String(x.payload.site)} ${x.payload.enabled ? "on" : "off"}` : x.kind === "freeze" ? `${x.payload.active ? "Freeze" : "Unfreeze"} ${String(x.payload.key)}` : `Default commission to ${String(x.payload.rate)}%`;
+/** Plan a change for later. A job applies it at the time; if the job is not available it is applied when a super admin opens this page. */
+function Scheduled() {
+  const { notify } = useAdmin();
+  const [rows, setRows] = useState<Sched[] | null>(null); const [act, setAct] = useState("site:marketplace"); const [on, setOn] = useState(false); const [rate, setRate] = useState("");
+  const [at, setAt] = useState(""); const [note, setNote] = useState(""); const [busy, setBusy] = useState("");
+  const load = () => { const db = supabase; if (!db) return; void db.from("scheduled_changes").select("id, kind, payload, run_at, status, error").order("run_at", { ascending: false }).limit(12).then(r => setRows(r.error ? [] : (r.data ?? []) as Sched[])); };
+  useEffect(() => { void requireSupabase().rpc("run_due_changes_now").then(() => load(), () => load()); }, []);
+  const [kind, key] = act.split(":");
+  const add = async () => {
+    const run = new Date(at); if (!at || Number.isNaN(run.getTime())) { notify("Choose a date and time."); return; }
+    const payload = kind === "site" ? { site: key, enabled: on } : kind === "freeze" ? { key, active: on } : { rate: Number(rate) };
+    setBusy("add");
+    const { error } = await requireSupabase().rpc("schedule_change", { p_kind: kind === "site" ? "site_switch" : kind === "freeze" ? "freeze" : "default_commission", p_payload: payload, p_run_at: run.toISOString(), p_note: note.trim() || null });
+    setBusy(""); if (error) { notify(error.message); return; } notify("Scheduled."); setNote(""); load();
+  };
+  const cancel = async (id: string) => { setBusy(id); const { error } = await requireSupabase().rpc("cancel_scheduled_change", { p_id: id }); setBusy(""); if (error) notify(error.message); else load(); };
+  const pending = (rows ?? []).filter(r => r.status === "pending"), past = (rows ?? []).filter(r => r.status !== "pending").slice(0, 4);
+  return (
+    <section className="cc-card" aria-label="Scheduled changes">
+      <header><span className="cc-ic"><CalendarClock size={20} /></span><h3>Scheduled changes</h3></header>
+      <select className="cc-q" aria-label="What to change" value={act} onChange={e => setAct(e.target.value)}>{ACTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+      {kind === "commission"
+        ? <input className="cc-q" inputMode="decimal" placeholder="New default rate, %" aria-label="Rate" value={rate} onChange={e => setRate(e.target.value)} />
+        : <div className="cc-tabs" role="tablist">{[[true, kind === "site" ? "Switch on" : "Freeze"], [false, kind === "site" ? "Switch off" : "Unfreeze"]].map(([v, l]) => <button key={String(l)} role="tab" aria-selected={on === v} className={on === v ? "on" : ""} onClick={() => setOn(v as boolean)}>{l as string}</button>)}</div>}
+      <input className="cc-q" type="datetime-local" aria-label="When" value={at} onChange={e => setAt(e.target.value)} />
+      <input className="cc-q" placeholder={kind === "freeze" && on ? "Reason (shown on the freeze)" : "Note (optional)"} aria-label="Note" maxLength={300} value={note} onChange={e => setNote(e.target.value)} />
+      <button className="cc-open" disabled={!!busy || !at || (kind === "commission" && !rate.trim()) || (kind === "freeze" && on && !note.trim())} onClick={() => void add()}>{busy === "add" ? "Saving…" : "Schedule"}</button>
+      {rows && pending.length > 0 && <ul className="cc-list">{pending.map(x => <li key={x.id}><span><b>{describe(x)}</b><small>{when(x.run_at)}</small></span><button className="cc-manage" disabled={!!busy} onClick={() => void cancel(x.id)}>Cancel</button></li>)}</ul>}
+      {rows && past.length > 0 && <ul className="cc-feed">{past.map(x => <li key={x.id}><span className="ic"><CalendarClock size={15} /></span><span className="tx"><b>{describe(x)}</b><small>{x.status}{x.error ? `: ${x.error}` : ""}</small></span><time>{when(x.run_at)}</time></li>)}</ul>}
+    </section>
+  );
+}
+
 /** Super admin only: one place that shows every Ashawa Online site with its real, live numbers. */
 export default function ControlCenter(): ReactNode {
   const { products, industries, categories, orders, quotes, staff, deliveries, newQuoteCount, activities, loading } = useAdmin();
@@ -361,7 +398,7 @@ export default function ControlCenter(): ReactNode {
       <div className="cc-two"><Broadcast /><LockAccounts /></div>
       <div className="cc-two"><DefaultCommission /><Logins /></div>
       <div className="cc-two"><Freezes /><Blocklist /></div>
-      <div className="cc-two"><TempAccess /></div>
+      <div className="cc-two"><TempAccess /><Scheduled /></div>
       <ActAs />
       <div className="cc-grid">{sites.map(s => <Card key={s.key} s={s} on={s.sw ? map[s.sw]?.enabled !== false : true} busy={busy === s.sw} toggle={() => s.sw && void flip(s.sw, s.name, map[s.sw]?.enabled !== false)} />)}</div>
     </div>
