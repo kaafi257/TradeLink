@@ -716,7 +716,30 @@ function useLock(on: boolean, close: () => void) {
 }
 
 export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct; shelf: Shelf; onClose: () => void; onStore: (p: PublicProduct) => void }) {
-  useLock(true, onClose);
+  const [leaving, setLeaving] = useState(false);
+  const dlg = useRef<HTMLDivElement>(null);
+  // Slide out to the right, then really close.
+  const closeSoon = () => { if (leaving) return; setLeaving(true); window.setTimeout(onClose, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 230); };
+  useLock(true, closeSoon);
+  // Swipe the panel to the right (from its top bar or left edge) to close it.
+  const drag = useRef<{ x: number; y: number; dx: number; on: boolean } | null>(null);
+  const dStart = (e: React.TouchEvent) => {
+    const t = e.touches[0], r = dlg.current?.getBoundingClientRect(); if (!r) return;
+    const inHead = !!(e.target as HTMLElement).closest(".mk-dhead");
+    drag.current = (inHead || t.clientX - r.left < 28) ? { x: t.clientX, y: t.clientY, dx: 0, on: false } : null;
+  };
+  const dMove = (e: React.TouchEvent) => {
+    const d = drag.current; if (!d || !dlg.current) return;
+    const t = e.touches[0], dx = t.clientX - d.x, dy = t.clientY - d.y;
+    if (!d.on) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) d.on = true; else return; }
+    d.dx = Math.max(0, dx);
+    dlg.current.style.animation = "none"; dlg.current.style.transition = "none"; dlg.current.style.transform = `translateX(${d.dx}px)`;
+  };
+  const dEnd = () => {
+    const d = drag.current; drag.current = null; const el = dlg.current; if (!d || !d.on || !el) return;
+    el.style.transition = "transform .2s ease";
+    if (d.dx > 90) { el.style.transform = "translateX(100%)"; window.setTimeout(onClose, 190); } else el.style.transform = "";
+  };
   useEffect(() => { track("product_view", { ref: p.id }); }, [p.id]);
   const ind = shelf.indOf(p);
   const wished = shelf.wished(p.id);
@@ -745,11 +768,11 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
   const more = shelf.products.filter(x => x.id !== p.id && x.category_id && x.category_id === p.category_id).slice(0, 8);
   const stockText = p.stock_status === "in" ? "In stock" : p.stock_status === "low" ? "Few left" : out ? "Out of stock" : "";
   return (
-    <div className="mk-layer mk-pd" role="dialog" aria-modal="true" aria-label={p.name}>
-      <button className="mk-scrim" aria-label="Close" onClick={onClose} />
-      <div className="mk-dialog mk-pd-d">
+    <div className={`mk-layer mk-pd${leaving ? " leaving" : ""}`} role="dialog" aria-modal="true" aria-label={p.name}>
+      <button className="mk-scrim" aria-label="Close" onClick={closeSoon} />
+      <div className="mk-dialog mk-pd-d" ref={dlg} onTouchStart={dStart} onTouchMove={dMove} onTouchEnd={dEnd} onTouchCancel={dEnd}>
         <div className="mk-dhead">
-          <button className="mk-dclose" aria-label="Close" onClick={onClose}><X size={20} /></button>
+          <button className="mk-dclose" aria-label="Close" onClick={closeSoon}><X size={20} /></button>
           <span>{shelf.catName(p)}</span>
           <button className={`mk-dheart${wished ? " on" : ""}`} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} onClick={() => shelf.toggleWish(p.id)}><Heart size={20} /></button>
         </div>
@@ -769,7 +792,7 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
                 <div className={`mk-var-row${needColor ? " miss" : ""}`} role="radiogroup" aria-label="Colour">
                   <p>Colour: <b>{color || "Choose one"}</b></p>
                   <div className="mk-sw">{vr.colors.map(c => (
-                    <button key={c.label} type="button" role="radio" aria-checked={color === c.label} aria-label={c.label} title={c.label} className={color === c.label ? "on" : ""} onClick={() => { setColor(c.label); setTried(false); }}><i style={{ background: c.hex }} /></button>))}
+                    <button key={c.label} type="button" role="radio" aria-checked={color === c.label} aria-label={c.label} title={c.label} className={color === c.label ? "on" : ""} onClick={() => { setColor(c.label); setTried(false); }}><i style={{ background: c.hex }} /><span>{c.label}</span></button>))}
                   </div>
                 </div>)}
               {vr.sizes.length > 0 && (
@@ -779,6 +802,9 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
                     <button key={z} type="button" role="radio" aria-checked={size === z} className={size === z ? "on" : ""} onClick={() => { setSize(z); setTried(false); }}>{z}</button>))}
                   </div>
                 </div>)}
+              <div className={`mk-pick${needColor || needSize ? "" : " ok"}`} aria-live="polite">
+                {needColor || needSize ? needText : <>Your choice: {[color, size && `Size ${size}`].filter(Boolean).join(" · ")}{stockText ? ` · ${stockText}` : ""}</>}
+              </div>
             </div>)}
           {stockText && <div className="mk-stockrow"><Stock p={p} /><b className={`mk-stock-t ${p.stock_status}`}>{stockText}</b></div>}
           <div className="mk-titlerow"><h3>{p.name}</h3></div>
