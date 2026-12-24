@@ -53,3 +53,18 @@ export function useOptionMap(): Map<string, Variants> {
 
 /** "Size M, Colour Black", or an empty string when nothing was chosen. */
 export const pickText = (p: Pick | undefined) => [p?.size && `Size ${p.size}`, p?.color && `Colour ${p.color}`].filter(Boolean).join(", ");
+
+/** The size and colour each customer chose, read back from an order's notes. Checkout writes one line per product: "Nick Shoes: Size 42, Colour Black". */
+export function picksFromNotes(notes: string | null | undefined): Map<string, Pick[]> {
+  const out = new Map<string, Pick[]>();
+  for (const raw of (notes ?? "").split("\n")) {
+    const at = raw.lastIndexOf(": ");
+    if (at < 1) continue;
+    const text = raw.slice(at + 2);
+    const size = /(?:^|, )Size ([^,]+)/.exec(text)?.[1]?.trim(), color = /(?:^|, )Colour (.+?)(?:, (?:Size|Colour) |$)/.exec(text)?.[1]?.trim();
+    if (!size && !color) continue;
+    const name = raw.slice(0, at).trim();
+    out.set(name, [...(out.get(name) ?? []), { size, color }]);
+  }
+  return out;
+}
