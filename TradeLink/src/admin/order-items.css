@@ -8,3 +8,8 @@
 .oi li em{font-style:normal;font-weight:800;font-size:14px;color:#0b1f4b;white-space:nowrap}
 .oi-load{margin:0;font-size:13px;color:#4a5a7d}
 .oi-lb{position:fixed;inset:0;z-index:90;background:rgba(11,31,75,.78);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}.oi-lb img{max-width:100%;max-height:100%;border-radius:16px;background:#fff}
+.oi-pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.oi-sz,.oi-co{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;border:1px solid #cdd8ea;background:#f5f8fe;font-size:12.5px}
+.oi-pick i{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5d6b82}
+.oi-pick b{font-size:13px;font-weight:800;color:#0b1f4b}
+.oi-co .sw{width:14px;height:14px;border-radius:50%;border:1px solid #0b2a4a33;box-shadow:inset 0 0 0 1px #fff}

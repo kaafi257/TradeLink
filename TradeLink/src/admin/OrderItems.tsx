@@ -3,9 +3,10 @@ import { photoUrl, requireSupabase } from "../lib/supabase";
 import { ProductPhoto } from "../components/ProductPhoto";
 import { useAdmin } from "./AdminData";
 import { useLoad } from "./suite";
+import { picksFromNotes, useOptionMap, type Pick } from "../lib/options";
 import "./order-items.css";
 
-type Line = { product_name: string; quantity: number; unit: string; unit_price: number; line_total: number; products: { image_url: string | null; package_size: string | null } | null };
+type Line = { product_id: string | null; product_name: string; quantity: number; unit: string; unit_price: number; line_total: number; products: { image_url: string | null; package_size: string | null } | null };
 const etb = (n: number) => `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(Number(n) || 0)} ETB`;
 const num = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 }).format(Number(n) || 0);
 
@@ -22,11 +23,20 @@ export default function OrderItems({ orderNumber }: { orderNumber: string }) {
   const [zoom, setZoom] = useState<{ src: string; name: string } | null>(null);
   const q = useLoad(async () => {
     if (!id) return [] as Line[];
-    const { data, error } = await requireSupabase().from("order_items").select("product_name, quantity, unit, unit_price, line_total, products(image_url, package_size)").eq("order_id", id).order("product_name");
+    const { data, error } = await requireSupabase().from("order_items").select("product_id, product_name, quantity, unit, unit_price, line_total, products(image_url, package_size)").eq("order_id", id).order("product_name");
     if (error) throw error;
     return (data ?? []) as unknown as Line[];
   }, [id]);
+  const noted = useLoad(async () => {
+    if (!id) return "";
+    const { data } = await requireSupabase().from("orders").select("notes").eq("id", id).maybeSingle();
+    return (data?.notes as string | null) ?? "";
+  }, [id]);
+  const options = useOptionMap();
   const lines = q.data ?? [];
+  // What the customer chose for each product (size, colour), matched to the lines by product name, in order.
+  const left = picksFromNotes(noted.data);
+  const picks: (Pick | undefined)[] = lines.map(l => left.get(l.product_name.trim())?.shift());
   if (q.error) return <p className="oi-load" role="status">The ordered products could not be loaded.</p>;
   if (!q.loading && !lines.length) return null;
   return (
@@ -39,7 +49,13 @@ export default function OrderItems({ orderNumber }: { orderNumber: string }) {
           return (
             <li key={i}>
               <button type="button" className="oi-img" aria-label={`Enlarge ${l.product_name}`} onClick={() => src && setZoom({ src, name: l.product_name })}><ProductPhoto value={l.products?.image_url} size={20} /></button>
-              <span className="oi-t"><b>{l.product_name}</b><small>{[l.products?.package_size, `${num(l.quantity)} ${l.unit} × ${etb(l.unit_price)}`].filter(Boolean).join(" · ")}</small></span>
+              <span className="oi-t"><b>{l.product_name}</b><small>{[l.products?.package_size, `${num(l.quantity)} ${l.unit} × ${etb(l.unit_price)}`].filter(Boolean).join(" · ")}</small>
+                {(picks[i]?.size || picks[i]?.color) && (
+                  <span className="oi-pick" aria-label="Customer's choice">
+                    {picks[i]?.size && <span className="oi-sz"><i>Size</i><b>{picks[i]!.size}</b></span>}
+                    {picks[i]?.color && <span className="oi-co"><i>Colour</i><span className="sw" style={{ background: options.get(l.product_id ?? "")?.colors.find(c => c.label.toLowerCase() === picks[i]!.color!.toLowerCase())?.hex ?? "#d9e2f3" }} aria-hidden="true" /><b>{picks[i]!.color}</b></span>}
+                  </span>)}
+              </span>
               <em>{etb(l.line_total)}</em>
             </li>);
         })}
