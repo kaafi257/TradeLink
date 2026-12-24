@@ -91,3 +91,10 @@ html body .mk-layer.mk-pd.leaving .mk-scrim{opacity:0;transition:opacity .23s}
 @media(prefers-reduced-motion:reduce){html body .mk-layer.mk-pd.leaving .mk-dialog.mk-pd-d{animation:none}}
 html body .mk-layer.mk-pd .mk-pd-d .mk-sz{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
 html body .mk-layer.mk-pd .mk-pd-d .mk-sz button{width:100%;min-width:0;padding:0}
+
+/* sizes that carry their own price */
+html body .mk-layer.mk-pd .mk-pd-d .mk-sz button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sz button small{font:700 11.5px 'Public Sans',system-ui,sans-serif;opacity:.8}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sz:has(small){grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+html body .mk-layer.mk-pd .mk-pd-d .mk-sz button:has(small){height:56px}
+.mk-from{font:600 12px 'Public Sans',system-ui,sans-serif;color:#5b6b82;margin-right:5px}

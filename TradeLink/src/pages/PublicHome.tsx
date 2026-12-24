@@ -2,7 +2,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { BannerPopup } from "../components/BannerPopup";
 import { InstallPrompt } from "../components/InstallPrompt";
-import { useOptionMap, pickText, type Pick } from "../lib/options";
+import { useOptionMap, pickText, sizeProduct, type Pick } from "../lib/options";
 import { brandVars, homeOrder, scheduleState, useSiteSettings } from "../lib/siteSettings";
 import { colorVars, useLiveColours } from "../lib/siteColors";
 import { useNavigate } from "react-router-dom";
@@ -96,9 +96,12 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
   const pickProduct = (key: string, id: string) => setLine(key, { productId: id, qty: defaultQty(byId.get(id), type) });
   const chosen = lines.filter(l => l.productId);
   const { tiers } = useOfferExtras();
-  const unitOf = (id: string, qty = 1) => { const p = byId.get(id); return p ? unitAt(p, qty, tiers) : 0; };
-  const estimate = type === "individual" ? chosen.reduce((s, l) => s + Number(l.qty || 0) * unitOf(l.productId, Number(l.qty || 0)), 0) : 0;
-  const estimateComplete = type === "individual" && chosen.length > 0 && chosen.every(l => Number(byId.get(l.productId)?.retail_price ?? 0) > 0);
+  const opts = useOptionMap();
+  // The product as priced for the size picked on this line.
+  const priced = (l: Line) => { const p = byId.get(l.productId); return p ? sizeProduct(p, opts.get(l.productId), l.size) : undefined; };
+  const unitOf = (l: Line, qty = 1) => { const p = priced(l); return p ? unitAt(p, qty, tiers) : 0; };
+  const estimate = type === "individual" ? chosen.reduce((s, l) => s + Number(l.qty || 0) * unitOf(l, Number(l.qty || 0)), 0) : 0;
+  const estimateComplete = type === "individual" && chosen.length > 0 && chosen.every(l => Number(priced(l)?.retail_price ?? 0) > 0);
 
   const checkingPay = payOpen === null && type === "individual" && estimateComplete;
   const canPayNow = payOpen === true && type === "individual" && estimateComplete && chosen.every(l => Number(l.qty) > 0 && !extraNotes?.[l.productId]);
@@ -173,7 +176,8 @@ export function RequestModal({ products, mode, onMode, initial, onLines, onClose
                 {lines.map(l => {
                   const p = byId.get(l.productId);
                   const q0 = Number(l.qty) || 0;
-                  const unit = p && type === "individual" && Number(p.retail_price) > 0 ? unitAt(p, q0, tiers) : null;
+                  const lp = priced(l);
+                  const unit = p && lp && type === "individual" && Number(lp.retail_price) > 0 ? unitAt(lp, q0, tiers) : null;
                   const min = type === "individual" ? 1 : Number(p?.min_order_quantity ?? 1);
                   const q = Number(l.qty) || 0;
                   if (p) return (
