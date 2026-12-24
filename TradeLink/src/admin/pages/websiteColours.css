@@ -90,3 +90,8 @@
 .wc-rowfix{grid-column:3;grid-row:1 / span 2;align-self:center;justify-self:end;width:auto;min-height:44px;padding:0 16px;border:1px solid #d9b45a;border-radius:10px;background:#fff;font:700 13px inherit;color:#5c4200;cursor:pointer}
 .wc-ft small{display:block;font-weight:500;margin-top:4px}
 .wc-pill{display:inline-block;margin:8px 12px 12px;padding:8px 14px;border-radius:99px;color:#fff;font-size:12px;font-weight:700}
+.wc-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.wc-split .wc-pv{font-size:11px}
+.wc-split .wc-cards{grid-template-columns:1fr}
+.wc-cap{margin:0 0 6px;font-size:12px;font-weight:800;color:#5a6a82}
+.wc-cap.draft{color:#2563eb}

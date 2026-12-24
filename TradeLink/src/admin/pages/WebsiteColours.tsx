@@ -29,6 +29,7 @@ export function ColoursTab({ owner }: { owner: boolean }) {
   const [q, setQ] = useState("");
   const [vision, setVision] = useState("none");
   const [wide, setWide] = useState(false);
+  const [compare, setCompare] = useState<"draft" | "live" | "split">("draft");
   const [mine, setMine] = useState<SavedPalette[]>(loadMine);
   const [hist, setHist] = useState<SavedPalette[]>(loadHistory);
   const [pname, setPname] = useState("");
@@ -93,6 +94,7 @@ export function ColoursTab({ owner }: { owner: boolean }) {
   };
   const themeVals = (t: (typeof COLOR_THEMES)[number]): Colors => ({ ...def, ...t.colors });
   const c = (k: string) => (HEX.test(vals[k] ?? "") ? vals[k] : def[k]);
+  const cLive = (k: string) => (HEX.test(live[k] ?? "") ? live[k] : def[k]);
 
   const generate = () => { const b = normHex(brand); if (b) applyAll(autoFixReadability(generatePalette(b, pStyle)), "The generated palette"); };
   const fixOne = (key: string, to: string) => { commit({ ...vals, [key]: to }); setNote(`${label(key)} changed to ${to}. Undo if you prefer the original.`); };
@@ -123,6 +125,46 @@ export function ColoursTab({ owner }: { owner: boolean }) {
   const ql = q.trim().toLowerCase();
   const vm = VISION_MODES.find(v => v.id === vision);
   const filter = vision === "grey" ? "grayscale(1)" : vm?.m ? "url(#wc-cvd)" : undefined;
+
+  const mock = (c: (k: string) => string, w: boolean) => (
+    <div className={`wc-pv${w ? " wide" : ""}`} style={{ background: c("background"), color: c("body"), filter }}>
+      <div className="wc-top" style={{ background: c("topbar") }}>Wholesale and retail, one marketplace</div>
+      <div className="wc-hd" style={{ background: c("header"), borderColor: c("border") }}>
+        <b style={{ color: c("primary") }}>Ashawa</b>
+        <span className="wc-nav" style={{ color: c("secondaryText") }}>Shop · Wholesale · Help</span>
+        <i style={{ color: c("icon") }}>●</i>
+      </div>
+      <div className="wc-in" style={{ background: c("inputBg"), borderColor: c("border"), color: c("muted") }}>Search products</div>
+      <div className="wc-bn" style={{ background: c("primary"), color: "#fff" }}>
+        <b>Wholesale week</b><span style={{ background: c("promo"), color: "#1b1405" }}>-20%</span>
+      </div>
+      <div className="wc-sec" style={{ background: c("section") }}>
+        <h4 style={{ color: c("heading") }}>Featured products</h4>
+        <div className="wc-cards">
+          {["Rice 25kg", "Sugar 50kg", ...(w ? ["Oil 20L", "Pasta 10kg"] : [])].map(n => (
+            <div key={n} className="wc-card" style={{ background: c("card"), borderColor: c("border") }}>
+              <span className="wc-new" style={{ background: c("badge"), color: c("badgeText") }}>NEW</span>
+              <b style={{ color: c("heading") }}>{n}</b>
+              <small style={{ color: c("secondaryText") }}>Dire Dawa</small>
+              <strong className="wc-pr" style={{ color: c("price") }}>1,200 ETB</strong>
+              <small style={{ color: c("stars"), letterSpacing: 1 }}>★★★★★ <span style={{ color: c("heart") }}>♥</span></small>
+              <small style={{ color: c("muted") }}>In stock</small>
+              <em style={{ background: c("buttonBg"), color: c("buttonText") }}>Add</em>
+            </div>
+          ))}
+        </div>
+        <div className="wc-st"><span style={{ color: c("success") }}>Success</span><span style={{ color: c("warning") }}>Warning</span><span style={{ color: c("error") }}>Error</span></div>
+      </div>
+      <div className="wc-pop" style={{ background: c("popupBg"), borderColor: c("border") }}>
+        <b style={{ color: c("heading") }}>Product popup</b>
+        <small style={{ color: c("secondaryText") }}>Brand · pack size</small>
+        <strong style={{ color: c("price") }}>1,200 ETB</strong>
+      </div>
+      <div className="wc-bot" style={{ background: c("bottombar"), borderColor: c("border"), color: c("icon") }}><span>Home</span><span>Search</span><span>Request</span><span>Account</span></div>
+      <div className="wc-ft" style={{ background: c("footer") }}>Footer<small style={{ color: c("footerLink") }}>About · Delivery · Contact</small></div>
+      <span className="wc-pill" style={{ background: c("pill") }}>1 item · Send request</span>
+    </div>
+  );
 
   return (
     <div className="wc">
@@ -256,6 +298,11 @@ export function ColoursTab({ owner }: { owner: boolean }) {
               <button type="button" className={!wide ? "on" : ""} aria-pressed={!wide} onClick={() => setWide(false)}>Phone</button>
               <button type="button" className={wide ? "on" : ""} aria-pressed={wide} onClick={() => setWide(true)}>Wide</button>
             </div>
+            <div className="wc-seg" role="group" aria-label="Compare with the live shop">
+              {([["draft", "Draft"], ["live", "Live now"], ["split", "Side by side"]] as const).map(([id, name]) => (
+                <button key={id} type="button" className={compare === id ? "on" : ""} aria-pressed={compare === id} onClick={() => setCompare(id)}>{name}</button>
+              ))}
+            </div>
             <select aria-label="Colour vision" value={vision} onChange={e => setVision(e.target.value)}>
               {VISION_MODES.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
             </select>
@@ -265,43 +312,18 @@ export function ColoursTab({ owner }: { owner: boolean }) {
               <filter id="wc-cvd" colorInterpolationFilters="linearRGB"><feColorMatrix type="matrix" values={vm.m} /></filter>
             </svg>
           )}
-          <div className={`wc-pv${wide ? " wide" : ""}`} style={{ background: c("background"), color: c("body"), filter }}>
-            <div className="wc-top" style={{ background: c("topbar") }}>Wholesale and retail, one marketplace</div>
-            <div className="wc-hd" style={{ background: c("header"), borderColor: c("border") }}>
-              <b style={{ color: c("primary") }}>Ashawa</b>
-              <span className="wc-nav" style={{ color: c("secondaryText") }}>Shop · Wholesale · Help</span>
-              <i style={{ color: c("icon") }}>●</i>
+          {compare === "split" ? (
+            <div className="wc-split">
+              <div><p className="wc-cap">Live now</p>{mock(cLive, false)}</div>
+              <div><p className="wc-cap draft">Your draft</p>{mock(c, false)}</div>
             </div>
-            <div className="wc-in" style={{ background: c("inputBg"), borderColor: c("border"), color: c("muted") }}>Search products</div>
-            <div className="wc-bn" style={{ background: c("primary"), color: "#fff" }}>
-              <b>Wholesale week</b><span style={{ background: c("promo"), color: "#1b1405" }}>-20%</span>
-            </div>
-            <div className="wc-sec" style={{ background: c("section") }}>
-              <h4 style={{ color: c("heading") }}>Featured products</h4>
-              <div className="wc-cards">
-                {["Rice 25kg", "Sugar 50kg", ...(wide ? ["Oil 20L", "Pasta 10kg"] : [])].map(n => (
-                  <div key={n} className="wc-card" style={{ background: c("card"), borderColor: c("border") }}>
-                    <span className="wc-new" style={{ background: c("badge"), color: c("badgeText") }}>NEW</span>
-                    <b style={{ color: c("heading") }}>{n}</b>
-                    <small style={{ color: c("secondaryText") }}>Dire Dawa</small>
-                    <strong className="wc-pr" style={{ color: c("price") }}>1,200 ETB</strong>
-                    <small style={{ color: c("stars"), letterSpacing: 1 }}>★★★★★ <span style={{ color: c("heart") }}>♥</span></small>
-                    <small style={{ color: c("muted") }}>In stock</small>
-                    <em style={{ background: c("buttonBg"), color: c("buttonText") }}>Add</em>
-                  </div>
-                ))}
-              </div>
-              <div className="wc-st"><span style={{ color: c("success") }}>Success</span><span style={{ color: c("warning") }}>Warning</span><span style={{ color: c("error") }}>Error</span></div>
-            </div>
-            <div className="wc-pop" style={{ background: c("popupBg"), borderColor: c("border") }}>
-              <b style={{ color: c("heading") }}>Product popup</b>
-              <small style={{ color: c("secondaryText") }}>Brand · pack size</small>
-              <strong style={{ color: c("price") }}>1,200 ETB</strong>
-            </div>
-            <div className="wc-bot" style={{ background: c("bottombar"), borderColor: c("border"), color: c("icon") }}><span>Home</span><span>Search</span><span>Request</span><span>Account</span></div>
-            <div className="wc-ft" style={{ background: c("footer") }}>Footer<small style={{ color: c("footerLink") }}>About · Delivery · Contact</small></div>
-            <span className="wc-pill" style={{ background: c("pill") }}>1 item · Send request</span>
-          </div>
+          ) : (
+            <>
+              {compare === "live" && <p className="wc-cap">Live now. This is what visitors see today.</p>}
+              {mock(compare === "live" ? cLive : c, wide)}
+            </>
+          )}
+          {changed.length === 0 && compare !== "draft" && <p className="su-muted">Your draft is the same as the live shop, so both sides match.</p>}
           {vision !== "none" && <p className="su-muted">This is an approximation of how people with this colour vision see the page. If two things blend together here, they are hard to tell apart for them.</p>}
           <p className="su-muted">Open live shop shows your real shop in a separate window. Put it beside this page and it changes as you edit. Visitors never see it.</p>
           <div className={`wc-read${issues.length ? " warn" : ""}`} role="status">
