@@ -98,3 +98,35 @@ html body .mk-layer.mk-pd .mk-pd-d .mk-sz button small{font:700 11.5px 'Public S
 html body .mk-layer.mk-pd .mk-pd-d .mk-sz:has(small){grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
 html body .mk-layer.mk-pd .mk-pd-d .mk-sz button:has(small){height:56px}
 .mk-from{font:600 12px 'Public Sans',system-ui,sans-serif;color:#5b6b82;margin-right:5px}
+
+/* Name and price on one line, small category line above, rating below */
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd{order:1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:4px;align-items:center;margin:2px 0 4px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-kick{grid-column:1/-1;margin:0;font:600 12.5px 'Public Sans',system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#6b7686;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd h3{grid-column:1;margin:0;font:800 25px/1.15 'Public Sans',system-ui,sans-serif;letter-spacing:-.01em;color:#0b1b2e;overflow-wrap:anywhere}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-hprice{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:1px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-price{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-price b{font:800 24px/1.1 'Public Sans',system-ui,sans-serif;color:#0b1b2e;white-space:nowrap}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-price s{font-size:13px;color:#8a94a3}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-from{margin:0;font-size:12px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-per{font-size:12.5px;color:#6b7686}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-ratebar{grid-column:1/-1;order:0;display:flex;align-items:center;gap:12px;margin:0;justify-content:flex-start}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-stars{gap:6px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-stars .top{color:#2563eb}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-stars b{font-size:14px;color:#0b1b2e}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-stars small{font-size:14px;color:#6b7686}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-ratelink{margin-left:auto;font-size:14px;font-weight:700;color:#1d4ed8}
+html body .mk-layer.mk-pd .mk-pd-d .mk-stockrow{order:2}
+html body .mk-layer.mk-pd .mk-pd-d .mk-save{order:3}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd h3{font-size:22px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-price{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:2px 6px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-price b{font-size:22px;order:2}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-price .mk-from{order:1}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-price s{order:3;flex-basis:100%;text-align:right;line-height:1.1}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-per{line-height:1.1}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-ratebar{min-height:0;margin-top:2px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd{grid-template-columns:minmax(0,1fr) max-content}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd h3{overflow-wrap:break-word;word-break:normal;hyphens:none;font-size:21px}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-price{flex-direction:column;flex-wrap:nowrap;align-items:flex-end;gap:0}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-price b{font-size:21px;order:2}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-price .mk-from{order:1;font-size:11.5px;line-height:1}
+html body .mk-layer.mk-pd .mk-pd-d .mk-hd .mk-price s{order:3;flex-basis:auto;font-size:12px}

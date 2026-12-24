@@ -810,12 +810,17 @@ export function ProductDialog({ p, shelf, onClose, onStore }: { p: PublicProduct
               </div>
             </div>)}
           {stockText && <div className="mk-stockrow"><Stock p={p} /><b className={`mk-stock-t ${p.stock_status}`}>{stockText}</b></div>}
-          <div className="mk-titlerow"><h3>{p.name}</h3></div>
-          <div className="mk-ratebar"><StarLine id={p.id} shelf={shelf} />{shelf.rate && <button type="button" className="mk-ratelink" aria-expanded={rateOpen} onClick={() => setRateOpen(v => !v)}>{rateOpen ? "Close" : "Rate it"}</button>}</div>
+          <div className="mk-hd">
+            <p className="mk-kick">{[shelf.catName(p), p.brand].filter(Boolean).join(" · ")}</p>
+            <h3>{p.name}</h3>
+            <div className="mk-hprice">
+              <Price p={ps} mode={shelf.mode} from={priced && !size} />
+              {shelf.mode === "individual" && priceOf(ps).now !== null && <small className="mk-per">per {p.unit}</small>}
+            </div>
+            <div className="mk-ratebar"><StarLine id={p.id} shelf={shelf} />{shelf.rate && <button type="button" className="mk-ratelink" aria-expanded={rateOpen} onClick={() => setRateOpen(v => !v)}>{rateOpen ? "Close" : "Rate it"}</button>}</div>
+          </div>
           {rateOpen && <RateBox key={p.id} p={p} shelf={shelf} />}
-          {p.brand && <p className="mk-brand">Brand: <b>{p.brand}</b></p>}
           {(() => { const { now, was } = priceOf(ps); return shelf.mode === "individual" && now !== null && was !== null ? <p className="mk-save"><s>{money(was)}</s><b>-{Math.round((1 - now / was) * 100)}%</b> You save {money(was - now)}</p> : null; })()}
-          <div className="mk-row"><Price p={ps} mode={shelf.mode} from={priced && !size} />{shelf.mode === "individual" && <small className="mk-per">per {p.unit}</small>}</div>
           {myTiers.length > 0 && baseUnit(p) > 0 && (
             <div className="mk-tiers" role="group" aria-label="Buy more, save more">
               <b>Buy more, save more</b>
