@@ -93,7 +93,9 @@ export function AdminDataProvider({ profile, children }: { profile: Profile; chi
     setCategories((cat.data ?? []) as Category[]);
     setOrders((ord.data ?? []) as OrderRow[]);
     setDeliveries((del.data ?? []) as DeliveryRow[]);
-    setGranted(new Set(((perm.data ?? []) as { permission: string }[]).map(r => r.permission)));
+    // Temporary access given by a super admin (the function exists after the 0117 update; before that this simply returns nothing).
+    const tmp = await supabase.rpc("my_temp_permissions");
+    setGranted(new Set([...((perm.data ?? []) as { permission: string }[]).map(r => r.permission), ...(tmp.error ? [] : ((tmp.data ?? []) as string[]))]));
     setLoading(false);
   }, [profile.role]);
 

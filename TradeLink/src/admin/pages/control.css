@@ -79,3 +79,7 @@ html[data-theme=dark] .cc-roles span{background:#16263c;color:#b9cde6}html[data-
 .cc-act .cc-list small,.cc-list small{display:block;font-size:12px;color:#5b6b80;text-transform:capitalize}
 .cc-rate{display:flex;align-items:center;gap:8px}.cc-rate .cc-q{width:110px}.cc-rate .cc-open{flex:none;padding:0 18px}.cc-rate span{font-weight:700;color:#0b2342}
 .cc-frozen{background:#fdecec;border-radius:12px}.cc-frozen small{color:#b42318!important}
+.cc-perms{display:grid;gap:4px;max-height:220px;overflow:auto;border:1px solid #dbe4ef;border-radius:12px;padding:6px}
+.cc-perms label{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 8px;border-radius:8px;font-size:13.5px;color:#0b2342;cursor:pointer}
+.cc-perms label.on{background:#eaf1fb;font-weight:600}.cc-perms input{width:18px;height:18px;flex:none}
+select.cc-q{background:#fff}

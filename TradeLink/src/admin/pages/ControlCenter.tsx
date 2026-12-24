@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Activity as ActivityIcon, AlertTriangle, Ban, KeyRound, Lock, Snowflake, LockOpen, Megaphone, ArrowUpRight, Box, Building2, FileQuestion, HandCoins, Percent, RotateCcw, UserRoundCog, Globe, LayoutGrid, Settings as SettingsIcon, Shirt, ShieldCheck, ShoppingBag, Truck, Wallet, type LucideIcon } from "lucide-react";
+import { Activity as ActivityIcon, AlertTriangle, Ban, Clock, KeyRound, Lock, Snowflake, LockOpen, Megaphone, ArrowUpRight, Box, Building2, FileQuestion, HandCoins, Percent, RotateCcw, UserRoundCog, Globe, LayoutGrid, Settings as SettingsIcon, Shirt, ShieldCheck, ShoppingBag, Truck, Wallet, type LucideIcon } from "lucide-react";
 import { requireSupabase, supabase } from "../../lib/supabase";
 import { useSiteControls, type SiteKey } from "../../lib/siteControls";
 import { listAccounts, startActAs, type Account } from "../../lib/viewAs";
 import { useAdmin } from "../AdminData";
+import { PERMISSIONS } from "../../lib/supabase";
 import { activityIcon, ago } from "../Records";
 import "./control.css";
 
@@ -224,6 +225,43 @@ function Blocklist() {
   );
 }
 
+type Grant = { id: string; profile_id: string; permission: string; expires_at: string };
+const HOURS: [number, string][] = [[1, "1 hour"], [4, "4 hours"], [24, "24 hours"], [72, "3 days"], [168, "7 days"]];
+/** Give a staff member extra permissions for a set time. It ends by itself. */
+function TempAccess() {
+  const { notify, staff } = useAdmin();
+  const [who, setWho] = useState(""); const [perms, setPerms] = useState<string[]>([]); const [hours, setHours] = useState(24); const [why, setWhy] = useState(""); const [busy, setBusy] = useState("");
+  const [grants, setGrants] = useState<Grant[] | null>(null);
+  const load = () => { const db = supabase; if (!db) return; void db.from("temp_access").select("id, profile_id, permission, expires_at").is("revoked_at", null).gt("expires_at", new Date().toISOString()).order("expires_at").then(r => setGrants(r.error ? [] : (r.data ?? []) as Grant[])); };
+  useEffect(load, []);
+  const people = staff.filter(p => p.active && !["owner", "super_admin"].includes(p.role));
+  const nameOf = (id: string) => { const p = staff.find(x => x.id === id); return p?.full_name || p?.email || "Unknown"; };
+  const byPerson: [string, Grant[]][] = Object.entries((grants ?? []).reduce<Record<string, Grant[]>>((a, g) => { (a[g.profile_id] ??= []).push(g); return a; }, {}));
+  const toggle = (k: string) => setPerms(p => p.includes(k) ? p.filter(x => x !== k) : [...p, k]);
+  const give = async () => {
+    setBusy("give");
+    const { error } = await requireSupabase().rpc("grant_temp_access", { p_profile: who, p_permissions: perms, p_hours: hours, p_reason: why.trim() });
+    setBusy(""); if (error) { notify(error.message); return; } notify("Temporary access given."); setPerms([]); setWhy(""); load();
+  };
+  const end = async (id: string) => {
+    if (!window.confirm(`End all temporary access for ${nameOf(id)} now?`)) return;
+    setBusy(id);
+    const { error } = await requireSupabase().rpc("revoke_temp_access", { p_profile: id });
+    setBusy(""); if (error) { notify(error.message); return; } notify("Temporary access ended."); load();
+  };
+  return (
+    <section className="cc-card" aria-label="Temporary access">
+      <header><span className="cc-ic"><Clock size={20} /></span><h3>Temporary access</h3></header>
+      <select className="cc-q" aria-label="Person" value={who} onChange={e => setWho(e.target.value)}><option value="">Choose a person…</option>{people.map(p => <option key={p.id} value={p.id}>{p.full_name || p.email} · {p.role}</option>)}</select>
+      <div className="cc-perms" role="group" aria-label="Permissions">{PERMISSIONS.map(p => <label key={p.key} className={perms.includes(p.key) ? "on" : ""}><input type="checkbox" checked={perms.includes(p.key)} onChange={() => toggle(p.key)} />{p.label}</label>)}</div>
+      <div className="cc-tabs" role="tablist" aria-label="How long">{HOURS.map(([h, l]) => <button key={h} role="tab" aria-selected={hours === h} className={hours === h ? "on" : ""} onClick={() => setHours(h)}>{l}</button>)}</div>
+      <input className="cc-q" placeholder="Reason (required)" aria-label="Reason" maxLength={300} value={why} onChange={e => setWhy(e.target.value)} />
+      <button className="cc-open" disabled={!!busy || !who || perms.length === 0 || !why.trim()} onClick={() => void give()}>{busy === "give" ? "Saving…" : "Give access"}</button>
+      {byPerson.length > 0 && <ul className="cc-list">{byPerson.map(([id, gs]) => <li key={id}><span><b>{nameOf(id)}</b><small>{gs.length} permission{gs.length === 1 ? "" : "s"} · until {new Date(gs[gs.length - 1].expires_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</small></span><button className="cc-manage" disabled={!!busy} onClick={() => void end(id)}>End now</button></li>)}</ul>}
+    </section>
+  );
+}
+
 /** Super admin only: one place that shows every Ashawa Online site with its real, live numbers. */
 export default function ControlCenter(): ReactNode {
   const { products, industries, categories, orders, quotes, staff, deliveries, newQuoteCount, activities, loading } = useAdmin();
@@ -323,6 +361,7 @@ export default function ControlCenter(): ReactNode {
       <div className="cc-two"><Broadcast /><LockAccounts /></div>
       <div className="cc-two"><DefaultCommission /><Logins /></div>
       <div className="cc-two"><Freezes /><Blocklist /></div>
+      <div className="cc-two"><TempAccess /></div>
       <ActAs />
       <div className="cc-grid">{sites.map(s => <Card key={s.key} s={s} on={s.sw ? map[s.sw]?.enabled !== false : true} busy={busy === s.sw} toggle={() => s.sw && void flip(s.sw, s.name, map[s.sw]?.enabled !== false)} />)}</div>
     </div>
