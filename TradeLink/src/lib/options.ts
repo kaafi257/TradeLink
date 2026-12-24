@@ -1,6 +1,18 @@
 import { useEffect, useState } from "react";
 import { supabase, type ProductOption } from "./supabase";
 
+const LADDER = ["xxxs", "xxs", "xs", "s", "m", "l", "xl", "xxl", "2xl", "xxxl", "3xl", "4xl", "5xl"];
+/** Sizes in the order people expect: numbers small to large (36, 37, 38 ...), letters as XS, S, M, L, XL, XXL, anything else last. */
+export function sortSizes(list: string[]): string[] {
+  const key = (z: string): [number, number, string] => {
+    const t = z.trim().toLowerCase(), n = parseFloat(t.replace(",", "."));
+    if (/^\d+([.,]\d+)?$/.test(t) || (!isNaN(n) && /^\d/.test(t))) return [0, n, t];
+    const i = LADDER.indexOf(t.replace(/\s+/g, ""));
+    return i >= 0 ? [1, i, t] : [2, 0, t];
+  };
+  return [...list].sort((a, b) => { const x = key(a), y = key(b); return x[0] - y[0] || x[1] - y[1] || x[2].localeCompare(y[2]); });
+}
+
 /** The sizes and colours a product comes in, as the owner set them in the product form. */
 export type Variants = { sizes: string[]; colors: { label: string; hex: string }[] };
 export type Pick = { size?: string; color?: string };
@@ -23,6 +35,7 @@ async function load(): Promise<Map<string, Variants>> {
     if (o.kind === "size") v.sizes.push(o.label); else v.colors.push({ label: o.label, hex: /^#[0-9a-fA-F]{6}$/.test(o.color_hex ?? "") ? o.color_hex! : "#111111" });
     m.set(o.product_id, v);
   }
+  m.forEach(v => { v.sizes = sortSizes(v.sizes); });
   return m;
 }
 
