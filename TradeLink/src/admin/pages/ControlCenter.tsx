@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Activity as ActivityIcon, AlertTriangle, KeyRound, Lock, LockOpen, Megaphone, ArrowUpRight, Box, Building2, FileQuestion, HandCoins, Percent, RotateCcw, UserRoundCog, Globe, LayoutGrid, Settings as SettingsIcon, Shirt, ShieldCheck, ShoppingBag, Truck, Wallet, type LucideIcon } from "lucide-react";
+import { Activity as ActivityIcon, AlertTriangle, Ban, KeyRound, Lock, Snowflake, LockOpen, Megaphone, ArrowUpRight, Box, Building2, FileQuestion, HandCoins, Percent, RotateCcw, UserRoundCog, Globe, LayoutGrid, Settings as SettingsIcon, Shirt, ShieldCheck, ShoppingBag, Truck, Wallet, type LucideIcon } from "lucide-react";
 import { requireSupabase, supabase } from "../../lib/supabase";
 import { useSiteControls, type SiteKey } from "../../lib/siteControls";
 import { listAccounts, startActAs, type Account } from "../../lib/viewAs";
@@ -168,6 +168,62 @@ function Logins() {
   );
 }
 
+type Freeze = { key: string; active: boolean; reason: string | null };
+const FREEZES: [string, string, string][] = [["orders", "Freeze new orders", "Customers cannot place orders until you switch it off."], ["payouts", "Freeze supplier payouts", "Nobody can record a new payout until you switch it off."]];
+/** Emergency stops. Each switch needs a reason and is written to the Activity Log. */
+function Freezes() {
+  const { notify } = useAdmin();
+  const [rows, setRows] = useState<Freeze[] | null>(null); const [busy, setBusy] = useState("");
+  const load = () => { const db = supabase; if (!db) return; void db.from("platform_freezes").select("key, active, reason").then(r => setRows(r.error ? [] : (r.data ?? []) as Freeze[])); };
+  useEffect(load, []);
+  const flip = async (key: string, name: string, on: boolean) => {
+    let reason: string | null = null;
+    if (!on) { reason = window.prompt(`${name}? Write the reason (saved in the Activity Log).`); if (reason === null) return; }
+    else if (!window.confirm(`Switch off "${name}"? Things go back to normal.`)) return;
+    setBusy(key);
+    const { error } = await requireSupabase().rpc("set_freeze", { p_key: key, p_active: !on, p_reason: reason });
+    setBusy(""); if (error) { notify(error.message); return; } notify(on ? "Freeze switched off." : "Frozen."); load();
+  };
+  return (
+    <section className="cc-card" aria-label="Emergency freezes">
+      <header><span className="cc-ic"><Snowflake size={20} /></span><h3>Emergency freezes</h3></header>
+      {rows === null ? <p className="cc-empty">Loading…</p> : rows.length === 0 ? <p className="cc-empty">Not available yet. Run the 0116 SQL file first.</p> : (
+        <ul className="cc-list">{FREEZES.map(([k, name, help]) => { const r = rows.find(x => x.key === k); const on = !!r?.active; return (
+          <li key={k} className={on ? "cc-frozen" : ""}><span><b>{name}</b><small>{on ? `On: ${r?.reason ?? ""}` : help}</small></span>
+            <button type="button" role="switch" aria-checked={on} aria-label={name} className={`cc-sw${on ? " on" : ""}`} disabled={!!busy} onClick={() => void flip(k, name, on)}><i /></button></li>); })}</ul>)}
+    </section>
+  );
+}
+
+type Blocked = { id: string; kind: string; value: string; reason: string | null };
+/** A blocked phone number or email cannot place an order or send a quote request. */
+function Blocklist() {
+  const { notify } = useAdmin();
+  const [rows, setRows] = useState<Blocked[] | null>(null); const [kind, setKind] = useState("phone"); const [val, setVal] = useState(""); const [why, setWhy] = useState(""); const [busy, setBusy] = useState(false);
+  const load = () => { const db = supabase; if (!db) return; void db.from("contact_blocklist").select("id, kind, value, reason").order("created_at", { ascending: false }).limit(50).then(r => setRows(r.error ? [] : (r.data ?? []) as Blocked[])); };
+  useEffect(load, []);
+  const add = async () => {
+    setBusy(true);
+    const { error } = await requireSupabase().rpc("block_contact", { p_kind: kind, p_value: val, p_reason: why.trim() || null });
+    setBusy(false); if (error) { notify(error.message); return; } notify("Blocked."); setVal(""); setWhy(""); load();
+  };
+  const remove = async (b: Blocked) => {
+    if (!window.confirm("Unblock this contact?")) return;
+    const { error } = await requireSupabase().rpc("unblock_contact", { p_id: b.id });
+    if (error) { notify(error.message); return; } notify("Unblocked."); load();
+  };
+  return (
+    <section className="cc-card" aria-label="Blocklist">
+      <header><span className="cc-ic"><Ban size={20} /></span><h3>Blocklist</h3></header>
+      <div className="cc-tabs" role="tablist">{[["phone", "Phone"], ["email", "Email"]].map(([k, l]) => <button key={k} role="tab" aria-selected={kind === k} className={kind === k ? "on" : ""} onClick={() => setKind(k)}>{l}</button>)}</div>
+      <input className="cc-q" placeholder={kind === "phone" ? "Phone number (any format)" : "Email address"} aria-label="Contact to block" value={val} onChange={e => setVal(e.target.value)} />
+      <input className="cc-q" placeholder="Reason (optional)" aria-label="Reason" maxLength={300} value={why} onChange={e => setWhy(e.target.value)} />
+      <button className="cc-open" disabled={busy || !val.trim()} onClick={() => void add()}>{busy ? "Blocking…" : "Block"}</button>
+      {rows && rows.length > 0 && <ul className="cc-list">{rows.map(b => <li key={b.id}><span><b>{b.value}</b><small>{b.kind}{b.reason ? ` · ${b.reason}` : ""}</small></span><button className="cc-manage" onClick={() => void remove(b)}>Unblock</button></li>)}</ul>}
+    </section>
+  );
+}
+
 /** Super admin only: one place that shows every Ashawa Online site with its real, live numbers. */
 export default function ControlCenter(): ReactNode {
   const { products, industries, categories, orders, quotes, staff, deliveries, newQuoteCount, activities, loading } = useAdmin();
@@ -266,6 +322,7 @@ export default function ControlCenter(): ReactNode {
       </div>
       <div className="cc-two"><Broadcast /><LockAccounts /></div>
       <div className="cc-two"><DefaultCommission /><Logins /></div>
+      <div className="cc-two"><Freezes /><Blocklist /></div>
       <ActAs />
       <div className="cc-grid">{sites.map(s => <Card key={s.key} s={s} on={s.sw ? map[s.sw]?.enabled !== false : true} busy={busy === s.sw} toggle={() => s.sw && void flip(s.sw, s.name, map[s.sw]?.enabled !== false)} />)}</div>
     </div>
