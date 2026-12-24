@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { ArrowLeft, ArrowRight, ImagePlus, Plus, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ImagePlus, X } from "lucide-react";
 import { requireSupabase, type ProductImage, type ProductOption } from "../lib/supabase";
 import type { Resolved } from "../lib/variantPresets";
+import VariantEditor from "../components/VariantEditor";
 import { IMAGE_ACCEPT, checkImage, removeProductImage, uploadProductImage } from "../lib/upload";
 
 const MAX_EXTRA = 7; // the main image plus up to 7 more = 8 photos in the gallery
@@ -86,24 +87,8 @@ export function useFashionEditor(productId: string | null, notify: (m: string) =
 
 export function FashionFields({ ed, preset, catName }: { ed: ReturnType<typeof useFashionEditor>; preset?: Resolved; catName?: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
-  const [size, setSize] = useState("");
-  const [cLabel, setCLabel] = useState("");
-  const [cHex, setCHex] = useState("#111111");
   if (!ed.ready) return null;
 
-  const addSizes = () => {
-    const list = size.split(",").map(s => s.trim()).filter(Boolean);
-    if (!list.length) return;
-    ed.setSizes(cur => [...cur, ...list.filter(l => !cur.some(c => c.toLowerCase() === l.toLowerCase()))].slice(0, 20));
-    setSize("");
-  };
-  const addColor = () => {
-    const label = cLabel.trim();
-    if (!label) return;
-    ed.setColors(cur => (cur.some(c => c.label.toLowerCase() === label.toLowerCase()) ? cur : [...cur, { label, hex: cHex }].slice(0, 20)));
-    setCLabel("");
-  };
-  const enter = (fn: () => void) => (e: React.KeyboardEvent) => { if (e.key === "Enter") { e.preventDefault(); fn(); } };
   const pick = (e: ChangeEvent<HTMLInputElement>) => { ed.addPhotos(e.target.files); e.target.value = ""; };
 
   return (
@@ -126,44 +111,7 @@ export function FashionFields({ ed, preset, catName }: { ed: ReturnType<typeof u
         </div>
         <small>Customers see the main image first, then these in this order. Use the arrows to reorder.</small>
       </div>
-      {(!preset || preset.useSizes || ed.sizes.length > 0) && (
-        <div className="full opt-field">
-          <span className="image-label">{preset && preset.sizeLabel !== "Size" ? preset.sizeLabel : "Sizes"}{preset?.source !== "none" && catName ? <small> · suggested for {catName}</small> : null}</span>
-          {preset && preset.sizes.length > 0 && (
-            <div className="opt-sug" role="group" aria-label="Suggested sizes">
-              {preset.sizes.map(z => { const on = ed.sizes.some(x => x.toLowerCase() === z.toLowerCase()); return <button key={z} type="button" className={on ? "on" : ""} aria-pressed={on} onClick={() => ed.setSizes(cur => on ? cur.filter(x => x.toLowerCase() !== z.toLowerCase()) : [...cur, z].slice(0, 20))}>{z}</button>; })}
-              <button type="button" className="all" onClick={() => ed.setSizes(cur => [...cur, ...preset.sizes.filter(z => !cur.some(x => x.toLowerCase() === z.toLowerCase()))].slice(0, 20))}>Select all</button>
-              {ed.sizes.length > 0 && <button type="button" className="all" onClick={() => ed.setSizes([])}>Clear</button>}
-            </div>)}
-          {(!preset || preset.sizes.length === 0 || ed.sizes.some(x => !preset.sizes.some(z => z.toLowerCase() === x.toLowerCase()))) && (
-            <div className="chip-edit">
-              {ed.sizes.filter(x => !preset || !preset.sizes.some(z => z.toLowerCase() === x.toLowerCase())).map(s => <span className="chip" key={s}>{s}<button type="button" aria-label={`Remove size ${s}`} onClick={() => ed.setSizes(cur => cur.filter(x => x !== s))}><X size={12} /></button></span>)}
-            </div>)}
-          <div className="opt-add">
-            <input value={size} onChange={e => setSize(e.target.value)} onKeyDown={enter(addSizes)} maxLength={60} placeholder={preset?.sizes.length ? "Other size, e.g. 52" : "e.g. S, M, L, XL or 40, 41, 42"} aria-label="Add sizes" />
-            <button type="button" className="btn outline" onClick={addSizes}><Plus size={15} /> Add</button>
-          </div>
-        </div>)}
-      {(!preset || preset.useColors || ed.colors.length > 0) && (
-        <div className="full opt-field">
-          <span className="image-label">Colours{preset?.source !== "none" && catName ? <small> · suggested for {catName}</small> : null}</span>
-          {preset && preset.colors.length > 0 && (
-            <div className="opt-sug" role="group" aria-label="Suggested colours">
-              {preset.colors.map(c => { const on = ed.colors.some(x => x.label.toLowerCase() === c.label.toLowerCase()); return <button key={c.label} type="button" className={on ? "on" : ""} aria-pressed={on} onClick={() => ed.setColors(cur => on ? cur.filter(x => x.label.toLowerCase() !== c.label.toLowerCase()) : [...cur, c].slice(0, 20))}><i style={{ background: c.hex }} />{c.label}</button>; })}
-              <button type="button" className="all" onClick={() => ed.setColors(cur => [...cur, ...preset.colors.filter(c => !cur.some(x => x.label.toLowerCase() === c.label.toLowerCase()))].slice(0, 20))}>Select all</button>
-              {ed.colors.length > 0 && <button type="button" className="all" onClick={() => ed.setColors([])}>Clear</button>}
-            </div>)}
-          {(!preset || preset.colors.length === 0 || ed.colors.some(x => !preset.colors.some(c => c.label.toLowerCase() === x.label.toLowerCase()))) && (
-            <div className="chip-edit">
-              {ed.colors.filter(x => !preset || !preset.colors.some(c => c.label.toLowerCase() === x.label.toLowerCase())).map(c => <span className="chip" key={c.label}><i style={{ background: c.hex }} />{c.label}<button type="button" aria-label={`Remove colour ${c.label}`} onClick={() => ed.setColors(cur => cur.filter(x => x.label !== c.label))}><X size={12} /></button></span>)}
-            </div>)}
-          <div className="opt-add">
-            <input type="color" value={cHex} onChange={e => setCHex(e.target.value)} aria-label="Colour swatch" className="opt-color" />
-            <input value={cLabel} onChange={e => setCLabel(e.target.value)} onKeyDown={enter(addColor)} maxLength={30} placeholder="Other colour, e.g. Navy" aria-label="Colour name" />
-            <button type="button" className="btn outline" onClick={addColor}><Plus size={15} /> Add</button>
-          </div>
-        </div>)}
-      {preset && !preset.useSizes && !preset.useColors && ed.sizes.length === 0 && ed.colors.length === 0 && <p className="full su-muted">{catName ?? "This category"} does not use sizes or colours.</p>}
+      <VariantEditor sizes={ed.sizes} setSizes={ed.setSizes} colors={ed.colors} setColors={ed.setColors} preset={preset} catName={catName} />
     </>
   );
 }
