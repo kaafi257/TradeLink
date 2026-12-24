@@ -4,6 +4,7 @@ import { useAdmin } from "../AdminData";
 import "./payments.css";
 import { errorText, requireSupabase } from "../../lib/supabase";
 import { money } from "../../lib/format";
+import VariantChips from "../../components/VariantChips";
 import { PO_LABEL, dateOf, qty, useLoad, type PO, type POItem, type SProduct } from "../../pages/supplier/ops";
 
 type SupRow = { id: string; name: string };
@@ -127,7 +128,7 @@ export default function SupplierOps({ view = "products" }: { view?: "products" |
               return (
                 <div key={p.id} className="pm-card static so">
                   <span className="pm-av">{initial(p.name)}</span>
-                  <span className="pm-main"><b>{p.name}<em>{p.suppliers?.name}</em></b><small>{[p.brand || p.sku, `${money(p.price)} / ${p.unit}`, mk].filter(Boolean).join(" · ")}</small></span>
+                  <span className="pm-main"><b>{p.name}<em>{p.suppliers?.name}</em></b><small>{[p.brand || p.sku, `${money(p.price)} / ${p.unit}`, mk].filter(Boolean).join(" · ")}</small><VariantChips options={p.options} /></span>
                   <span className="pm-end"><span className={`pm-pill ${tone(p.status)}`}>{p.status[0].toUpperCase() + p.status.slice(1)}{!p.active && " · inactive"}</span></span>
                   <span className="pm-acts">
                     {p.status === "approved" && l && <button className="pm-go" onClick={() => void setPrice(p, l)}>Retail price</button>}
