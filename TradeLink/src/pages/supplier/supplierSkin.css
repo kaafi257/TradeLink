@@ -71,3 +71,11 @@
   .sp-dock a>svg,.sp-dock button>svg{position:relative;z-index:1;margin-bottom:5px}
   .sp-dock a.on>svg{color:#fff}
 }
+
+/* Header fix: the sheet slides up over the header (header was sitting on top and cutting the greeting) */
+@media(max-width:820px){
+  .sp-top{z-index:1;min-height:0;height:104px;padding:14px 16px 0;align-items:flex-start}
+  .sp-top h1{top:24px;font-size:1.2rem}
+  .sp-content{z-index:2;margin-top:-30px;padding-top:24px;min-height:calc(100dvh - 74px)}
+  .sp-top::after{right:-70px;bottom:-120px}
+}
