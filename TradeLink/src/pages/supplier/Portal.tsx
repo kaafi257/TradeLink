@@ -16,6 +16,7 @@ import Products from "./Products";
 import Orders from "./Orders";
 import Promotions from "./Promotions";
 import "./supplier.css";
+import "./supplierSkin.css";
 import "../../appThemes.css";
 import ThemePicker from "../../components/ThemePicker";
 
@@ -232,10 +233,10 @@ function Shell() {
         {supplier.status === "approved" && (
           <nav className="sp-dock" aria-label="Quick navigation">
             <NavLink to="/supplier" end className={({ isActive }) => (isActive ? "on" : "")}><Home size={22} />Home</NavLink>
+            <NavLink to="/supplier/products" className={({ isActive }) => (isActive ? "on" : "")}><Package size={22} />Products</NavLink>
             <NavLink to="/supplier/orders" className={({ isActive }) => (isActive ? "on" : "")}><ClipboardList size={22} />Orders</NavLink>
-            <NavLink to="/supplier/products" className="add" aria-label="Add a product"><Plus size={26} /></NavLink>
-            <NavLink to="/supplier/payments" className={({ isActive }) => (isActive ? "on" : "")}><Wallet size={22} />Pay</NavLink>
-            <NavLink to="/supplier/profile" className={({ isActive }) => (isActive ? "on" : "")}><UserRound size={22} />Me</NavLink>
+            <NavLink to="/supplier/payments" className={({ isActive }) => (isActive ? "on" : "")}><Wallet size={22} />Payments</NavLink>
+            <button type="button" aria-label="More" onClick={() => setDrawer(true)}><Menu size={22} />More</button>
           </nav>
         )}
       </div>
