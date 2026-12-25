@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import NotifyWatcher from "../../components/NotifyWatcher";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { BadgeCheck, Bell, Building2, UserRound, CheckCircle2, CircleDashed, ClipboardList, Clock, Megaphone, Wallet, Home, LayoutDashboard, LogOut, Menu, Package, Plus, Palette, PauseCircle, X, XCircle } from "lucide-react";
@@ -173,6 +173,7 @@ function Shell() {
     );
   }
   const title = pathname.startsWith("/supplier/profile") ? "My profile" : pathname.startsWith("/supplier/notifications") ? "Notifications" : NAV.find(n => (n.end ? pathname === n.to : pathname.startsWith(n.to)))?.label ?? "Supplier portal";
+  const dockIdx = pathname === "/supplier" ? 0 : pathname.startsWith("/supplier/products") ? 1 : pathname.startsWith("/supplier/orders") ? 2 : pathname.startsWith("/supplier/payments") ? 3 : -1;
   return (
     <div className="sp sp-shell">
       <NotifyWatcher />
@@ -231,7 +232,8 @@ function Shell() {
           </Routes>
         </main>
         {supplier.status === "approved" && (
-          <nav className="sp-dock" aria-label="Quick navigation">
+          <nav className="sp-dock" aria-label="Quick navigation" style={{ "--i": dockIdx } as CSSProperties}>
+            <span className="sp-dock-ind" aria-hidden="true" style={{ opacity: dockIdx < 0 ? 0 : 1 }} />
             <NavLink to="/supplier" end className={({ isActive }) => (isActive ? "on" : "")}><Home size={22} />Home</NavLink>
             <NavLink to="/supplier/products" className={({ isActive }) => (isActive ? "on" : "")}><Package size={22} />Products</NavLink>
             <NavLink to="/supplier/orders" className={({ isActive }) => (isActive ? "on" : "")}><ClipboardList size={22} />Orders</NavLink>
