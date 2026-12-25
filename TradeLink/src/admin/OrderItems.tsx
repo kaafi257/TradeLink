@@ -30,8 +30,8 @@ export default function OrderItems({ orderNumber }: { orderNumber: string }) {
   }, [id]);
   const noted = useLoad(async () => {
     if (!id) return "";
-    const { data } = await requireSupabase().from("orders").select("notes").eq("id", id).maybeSingle();
-    return (data?.notes as string | null) ?? "";
+    const { data } = await requireSupabase().from("orders").select("delivery_notes").eq("id", id).maybeSingle();
+    return (data?.delivery_notes as string | null) ?? "";
   }, [id]);
   const options = useOptionMap();
   const lines = q.data ?? [];
