@@ -31,6 +31,7 @@ export type CancelReq = { status: string; decision_note: string | null };
 export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: ReactNode; req?: CancelReq }) {
   const [sheet, setSheet] = useState<"" | "reject" | "cancel" | "proof" | "scan">("");
   const [drive, setDrive] = useState(false);
+  const [noPoint, setNoPoint] = useState(false);
   const [track, setTrack] = useState("");
   const cur = j.courier ?? null;
   const { notify, can } = useAdmin();
@@ -153,10 +154,11 @@ export default function JobCard({ j, c, due, req }: { j: Job; c: Ctx; due?: Reac
       )}
       {step >= 2 && (
         <div className="dv-row">
-          {target && mayDrive && <button type="button" className="dv-big blue" onClick={() => setDrive(true)}><Car size={18} /> Drive mode</button>}
+          {mayDrive && <button type="button" className="dv-big blue" onClick={() => { if (target) setDrive(true); else setNoPoint(n => !n); }}><Car size={18} /> Drive mode</button>}
           {j.phone && <a className="dv-big soft" href={`tel:${j.phone}`}><PhoneCall size={18} /> Call</a>}
         </div>
       )}
+      {step >= 2 && noPoint && !target && <p className="dv-ready" role="status"><MapPin size={16} /> <span><b>{toCustomer ? "Delivery point" : "Pickup point"} not set yet.</b> Drive mode opens as soon as the office sets it. You can call to ask.</span></p>}
       {main}
       {req?.status === "pending" && <p className="dv-ready" role="status"><Clock size={16} /> <span><b>Cancel requested</b> · waiting for the team. You can still finish the delivery.</span></p>}
       {req?.status === "declined" && <p className="dv-ready" role="status"><X size={16} /> <span><b>Cancel declined</b>{req.decision_note ? ` · ${req.decision_note}` : " · please continue the delivery."}</span></p>}
