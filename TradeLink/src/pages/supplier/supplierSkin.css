@@ -79,3 +79,11 @@
   .sp-content{z-index:2;margin-top:-30px;padding-top:24px;min-height:calc(100dvh - 74px)}
   .sp-top::after{right:-70px;bottom:-120px}
 }
+
+/* Notification popup was hidden behind the sheet / clipped by the header */
+@media(max-width:820px){
+  .sp-top{overflow:visible}
+  .sp-top::after{display:none}
+  .sp-top:has(.sp-pop){z-index:40}
+  .sp-pop{z-index:41;top:calc(100% + 6px);right:-4px;width:min(340px,calc(100vw - 24px));max-height:70dvh;overflow:auto;border-radius:22px}
+}
