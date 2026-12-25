@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Home, Truck, User, Wallet } from "lucide-react";
 import { callRpc, ErrorNote, useAction, useLoad } from "../suite";
 import { getFix } from "../../lib/gps";
@@ -9,6 +9,7 @@ import { EarnTab, HomeTab, JobsTab, ProfileTab } from "../driver/Tabs";
 import type { Ctx, Mine, Ready } from "../driver/types";
 import "../ops/ops.css";
 import "../driver/driver.css";
+import "../driver/driverSkin.css";
 
 type Tab = "home" | "jobs" | "earn" | "me";
 
@@ -77,7 +78,8 @@ export default function DriverApp() {
       {tab === "jobs" && <JobsTab c={ctx} />}
       {tab === "earn" && gate("driver.earn") && <EarnTab />}
       {tab === "me" && <ProfileTab c={ctx} />}
-      <div className="dv-nav"><nav aria-label="Driver">
+      <div className="dv-nav"><nav aria-label="Driver" style={{ "--i": Math.max(0, items.findIndex(([id]) => id === tab)), "--n": items.length } as CSSProperties}>
+        <span className="dv-ind" aria-hidden="true" />
         {items.map(([id, label, Icon]) => <button key={id} type="button" className={tab === id ? "on" : ""} onClick={() => setTab(id)} aria-current={tab === id ? "page" : undefined}><Icon size={22} />{label}{id === "home" && offers > 0 && <span className="dot">{offers}</span>}</button>)}
       </nav></div>
     </div>
