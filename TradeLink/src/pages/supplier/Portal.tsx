@@ -232,7 +232,7 @@ function Shell() {
           </Routes>
         </main>
         {supplier.status === "approved" && (
-          <nav className="sp-dock" aria-label="Quick navigation" style={{ "--i": dockIdx } as CSSProperties}>
+          <nav className="sp-dock" data-none={dockIdx < 0 ? "1" : undefined} aria-label="Quick navigation" style={{ "--i": dockIdx } as CSSProperties}>
             <span className="sp-dock-ind" aria-hidden="true" style={{ opacity: dockIdx < 0 ? 0 : 1 }} />
             <NavLink to="/supplier" end className={({ isActive }) => (isActive ? "on" : "")}><Home size={22} />Home</NavLink>
             <NavLink to="/supplier/products" className={({ isActive }) => (isActive ? "on" : "")}><Package size={22} />Products</NavLink>
