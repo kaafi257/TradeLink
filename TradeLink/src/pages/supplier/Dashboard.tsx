@@ -97,7 +97,7 @@ export default function Dashboard() {
           {earn ? (
             <>
               <div><b>{Math.round(earn.units)}</b><small>Sold</small></div>
-              <div><b>{short(earn.commission)}</b><small>Commission</small></div>
+              <div><b>{pct(earn.rate)}</b><small>Commission</small></div>
               <div><b>{d.products_active}</b><small>Live products</small></div>
             </>
           ) : hero.chips.map(c => <div key={c}><b>{c}</b></div>)}
@@ -107,12 +107,12 @@ export default function Dashboard() {
         <>
           <section className="sa-card sa-calc" aria-label="How your earnings are worked out">
             <div className="sa-head"><h3>How you earn</h3><span className="sa-rate">{pct(earn.rate)} commission</span></div>
-            <div className="sa-split" role="img" aria-label={`You keep ${money(earn.earning)} and Ashawa Online takes ${money(earn.commission)}`}>
+            <div className="sa-split" role="img" aria-label={`You keep ${pct(100 - earn.rate)} of each sale and Ashawa Online takes ${pct(earn.rate)}`}>
               <i className="k" style={{ flexGrow: Math.max(earn.earning, 0.0001) }} /><i className="c" style={{ flexGrow: Math.max(earn.commission, 0) }} />
             </div>
             <dl className="sa-eq">
               <div><dt>Your sales</dt><dd>{money(earn.gross)}</dd></div>
-              <div className="c"><dt>Ashawa Online commission</dt><dd>− {money(earn.commission)}</dd></div>
+              <div className="c"><dt>Ashawa Online commission</dt><dd>{pct(earn.rate)}</dd></div>
               <div className="n"><dt>You earn</dt><dd>{money(earn.earning)}</dd></div>
             </dl>
             <p className="sa-foot">The commission is taken from your price on each sale, at the rate set for your shop. Last 30 days.</p>
@@ -140,7 +140,7 @@ export default function Dashboard() {
           <ul className="sa-sales">{earn.recent.map((r, i) => (
             <li key={i}>
               <span className="tx"><b>{r.product_name}</b><small>{qty(r.quantity)} sold · {dateOf(r.created_at)}</small></span>
-              <span className="am"><b>+ {money(r.supplier_earning)}</b><em>− {money(r.commission)} ({pct(Number(r.rate))})</em></span>
+              <span className="am"><b>+ {money(r.supplier_earning)}</b><em>{pct(Number(r.rate))} commission</em></span>
             </li>))}
           </ul>
         </section>)}
