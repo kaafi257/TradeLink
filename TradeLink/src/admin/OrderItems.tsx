@@ -37,7 +37,15 @@ export default function OrderItems({ orderNumber }: { orderNumber: string }) {
   const lines = q.data ?? [];
   // What the customer chose for each product (size, colour), matched to the lines by product name, in order.
   const left = picksFromNotes(noted.data);
-  const picks: (Pick | undefined)[] = lines.map(l => left.get(l.product_name.trim())?.shift());
+  // A priced size is saved on the line itself: "Nick Shoes (36)". The notes file the choice under the plain product name.
+  const picks: (Pick | undefined)[] = lines.map(l => {
+    const name = l.product_name.trim(), m = /^(.*\S) \((.+)\)$/.exec(name);
+    const sizes = options.get(l.product_id ?? "")?.sizes ?? [];
+    const inName = m && sizes.some(z => z.trim().toLowerCase() === m[2].trim().toLowerCase()) ? m[2].trim() : undefined;
+    const pick = left.get(name)?.shift() ?? (m ? left.get(m[1].trim())?.shift() : undefined);
+    const size = pick?.size ?? inName;
+    return size || pick?.color ? { size, color: pick?.color } : undefined;
+  });
   if (q.error) return <p className="oi-load" role="status">The ordered products could not be loaded.</p>;
   if (!q.loading && !lines.length) return null;
   return (
