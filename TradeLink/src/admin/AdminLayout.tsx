@@ -1,3 +1,4 @@
+import "./driver/driverSkin.css";
 import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Bell, Check, Globe, LogOut, Menu, Palette, PanelLeftClose, PanelLeftOpen, Search, ChevronDown } from "lucide-react";
@@ -152,7 +153,7 @@ function Shell() {
   const gm = (path: string, el: ReactNode) => { if (loading) return <div className="page-skel" aria-busy="true"><i /><i /><i /></div>; const it = NAV.find(n => n.path === path); return it && !allowed(it, role, can, !!profile.super) ? <Navigate to="/admin" replace /> : <>{el}</>; };
 
   return (
-    <div className={`admin-layout${collapsed && wide ? " collapsed" : ""}${mobileNav ? " nav-open" : ""}`}>
+    <div className={`admin-layout${role === "delivery" ? " is-driver" : ""}${collapsed && wide ? " collapsed" : ""}${mobileNav ? " nav-open" : ""}`}>
       <aside id="admin-sidebar" className={`sidebar ${mobileNav ? "show" : ""}`}>
         <div className="sidebar-brand"><Brand light /></div>
         <nav className="side-nav" aria-label="Admin navigation" ref={navRef} onTransitionEnd={e => { if ((e.target as HTMLElement).classList.contains("nav-items")) placeMarker(); }}>
