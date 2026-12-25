@@ -3,6 +3,8 @@ import { Download, PackageOpen } from "lucide-react";
 import { exportPDF } from "../../admin/reports/exporters";
 import { errorText, requireSupabase } from "../../lib/supabase";
 import Pickups from "./Pickups";
+import VariantChips from "../../components/VariantChips";
+import { useOptionMap } from "../../lib/options";
 import { Modal, PO_LABEL, Pill, Spinner, dateOf, dateTime, money, qty, useLoad, type PO, type POItem, type POStatus, type StockRow, type Warehouse } from "./ops";
 
 const FILTERS: [string, string[]][] = [["All", []], ["New", ["new"]], ["In progress", ["accepted", "preparing", "ready_for_pickup"]], ["Dispatched", ["dispatched"]], ["Done", ["delivered", "rejected", "cancelled"]]];
@@ -20,6 +22,7 @@ function Detail({ po, onClose, onDone }: { po: PO; onClose: () => void; onDone: 
     for (const r of [i, c, w, s]) if (r.error) throw r.error;
     return { items: (i.data ?? []) as POItem[], contact: c.data as { store_phone: string | null; store_address: string | null } | null, warehouses: (w.data ?? []) as Warehouse[], stock: (s.data ?? []) as StockRow[] };
   }, [po.id]);
+  const options = useOptionMap();
   const [plan, setPlan] = useState<Record<string, { q: string; w: string }>>({});
   const [note, setNote] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const freeIn = (pid: string, wid: string) => Number(data?.stock.find(s => s.product_id === pid && s.warehouse_id === wid)?.available ?? 0);
@@ -48,7 +51,7 @@ function Detail({ po, onClose, onDone }: { po: PO; onClose: () => void; onDone: 
           <div className="sp-od-contact">{data.contact ? <><b>Store contact</b><span>{data.contact.store_phone || "No phone given"}</span><span>{data.contact.store_address || "No address given"}</span></> : <span className="sp-muted">The store&apos;s phone and address are shown after you accept the order.</span>}</div>
           <ul className="sp-items">{data.items.map(i => (
             <li key={i.id}>
-              <div><b>{i.product_name}</b><small>{money(i.unit_price)} per {i.unit} · ordered {qty(i.qty_ordered)}{i.qty_confirmed != null && ` · confirmed ${qty(i.qty_confirmed)}`}</small></div>
+              <div><b>{i.product_name}</b><small>{money(i.unit_price)} per {i.unit} · ordered {qty(i.qty_ordered)}{i.qty_confirmed != null && ` · confirmed ${qty(i.qty_confirmed)}`}</small><VariantChips options={options.get(i.product_id)} className="sp-vch" /></div>
               {s === "new" ? (
                 <div className="plan">
                   <label>Confirm<input type="number" min="0" max={i.qty_ordered} step="any" value={row(i).q} onChange={e => setPlan(p => ({ ...p, [i.id]: { ...row(i), q: e.target.value } }))} /></label>

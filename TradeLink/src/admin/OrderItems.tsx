@@ -46,6 +46,7 @@ export default function OrderItems({ orderNumber }: { orderNumber: string }) {
     const size = pick?.size ?? inName;
     return size || pick?.color ? { size, color: pick?.color } : undefined;
   });
+  const hasOpts = (l: Line) => !!(options.get(l.product_id ?? "")?.sizes.length || options.get(l.product_id ?? "")?.colors.length);
   if (q.error) return <p className="oi-load" role="status">The ordered products could not be loaded.</p>;
   if (!q.loading && !lines.length) return null;
   return (
@@ -58,14 +59,15 @@ export default function OrderItems({ orderNumber }: { orderNumber: string }) {
           return (
             <li key={i}>
               <button type="button" className="oi-img" aria-label={`Enlarge ${l.product_name}`} onClick={() => src && setZoom({ src, name: l.product_name })}><ProductPhoto value={l.products?.image_url} size={20} /></button>
-              <span className="oi-t"><b>{l.product_name}</b><small>{[l.products?.package_size, `${num(l.quantity)} ${l.unit} × ${etb(l.unit_price)}`].filter(Boolean).join(" · ")}</small>
+              <span className="oi-t"><b>{l.product_name}</b>
+                <span className="oi-meta"><span className="oi-q">×{num(l.quantity)}</span><small>{[l.products?.package_size, hasOpts(l) ? `${etb(l.unit_price)} each` : `${num(l.quantity)} ${l.unit} × ${etb(l.unit_price)}`].filter(Boolean).join(" · ")}</small></span>
                 {(picks[i]?.size || picks[i]?.color) && (
                   <span className="oi-pick" aria-label="Customer's choice">
                     {picks[i]?.size && <span className="oi-sz"><i>Size</i><b>{picks[i]!.size}</b></span>}
                     {picks[i]?.color && <span className="oi-co"><i>Colour</i><span className="sw" style={{ background: options.get(l.product_id ?? "")?.colors.find(c => c.label.toLowerCase() === picks[i]!.color!.toLowerCase())?.hex ?? "#d9e2f3" }} aria-hidden="true" /><b>{picks[i]!.color}</b></span>}
                   </span>)}
-                {!(picks[i]?.size || picks[i]?.color) && (options.get(l.product_id ?? "")?.sizes.length || options.get(l.product_id ?? "")?.colors.length) ? (
-                  <span className="oi-avail"><small>The customer made no choice. This product comes in:</small><VariantChips options={options.get(l.product_id ?? "")} /></span>) : null}
+                {!(picks[i]?.size || picks[i]?.color) && hasOpts(l) ? (
+                  <span className="oi-avail"><small>No choice recorded. Comes in:</small><VariantChips options={options.get(l.product_id ?? "")} /></span>) : null}
               </span>
               <em>{etb(l.line_total)}</em>
             </li>);

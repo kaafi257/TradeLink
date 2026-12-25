@@ -2,7 +2,7 @@
 .oi h4{margin:0;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#4a5a7d;display:flex;gap:8px;align-items:center}.oi h4 small{background:#eaf1ff;color:#1d4fd7;border-radius:999px;padding:2px 8px;font-size:11.5px}
 .oi ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .oi li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #eef3fb}.oi li:last-child{border-bottom:0}
-.oi-img{width:64px;height:64px;border-radius:12px;border:1px solid #e6ecf8;background:#f5f8fe;overflow:hidden;padding:0;flex:none;display:flex;align-items:center;justify-content:center;cursor:zoom-in;color:#8aa0c8}
+.oi-img{width:76px;height:76px;border-radius:12px;border:1px solid #e6ecf8;background:#f5f8fe;overflow:hidden;padding:0;flex:none;display:flex;align-items:center;justify-content:center;cursor:zoom-in;color:#8aa0c8}
 .oi-img.none{cursor:default}.oi-img img{width:100%;height:100%;object-fit:contain;display:block}
 .oi-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.oi-t b{font-size:14px;color:#0b1f4b}.oi-t small{font-size:12.5px;color:#4a5a7d}
 .oi li em{font-style:normal;font-weight:800;font-size:14px;color:#0b1f4b;white-space:nowrap}
@@ -15,3 +15,16 @@
 .oi-co .sw{width:14px;height:14px;border-radius:50%;border:1px solid #0b2a4a33;box-shadow:inset 0 0 0 1px #fff}
 .oi-avail{display:flex;flex-direction:column;gap:2px;margin-top:4px}
 .oi-avail small{font-size:12px;color:#7a5a00}
+.oi-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.oi-q{background:#0b1f4b;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:800}
+.oi-pick{gap:8px;margin-top:6px}
+.oi-sz,.oi-co{padding:5px 12px;background:#eef4ff;border-color:#c5d5f3}
+.oi li{align-items:flex-start;padding:12px 0}
+.oi li em{font-size:15px;padding-top:2px}
+@media (max-width:520px){
+.oi{padding:12px}
+.oi li{display:grid;grid-template-columns:64px 1fr;gap:6px 12px}
+.oi-img{width:64px;height:64px}
+.oi li em{grid-column:2;justify-self:start;padding:0}
+.oi-t b{font-size:15px}
+}
