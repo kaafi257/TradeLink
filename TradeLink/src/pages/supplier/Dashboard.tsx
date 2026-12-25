@@ -82,15 +82,26 @@ export default function Dashboard() {
   const eta = (st: string) => (st === "dispatched" ? "On the way" : st === "delivered" ? "Delivered" : st === "cancelled" || st === "rejected" ? "Closed" : st === "accepted" || st === "preparing" ? "Packing" : st === "ready_for_pickup" ? "Ready" : "New");
   return (
     <div className="sd sa">
-      <header className="sa-top">
-        <span className="sa-logo" aria-hidden="true">{(supplier?.name ?? "S").trim()[0]?.toUpperCase()}</span>
-        <div><small>{hello}</small><h2>{supplier?.name ?? "Welcome"}</h2></div>
-      </header>
       <section className="sa-hero" aria-label="Earnings">
-        <small>{hero.label}</small>
+        <div className="sa-hero-top">
+          <span className="sa-logo" aria-hidden="true">{(supplier?.name ?? "S").trim()[0]?.toUpperCase()}</span>
+          <div><small>{hello}</small><h2>{supplier?.name ?? "Welcome"}</h2></div>
+          {earn && <span className="sa-hero-rate">{pct(earn.rate)} fee</span>}
+        </div>
+        <small className="sa-hero-label">{hero.label}</small>
         <p><b>{Number(hero.value).toLocaleString(undefined, { maximumFractionDigits: 0 })}</b><span>ETB</span></p>
-        <Spark data={pts.map(p => p.value)} />
-        <div className="sa-chips">{hero.chips.map(c => <span key={c}>{c}</span>)}</div>
+        <div className="sa-bars30" aria-hidden="true">
+          {(() => { const last = pts.slice(-14); const mx = Math.max(1, ...last.map(x => x.value)); return last.map((x, i) => <i key={i} className={x.value === mx && x.value > 0 ? "pk" : ""} style={{ height: `${Math.max(8, (x.value / mx) * 100)}%` }} />); })()}
+        </div>
+        <div className="sa-hero-stats">
+          {earn ? (
+            <>
+              <div><b>{Math.round(earn.units)}</b><small>Sold</small></div>
+              <div><b>{short(earn.commission)}</b><small>Commission</small></div>
+              <div><b>{d.products_active}</b><small>Live products</small></div>
+            </>
+          ) : hero.chips.map(c => <div key={c}><b>{c}</b></div>)}
+        </div>
       </section>
       {earn && (
         <>
