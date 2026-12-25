@@ -4,11 +4,18 @@ import { useState } from "react";
 import { photoUrl, requireSupabase } from "../../lib/supabase";
 import { ProductPhoto } from "../../components/ProductPhoto";
 import { useLoad } from "./ops";
+import { picksFromNotes } from "../../lib/options";
 
 export type Pkg = { id: string; n: number; code: string; pickedUp: boolean };
 export type Pickup = { id: string; fid?: string; packages?: Pkg[]; ref: string; status: string; createdAt: string; driver: string | null; readyAt: string | null; readyNote: string | null; items: string; code: string | null; shop: string | null; total: number; lines: Line[] };
-type Line = { name: string; size: string | null; qty: number; unit: string; price: number; total: number; image?: string | null; sku?: string | null; brand?: string | null; category?: string | null; about?: string | null };
+type Line = { name: string; size: string | null; qty: number; unit: string; price: number; total: number; image?: string | null; sku?: string | null; brand?: string | null; category?: string | null; about?: string | null; lineName?: string | null; choice?: string | null };
 const etb = (n: number) => `${Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 })} ETB`;
+/** The customer's size and colour for a line: from the note line the database returns, or the "(36)" on a priced size. */
+function choiceOf(l: Line): { size?: string; color?: string } {
+  const p = picksFromNotes(`x: ${l.choice ?? ""}`).get("x")?.[0];
+  const m = l.lineName && l.lineName.startsWith(`${l.name} (`) && l.lineName.endsWith(")") ? l.lineName.slice(l.name.length + 2, -1).trim() : undefined;
+  return { size: p?.size ?? m, color: p?.color };
+}
 const num = (n: number) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 3 });
 
 export function Qr({ text }: { text: string }) {
@@ -102,9 +109,10 @@ export default function Pickups() {
                     <button type="button" className="sp-pc-img big" aria-label={`View ${l.name} picture`} onClick={() => l.image && setZoom({ src: photoUrl(l.image) ?? "", name: l.name })}><ProductPhoto value={l.image} alt={l.name} size={28} /></button>
                     <div>
                       <b>{l.name}</b>
+                      {(() => { const c = choiceOf(l); return c.size || c.color ? <span className="sp-pc-pick" aria-label="Customer's choice">{c.size && <span><i>Size</i><b>{c.size}</b></span>}{c.color && <span><i>Colour</i><b>{c.color}</b></span>}</span> : null; })()}
                       <span className="sp-pc-tags">{l.size ? <em>{l.size}</em> : null}{l.brand ? <em>{l.brand}</em> : null}</span>
                       {l.sku ? <small>Product code {l.sku}</small> : null}
-                      <small className="sp-pc-qty">{num(l.qty)} {l.unit} × {etb(l.price)}</small>
+                      <small className="sp-pc-qty">{choiceOf(l).size || choiceOf(l).color ? `×${num(l.qty)} · ${etb(l.price)} each` : `${num(l.qty)} ${l.unit} × ${etb(l.price)}`}</small>
                     </div>
                     <strong>{etb(l.total)}</strong>
                   </div>
