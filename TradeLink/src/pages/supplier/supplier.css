@@ -617,3 +617,4 @@ button.sp-pc-img.big{font:inherit}
 .pf-sec h4 small{font-weight:500;color:var(--muted);font-size:12px}
 .sp-pcard .thumb{width:84px;height:84px}
 @media(max-width:600px){.sp-pcard .thumb{width:68px;height:68px}}
+.sp-items .vch{margin-top:6px}
