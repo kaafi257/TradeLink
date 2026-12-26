@@ -95,3 +95,8 @@
 .wc-split .wc-cards{grid-template-columns:1fr}
 .wc-cap{margin:0 0 6px;font-size:12px;font-weight:800;color:#5a6a82}
 .wc-cap.draft{color:#2563eb}
+
+.wc-logo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 4px}
+.wc-found{display:flex;gap:8px;align-items:center}
+.wc-found button{width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c5d0e0;cursor:pointer;padding:0}
+.wc-found button.on{box-shadow:0 0 0 3px #2563eb}

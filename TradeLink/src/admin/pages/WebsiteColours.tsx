@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, Copy, Download, Pipette, Redo2, RotateCcw, Search, Sparkles, Trash2, TriangleAlert, Undo2, Upload, Wand2 } from "lucide-react";
+import { Image as ImageIcon, CheckCircle2, Copy, Download, Pipette, Redo2, RotateCcw, Search, Sparkles, Trash2, TriangleAlert, Undo2, Upload, Wand2 } from "lucide-react";
 import { callRpc, useAction } from "../suite";
 import { HEX, loadSiteSettings, startPreview, useSiteSettings } from "../../lib/siteSettings";
 import { COLOR_FIELDS, COLOR_GROUPS, COLOR_THEMES, defaultColors, sendColourPreview, type Colors } from "../../lib/siteColors";
@@ -8,6 +8,7 @@ import {
   PALETTE_STYLES, VISION_MODES, autoFixReadability, suggestFix, exportPalette, generatePalette, loadHistory, loadMine, normHex, parsePalette,
   pushHistory, saveMine, type PaletteStyle, type SavedPalette,
 } from "../../lib/colourTools";
+import { dominantColours, loadPixels } from "../../lib/logoColours";
 import "./websiteColours.css";
 
 const HEX_ALL = (v: Colors) => COLOR_FIELDS.every(f => HEX.test(v[f.key] ?? ""));
@@ -26,6 +27,8 @@ export function ColoursTab({ owner }: { owner: boolean }) {
   const [future, setFuture] = useState<Colors[]>([]);
   const [brand, setBrand] = useState("#102E50");
   const [pStyle, setPStyle] = useState<PaletteStyle>("classic");
+  const [logoCols, setLogoCols] = useState<string[]>([]);
+  const picRef = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
   const [vision, setVision] = useState("none");
   const [wide, setWide] = useState(false);
@@ -96,6 +99,18 @@ export function ColoursTab({ owner }: { owner: boolean }) {
   const c = (k: string) => (HEX.test(vals[k] ?? "") ? vals[k] : def[k]);
   const cLive = (k: string) => (HEX.test(live[k] ?? "") ? live[k] : def[k]);
 
+  /** Reads the main colours from a picture and puts the first into the brand colour box; the owner picks which one is the brand. */
+  const fromPicture = async (src: string, revoke?: () => void) => {
+    try {
+      const cols = dominantColours(await loadPixels(src));
+      if (!cols.length) { setNote("No clear colour found in that picture. Pick your brand colour by hand."); return; }
+      setLogoCols(cols); setBrand(cols[0]);
+      setNote("Colours found. Pick the one that is your brand, then press Create palette.");
+    } catch { setNote("This picture could not be read. Choose the logo file from your computer instead."); }
+    finally { revoke?.(); }
+  };
+  const useMyLogo = () => void fromPicture(settings.brand.logo || "/brand/logo-full.png?v=ash1");
+  const usePicture = (f?: File) => { if (!f) return; const u = URL.createObjectURL(f); void fromPicture(u, () => URL.revokeObjectURL(u)); };
   const generate = () => { const b = normHex(brand); if (b) applyAll(autoFixReadability(generatePalette(b, pStyle)), "The generated palette"); };
   const fixOne = (key: string, to: string) => { commit({ ...vals, [key]: to }); setNote(`${label(key)} changed to ${to}. Undo if you prefer the original.`); };
   const fixAll = () => { commit(autoFixReadability(vals)); setNote("Hard-to-read colours were adjusted just enough. Undo if you prefer the original."); };
@@ -192,6 +207,14 @@ export function ColoursTab({ owner }: { owner: boolean }) {
               {PALETTE_STYLES.map(s => <button key={s.id} type="button" className={pStyle === s.id ? "on" : ""} aria-pressed={pStyle === s.id} title={s.note} onClick={() => setPStyle(s.id)}>{s.name}</button>)}
             </div>
             <button className="btn green" onClick={generate} disabled={!normHex(brand)}><Sparkles size={16} /> Create palette</button>
+          </div>
+          <div className="wc-logo">
+            <button className="btn ghost" type="button" onClick={useMyLogo}><ImageIcon size={16} /> Take colours from my logo</button>
+            <button className="btn ghost" type="button" onClick={() => picRef.current?.click()}><Upload size={16} /> Choose a picture</button>
+            <input ref={picRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onChange={e => { usePicture(e.target.files?.[0]); e.target.value = ""; }} />
+            {logoCols.length > 0 && <div className="wc-found" role="group" aria-label="Colours found in the picture">
+              {logoCols.map(c => <button key={c} type="button" className={normHex(brand) === c ? "on" : ""} aria-pressed={normHex(brand) === c} aria-label={`Use ${c} as the brand colour`} title={c} style={{ background: c }} onClick={() => setBrand(c)} />)}
+            </div>}
           </div>
           <p className="su-muted">Pick the one colour that is your brand. Backgrounds, text, buttons and bars are matched to it, and every text colour is checked for readability. Status colours and the promotion gold stay as they are.</p>
         </div>
