@@ -44,3 +44,8 @@ html:root .public-site.cust .tl-card.tl-card .shop:not(.done){background:var(--c
 html:root .public-site.cust .tl-card.tl-card .shop:not(.done):hover{filter:brightness(1.12)}
 html body .public-site.cust .tl-prods.rail .tl-card .shop:not(.done){background:var(--c-railBtn)!important;color:var(--c-addBtnText)!important}
 html:root .public-site.cust .mk-layer .mk-primary:not(:disabled){background:var(--c-popupBtn);color:var(--c-addBtnText)}
+
+/* Category tiles: one brand colour for every category, only when the owner has changed these colours. */
+html:root .public-site.cat-tint [style*="--tt"]{--tt:var(--c-catTint)!important}
+html:root .public-site.cat-icon [style*="--tt"]{--ti:var(--c-catIcon)!important}
+html:root .public-site.cat-acc [style*="--tt"]{--ta:var(--c-catAccent)!important}

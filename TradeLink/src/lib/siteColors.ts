@@ -4,7 +4,8 @@ import { HEX, previewDrafts } from "./siteSettings";
 
 /** The colours the owner can set. `key` is the saved name, `vars` are the existing shop tokens it drives. */
 export type ColorGroup = "brand" | "backgrounds" | "text" | "status" | "elements";
-export type ColorField = { key: string; label: string; group: ColorGroup; def: string; vars: string[]; live?: boolean };
+export type ColorField = { key: string; label: string; group: ColorGroup; def: string; vars: string[]; live?: boolean; optional?: boolean };
+/* `optional` colours only apply once the owner changes them from the default, so the shop keeps its own per-category colours until then. */
 
 export const COLOR_GROUPS: { id: ColorGroup; label: string }[] = [
   { id: "brand", label: "Brand" }, { id: "backgrounds", label: "Backgrounds" }, { id: "text", label: "Text" },
@@ -47,6 +48,9 @@ export const COLOR_FIELDS: ColorField[] = [
   { key: "footerLink", live: true, label: "Footer links", group: "text", def: "#FFFFFF", vars: [] },
   { key: "badge", live: true, label: "New badge background", group: "elements", def: "#0B1F3A", vars: [] },
   { key: "badgeText", live: true, label: "New badge text", group: "elements", def: "#FFFFFF", vars: [] },
+  { key: "catTint", live: true, optional: true, label: "Category tiles: background (default keeps each category's own colour)", group: "elements", def: "#EAF1FD", vars: [] },
+  { key: "catIcon", live: true, optional: true, label: "Category tiles: icon (default keeps each category's own colour)", group: "elements", def: "#2563EB", vars: [] },
+  { key: "catAccent", live: true, optional: true, label: "Category tiles: border and glow (default keeps each category's own colour)", group: "elements", def: "#2563EB", vars: [] },
   { key: "icon", live: true, label: "Icons", group: "elements", def: "#172B45", vars: [] },
 ];
 
@@ -63,6 +67,7 @@ export function colorVars(c: Colors | undefined): React.CSSProperties | undefine
   for (const f of COLOR_FIELDS) {
     // Once the owner has published colours, any colour not set falls back to the Premium White default.
     const v = HEX.test(c[f.key] ?? "") ? c[f.key] : f.def;
+    if (f.optional && v.toLowerCase() === f.def.toLowerCase()) continue;
     out[`--c-${f.key}`] = v;
     for (const n of f.vars) out[n] = v;
   }
