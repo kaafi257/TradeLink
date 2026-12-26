@@ -659,3 +659,15 @@ html body .mk-layer .mk-dialog{height:min(660px,calc(100dvh - 24px))}
 html body .mk-layer .mk-dmedia .tl-gal .main{position:relative;overflow:hidden;background:var(--mk-soft,#f0f3f7)}
 html body .mk-layer .mk-dmedia .tl-gal .main .bg{position:absolute;inset:-28px;background-size:cover;background-position:center;filter:blur(24px) saturate(1.15);opacity:.6;pointer-events:none}
 html body .mk-layer .mk-dmedia .tl-gal .main img{position:relative;object-fit:contain;object-position:center;background:none}
+
+/* ---- Design polish ---- */
+/* "Add to request" stays on one line on phones: normal case, no wide tracking, icon and text centred together. */
+@media(max-width:640px){
+  html:root .public-site .tl-card.tl-card .shop{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-transform:none;letter-spacing:0;font-size:13.5px;padding-inline:10px}
+}
+/* Home banner arrows sit at the lower right, so they never cover the headline on the left. */
+@media(hover:hover){
+  html:root .public-site .ad-arrow{top:auto;bottom:clamp(14px,2.4vw,26px);transform:none}
+  html:root .public-site .ad-arrow.next{right:clamp(16px,3vw,32px);left:auto}
+  html:root .public-site .ad-arrow.prev{left:auto;right:calc(clamp(16px,3vw,32px) + 56px)}
+}
