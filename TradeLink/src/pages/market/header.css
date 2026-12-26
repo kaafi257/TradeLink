@@ -137,3 +137,10 @@ html:not([data-theme=dark]) .public-site header.tl-head{background:#fff!importan
 html:not([data-theme=dark]) .public-site .tl-head .tl-logo img{mix-blend-mode:multiply}
 
 .public-site .tl-pmenu{display:none}
+
+/* Tablet widths: the logo was ~400px wide and squeezed the search box to nothing. A smaller logo (no duplicate round mark) leaves the search its room. */
+@media(min-width:761px) and (max-width:1100px){
+  html body .public-site .tl-head .tl-logo .brand-full{height:52px;width:auto}
+  html body .public-site .tl-head .tl-logo .brand-mark-only{display:none}
+  html body .public-site .tl-head .tl-search{flex:1 1 220px;min-width:220px}
+}
