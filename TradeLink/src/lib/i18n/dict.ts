@@ -221,7 +221,7 @@ export const ROWS: [string, string, string][] = [
   ["The final total is confirmed by Ashawa Online when you place the order.", "Wadarta ugu dambeysa waxaa xaqiijinaya Ashawa Online marka aad dalabka gudbiso.", "የመጨረሻው ጠቅላላ ትዕዛዝ ሲያስገቡ በአሻዋ ኦንላይን ይረጋገጣል።"],
   ["Full name", "Magaca oo dhan", "ሙሉ ስም"],
   ["Delivery note (optional)", "Xusuus gaarsiin (ikhtiyaari)", "የማድረስ ማስታወሻ (አማራጭ)"],
-  ["Note for the driver (landmark, gate, floor)", "Fariin darawalka ah (calaamad, albaab, dabaq)", "ለአሽከርካሪው ማስታወሻ (ምልክት፣ በር፣ ፎቅ)"],
+  ["Note for the driver (landmark, gate)", "Fariin darawalka ah (calaamad, albaab)", "ለአሽከርካሪው ማስታወሻ (ምልክት፣ በር)"],
   ["Share my delivery location", "La wadaag goobtayda gaarsiinta", "የማድረሻ አካባቢዬን አጋራ"],
   ["Delivery location saved", "Goobta gaarsiinta waa la keydiyay", "የማድረሻ አካባቢ ተቀምጧል"],
   ["GPS pin", "Barta GPS", "የGPS ምልክት"],

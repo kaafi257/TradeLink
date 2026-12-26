@@ -213,7 +213,7 @@ export default function Checkout() {
               <div className="wide co-pin" hidden={courier}>
                 <ShareLocation compact fix={where} onFix={f => { setWhere(f); guessCity(f); }} onDraft={guessCity} label="Share my delivery location" doneLabel="Delivery location saved" maxAccuracy={60} center={townCenter(cities.find(c => c.id === cityPick.city)?.name)} />
               </div>
-              <div className="co-f wide" hidden={courier}><MessageSquare size={20} aria-hidden="true" /><input name="notes" aria-label="Delivery note (optional)" placeholder="Note for the driver (landmark, gate, floor)" maxLength={500} /></div>
+              <div className="co-f wide" hidden={courier}><MessageSquare size={20} aria-hidden="true" /><input name="notes" aria-label="Delivery note (optional)" placeholder="Note for the driver (landmark, gate)" maxLength={500} /></div>
               <div className="honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
             </div>
           </section>
