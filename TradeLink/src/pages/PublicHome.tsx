@@ -617,7 +617,7 @@ export default function PublicHome() {
   };
 
   return (
-    <div className={`public-site${hasCart ? " has-cart" : ""}${custom ? " cust" : ""}${custom && "--c-catTint" in custom ? " cat-tint" : ""}${custom && "--c-catIcon" in custom ? " cat-icon" : ""}${custom && "--c-catAccent" in custom ? " cat-acc" : ""}`} style={{ ...brandVars(site.brand), ...custom }}>
+    <div className={`public-site${hasCart ? " has-cart" : ""}${custom ? " cust" : ""}${custom && "--c-catTint" in custom ? " cat-tint" : ""}${custom && "--c-catIcon" in custom ? " cat-icon" : ""}${custom && "--c-catAccent" in custom ? " cat-acc" : ""}${custom && "--c-photoBg" in custom ? " photo-bg" : ""}`} style={{ ...brandVars(site.brand), ...custom }}>
       <Splash show={status === "loading"} />
       {savedCopy && <div role="status" style={{ background: "#fff7e0", color: "#6b4a00", textAlign: "center", fontSize: 13, fontWeight: 600, padding: "8px 12px" }}>You are offline. Showing the products we saved last time. <button type="button" onClick={() => window.location.reload()} style={{ marginLeft: 6, border: 0, background: "none", color: "inherit", textDecoration: "underline", font: "inherit", cursor: "pointer" }}>Retry</button></div>}
       <AnnouncementBar products={products.length} industries={mInds.filter(i => (indCount.get(i.id) ?? 0) > 0).length} wishCount={wishCount} onWishlist={() => setWishOpen(true)} onTrack={() => setTrackOpen(true)} />

@@ -49,3 +49,9 @@ html:root .public-site.cust .mk-layer .mk-primary:not(:disabled){background:var(
 html:root .public-site.cat-tint [style*="--tt"]{--tt:var(--c-catTint)!important}
 html:root .public-site.cat-icon [style*="--tt"]{--ti:var(--c-catIcon)!important}
 html:root .public-site.cat-acc [style*="--tt"]{--ta:var(--c-catAccent)!important}
+
+/* Photo backdrop: one colour behind every product picture, only when the owner has changed it. White-background photos blend into it. */
+html:root .public-site.photo-bg .tl-card.tl-card .media{background:var(--c-photoBg)}
+html:root .public-site.photo-bg .mk-layer .mk-dmedia{background:var(--c-photoBg)}
+html:root .public-site.photo-bg .mk-layer .mk-dmedia .tl-gal .main,html:root .public-site.photo-bg .mk-layer .mk-dmedia .tl-gal .stage{background:var(--c-photoBg)}
+html:root .public-site.photo-bg .mk-layer .mk-dmedia .tl-gal .main .bg{display:none}
