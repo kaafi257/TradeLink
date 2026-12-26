@@ -627,3 +627,6 @@ button.sp-pc-img.big{font:inherit}
 @media (max-width:460px){
   .sp-reg .row{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Typed text in form fields stays regular weight; the label's bold must not leak into the field */
+.sp input:not([type=checkbox]):not([type=file]),.sp select,.sp textarea{font-weight:500}

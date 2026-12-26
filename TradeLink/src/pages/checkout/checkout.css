@@ -290,3 +290,6 @@ html .co-fields .co-f:focus-within{border-color:#0b6bb0;box-shadow:0 0 0 3px #0b
 /* Responsive small fixes: 44px tabs on the account page */
 .co-seg button{min-height:44px}
 .co-var{display:block;color:#516178}
+
+/* Typed text in form fields stays regular weight; the label's bold must not leak into the field */
+html body .co-fields input,html body .co-fields select,html body .co-fields textarea{font-weight:500}

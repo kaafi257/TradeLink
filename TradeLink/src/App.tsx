@@ -45,10 +45,25 @@ function ShopLayout() {
   return null;
 }
 
+/** Gives the pages that have no title of their own a clear browser tab title; pages that set their own (products, content pages) are left alone. */
+const PAGE_TITLES: [RegExp, string][] = [
+  [/^\/checkout/, "Checkout"], [/^\/order\//, "Your order"], [/^\/account/, "My orders"], [/^\/help/, "Help"],
+  [/^\/login/, "Sign in"], [/^\/set-password/, "Choose a password"], [/^\/supplier\/register/, "Become a supplier"],
+];
+function PageTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const hit = PAGE_TITLES.find(([re]) => re.test(pathname));
+    if (hit) document.title = `${hit[1]} · Ashawa Online`;
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <ShopLayout />
+      <PageTitle />
       <EmailLinkGate />
       <ActAsBanner />
       <Suspense fallback={<div className="loading-screen"><Brand /><p>Loading Ashawa Online…</p></div>}>
