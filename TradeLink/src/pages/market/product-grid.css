@@ -156,3 +156,17 @@ html .public-site .mk-sort select{font-size:14px;font-weight:600}
 .cp-skel i{flex:0 0 150px;height:46px;border-radius:99px;background:linear-gradient(100deg,#e6eef7 30%,#f4f8fc 50%,#e6eef7 70%);background-size:200% 100%;animation:mk-shimmer 1.6s linear infinite}
 .cp-skel-panel{height:150px;margin-top:12px;border-radius:20px;background:linear-gradient(100deg,#e6eef7 30%,#f4f8fc 50%,#e6eef7 70%);background-size:200% 100%;animation:mk-shimmer 1.6s linear infinite}
 @media (prefers-reduced-motion:reduce){.cp-skel i,.cp-skel-panel{animation:none}}
+
+/* Home polish: department chips start in line with the page text, the "All products" block gets the same breathing room as other sections, and "View all" lines up with its heading. */
+@media(max-width:999px){
+  html body .public-site .mk-dept-list{scroll-padding-inline:12px}
+  html body .public-site .mk-shop{padding-top:34px}
+}
+html body .public-site .tl-sh{align-items:center}
+
+/* Phone rails: keep price/label text clear of the round add button */
+@media(max-width:760px){
+  html body .public-site .tl-prods.rail .tl-card .pbar,
+  html body .public-site .tl-prods.rail .tl-card .price,
+  html body .public-site .tl-prods.rail .tl-card .ask{padding-right:36px;box-sizing:border-box}
+}
