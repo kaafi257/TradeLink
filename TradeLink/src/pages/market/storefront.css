@@ -312,3 +312,6 @@ button.ci{border:0;padding:0;cursor:pointer;font:inherit}
 .lp-dots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:#b7c4d6;cursor:pointer;transition:width .2s,background .2s}
 .lp-dots button.on{width:22px;background:#0f3b73}
 @media(max-width:640px){.lp-slide{aspect-ratio:16/8}}
+
+/* Small round add buttons keep their look but get a 44px touch area */
+.tl-card .shop::after{content:"";position:absolute;inset:-7px}

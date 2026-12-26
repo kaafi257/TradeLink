@@ -21,7 +21,7 @@ export function LandingHero({ photos, offerPct, promos = [], slides = [], loadin
   const [a, b, c] = photos;
   const { settings } = useSiteSettings();
   const ht = settings.hero;
-  if (slides.length) return <AdStage slides={slides} />;
+  if (slides.length) return <><h1 className="sr-only">{ht.title?.trim() || "Ashawa Online: wholesale and retail in one place"}</h1><AdStage slides={slides} /></>;
   return (
     <section className="lp-hero" id="top" aria-label="Welcome">
       <div className="lp-wrap lp-hero-in">
