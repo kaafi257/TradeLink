@@ -51,6 +51,7 @@ export const COLOR_FIELDS: ColorField[] = [
   { key: "catTint", live: true, optional: true, label: "Category tiles: background (default keeps each category's own colour)", group: "elements", def: "#EAF1FD", vars: [] },
   { key: "catIcon", live: true, optional: true, label: "Category tiles: icon (default keeps each category's own colour)", group: "elements", def: "#2563EB", vars: [] },
   { key: "catAccent", live: true, optional: true, label: "Category tiles: border and glow (default keeps each category's own colour)", group: "elements", def: "#2563EB", vars: [] },
+  { key: "photoBg", live: true, optional: true, label: "Photo backdrop: cards and popup (default keeps the soft blue and blurred photo)", group: "backgrounds", def: "#F1F5FB", vars: [] },
   { key: "icon", live: true, label: "Icons", group: "elements", def: "#172B45", vars: [] },
 ];
 
