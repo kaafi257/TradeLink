@@ -354,3 +354,6 @@
 .fx-logo{position:relative}
 .fx-logo::after{content:"";position:absolute;inset:-12px -6px}
 @media(max-width:1000px){.fx-logo span{font-size:11px}}
+
+/* phone: footer links were 21px tall, too small to tap */
+@media(max-width:1024px){.fx-footer nav{gap:0 24px}.fx-footer nav a{display:inline-flex;align-items:center;min-height:38px}}
