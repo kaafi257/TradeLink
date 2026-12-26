@@ -1263,3 +1263,4 @@
 .sz-h{font-size:12px;font-weight:800;color:#5b6b82}.sz-h i{font-weight:500}
 .sz-r b{font-size:15px}
 .sz-r input{height:44px;padding:0 10px;border:1px solid #cbd8f0;border-radius:10px;font:inherit;width:100%;min-width:0;background:#fff}
+.admin-layout .empty-state[role="alert"] .btn{margin-top:10px}

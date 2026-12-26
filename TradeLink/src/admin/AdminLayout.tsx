@@ -59,7 +59,7 @@ class PageBoundary extends Component<{ children: ReactNode }, { failed: boolean 
   componentDidCatch(e: unknown) { console.error("Admin page error", e); }
   render() {
     if (!this.state.failed) return this.props.children;
-    return <div className="empty-state" role="alert"><h3>This page could not load</h3><p>Please try again. Your data is safe.</p><button className="primary-button" onClick={() => this.setState({ failed: false })}>Try again</button></div>;
+    return <div className="empty-state" role="alert"><h3>This page could not load</h3><p>Please try again. Your data is safe.</p><button className="btn green" onClick={() => this.setState({ failed: false })}>Try again</button></div>;
   }
 }
 
