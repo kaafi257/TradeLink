@@ -484,27 +484,27 @@ html .public-site .lp-slide img{max-height:none}
 html .public-site .lp-slide:not([data-size]) img{height:auto}
 html .public-site .lp-slide[data-size="custom"] img{max-height:none}
 
-/* ---- Product card: Boutique look. Warm paper picture area, serif names and prices, red discount, black pill button ---- */
-html .public-site .tl-card.tl-card{border:1px solid #e7e2da;border-radius:18px;box-shadow:0 10px 22px -18px #3a2f1a}
-html .public-site .tl-card.tl-card .media{background:#f6f3ee}
+/* ---- Product card: Navy and white look. Soft blue picture area, sans names and prices, red discount, black pill button ---- */
+html .public-site .tl-card.tl-card{border:1px solid #dde6f3;border-radius:18px;box-shadow:0 10px 22px -18px #0b1f4b}
+html .public-site .tl-card.tl-card .media{background:#f1f5fb}
 html .public-site .tl-card.tl-card .media img{mix-blend-mode:multiply}
-html .public-site .tl-card.tl-card .new{background:#111;color:#fff;border-radius:0 3px 3px 0;letter-spacing:.1em}
+html .public-site .tl-card.tl-card .new{background:#0b1f3a;color:#fff;border-radius:0 3px 3px 0;letter-spacing:.1em}
 html .public-site .tl-card.tl-card .off{background:#c0261f;color:#fff;border-radius:0 3px 3px 0;letter-spacing:.06em}
-html .public-site .tl-card.tl-card .mk-tag{background:#111;color:#fff;border-radius:0 3px 3px 0}
+html .public-site .tl-card.tl-card .mk-tag{background:#0b1f3a;color:#fff;border-radius:0 3px 3px 0}
 html .public-site .tl-card.tl-card .info{display:flex;flex-direction:column}
 html .public-site .tl-card.tl-card .meta{display:contents}
-html .public-site .tl-card.tl-card .cat{order:0;padding:12px 14px 0;font:600 10px/1.2 'Public Sans',system-ui,sans-serif;letter-spacing:.16em;color:#9a8f7e}
-html .public-site .tl-card.tl-card h3{order:1;margin:0;padding:4px 14px 0;min-height:calc(2.5em + 4px);font:600 16px/1.25 Georgia,'Times New Roman',serif;color:#111}
-html .public-site .tl-card.tl-card .rate{order:2;align-self:flex-start;margin:6px 14px 0;padding:0;background:none;border-radius:0;font:600 12px/1 'Public Sans',system-ui,sans-serif;color:#111}
+html .public-site .tl-card.tl-card .cat{order:0;padding:12px 14px 0;font:600 10px/1.2 'Public Sans',system-ui,sans-serif;letter-spacing:.08em;color:#6b7a90}
+html .public-site .tl-card.tl-card h3{order:1;margin:0;padding:4px 14px 0;min-height:calc(2.5em + 4px);font:700 15.5px/1.28 'Public Sans',system-ui,sans-serif;color:#0b1f3a}
+html .public-site .tl-card.tl-card .rate{order:2;align-self:flex-start;margin:6px 14px 0;padding:0;background:none;border-radius:0;font:600 12px/1 'Public Sans',system-ui,sans-serif;color:#0b1f3a}
 html .public-site .tl-card.tl-card .rate svg{fill:#b8892b;color:#b8892b}
-html .public-site .tl-card.tl-card .rate small{color:#8a8070}
+html .public-site .tl-card.tl-card .rate small{color:#6b7a90}
 html .public-site .tl-card.tl-card .pbar{order:3;margin:0;padding:8px 14px 0;border:0;background:none;min-height:0;align-items:flex-start}
 html .public-site .tl-card.tl-card .pbar .price{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;flex-direction:row}
-html .public-site .tl-card.tl-card .pbar .price b{font:700 20px/1.15 Georgia,'Times New Roman',serif;letter-spacing:0;color:#111}
+html .public-site .tl-card.tl-card .pbar .price b{font:800 19px/1.15 'Public Sans',system-ui,sans-serif;letter-spacing:0;color:#0b1f3a}
 html .public-site .tl-card.tl-card .pbar .price b.deal{color:#c0261f}
-html .public-site .tl-card.tl-card .pbar .price .u{font:500 11.5px/1 'Public Sans',system-ui,sans-serif;color:#8a8070;background:none;border-radius:0;padding:0}
-html .public-site .tl-card.tl-card .pbar .price s{display:inline;flex-basis:100%;order:3;font:500 12px/1.2 'Public Sans',system-ui,sans-serif;color:#9a8f7e}
-html .public-site .tl-card.tl-card .moq{order:4;margin:6px 14px 0;font-size:12px;color:#8a8070}
+html .public-site .tl-card.tl-card .pbar .price .u{font:500 11.5px/1 'Public Sans',system-ui,sans-serif;color:#6b7a90;background:none;border-radius:0;padding:0}
+html .public-site .tl-card.tl-card .pbar .price s{display:inline;flex-basis:100%;order:3;font:500 12px/1.2 'Public Sans',system-ui,sans-serif;color:#6b7a90}
+html .public-site .tl-card.tl-card .moq{order:4;margin:6px 14px 0;font-size:12px;color:#6b7a90}
 html .public-site .tl-card.tl-card .moq.biz{color:#18803a}
 html .public-site .tl-card.tl-card .shop{order:5;margin:12px 14px 14px;height:42px;min-height:42px;border:0;border-radius:99px;background:#111;color:#fff;font:600 12px 'Public Sans',system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;box-shadow:none}
 html .public-site .tl-card.tl-card .shop:hover,html .public-site .tl-card.tl-card .shop:active{background:#2a2a2a;color:#fff}
