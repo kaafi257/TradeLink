@@ -293,3 +293,9 @@ html .co-fields .co-f:focus-within{border-color:#0b6bb0;box-shadow:0 0 0 3px #0b
 
 /* Typed text in form fields stays regular weight; the label's bold must not leak into the field */
 html body .co-fields input,html body .co-fields select,html body .co-fields textarea{font-weight:500}
+
+/* phone: long placeholders end in an ellipsis instead of being cut mid-word */
+html body .co-fields input::placeholder{text-overflow:ellipsis}
+html body .co-fields input{text-overflow:ellipsis}
+@media(max-width:420px){html body .co-fields input::placeholder{font-size:14px}}
+html body .co-back{display:inline-flex;align-items:center;min-height:40px;padding-inline:14px}
