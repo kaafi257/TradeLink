@@ -6,15 +6,11 @@ import { Link, useParams } from "react-router-dom";
 import { Check, ChevronRight, Copy, FileUp, Hash, Landmark, Loader2, Printer, Search, Truck, Wallet, BadgeCheck, StickyNote } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { METHOD_LABEL, fetchOrderCourier, isTransfer, loadIdentity, myOrders, submitProof, trackOrder, uploadProof, type OrderCourier, type OrderView } from "../../lib/checkout";
-import { CoShell, StatusBanner, StatusPill, etb, when } from "./parts";
+import { CoShell, Copy1, StatusBanner, StatusPill, etb, when } from "./parts";
 
 const phoneKey = (n: string) => `tl-order-phone-${n}`;
 const readPhone = (n: string) => { try { return sessionStorage.getItem(phoneKey(n)) || loadIdentity()?.phone || ""; } catch { return loadIdentity()?.phone ?? ""; } };
 
-function Copy1({ text, label }: { text: string; label: string }) {
-  const [ok, setOk] = useState(false);
-  return <button type="button" className="co-copy" aria-label={`Copy ${label}`} onClick={() => { void navigator.clipboard?.writeText(text).then(() => { setOk(true); window.setTimeout(() => setOk(false), 1500); }); }}>{ok ? <Check size={15} /> : <Copy size={15} />}</button>;
-}
 
 export default function Order() {
   const { number = "" } = useParams();

@@ -1,16 +1,16 @@
 import { unitAt, useOfferExtras } from "../../lib/offers";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Banknote, ChevronDown, ChevronUp, Landmark, Loader2, Mail, MapPin, MessageSquare, Minus, Package, Phone, Plus, Smartphone, Trash2, Truck, ShoppingBag, User, Wallet } from "lucide-react";
+import { Banknote, ChevronDown, ChevronUp, Landmark, Loader2, Mail, MapPin, MessageSquare, Minus, Package, Phone, Plus, Smartphone, Trash2, Truck, ShoppingBag, User, Wallet, FileUp, Hash } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { supabase, withPhoto, type PublicProduct } from "../../lib/supabase";
 import { pickText, sizeProduct, useOptionMap } from "../../lib/options";
-import { checkoutKey, clearCheckoutCart, fetchCheckoutOptions, loadCheckoutCart, saveIdentity, placeOrder, resetCheckoutKey, saveCheckoutCart, shareOrderLocation, shareOrderCourier, claimOrderCode, saveOrderCode, fetchCities, shareOrderCity, quoteDeliveryFee, type DeliveryQuote, type CityOption, type CheckoutItem, type CheckoutOptions, type PayMethod } from "../../lib/checkout";
+import { checkoutKey, clearCheckoutCart, fetchCheckoutOptions, loadCheckoutCart, saveIdentity, placeOrder, resetCheckoutKey, saveCheckoutCart, shareOrderLocation, shareOrderCourier, claimOrderCode, saveOrderCode, submitProof, uploadProof, isTransfer, fetchCities, shareOrderCity, quoteDeliveryFee, type DeliveryQuote, type CityOption, type CheckoutItem, type CheckoutOptions, type PayMethod } from "../../lib/checkout";
 import ShareLocation from "../../components/ShareLocation";
 import { cityIdAt, townCenter } from "../../lib/cityGuess";
 import CityPicker, { type CityChoice } from "../../components/CityPicker";
 import type { Fix } from "../../lib/gps";
-import { CoShell, etb } from "./parts";
+import { CoShell, Copy1, etb } from "./parts";
 
 /** One short line under the payment tiles for whichever method is chosen. */
 const PAY_HINT: Record<PayMethod, string> = {
@@ -42,6 +42,7 @@ export default function Checkout() {
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
   const [showSum, setShowSum] = useState(false);
   const [showItems, setShowItems] = useState(false);
+  const [receipt, setReceipt] = useState<File | null>(null);
   // Cities are optional: if none are set up (or the list cannot load), checkout works exactly as before.
   useEffect(() => { let live = true; fetchCities().then(c => { if (live) setCities(c); }).catch(() => undefined); return () => { live = false; }; }, []);
   // One city only: nothing to choose. Otherwise the GPS reading fills in the city by itself; the area is always the customer's choice.
@@ -106,6 +107,7 @@ export default function Checkout() {
   const saved = lines.reduce((s, l) => { const r = Number(sized(l).retail_price ?? 0); return s + Math.max(0, r - unitPrice(l, l.quantity)) * l.quantity; }, 0);
   const setQty = (id: string, q: number) => setItems(it => it.map(i => (i.product_id === id ? { ...i, quantity: Math.max(1, Math.min(99, q)) } : i)));
   const remove = (id: string) => setItems(it => it.filter(i => i.product_id !== id));
+  const acct = method && method !== "cod" ? opts?.accounts?.[method === "bank_transfer" ? "bank" : method] ?? null : null;
   const none = !opts || (!opts.bank && !opts.cod && !opts.telebirr && !opts.ebirr);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -136,6 +138,8 @@ export default function Checkout() {
       if (isCourier && courierId) { try { await shareOrderCourier(r.order_number, phone, courierId); } catch { /* staff pick the courier when they hand the order over */ } }
       // The delivery code is created once and kept on this phone. If this step fails the order still works: the tracking page shows the code instead.
       try { saveOrderCode(r.order_number, await claimOrderCode(r.order_number, phone)); } catch { /* shown on the tracking page instead */ }
+      // One-step payment: if the customer attached a receipt on this page, send it now. If it fails they can send it from the order page.
+      if (receipt && isTransfer(method)) { try { await submitProof(r.order_number, phone, String(f.get("txn") ?? "").trim(), await uploadProof(receipt, r.order_number, phone)); } catch { /* the order page lets them send it again */ } }
       clearCheckoutCart(); resetCheckoutKey(); saveIdentity({ name: String(f.get("name") ?? "").trim(), phone });
       try { sessionStorage.setItem(`tl-order-phone-${r.order_number}`, phone); } catch { /* storage unavailable */ }
       navigate(`/order/${r.order_number}`, { replace: true });
@@ -246,7 +250,23 @@ export default function Checkout() {
                   <span className="co-mi"><Banknote /></span><b>Cash</b>
                 </label>)}
             </div>
-            {method && <p className="co-pay-hint" aria-live="polite">{PAY_HINT[method]}</p>}
+            {method && !acct && <p className="co-pay-hint" aria-live="polite">{PAY_HINT[method]}</p>}
+            {method && acct && (
+              <div className="co-payin" aria-live="polite">
+                <p className="co-payin-h">Send <b>{etb(sub + fee)}</b> to this account</p>
+                <div className="co-kv"><span className="co-ic"><Landmark size={20} /></span><div><small>Pay to</small><b>{acct.bank_name}</b>{acct.account_name && <small>{acct.account_name}</small>}</div></div>
+                <div className="co-kv"><span className="co-ic"><Hash size={20} /></span><div><small>Account</small><b>{acct.account_number}</b></div><Copy1 text={acct.account_number} label="account number" /></div>
+                <div className="co-kv"><span className="co-ic"><Wallet size={20} /></span><div><small>Amount</small><b className="big">{etb(sub + fee)}</b></div><Copy1 text={String(sub + fee)} label="amount" /></div>
+                {acct.note && <p className="co-note">{acct.note}</p>}
+                <p className="co-payin-h2">Then attach your receipt <span>(you can also add it later)</span></p>
+                <label className={`co-drop${receipt ? " has" : ""}`}>
+                  <FileUp size={22} aria-hidden="true" />
+                  <span>{receipt ? receipt.name : "Receipt"}</span>
+                  {receipt && <em>{(receipt.size / 1048576).toFixed(1)} MB</em>}
+                  <input type="file" aria-label="Payment receipt (photo, screenshot or PDF)" accept="image/*,application/pdf" onChange={e => setReceipt(e.target.files?.[0] ?? null)} />
+                </label>
+                <input className="co-ref" name="txn" aria-label="Transaction reference (optional)" maxLength={40} autoComplete="off" placeholder="Reference (optional)" />
+              </div>)}
           </section>
         </div>
 

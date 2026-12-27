@@ -4,7 +4,8 @@ export type PayMethod = "bank_transfer" | "cod" | "telebirr" | "ebirr";
 /** Methods where the customer sends money to our account and staff then verify it. */
 export const isTransfer = (m: PayMethod) => m !== "cod";
 export type PayStatus = "pending" | "submitted" | "processing" | "paid" | "failed" | "expired" | "cancelled" | "refunded" | "partially_refunded";
-export type CheckoutOptions = { cod: boolean; bank: boolean; telebirr: boolean; ebirr: boolean; delivery_fee: number; free_delivery_over: number | null };
+export type PayAccount = { bank_name: string; account_name: string | null; account_number: string; note: string | null };
+export type CheckoutOptions = { cod: boolean; bank: boolean; telebirr: boolean; ebirr: boolean; delivery_fee: number; free_delivery_over: number | null; accounts?: { bank: PayAccount | null; telebirr: PayAccount | null; ebirr: PayAccount | null } };
 export type OrderPayment = {
   method: PayMethod; status: PayStatus; amount: number; currency: string; reference: string; customer_txn_ref: string | null; has_proof: boolean;
   review_note: string | null; paid_at: string | null; bank: { bank_name: string; account_name: string; account_number: string; note: string | null } | null;
