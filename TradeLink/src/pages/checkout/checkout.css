@@ -332,3 +332,12 @@ html body .co-col>.co-card:first-child{padding-top:2px}
   html body .co-col>.co-card.co-total,html body .co-col>.co-card.co-total:nth-of-type(n){background:#fff;border:0;border-top:1px solid #e1e6ee;border-radius:0;box-shadow:0 -6px 18px #10202e14;padding:8px 16px calc(12px + env(safe-area-inset-bottom))}
 }
 .co-h1+.co-steps{margin-bottom:6px}
+
+/* One-step payment: account to pay + receipt, right under the payment choice */
+.co-payin{display:grid;gap:4px;margin-top:14px;padding:14px;border:1px solid #dfe5ec;border-radius:12px;background:#f8fafc}
+.co-payin-h{margin:0 0 6px;font-size:15px;color:#10202e}.co-payin-h b{color:#0c7a4d}
+.co-payin-h2{margin:12px 0 6px;font-size:14px;font-weight:700;color:#10202e}.co-payin-h2 span{font-weight:500;color:#5b6b7a;font-size:12.5px}
+.co-payin .co-kv{border-top:1px solid #e6ebf1}.co-payin .co-kv:first-of-type{border-top:0}
+.co-payin .co-ic{background:#fff;border:1px solid #e1e6ee;color:#10202e}
+.co-payin .co-drop{background:#fff;border-color:#9fb3c8;color:#10202e}
+.co-payin .co-ref{background:#fff;border-color:#cfd6df;border-radius:10px;margin-top:8px}
