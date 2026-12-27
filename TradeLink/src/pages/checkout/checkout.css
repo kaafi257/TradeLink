@@ -299,3 +299,35 @@ html body .co-fields input::placeholder{text-overflow:ellipsis}
 html body .co-fields input{text-overflow:ellipsis}
 @media(max-width:420px){html body .co-fields input::placeholder{font-size:14px}}
 html body .co-back{display:inline-flex;align-items:center;min-height:40px;padding-inline:14px}
+
+/* ===== Simple checkout look (flat sections, plain fields, one green button) ===== */
+html body .co-h1{font-size:24px;margin:4px 0 14px;color:#10202e}
+html body .co-col{gap:0}
+html body .co-col>.co-card,html body .co-col>.co-card:nth-of-type(n){background:transparent;border:0;border-top:0;border-radius:0;box-shadow:none;padding:18px 0;border-bottom:1px solid #e6eaf0}
+html body .co-col>.co-card:last-child{border-bottom:0}
+html body .co-c.co-card{padding:18px 0}
+html body .co-card h2:not(.co-sr),html body #co-who.co-sr{position:static;width:auto;height:auto;opacity:1;pointer-events:auto;clip:auto;overflow:visible;margin:0 0 12px;font:700 16px 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;color:#10202e}
+html body .co-f,html body .co-f:nth-of-type(n){background:#fff;border:1px solid #cfd6df;border-radius:10px;min-height:50px}
+html body .co-f>svg:first-child,html body .co-col>.co-card:nth-of-type(n) .co-f>svg:first-child{width:20px;height:20px;padding:0;background:none;color:#7b8794}
+html body .co-f:focus-within,html body .co-fields .co-f:focus-within{border-color:#10202e;box-shadow:0 0 0 2px #10202e1f}
+html body .co-fields select{border-radius:10px}
+html body .co-loc .gps-share button,html body .co-fields .gps-share button{background:#fff!important;color:#10202e!important;border:1px solid #10202e!important;box-shadow:none;border-radius:10px;font-weight:600}
+html body .co-loc .gps-share button svg,html body .co-fields .gps-share button svg{color:#10202e!important}
+html body .co-methods{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html body .co-method{flex-direction:row;justify-content:flex-start;gap:10px;min-height:56px;padding:10px 14px;text-align:left;border:1px solid #cfd6df;border-radius:10px;background:#fff}
+html body .co-method .co-mi{width:auto;height:auto;background:none;color:#4a5866}
+html body .co-method.on{border:2px solid #10202e;background:#fff;box-shadow:none;padding:9px 13px}
+html body .co-method.on .co-mi{background:none;color:#10202e}
+html body .co-method.on::after{top:auto;right:12px;position:absolute;width:18px;height:18px;border-radius:50%;background:#10202e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat;box-shadow:none}
+html body .co-pay-hint{background:none;padding:0;margin-top:12px;color:#4a5866;font-size:13.5px}
+html body .co-itemsbar em{color:#10202e}
+html body .co-itemsbar .co-th{border-radius:8px}
+@media(max-width:899px){
+  html body .co-total{background:#fff;border:0;border-top:1px solid #e1e6ee;border-radius:0;box-shadow:0 -6px 18px #10202e14;padding:8px 16px calc(12px + env(safe-area-inset-bottom))}
+  html body .co-total .co-confirm{border-radius:12px}
+}
+html body .co-confirm{background:#0c7a4d!important;box-shadow:none;border-radius:12px}
+html body .co-col>.co-card:first-child{padding-top:2px}
+@media(max-width:899px){
+  html body .co-col>.co-card.co-total,html body .co-col>.co-card.co-total:nth-of-type(n){background:#fff;border:0;border-top:1px solid #e1e6ee;border-radius:0;box-shadow:0 -6px 18px #10202e14;padding:8px 16px calc(12px + env(safe-area-inset-bottom))}
+}
