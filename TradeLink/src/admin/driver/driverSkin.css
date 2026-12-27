@@ -64,3 +64,9 @@
   html .admin-layout.is-driver .page-skel i:first-child{height:120px;width:100%;border-radius:26px;background:linear-gradient(135deg,#0b84d8,#0a4f93 60%,#093f7a)}
   html .admin-layout.is-driver .admin-content{min-height:calc(100dvh - 74px)}
 }
+
+/* Empty lists: a compact card near the top instead of one huge empty card that stretches to the bottom bar */
+@media(max-width:820px){
+  html .admin-layout .dv .dv-card.dv-empty{flex:0 0 auto;justify-content:flex-start;padding:34px 20px;min-height:0;gap:8px;color:#5a6f8f;line-height:1.45}
+  html .admin-layout .dv .dv-card.dv-empty svg{margin:0 auto 4px}
+}
