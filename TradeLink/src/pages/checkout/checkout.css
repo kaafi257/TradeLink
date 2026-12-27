@@ -331,3 +331,4 @@ html body .co-col>.co-card:first-child{padding-top:2px}
 @media(max-width:899px){
   html body .co-col>.co-card.co-total,html body .co-col>.co-card.co-total:nth-of-type(n){background:#fff;border:0;border-top:1px solid #e1e6ee;border-radius:0;box-shadow:0 -6px 18px #10202e14;padding:8px 16px calc(12px + env(safe-area-inset-bottom))}
 }
+.co-h1+.co-steps{margin-bottom:6px}

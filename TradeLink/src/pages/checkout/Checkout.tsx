@@ -161,6 +161,10 @@ export default function Checkout() {
   return (
     <CoShell back={{ to: "/", label: "Keep shopping" }}>
       <h1 className="co-h1">Checkout</h1>
+      <div className="co-card co-steps" role="img" aria-label="Step 1 of 3: Order">
+        <div className="co-stl"><span className="co-dot on"><ShoppingBag size={16} /></span><span className="co-ln" /><span className="co-dot"><Wallet size={16} /></span><span className="co-ln" /><span className="co-dot"><Truck size={16} /></span></div>
+        <div className="co-stn"><span>Order</span><span>Pay</span><span>Deliver</span></div>
+      </div>
       <form className="co-grid" onSubmit={submit}>
         <div className="co-col">
           <section className="co-card co-c" aria-labelledby="co-sum">
