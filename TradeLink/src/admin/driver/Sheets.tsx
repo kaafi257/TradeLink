@@ -52,7 +52,7 @@ export function ProofSheet({ ref_, busy, onSubmit, onClose }: { ref_: string; bu
   return (
     <Sheet title={`Confirm delivery · ${ref_}`} onClose={onClose}>
       <label className="dv-field"><span><KeyRound size={14} style={{ verticalAlign: -2 }} /> Customer's 6-digit code</span>
-        <input className="dv-code" inputMode="numeric" pattern="[0-9]*" autoComplete="off" maxLength={6} placeholder="• • • • • •" value={code} aria-label="Customer's 6-digit code" onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+        <input className="dv-code" inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" maxLength={6} placeholder="• • • • • •" value={code} aria-label="Customer's 6-digit code" onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
       </label>
       <p className="dv-muted">Ask the customer for the code once they have their order. It is on their phone.</p>
       <input ref={input} type="file" accept="image/*" capture="environment" hidden onChange={e => void pick(e.target.files?.[0])} />
@@ -184,7 +184,7 @@ export function ScanSheet({ ref_, busy, onCode, onClose }: { ref_: string; busy:
         {typing && (
           <div className="dv-qr-type">
             <label className="dv-field"><span><KeyRound size={14} style={{ verticalAlign: -2 }} /> Number under the QR · {Math.min(8, digits.length)}/8</span>
-              <input className="dv-code" autoFocus inputMode="numeric" autoComplete="off" maxLength={9} placeholder="1234 5678" value={code} aria-label="Pickup number" onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ""))} />
+              <input className="dv-code" autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={9} placeholder="1234 5678" value={code} aria-label="Pickup number" onChange={e => setCode(e.target.value.replace(/[^0-9 ]/g, ""))} />
             </label>
             <button type="button" className="dv-big" disabled={busy || digits.length < 8} onClick={() => void send(digits)}>Confirm pickup</button>
           </div>)}

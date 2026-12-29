@@ -12,6 +12,9 @@ import { ActAsBanner } from "./lib/viewAs";
 import { MaintenanceGate, SeoHead } from "./lib/SiteChrome";
 
 // The admin workspace (and its charts) is only downloaded by people who sign in.
+import NavEnhance from "./ux/NavEnhance";
+import CommandMenu from "./ux/CommandMenu";
+import { ToastHost } from "./ux/toast";
 const AdminLayout = lazy(() => import("./admin/AdminLayout"));
 // The fashion storefront is its own chunk, so the main shop never downloads it.
 const SupplierRegister = lazy(() => import("./pages/supplier/Register"));
@@ -64,6 +67,9 @@ export default function App() {
     <AuthProvider>
       <ShopLayout />
       <PageTitle />
+      <NavEnhance />
+      <CommandMenu />
+      <ToastHost />
       <EmailLinkGate />
       <ActAsBanner />
       <Suspense fallback={<div className="loading-screen"><Brand /><p>Loading Ashawa Online…</p></div>}>
