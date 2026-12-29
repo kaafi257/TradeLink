@@ -11,6 +11,7 @@ import { cityIdAt, townCenter } from "../../lib/cityGuess";
 import CityPicker, { type CityChoice } from "../../components/CityPicker";
 import type { Fix } from "../../lib/gps";
 import { CoShell, Copy1, etb } from "./parts";
+import { toast } from "../../ux/toast";
 
 /** One short line under the payment tiles for whichever method is chosen. */
 const PAY_HINT: Record<PayMethod, string> = {
@@ -106,7 +107,11 @@ export default function Checkout() {
   }, [cartKey, cityPick.city, cityPick.zone, needZone, where?.lat, where?.lng]);
   const saved = lines.reduce((s, l) => { const r = Number(sized(l).retail_price ?? 0); return s + Math.max(0, r - unitPrice(l, l.quantity)) * l.quantity; }, 0);
   const setQty = (id: string, q: number) => setItems(it => it.map(i => (i.product_id === id ? { ...i, quantity: Math.max(1, Math.min(99, q)) } : i)));
-  const remove = (id: string) => setItems(it => it.filter(i => i.product_id !== id));
+  const remove = (id: string) => {
+    const at = items.findIndex(i => i.product_id === id); const gone = items[at]; if (!gone) return;
+    setItems(it => it.filter(i => i.product_id !== id));
+    toast("Removed from your order", () => setItems(it => { if (it.some(i => i.product_id === id)) return it; const n = [...it]; n.splice(Math.min(at, n.length), 0, gone); return n; }));
+  };
   const acct = method && method !== "cod" ? opts?.accounts?.[method === "bank_transfer" ? "bank" : method] ?? null : null;
   const none = !opts || (!opts.bank && !opts.cod && !opts.telebirr && !opts.ebirr);
 

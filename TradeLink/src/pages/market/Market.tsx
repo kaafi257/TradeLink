@@ -19,6 +19,7 @@ import { hasSizePrices, sizeProduct, type Pick, type Variants } from "../../lib/
 import type { PublicCategory, PublicIndustry, PublicProduct, PublicSupplier } from "../../lib/supabase";
 import "./market.css";
 import "./drawer.css";
+import { useBackClose } from "../../ux/backClose";
 
 export type Mode = "business" | "individual";
 
@@ -705,6 +706,7 @@ export function Popular({ shelf }: { shelf: Shelf }) {
 /* ------------------------------------------------------------------ dialogs */
 
 function useLock(on: boolean, close: () => void) {
+  useBackClose(on, close);
   useEffect(() => {
     if (!on) return;
     const prev = document.body.style.overflow;

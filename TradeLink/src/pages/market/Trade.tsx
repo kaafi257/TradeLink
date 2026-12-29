@@ -232,6 +232,7 @@ export function TradeHeader({ shelf, suppliers, wishCount, requestCount, signedI
             <PhoneMenu onTrack={onTrack} />
             <input ref={searchRef} type="search" value={q} onChange={e => { setQ(e.target.value); setFocus(true); }} onFocus={() => setFocus(true)} onBlur={() => window.setTimeout(() => setFocus(false), 150)}
               placeholder="Search products" aria-label="Search" autoComplete="off" />
+            {!q && <kbd className="ux-kbd" aria-hidden="true">/</kbd>}
             {q && <button type="button" className="clr" aria-label="Clear" onClick={() => { setQ(""); searchRef.current?.focus(); }}><X size={15} /></button>}
             <button className="go" aria-label="Search"><Search size={18} /><span>Search</span></button>
           </form>
@@ -282,15 +283,17 @@ export function TradeNav({ mode, industries, categories, counts, onMode, onPickI
     document.addEventListener("mousedown", off); document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("mousedown", off); document.removeEventListener("keydown", esc); };
   }, [open, setOpen]);
+  // Desktop: the menu opens when the pointer rests on "Categories" and stays for a moment after the pointer drifts off, so a slightly crooked move toward it does not close it.
+  const hov = useRef<number>(0); const fine = () => matchMedia("(hover:hover) and (pointer:fine)").matches;
   const go = (m: Mode | null, id: string) => { if (m) onMode(m); setOpen(false); window.setTimeout(() => nav(id), 60); };
   const { settings } = useSiteSettings();
   const menu = settings.menu;
   const hid = menu.hidden ?? [];
   const lab = (k: string, d: string) => menu.labels?.[k]?.trim() || d;
   return (
-    <nav className={`tl-nav${open ? " is-open" : ""}`} aria-label="Marketplace" ref={ref}>
+    <nav className={`tl-nav${open ? " is-open" : ""}`} aria-label="Marketplace" ref={ref} onMouseEnter={() => window.clearTimeout(hov.current)} onMouseLeave={() => { if (!open || !fine()) return; window.clearTimeout(hov.current); hov.current = window.setTimeout(() => setOpen(false), 320); }}>
       <div className="tl-wrap tl-nav-in">
-        <button className={`tl-allcat${open ? " on" : ""}`} aria-expanded={open} onClick={() => setOpen(!open)}><Menu size={17} /><b>Categories</b></button>
+        <button className={`tl-allcat${open ? " on" : ""}`} aria-expanded={open} onClick={() => setOpen(!open)} onMouseEnter={() => { if (open || !fine()) return; window.clearTimeout(hov.current); hov.current = window.setTimeout(() => setOpen(true), 120); }}><Menu size={17} /><b>Categories</b></button>
         <div className="tl-links">
           {!hid.includes("wholesale") && <button onClick={() => go("business", "wholesale")}>{lab("wholesale", "Wholesale")}</button>}
           {!hid.includes("new") && <button onClick={() => go(null, "new-arrivals")}>{lab("new", "New")}</button>}

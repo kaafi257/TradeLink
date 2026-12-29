@@ -4,6 +4,10 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./styles.css";
 import "./motion.css";
+import "./ux/ux.css";
+
+// Start the connection to the database while the page is still loading.
+try { const u = import.meta.env.VITE_SUPABASE_URL as string | undefined; if (u) { const l = document.createElement("link"); l.rel = "preconnect"; l.href = new URL(u).origin; l.crossOrigin = ""; document.head.appendChild(l); } } catch { /* ignore */ }
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>

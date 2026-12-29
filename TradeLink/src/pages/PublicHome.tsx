@@ -338,6 +338,12 @@ export default function PublicHome() {
       } catch { /* ignore a damaged copy */ }
       setStatus("error");
     };
+    // Show the last copy straight away (stale-while-revalidate); fresh data replaces it a moment later.
+    try {
+      const raw = localStorage.getItem("sl-shop-cache");
+      const d = raw ? JSON.parse(raw) as { p: PublicProduct[]; i: PublicIndustry[]; c: PublicCategory[] } : null;
+      if (d && Array.isArray(d.p) && d.p.length) { setProducts(d.p.map(withPhoto)); setIndustries(d.i ?? []); setCategories(d.c ?? []); setStatus("ready"); }
+    } catch { /* ignore a damaged copy */ }
     Promise.all([
       supabase.from("public_products").select("*").order("name"),
       supabase.from("public_industries").select("*").order("sort_order").order("name"),
